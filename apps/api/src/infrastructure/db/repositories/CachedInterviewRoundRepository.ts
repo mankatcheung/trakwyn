@@ -6,6 +6,7 @@ import type {
 } from '#src/use-cases/ports/IInterviewRoundRepository.js';
 import type { ICache } from '#src/infrastructure/cache/ICache.js';
 import { CACHE_KEYS } from '#src/infrastructure/config/constants.js';
+import { runAfterCommit } from '#src/infrastructure/db/transactionContext.js';
 
 interface Deps {
   drizzleInterviewRoundRepository: IInterviewRoundRepository;
@@ -54,27 +55,35 @@ export class CachedInterviewRoundRepository implements IInterviewRoundRepository
 
   async create(data: CreateInterviewRoundData): Promise<InterviewRound> {
     const result = await this.inner.create(data);
-    await this.cache.delete(CACHE_KEYS.roundList(result.applicationId));
+    await runAfterCommit(async () => {
+      await this.cache.delete(CACHE_KEYS.roundList(result.applicationId));
+    });
     return result;
   }
 
   async update(id: string, data: UpdateInterviewRoundData): Promise<InterviewRound> {
     const result = await this.inner.update(id, data);
-    await this.cache.delete(CACHE_KEYS.roundById(id));
-    await this.cache.delete(CACHE_KEYS.roundList(result.applicationId));
+    await runAfterCommit(async () => {
+      await this.cache.delete(CACHE_KEYS.roundById(id));
+      await this.cache.delete(CACHE_KEYS.roundList(result.applicationId));
+    });
     return result;
   }
 
   async updatePushNotificationSentAt(id: string, sentAt: Date): Promise<void> {
     const existing = await this.findById(id);
     await this.inner.updatePushNotificationSentAt(id, sentAt);
-    await this.cache.delete(CACHE_KEYS.roundById(id));
-    if (existing) await this.cache.delete(CACHE_KEYS.roundList(existing.applicationId));
+    await runAfterCommit(async () => {
+      await this.cache.delete(CACHE_KEYS.roundById(id));
+      if (existing) await this.cache.delete(CACHE_KEYS.roundList(existing.applicationId));
+    });
   }
 
   async delete(id: string, applicationId: string): Promise<void> {
     await this.inner.delete(id, applicationId);
-    await this.cache.delete(CACHE_KEYS.roundById(id));
-    await this.cache.delete(CACHE_KEYS.roundList(applicationId));
+    await runAfterCommit(async () => {
+      await this.cache.delete(CACHE_KEYS.roundById(id));
+      await this.cache.delete(CACHE_KEYS.roundList(applicationId));
+    });
   }
 }

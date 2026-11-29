@@ -6,6 +6,7 @@ import type {
 import type { IApplicationRepository } from '#src/use-cases/ports/IApplicationRepository.js';
 import type { ICache } from '#src/infrastructure/cache/ICache.js';
 import { CACHE_KEYS } from '#src/infrastructure/config/constants.js';
+import { runAfterCommit } from '#src/infrastructure/db/transactionContext.js';
 
 interface Deps {
   drizzleDocumentRepository: IDocumentRepository;
@@ -29,11 +30,16 @@ export class CachedDocumentRepository implements IDocumentRepository {
    * (JEF-425), which `CachedUserRepository` serves to `me` and the early
    * storage check. Without this they would keep the old total until the entry
    * expired. Read straight from the database, trashed applications included,
-   * since their documents still count.
+   * since their documents still count. The owner is looked up now, the entry
+   * dropped once the write commits.
    */
   private async dropOwnerCache(applicationId: string): Promise<void> {
     const app = await this.applications.findByIdIncludingTrashed(applicationId);
-    if (app) await this.cache.delete(CACHE_KEYS.userById(app.userId));
+    if (app) {
+      await runAfterCommit(async () => {
+        await this.cache.delete(CACHE_KEYS.userById(app.userId));
+      });
+    }
   }
 
   async findAllByApplicationId(applicationId: string): Promise<Document[]> {
@@ -60,15 +66,19 @@ export class CachedDocumentRepository implements IDocumentRepository {
 
   async create(data: CreateDocumentData): Promise<Document> {
     const result = await this.inner.create(data);
-    await this.cache.delete(CACHE_KEYS.docList(result.applicationId));
+    await runAfterCommit(async () => {
+      await this.cache.delete(CACHE_KEYS.docList(result.applicationId));
+    });
     await this.dropOwnerCache(result.applicationId);
     return result;
   }
 
   async delete(id: string, applicationId: string): Promise<void> {
     await this.inner.delete(id, applicationId);
-    await this.cache.delete(CACHE_KEYS.docById(id));
-    await this.cache.delete(CACHE_KEYS.docList(applicationId));
+    await runAfterCommit(async () => {
+      await this.cache.delete(CACHE_KEYS.docById(id));
+      await this.cache.delete(CACHE_KEYS.docList(applicationId));
+    });
     await this.dropOwnerCache(applicationId);
   }
 }

@@ -7,6 +7,7 @@ import type {
 } from '#src/use-cases/ports/INotificationRepository.js';
 import type { ICache } from '#src/infrastructure/cache/ICache.js';
 import { CACHE_KEYS } from '#src/infrastructure/config/constants.js';
+import { runAfterCommit } from '#src/infrastructure/db/transactionContext.js';
 
 interface Deps {
   drizzleNotificationRepository: INotificationRepository;
@@ -30,7 +31,9 @@ export class CachedNotificationRepository implements INotificationRepository {
 
   async create(data: CreateNotificationData): Promise<Notification> {
     const result = await this.inner.create(data);
-    await this.cache.delete(CACHE_KEYS.notificationUnreadCount(data.userId));
+    await runAfterCommit(async () => {
+      await this.cache.delete(CACHE_KEYS.notificationUnreadCount(data.userId));
+    });
     return result;
   }
 
@@ -43,7 +46,9 @@ export class CachedNotificationRepository implements INotificationRepository {
 
   async markManyReadForUser(userId: string, ids: string[], isRead: boolean): Promise<number> {
     const result = await this.inner.markManyReadForUser(userId, ids, isRead);
-    await this.cache.delete(CACHE_KEYS.notificationUnreadCount(userId));
+    await runAfterCommit(async () => {
+      await this.cache.delete(CACHE_KEYS.notificationUnreadCount(userId));
+    });
     return result;
   }
 

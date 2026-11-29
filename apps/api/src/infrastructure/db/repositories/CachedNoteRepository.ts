@@ -2,6 +2,7 @@ import type { Note } from '#src/domain/note/Note.js';
 import type { INoteRepository } from '#src/use-cases/ports/INoteRepository.js';
 import type { ICache } from '#src/infrastructure/cache/ICache.js';
 import { CACHE_KEYS } from '#src/infrastructure/config/constants.js';
+import { runAfterCommit } from '#src/infrastructure/db/transactionContext.js';
 
 interface Deps {
   drizzleNoteRepository: INoteRepository;
@@ -37,21 +38,27 @@ export class CachedNoteRepository implements INoteRepository {
 
   async create(data: { id: string; applicationId: string; content: string }): Promise<Note> {
     const result = await this.inner.create(data);
-    await this.cache.delete(CACHE_KEYS.noteList(result.applicationId));
+    await runAfterCommit(async () => {
+      await this.cache.delete(CACHE_KEYS.noteList(result.applicationId));
+    });
     return result;
   }
 
   async update(id: string, content: string): Promise<Note> {
     const result = await this.inner.update(id, content);
-    await this.cache.delete(CACHE_KEYS.noteById(id));
-    await this.cache.delete(CACHE_KEYS.noteList(result.applicationId));
+    await runAfterCommit(async () => {
+      await this.cache.delete(CACHE_KEYS.noteById(id));
+      await this.cache.delete(CACHE_KEYS.noteList(result.applicationId));
+    });
     return result;
   }
 
   async delete(id: string, applicationId: string): Promise<void> {
     await this.inner.delete(id, applicationId);
-    await this.cache.delete(CACHE_KEYS.noteById(id));
-    await this.cache.delete(CACHE_KEYS.noteList(applicationId));
+    await runAfterCommit(async () => {
+      await this.cache.delete(CACHE_KEYS.noteById(id));
+      await this.cache.delete(CACHE_KEYS.noteList(applicationId));
+    });
   }
 
   /**

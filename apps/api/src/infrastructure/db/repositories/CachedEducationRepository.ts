@@ -6,6 +6,7 @@ import type {
 } from '#src/use-cases/ports/IEducationRepository.js';
 import type { ICache } from '#src/infrastructure/cache/ICache.js';
 import { CACHE_KEYS } from '#src/infrastructure/config/constants.js';
+import { runAfterCommit } from '#src/infrastructure/db/transactionContext.js';
 
 interface Deps {
   drizzleEducationRepository: IEducationRepository;
@@ -33,20 +34,26 @@ export class CachedEducationRepository implements IEducationRepository {
 
   async create(data: CreateEducationData): Promise<Education> {
     const result = await this.inner.create(data);
-    await this.cache.delete(CACHE_KEYS.educationList(result.userId));
+    await runAfterCommit(async () => {
+      await this.cache.delete(CACHE_KEYS.educationList(result.userId));
+    });
     return result;
   }
 
   async update(id: string, data: UpdateEducationData): Promise<Education> {
     const result = await this.inner.update(id, data);
-    await this.cache.delete(CACHE_KEYS.educationById(id));
-    await this.cache.delete(CACHE_KEYS.educationList(result.userId));
+    await runAfterCommit(async () => {
+      await this.cache.delete(CACHE_KEYS.educationById(id));
+      await this.cache.delete(CACHE_KEYS.educationList(result.userId));
+    });
     return result;
   }
 
   async delete(id: string, userId: string): Promise<void> {
     await this.inner.delete(id, userId);
-    await this.cache.delete(CACHE_KEYS.educationById(id));
-    await this.cache.delete(CACHE_KEYS.educationList(userId));
+    await runAfterCommit(async () => {
+      await this.cache.delete(CACHE_KEYS.educationById(id));
+      await this.cache.delete(CACHE_KEYS.educationList(userId));
+    });
   }
 }

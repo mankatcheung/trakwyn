@@ -6,6 +6,7 @@ import type {
 } from '#src/use-cases/ports/IContactRepository.js';
 import type { ICache } from '#src/infrastructure/cache/ICache.js';
 import { CACHE_KEYS } from '#src/infrastructure/config/constants.js';
+import { runAfterCommit } from '#src/infrastructure/db/transactionContext.js';
 
 interface Deps {
   drizzleContactRepository: IContactRepository;
@@ -41,20 +42,26 @@ export class CachedContactRepository implements IContactRepository {
 
   async create(data: CreateContactData): Promise<Contact> {
     const result = await this.inner.create(data);
-    await this.cache.delete(CACHE_KEYS.contactList(result.applicationId));
+    await runAfterCommit(async () => {
+      await this.cache.delete(CACHE_KEYS.contactList(result.applicationId));
+    });
     return result;
   }
 
   async update(id: string, data: UpdateContactData): Promise<Contact> {
     const result = await this.inner.update(id, data);
-    await this.cache.delete(CACHE_KEYS.contactById(id));
-    await this.cache.delete(CACHE_KEYS.contactList(result.applicationId));
+    await runAfterCommit(async () => {
+      await this.cache.delete(CACHE_KEYS.contactById(id));
+      await this.cache.delete(CACHE_KEYS.contactList(result.applicationId));
+    });
     return result;
   }
 
   async delete(id: string, applicationId: string): Promise<void> {
     await this.inner.delete(id, applicationId);
-    await this.cache.delete(CACHE_KEYS.contactById(id));
-    await this.cache.delete(CACHE_KEYS.contactList(applicationId));
+    await runAfterCommit(async () => {
+      await this.cache.delete(CACHE_KEYS.contactById(id));
+      await this.cache.delete(CACHE_KEYS.contactList(applicationId));
+    });
   }
 }

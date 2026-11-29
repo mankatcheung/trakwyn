@@ -6,6 +6,7 @@ import type {
 } from '#src/use-cases/ports/ISkillRepository.js';
 import type { ICache } from '#src/infrastructure/cache/ICache.js';
 import { CACHE_KEYS } from '#src/infrastructure/config/constants.js';
+import { runAfterCommit } from '#src/infrastructure/db/transactionContext.js';
 
 interface Deps {
   drizzleSkillRepository: ISkillRepository;
@@ -33,20 +34,26 @@ export class CachedSkillRepository implements ISkillRepository {
 
   async create(data: CreateSkillData): Promise<Skill> {
     const result = await this.inner.create(data);
-    await this.cache.delete(CACHE_KEYS.skillList(result.userId));
+    await runAfterCommit(async () => {
+      await this.cache.delete(CACHE_KEYS.skillList(result.userId));
+    });
     return result;
   }
 
   async update(id: string, data: UpdateSkillData): Promise<Skill> {
     const result = await this.inner.update(id, data);
-    await this.cache.delete(CACHE_KEYS.skillById(id));
-    await this.cache.delete(CACHE_KEYS.skillList(result.userId));
+    await runAfterCommit(async () => {
+      await this.cache.delete(CACHE_KEYS.skillById(id));
+      await this.cache.delete(CACHE_KEYS.skillList(result.userId));
+    });
     return result;
   }
 
   async delete(id: string, userId: string): Promise<void> {
     await this.inner.delete(id, userId);
-    await this.cache.delete(CACHE_KEYS.skillById(id));
-    await this.cache.delete(CACHE_KEYS.skillList(userId));
+    await runAfterCommit(async () => {
+      await this.cache.delete(CACHE_KEYS.skillById(id));
+      await this.cache.delete(CACHE_KEYS.skillList(userId));
+    });
   }
 }
