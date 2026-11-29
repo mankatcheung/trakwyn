@@ -1,6 +1,7 @@
 import { afterAll, beforeAll, describe, expect, it } from 'vitest';
-import { makePasswordHasher } from '#src/__tests__/helpers/mocks/auth.js';
+import { makePasswordHasher, makeTotpProvider } from '#src/__tests__/helpers/mocks/auth.js';
 import { createHash } from 'node:crypto';
+import { eq } from 'drizzle-orm';
 import { nanoid } from 'nanoid';
 import { createTestDb, type TestDb } from '#src/__tests__/helpers/createTestDb.js';
 import { DrizzleTransactionManager } from '#src/infrastructure/db/DrizzleTransactionManager.js';
@@ -26,7 +27,7 @@ import { DrizzleProjectRepository } from '#src/infrastructure/db/repositories/Dr
 import { DrizzleAwardRepository } from '#src/infrastructure/db/repositories/DrizzleAwardRepository.js';
 import { DrizzleChatActionProposalRepository } from '#src/infrastructure/db/repositories/DrizzleChatActionProposalRepository.js';
 import { DrizzleMessageRepository } from '#src/infrastructure/db/repositories/DrizzleMessageRepository.js';
-import { conversation } from '#src/infrastructure/db/schema.js';
+import { conversation, totpBackupCode } from '#src/infrastructure/db/schema.js';
 import { ConfirmChatActionUseCase } from '#src/use-cases/chat/ConfirmChatActionUseCase.js';
 import { ValidationError } from '#src/use-cases/errors/DomainError.js';
 import { ImportCvProfileUseCase } from '#src/use-cases/profile/ImportCvProfileUseCase.js';
@@ -34,6 +35,7 @@ import { ResetPasswordUseCase } from '#src/use-cases/auth/ResetPasswordUseCase.j
 import { ConfirmEmailChangeUseCase } from '#src/use-cases/user/ConfirmEmailChangeUseCase.js';
 import { LoginOrSignupWithOAuthUseCase } from '#src/use-cases/oauth/LoginOrSignupWithOAuthUseCase.js';
 import { RegenerateTotpBackupCodesUseCase } from '#src/use-cases/user/RegenerateTotpBackupCodesUseCase.js';
+import { ConfirmTotpSetupUseCase } from '#src/use-cases/user/ConfirmTotpSetupUseCase.js';
 import { ExchangeMcpOAuthAuthorizationCodeUseCase } from '#src/use-cases/mcpOAuth/ExchangeMcpOAuthAuthorizationCodeUseCase.js';
 import { RotateMcpOAuthRefreshTokenUseCase } from '#src/use-cases/mcpOAuth/RotateMcpOAuthRefreshTokenUseCase.js';
 import { MCP_OAUTH } from '#src/use-cases/constants.js';
@@ -238,27 +240,112 @@ describe('use-case transactions (JEF-427)', () => {
     });
   });
 
-  describe('RegenerateTotpBackupCodesUseCase', () => {
-    it('keeps the old backup codes when creating the new ones fails', async () => {
-      const passwordHash = 'stored-hash';
-      const userId = await makeUser(passwordHash);
-      await users.update(userId, { totpEnabled: true });
-      await backupCodes.create({ id: nanoid(), userId, codeHash: sha256('old-code') });
+  /** Every backup-code hash the user holds, read straight from the table. */
+  async function codeHashesFor(userId: string): Promise<string[]> {
+    const rows = await testDb.db
+      .select({ codeHash: totpBackupCode.codeHash })
+      .from(totpBackupCode)
+      .where(eq(totpBackupCode.userId, userId));
+    return rows.map((row) => row.codeHash);
+  }
 
-      const useCase = new RegenerateTotpBackupCodesUseCase({
+  describe('RegenerateTotpBackupCodesUseCase', () => {
+    async function seed() {
+      const userId = await makeUser('stored-hash');
+      await users.update(userId, { totpEnabled: true });
+      await backupCodes.create({ id: nanoid(), userId, codeHash: sha256(`old-code-${userId}`) });
+      return userId;
+    }
+
+    function useCaseWith(deps: {
+      totpBackupCodeRepository?: DrizzleTotpBackupCodeRepository;
+      securityEventRepository?: DrizzleSecurityEventRepository;
+    }) {
+      return new RegenerateTotpBackupCodesUseCase({
         passwordHasher,
         userRepository: users,
-        totpBackupCodeRepository: failing(backupCodes, 'create'),
-        securityEventRepository: securityEvents,
+        totpBackupCodeRepository: deps.totpBackupCodeRepository ?? backupCodes,
+        securityEventRepository: deps.securityEventRepository ?? securityEvents,
         generateId: nanoid,
         transactionManager: tm,
       });
+    }
+
+    it('keeps the old backup codes when creating the new ones fails', async () => {
+      const userId = await seed();
+      const useCase = useCaseWith({ totpBackupCodeRepository: failing(backupCodes, 'createMany') });
 
       await expect(
         useCase.execute({ userId, currentPassword: 'Current-Passw0rd!', authTime: Date.now() }),
       ).rejects.toThrow('simulated failure');
 
-      expect(await backupCodes.findByCodeHash(sha256('old-code'))).not.toBeNull();
+      expect(await codeHashesFor(userId)).toEqual([sha256(`old-code-${userId}`)]);
+    });
+
+    it('keeps only the old backup codes when the security event after the insert fails (JEF-697)', async () => {
+      const userId = await seed();
+      const useCase = useCaseWith({ securityEventRepository: failing(securityEvents, 'create') });
+
+      await expect(
+        useCase.execute({ userId, currentPassword: 'Current-Passw0rd!', authTime: Date.now() }),
+      ).rejects.toThrow('simulated failure');
+
+      expect(await codeHashesFor(userId)).toEqual([sha256(`old-code-${userId}`)]);
+    });
+  });
+
+  describe('ConfirmTotpSetupUseCase (JEF-697)', () => {
+    async function seed() {
+      const userId = await makeUser();
+      await users.update(userId, { totpSecret: 'encrypted:SECRET' });
+      return userId;
+    }
+
+    function useCaseWith(deps: {
+      totpBackupCodeRepository?: DrizzleTotpBackupCodeRepository;
+      securityEventRepository?: DrizzleSecurityEventRepository;
+    }) {
+      return new ConfirmTotpSetupUseCase({
+        userRepository: users,
+        totpBackupCodeRepository: deps.totpBackupCodeRepository ?? backupCodes,
+        totpProvider: makeTotpProvider({ verifyCode: async () => true }),
+        securityEventRepository: deps.securityEventRepository ?? securityEvents,
+        generateId: nanoid,
+        transactionManager: tm,
+      });
+    }
+
+    it('leaves 2FA off and no codes when inserting the codes fails', async () => {
+      const userId = await seed();
+      const useCase = useCaseWith({ totpBackupCodeRepository: failing(backupCodes, 'createMany') });
+
+      await expect(useCase.execute({ userId, code: '123456' })).rejects.toThrow(
+        'simulated failure',
+      );
+
+      expect((await users.findById(userId))!.totpEnabled).toBe(false);
+      expect(await codeHashesFor(userId)).toEqual([]);
+    });
+
+    it('leaves 2FA off and no codes when the security event after the insert fails', async () => {
+      const userId = await seed();
+      const useCase = useCaseWith({ securityEventRepository: failing(securityEvents, 'create') });
+
+      await expect(useCase.execute({ userId, code: '123456' })).rejects.toThrow(
+        'simulated failure',
+      );
+
+      expect((await users.findById(userId))!.totpEnabled).toBe(false);
+      expect(await codeHashesFor(userId)).toEqual([]);
+    });
+
+    it('commits the flag and all ten codes together on success', async () => {
+      const userId = await seed();
+
+      const { backupCodes: issued } = await useCaseWith({}).execute({ userId, code: '123456' });
+
+      expect((await users.findById(userId))!.totpEnabled).toBe(true);
+      expect((await codeHashesFor(userId)).sort()).toEqual(issued.map(sha256).sort());
     });
   });
 
