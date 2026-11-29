@@ -18,7 +18,7 @@ export const makeSessionRepository = (
   findByIdAndUserId: vi.fn().mockResolvedValue(null),
   findActiveByUserId: vi.fn().mockResolvedValue([]),
   touch: vi.fn().mockResolvedValue(undefined),
-  rotateRefreshToken: vi.fn().mockResolvedValue(undefined),
+  rotateRefreshToken: vi.fn().mockResolvedValue(true),
   revoke: vi.fn().mockResolvedValue(undefined),
   revokeAllForUserExcept: vi.fn().mockResolvedValue(undefined),
   revokeAllForUser: vi.fn().mockResolvedValue(undefined),

@@ -25,10 +25,35 @@ function unauthorized(): never {
   throw new UnauthorizedError('Session revoked or expired');
 }
 
+/** The conditional rotate found the current token id already changed by a concurrent refresh. */
+const LOST_RACE = Symbol('lost-race');
+
 export class RotateRefreshTokenUseCase {
   constructor(private readonly deps: Deps) {}
 
   async execute(input: RotateRefreshTokenInput): Promise<RotateRefreshTokenResult> {
+    const first = await this.decide(input, { isRetry: false });
+    if (first !== LOST_RACE) return first;
+
+    // Another refresh rotated this token between our read and our write
+    // (JEF-700). Re-read once: the presented token is now the previous one,
+    // inside the grace window, so this lands on the re-issue path and both
+    // callers end up with the same current id.
+    const second = await this.decide(input, { isRetry: true });
+    if (second !== LOST_RACE) return second;
+
+    // Lost twice in a row. Refuse rather than loop; the token was current a
+    // moment ago, so this is not treated as reuse.
+    this.deps.logger.warn(
+      `Refresh token rotation lost a race twice for session ${input.sessionId}`,
+    );
+    unauthorized();
+  }
+
+  private async decide(
+    input: RotateRefreshTokenInput,
+    { isRetry }: { isRetry: boolean },
+  ): Promise<RotateRefreshTokenResult | typeof LOST_RACE> {
     const session = await this.deps.sessionRepository.findById(input.sessionId);
     if (!session || session.revokedAt || session.expiresAt < new Date()) {
       unauthorized();
@@ -47,24 +72,7 @@ export class RotateRefreshTokenUseCase {
       session.currentRefreshTokenId !== null &&
       input.presentedTokenId === session.currentRefreshTokenId
     ) {
-      const newTokenId = this.deps.generateId();
-      const previousRotatedAt = new Date();
-      await this.deps.sessionRepository.rotateRefreshToken(session.id, {
-        currentRefreshTokenId: newTokenId,
-        previousRefreshTokenId: session.currentRefreshTokenId,
-        previousRotatedAt,
-        expiresAt,
-      });
-      return {
-        session: {
-          ...session,
-          currentRefreshTokenId: newTokenId,
-          previousRefreshTokenId: session.currentRefreshTokenId,
-          previousRotatedAt,
-          expiresAt,
-        },
-        newTokenId,
-      };
+      return this.rotate(session, session.currentRefreshTokenId, expiresAt);
     }
 
     // Matches the just-superseded token within the grace window — a benign
@@ -87,26 +95,13 @@ export class RotateRefreshTokenUseCase {
     // Session predates rotation tracking — adopt whatever is presented as
     // the new baseline instead of forcing every existing session to log out.
     if (session.currentRefreshTokenId === null) {
-      const newTokenId = this.deps.generateId();
-      const previousRefreshTokenId = input.presentedTokenId ?? this.deps.generateId();
-      const previousRotatedAt = new Date();
-      await this.deps.sessionRepository.rotateRefreshToken(session.id, {
-        currentRefreshTokenId: newTokenId,
-        previousRefreshTokenId,
-        previousRotatedAt,
-        expiresAt,
-      });
-      return {
-        session: {
-          ...session,
-          currentRefreshTokenId: newTokenId,
-          previousRefreshTokenId,
-          previousRotatedAt,
-          expiresAt,
-        },
-        newTokenId,
-      };
+      return this.rotate(session, input.presentedTokenId, expiresAt);
     }
+
+    // On the re-read after a lost race the presented token was current a
+    // moment ago, so an unresolvable state there is a lost race again, not
+    // evidence of theft.
+    if (isRetry) return LOST_RACE;
 
     // Anything else is a stale or unknown token id — the refresh token has
     // already been superseded and is being reused, the classic signal that
@@ -120,5 +115,37 @@ export class RotateRefreshTokenUseCase {
       `Refresh token reuse detected for session ${session.id} (user ${session.userId})`,
     );
     unauthorized();
+  }
+
+  /**
+   * Conditional on the current token id the session was read with. A null
+   * `supersededTokenId` (legacy token with no jti) gets a generated placeholder.
+   */
+  private async rotate(
+    session: Session,
+    supersededTokenId: string | null,
+    expiresAt: Date,
+  ): Promise<RotateRefreshTokenResult | typeof LOST_RACE> {
+    const newTokenId = this.deps.generateId();
+    const previousRefreshTokenId = supersededTokenId ?? this.deps.generateId();
+    const previousRotatedAt = new Date();
+    const rotated = await this.deps.sessionRepository.rotateRefreshToken(session.id, {
+      expectedCurrentRefreshTokenId: session.currentRefreshTokenId,
+      currentRefreshTokenId: newTokenId,
+      previousRefreshTokenId,
+      previousRotatedAt,
+      expiresAt,
+    });
+    if (!rotated) return LOST_RACE;
+    return {
+      session: {
+        ...session,
+        currentRefreshTokenId: newTokenId,
+        previousRefreshTokenId,
+        previousRotatedAt,
+        expiresAt,
+      },
+      newTokenId,
+    };
   }
 }

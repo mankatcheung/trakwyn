@@ -232,6 +232,184 @@ describe('RotateRefreshTokenUseCase', () => {
     );
   });
 
+  describe('simultaneous refreshes of the current token (JEF-700)', () => {
+    const readBeforeRace = () =>
+      makeLiveSession({
+        expiresAt: futureExpiry(),
+        currentRefreshTokenId: 'current-id',
+        previousRefreshTokenId: 'older-id',
+        previousRotatedAt: new Date(Date.now() - 60_000),
+      });
+    const readAfterWinner = () =>
+      makeLiveSession({
+        expiresAt: futureExpiry(),
+        currentRefreshTokenId: 'winner-id',
+        previousRefreshTokenId: 'current-id',
+        previousRotatedAt: new Date(),
+      });
+
+    it('rotates conditionally on the current token id it read', async () => {
+      const session = readBeforeRace();
+      const sessionRepository = makeSessionRepository({
+        findById: vi.fn().mockResolvedValue(session),
+      });
+
+      await new RotateRefreshTokenUseCase({
+        sessionRepository,
+        generateId: vi.fn().mockReturnValue('brand-new-id'),
+        logger: makeLogger(),
+      }).execute({ sessionId: session.id, presentedTokenId: 'current-id' });
+
+      expect(sessionRepository.rotateRefreshToken).toHaveBeenCalledWith(
+        session.id,
+        expect.objectContaining({ expectedCurrentRefreshTokenId: 'current-id' }),
+      );
+    });
+
+    it('expects a null current token id when adopting a legacy session', async () => {
+      const session = makeLiveSession({ expiresAt: futureExpiry(), currentRefreshTokenId: null });
+      const sessionRepository = makeSessionRepository({
+        findById: vi.fn().mockResolvedValue(session),
+      });
+
+      await new RotateRefreshTokenUseCase({
+        sessionRepository,
+        generateId: vi.fn().mockReturnValue('brand-new-id'),
+        logger: makeLogger(),
+      }).execute({ sessionId: session.id, presentedTokenId: 'legacy-jti' });
+
+      expect(sessionRepository.rotateRefreshToken).toHaveBeenCalledWith(
+        session.id,
+        expect.objectContaining({ expectedCurrentRefreshTokenId: null }),
+      );
+    });
+
+    it('re-reads after losing the race and re-issues the winner’s token id via the grace path', async () => {
+      const sessionRepository = makeSessionRepository({
+        findById: vi
+          .fn()
+          .mockResolvedValueOnce(readBeforeRace())
+          .mockResolvedValueOnce(readAfterWinner()),
+        rotateRefreshToken: vi.fn().mockResolvedValue(false),
+      });
+      const logger = makeLogger();
+
+      const result = await new RotateRefreshTokenUseCase({
+        sessionRepository,
+        generateId: vi.fn().mockReturnValue('loser-id'),
+        logger,
+      }).execute({ sessionId: 'session-1', presentedTokenId: 'current-id' });
+
+      expect(result.newTokenId).toBe('winner-id');
+      expect(result.session.currentRefreshTokenId).toBe('winner-id');
+      expect(sessionRepository.findById).toHaveBeenCalledTimes(2);
+      expect(sessionRepository.rotateRefreshToken).toHaveBeenCalledTimes(1);
+      expect(sessionRepository.touch).toHaveBeenCalledWith('session-1', expect.any(Date));
+      expect(sessionRepository.revoke).not.toHaveBeenCalled();
+      expect(logger.error).not.toHaveBeenCalled();
+    });
+
+    it('re-reads after losing a legacy adoption race and converges on the winner', async () => {
+      const sessionRepository = makeSessionRepository({
+        findById: vi
+          .fn()
+          .mockResolvedValueOnce(
+            makeLiveSession({ expiresAt: futureExpiry(), currentRefreshTokenId: null }),
+          )
+          .mockResolvedValueOnce(
+            makeLiveSession({
+              expiresAt: futureExpiry(),
+              currentRefreshTokenId: 'winner-id',
+              previousRefreshTokenId: 'legacy-jti',
+              previousRotatedAt: new Date(),
+            }),
+          ),
+        rotateRefreshToken: vi.fn().mockResolvedValue(false),
+      });
+
+      const result = await new RotateRefreshTokenUseCase({
+        sessionRepository,
+        generateId: vi.fn().mockReturnValue('loser-id'),
+        logger: makeLogger(),
+      }).execute({ sessionId: 'session-1', presentedTokenId: 'legacy-jti' });
+
+      expect(result.newTokenId).toBe('winner-id');
+      expect(sessionRepository.revoke).not.toHaveBeenCalled();
+    });
+
+    it('refuses without looping or revoking when the re-read still cannot be resolved', async () => {
+      const sessionRepository = makeSessionRepository({
+        // Each read shows a newer rotation than the last, so the presented
+        // token is never current or previous on the re-read.
+        findById: vi
+          .fn()
+          .mockResolvedValueOnce(readBeforeRace())
+          .mockResolvedValueOnce(
+            makeLiveSession({
+              expiresAt: futureExpiry(),
+              currentRefreshTokenId: 'third-id',
+              previousRefreshTokenId: 'winner-id',
+              previousRotatedAt: new Date(),
+            }),
+          ),
+        rotateRefreshToken: vi.fn().mockResolvedValue(false),
+      });
+      const logger = makeLogger();
+
+      const err = await new RotateRefreshTokenUseCase({
+        sessionRepository,
+        generateId: vi.fn().mockReturnValue('loser-id'),
+        logger,
+      })
+        .execute({ sessionId: 'session-1', presentedTokenId: 'current-id' })
+        .catch((e) => e);
+
+      expect((err as { code: string }).code).toBe(ERROR_CODES.UNAUTHORIZED);
+      expect(sessionRepository.findById).toHaveBeenCalledTimes(2);
+      expect(sessionRepository.revoke).not.toHaveBeenCalled();
+      expect(logger.error).not.toHaveBeenCalled();
+      expect(logger.warn).toHaveBeenCalled();
+    });
+
+    it('refuses after a second lost conditional rotate rather than trying a third time', async () => {
+      const sessionRepository = makeSessionRepository({
+        findById: vi.fn().mockResolvedValue(readBeforeRace()),
+        rotateRefreshToken: vi.fn().mockResolvedValue(false),
+      });
+
+      const err = await new RotateRefreshTokenUseCase({
+        sessionRepository,
+        generateId: vi.fn().mockReturnValue('loser-id'),
+        logger: makeLogger(),
+      })
+        .execute({ sessionId: 'session-1', presentedTokenId: 'current-id' })
+        .catch((e) => e);
+
+      expect((err as { code: string }).code).toBe(ERROR_CODES.UNAUTHORIZED);
+      expect(sessionRepository.findById).toHaveBeenCalledTimes(2);
+      expect(sessionRepository.rotateRefreshToken).toHaveBeenCalledTimes(2);
+      expect(sessionRepository.revoke).not.toHaveBeenCalled();
+    });
+
+    it('still revokes the session for a genuinely stale token on the first read', async () => {
+      const sessionRepository = makeSessionRepository({
+        findById: vi.fn().mockResolvedValue(readAfterWinner()),
+      });
+
+      const err = await new RotateRefreshTokenUseCase({
+        sessionRepository,
+        generateId: vi.fn(),
+        logger: makeLogger(),
+      })
+        .execute({ sessionId: 'session-1', presentedTokenId: 'older-id' })
+        .catch((e) => e);
+
+      expect((err as { code: string }).code).toBe(ERROR_CODES.UNAUTHORIZED);
+      expect(sessionRepository.findById).toHaveBeenCalledTimes(1);
+      expect(sessionRepository.revoke).toHaveBeenCalledWith('session-1');
+    });
+  });
+
   describe('absolute session lifetime', () => {
     const nearCapAge = SESSION.ABSOLUTE_TTL_MS - DAY_MS;
     const capOf = (session: { createdAt: Date }) =>

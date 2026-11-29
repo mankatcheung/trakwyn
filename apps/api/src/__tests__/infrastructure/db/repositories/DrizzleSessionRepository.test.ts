@@ -1,6 +1,7 @@
 import { describe, it, expect, beforeAll, afterAll, beforeEach } from 'vitest';
 import { DrizzleSessionRepository } from '#src/infrastructure/db/repositories/DrizzleSessionRepository.js';
 import { createTestDb, type TestDb } from '#src/__tests__/helpers/createTestDb.js';
+import { eq } from 'drizzle-orm';
 import { user, session } from '#src/infrastructure/db/schema.js';
 
 describe('DrizzleSessionRepository', () => {
@@ -183,18 +184,92 @@ describe('DrizzleSessionRepository', () => {
       const newExpiresAt = new Date(Date.now() + 14 * 24 * 60 * 60 * 1000);
       const previousRotatedAt = new Date();
 
-      await repo.rotateRefreshToken('session-1', {
+      const rotated = await repo.rotateRefreshToken('session-1', {
+        expectedCurrentRefreshTokenId: 'refresh-token-1',
         currentRefreshTokenId: 'refresh-token-2',
         previousRefreshTokenId: 'refresh-token-1',
         previousRotatedAt,
         expiresAt: newExpiresAt,
       });
 
+      expect(rotated).toBe(true);
       const updated = await repo.findById('session-1');
       expect(updated?.currentRefreshTokenId).toBe('refresh-token-2');
       expect(updated?.previousRefreshTokenId).toBe('refresh-token-1');
       expect(updated?.previousRotatedAt).toEqual(previousRotatedAt);
       expect(updated?.expiresAt).toEqual(newExpiresAt);
+    });
+
+    it('returns false and changes nothing when the expected current token id is stale', async () => {
+      await repo.create({
+        id: 'session-1',
+        userId: 'user-1',
+        userAgent: null,
+        ipAddress: null,
+        deviceLabel: null,
+        location: null,
+        expiresAt: futureExpiry(),
+        currentRefreshTokenId: 'refresh-token-1',
+      });
+      const firstRotatedAt = new Date();
+      const firstExpiresAt = new Date(Date.now() + 14 * 24 * 60 * 60 * 1000);
+      // Two refreshes both read refresh-token-1; the first one wins.
+      await repo.rotateRefreshToken('session-1', {
+        expectedCurrentRefreshTokenId: 'refresh-token-1',
+        currentRefreshTokenId: 'winner-token',
+        previousRefreshTokenId: 'refresh-token-1',
+        previousRotatedAt: firstRotatedAt,
+        expiresAt: firstExpiresAt,
+      });
+      const before = await repo.findById('session-1');
+
+      const rotated = await repo.rotateRefreshToken('session-1', {
+        expectedCurrentRefreshTokenId: 'refresh-token-1',
+        currentRefreshTokenId: 'loser-token',
+        previousRefreshTokenId: 'refresh-token-1',
+        previousRotatedAt: new Date(Date.now() + 1000),
+        expiresAt: new Date(Date.now() + 20 * 24 * 60 * 60 * 1000),
+      });
+
+      expect(rotated).toBe(false);
+      expect(await repo.findById('session-1')).toEqual(before);
+      expect(before?.currentRefreshTokenId).toBe('winner-token');
+    });
+
+    it('matches a null current token id for a legacy session, and only once', async () => {
+      await repo.create({
+        id: 'session-1',
+        userId: 'user-1',
+        userAgent: null,
+        ipAddress: null,
+        deviceLabel: null,
+        location: null,
+        expiresAt: futureExpiry(),
+        currentRefreshTokenId: 'refresh-token-1',
+      });
+      await db.db
+        .update(session)
+        .set({ currentRefreshTokenId: null })
+        .where(eq(session.id, 'session-1'));
+      const data = {
+        expectedCurrentRefreshTokenId: null,
+        previousRefreshTokenId: 'legacy-jti',
+        previousRotatedAt: new Date(),
+        expiresAt: futureExpiry(),
+      };
+
+      const first = await repo.rotateRefreshToken('session-1', {
+        ...data,
+        currentRefreshTokenId: 'adopted-token',
+      });
+      const second = await repo.rotateRefreshToken('session-1', {
+        ...data,
+        currentRefreshTokenId: 'other-token',
+      });
+
+      expect(first).toBe(true);
+      expect(second).toBe(false);
+      expect((await repo.findById('session-1'))?.currentRefreshTokenId).toBe('adopted-token');
     });
   });
 
