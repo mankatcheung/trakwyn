@@ -58,7 +58,7 @@ const makeEmailService = (overrides?: Partial<IEmailService>): IEmailService => 
 const makeBackupTokenRepository = (): IBackupEmailVerificationTokenRepository => ({
   create: vi.fn().mockResolvedValue(undefined),
   findByTokenHash: vi.fn().mockResolvedValue(null),
-  markUsed: vi.fn().mockResolvedValue(undefined),
+  markUsed: vi.fn().mockResolvedValue(true),
   deleteAllForUser: vi.fn().mockResolvedValue(undefined),
 });
 

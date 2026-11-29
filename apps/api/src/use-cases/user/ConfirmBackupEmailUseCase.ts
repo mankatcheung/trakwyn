@@ -32,12 +32,18 @@ export class ConfirmBackupEmailUseCase implements IConfirmBackupEmailUseCase {
     }
 
     await runInTransaction(this.deps.transactionManager, async () => {
+      // Spend the link first; a concurrent use that already spent it wins (JEF-698).
+      const spent = await this.deps.backupEmailVerificationTokenRepository.markUsed(
+        verificationToken.id,
+      );
+      if (!spent) {
+        throw new UnauthorizedError('Invalid or expired confirmation link');
+      }
       await this.deps.userRepository.update(verificationToken.userId, {
         backupEmail: verificationToken.newBackupEmail,
         backupEmailVerifiedAt: new Date(),
       });
 
-      await this.deps.backupEmailVerificationTokenRepository.markUsed(verificationToken.id);
       await this.deps.backupEmailVerificationTokenRepository.deleteAllForUser(
         verificationToken.userId,
       );

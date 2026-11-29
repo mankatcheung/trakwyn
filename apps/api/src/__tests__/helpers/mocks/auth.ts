@@ -86,7 +86,7 @@ export const makePasswordResetTokenRepository = (
 ): IPasswordResetTokenRepository => ({
   create: vi.fn(),
   findByTokenHash: vi.fn().mockResolvedValue(null),
-  markUsed: vi.fn().mockResolvedValue(undefined),
+  markUsed: vi.fn().mockResolvedValue(true),
   deleteAllForUser: vi.fn().mockResolvedValue(undefined),
   ...overrides,
 });
@@ -108,7 +108,7 @@ export const makeEmailVerificationTokenRepository = (
 ): IEmailVerificationTokenRepository => ({
   create: vi.fn(),
   findByTokenHash: vi.fn().mockResolvedValue(null),
-  markUsed: vi.fn().mockResolvedValue(undefined),
+  markUsed: vi.fn().mockResolvedValue(true),
   deleteAllForUser: vi.fn().mockResolvedValue(undefined),
   ...overrides,
 });
@@ -118,7 +118,7 @@ export const makeBackupEmailVerificationTokenRepository = (
 ): IBackupEmailVerificationTokenRepository => ({
   create: vi.fn(),
   findByTokenHash: vi.fn().mockResolvedValue(null),
-  markUsed: vi.fn().mockResolvedValue(undefined),
+  markUsed: vi.fn().mockResolvedValue(true),
   deleteAllForUser: vi.fn().mockResolvedValue(undefined),
   ...overrides,
 });

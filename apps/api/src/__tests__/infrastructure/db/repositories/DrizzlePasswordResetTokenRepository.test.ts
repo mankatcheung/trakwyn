@@ -72,6 +72,21 @@ describe('DrizzlePasswordResetTokenRepository', () => {
       const found = await repo.findByTokenHash('hash-1');
       expect(found?.usedAt).toBeInstanceOf(Date);
     });
+
+    it('returns true the first time and false once the token is spent', async () => {
+      await repo.create({
+        id: 'reset-1',
+        userId: 'user-1',
+        tokenHash: 'hash-1',
+        expiresAt: new Date(Date.now() + 60 * 60 * 1000),
+      });
+
+      expect(await repo.markUsed('reset-1')).toBe(true);
+      const firstUsedAt = (await repo.findByTokenHash('hash-1'))?.usedAt;
+
+      expect(await repo.markUsed('reset-1')).toBe(false);
+      expect((await repo.findByTokenHash('hash-1'))?.usedAt).toEqual(firstUsedAt);
+    });
   });
 
   describe('deleteAllForUser', () => {

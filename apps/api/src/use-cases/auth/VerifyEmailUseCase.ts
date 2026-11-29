@@ -32,10 +32,14 @@ export class VerifyEmailUseCase implements IVerifyEmailUseCase {
     }
 
     await runInTransaction(this.deps.transactionManager, async () => {
+      // Spend the link first; a concurrent use that already spent it wins (JEF-698).
+      const spent = await this.deps.emailVerificationTokenRepository.markUsed(verificationToken.id);
+      if (!spent) {
+        throw new UnauthorizedError('Invalid or expired verification link');
+      }
       await this.deps.userRepository.update(verificationToken.userId, {
         emailVerifiedAt: new Date(),
       });
-      await this.deps.emailVerificationTokenRepository.markUsed(verificationToken.id);
     });
   }
 }
