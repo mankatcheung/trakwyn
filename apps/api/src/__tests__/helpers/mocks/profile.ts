@@ -22,10 +22,23 @@ import type { ICertificationRepository } from '#src/use-cases/ports/ICertificati
 import type { ILanguageRepository } from '#src/use-cases/ports/ILanguageRepository.js';
 import type { WorkExperience } from '#src/domain/workExperience/WorkExperience.js';
 
+/**
+ * `countByUserId` that agrees with whatever list the test gave `findAllByUserId`,
+ * so a test seeds one list and both reads see it (JEF-704).
+ */
+const countOfList = () =>
+  vi.fn(async function (
+    this: { findAllByUserId(userId: string): Promise<unknown[]> },
+    userId: string,
+  ): Promise<number> {
+    return (await this.findAllByUserId(userId)).length;
+  });
+
 export const makeWorkExperienceRepository = (
   overrides?: Partial<IWorkExperienceRepository>,
 ): IWorkExperienceRepository => ({
   findAllByUserId: vi.fn().mockResolvedValue([]),
+  countByUserId: countOfList(),
   findById: vi.fn().mockResolvedValue(null),
   create: vi.fn(),
   update: vi.fn(),
@@ -37,6 +50,7 @@ export const makeEducationRepository = (
   overrides?: Partial<IEducationRepository>,
 ): IEducationRepository => ({
   findAllByUserId: vi.fn().mockResolvedValue([]),
+  countByUserId: countOfList(),
   findById: vi.fn().mockResolvedValue(null),
   create: vi.fn(),
   update: vi.fn(),
@@ -46,6 +60,7 @@ export const makeEducationRepository = (
 
 export const makeSkillRepository = (overrides?: Partial<ISkillRepository>): ISkillRepository => ({
   findAllByUserId: vi.fn().mockResolvedValue([]),
+  countByUserId: countOfList(),
   findById: vi.fn().mockResolvedValue(null),
   create: vi.fn(),
   update: vi.fn(),
@@ -95,6 +110,7 @@ export const makeCertificationRepository = (
   overrides?: Partial<ICertificationRepository>,
 ): ICertificationRepository => ({
   findAllByUserId: vi.fn().mockResolvedValue([]),
+  countByUserId: countOfList(),
   findById: vi.fn().mockResolvedValue(null),
   create: vi.fn(),
   update: vi.fn(),
@@ -106,6 +122,7 @@ export const makeLanguageRepository = (
   overrides?: Partial<ILanguageRepository>,
 ): ILanguageRepository => ({
   findAllByUserId: vi.fn().mockResolvedValue([]),
+  countByUserId: countOfList(),
   findById: vi.fn().mockResolvedValue(null),
   create: vi.fn(),
   update: vi.fn(),
@@ -138,6 +155,7 @@ export const makeProjectRepository = (
   overrides?: Partial<IProjectRepository>,
 ): IProjectRepository => ({
   findAllByUserId: vi.fn().mockResolvedValue([]),
+  countByUserId: countOfList(),
   findById: vi.fn().mockResolvedValue(null),
   create: vi.fn(),
   update: vi.fn(),
@@ -147,6 +165,7 @@ export const makeProjectRepository = (
 
 export const makeAwardRepository = (overrides?: Partial<IAwardRepository>): IAwardRepository => ({
   findAllByUserId: vi.fn().mockResolvedValue([]),
+  countByUserId: countOfList(),
   findById: vi.fn().mockResolvedValue(null),
   create: vi.fn(),
   update: vi.fn(),

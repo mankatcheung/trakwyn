@@ -1,4 +1,4 @@
-import { eq, desc } from 'drizzle-orm';
+import { eq, desc, count } from 'drizzle-orm';
 import type { DrizzleDb, DrizzleClient } from '../client.js';
 import { education } from '../schema.js';
 import type { Education } from '#src/domain/education/Education.js';
@@ -20,6 +20,14 @@ export class DrizzleEducationRepository implements IEducationRepository {
 
   private get db(): DrizzleClient {
     return getClient(this.database);
+  }
+
+  async countByUserId(userId: string): Promise<number> {
+    const [row] = await this.db
+      .select({ n: count() })
+      .from(education)
+      .where(eq(education.userId, userId));
+    return row?.n ?? 0;
   }
 
   async findAllByUserId(userId: string): Promise<Education[]> {

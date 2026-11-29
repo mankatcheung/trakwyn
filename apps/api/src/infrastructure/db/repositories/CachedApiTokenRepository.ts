@@ -26,6 +26,15 @@ export class CachedApiTokenRepository implements IApiTokenRepository {
     return this.cache.getOrSet(key, () => this.inner.findAllByUserId(userId));
   }
 
+  /**
+   * Not cached, on purpose (JEF-704): the content cap counts inside the
+   * transaction that holds the owner's row lock, and a cached list could be
+   * stale by then (re-cached between another create's eviction and its commit).
+   */
+  async countByUserId(userId: string): Promise<number> {
+    return this.inner.countByUserId(userId);
+  }
+
   async findById(id: string): Promise<ApiToken | null> {
     const key = CACHE_KEYS.apiTokenById(id);
     return this.cache.getOrSet(key, () => this.inner.findById(id));

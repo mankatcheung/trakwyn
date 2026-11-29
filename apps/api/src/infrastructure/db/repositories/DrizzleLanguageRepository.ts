@@ -1,4 +1,4 @@
-import { asc, eq } from 'drizzle-orm';
+import { asc, eq, count } from 'drizzle-orm';
 import type { DrizzleDb, DrizzleClient } from '../client.js';
 import { language } from '../schema.js';
 import type { Language } from '#src/domain/language/Language.js';
@@ -20,6 +20,14 @@ export class DrizzleLanguageRepository implements ILanguageRepository {
 
   private get db(): DrizzleClient {
     return getClient(this.database);
+  }
+
+  async countByUserId(userId: string): Promise<number> {
+    const [row] = await this.db
+      .select({ n: count() })
+      .from(language)
+      .where(eq(language.userId, userId));
+    return row?.n ?? 0;
   }
 
   async findAllByUserId(userId: string): Promise<Language[]> {

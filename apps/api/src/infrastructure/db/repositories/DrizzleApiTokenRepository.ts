@@ -1,4 +1,4 @@
-import { eq, and, desc } from 'drizzle-orm';
+import { eq, and, desc, count } from 'drizzle-orm';
 import type { DrizzleDb, DrizzleClient } from '../client.js';
 import { apiToken, user } from '../schema.js';
 import type { ApiToken, ApiTokenScope } from '#src/domain/apiToken/ApiToken.js';
@@ -18,6 +18,14 @@ export class DrizzleApiTokenRepository implements IApiTokenRepository {
 
   private get db(): DrizzleClient {
     return getClient(this.database);
+  }
+
+  async countByUserId(userId: string): Promise<number> {
+    const [row] = await this.db
+      .select({ n: count() })
+      .from(apiToken)
+      .where(eq(apiToken.userId, userId));
+    return row?.n ?? 0;
   }
 
   async findAllByUserId(userId: string): Promise<ApiToken[]> {

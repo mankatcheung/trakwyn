@@ -10,10 +10,23 @@ import { vi } from 'vitest';
 import type { IShareLinkRepository } from '#src/use-cases/ports/IShareLinkRepository.js';
 import type { ShareLink } from '#src/domain/shareLink/ShareLink.js';
 
+/**
+ * `countByUserId` that agrees with whatever list the test gave `findAllByUserId`,
+ * so a test seeds one list and both reads see it (JEF-704).
+ */
+const countOfList = () =>
+  vi.fn(async function (
+    this: { findAllByUserId(userId: string): Promise<unknown[]> },
+    userId: string,
+  ): Promise<number> {
+    return (await this.findAllByUserId(userId)).length;
+  });
+
 export const makeShareLinkRepository = (
   overrides?: Partial<IShareLinkRepository>,
 ): IShareLinkRepository => ({
   findAllByUserId: vi.fn().mockResolvedValue([]),
+  countByUserId: countOfList(),
   findByTokenHash: vi.fn().mockResolvedValue(null),
   findByIdAndUserId: vi.fn().mockResolvedValue(null),
   create: vi.fn(),

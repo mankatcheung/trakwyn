@@ -1,4 +1,4 @@
-import { eq, and, desc } from 'drizzle-orm';
+import { eq, and, desc, count } from 'drizzle-orm';
 import type { DrizzleDb, DrizzleClient } from '../client.js';
 import { shareLink } from '../schema.js';
 import type { ShareLink } from '#src/domain/shareLink/ShareLink.js';
@@ -17,6 +17,14 @@ export class DrizzleShareLinkRepository implements IShareLinkRepository {
 
   private get db(): DrizzleClient {
     return getClient(this.database);
+  }
+
+  async countByUserId(userId: string): Promise<number> {
+    const [row] = await this.db
+      .select({ n: count() })
+      .from(shareLink)
+      .where(eq(shareLink.userId, userId));
+    return row?.n ?? 0;
   }
 
   async findAllByUserId(userId: string): Promise<ShareLink[]> {

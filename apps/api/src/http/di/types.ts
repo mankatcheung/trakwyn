@@ -310,6 +310,7 @@ import type { SendPushNotificationsUseCase } from '#src/use-cases/push/SendPushN
 import type { WebPushService } from '#src/infrastructure/push/WebPushService.js';
 import type { ExpoPushService } from '#src/infrastructure/push/ExpoPushService.js';
 import type { DrizzleTransactionManager } from '#src/infrastructure/db/DrizzleTransactionManager.js';
+import type { IOwnerLock } from '#src/use-cases/ports/IOwnerLock.js';
 import type { LlmApiKeyMapper } from '#src/interface-adapters/mappers/LlmApiKeyMapper.js';
 import type { LlmUsageSummaryMapper } from '#src/interface-adapters/mappers/LlmUsageSummaryMapper.js';
 import type { ILlmApiKeyRepository } from '#src/use-cases/ports/ILlmApiKeyRepository.js';
@@ -777,6 +778,7 @@ export interface Cradle {
   sendPushNotificationsUseCase: SendPushNotificationsUseCase;
   sendFollowUpRemindersUseCase: SendFollowUpRemindersUseCase;
   transactionManager: DrizzleTransactionManager;
+  ownerLock: IOwnerLock;
   outboundUrlPolicy: IOutboundUrlPolicy;
   toolCallObserver: IToolCallObserver;
   aiFeedbackObserver: IAiFeedbackObserver;

@@ -29,6 +29,7 @@ import {
 import type { IUserRepository } from '#src/use-cases/ports/IUserRepository.js';
 import { readLocation, readPhone, readProfileLinks } from '#src/use-cases/shared/profileContact.js';
 import type { ITransactionManager } from '#src/use-cases/ports/ITransactionManager.js';
+import type { IOwnerLock } from '#src/use-cases/ports/IOwnerLock.js';
 import type {
   CreateWorkExperienceData,
   IWorkExperienceRepository,
@@ -58,6 +59,7 @@ interface Deps {
   awardRepository: IAwardRepository;
   userRepository: IUserRepository;
   transactionManager?: ITransactionManager;
+  ownerLock?: IOwnerLock;
   generateId: () => string;
 }
 
@@ -67,7 +69,9 @@ interface Deps {
  * The entries come from a client that let the user edit them, so they are
  * validated here as any other input would be. Every section is checked before
  * the first write, and the writes share one transaction: a CV is imported
- * whole or not at all.
+ * whole or not at all. The counts are read in that transaction too, after the
+ * user's row is locked, so a parallel import or create cannot pass a cap
+ * between the check and the writes (JEF-704).
  *
  * The CV's contact details (JEF-527) fill only the profile fields that are
  * still empty: what the user typed is more trustworthy than a parse.
@@ -126,58 +130,19 @@ export class ImportCvProfileUseCase implements IImportCvProfileUseCase {
       throw new ValidationError('Select at least one item to import');
     }
 
-    // Checked before the first write so a CV that does not fit is refused whole.
-    const [
-      haveWork,
-      haveEducation,
-      haveSkills,
-      haveCertifications,
-      haveLanguages,
-      haveProjects,
-      haveAwards,
-    ] = await Promise.all([
-      this.deps.workExperienceRepository.findAllByUserId(input.userId),
-      this.deps.educationRepository.findAllByUserId(input.userId),
-      this.deps.skillRepository.findAllByUserId(input.userId),
-      this.deps.certificationRepository.findAllByUserId(input.userId),
-      this.deps.languageRepository.findAllByUserId(input.userId),
-      this.deps.projectRepository.findAllByUserId(input.userId),
-      this.deps.awardRepository.findAllByUserId(input.userId),
-    ]);
-    assertRoomFor(
-      haveWork.length,
-      workExperiences.length,
-      CONTENT_LIMITS.WORK_EXPERIENCES_PER_USER,
-      'work experiences',
-    );
-    assertRoomFor(
-      haveEducation.length,
-      educations.length,
-      CONTENT_LIMITS.EDUCATIONS_PER_USER,
-      'education entries',
-    );
-    assertRoomFor(haveSkills.length, skills.length, CONTENT_LIMITS.SKILLS_PER_USER, 'skills');
-    assertRoomFor(
-      haveCertifications.length,
-      certifications.length,
-      CONTENT_LIMITS.CERTIFICATIONS_PER_USER,
-      'certifications',
-    );
-    assertRoomFor(
-      haveLanguages.length,
-      languages.length,
-      CONTENT_LIMITS.LANGUAGES_PER_USER,
-      'languages',
-    );
-    assertRoomFor(
-      haveProjects.length,
-      projects.length,
-      CONTENT_LIMITS.PROJECTS_PER_USER,
-      'projects',
-    );
-    assertRoomFor(haveAwards.length, awards.length, CONTENT_LIMITS.AWARDS_PER_USER, 'awards');
-
     await runInTransaction(this.deps.transactionManager, async () => {
+      await this.deps.ownerLock?.lockUser(input.userId);
+      // Checked before the first write so a CV that does not fit is refused whole.
+      await this.assertRoomForAll(input.userId, {
+        workExperiences: workExperiences.length,
+        educations: educations.length,
+        skills: skills.length,
+        certifications: certifications.length,
+        languages: languages.length,
+        projects: projects.length,
+        awards: awards.length,
+      });
+
       for (const data of workExperiences) await this.deps.workExperienceRepository.create(data);
       for (const data of educations) await this.deps.educationRepository.create(data);
       for (const data of skills) await this.deps.skillRepository.create(data);
@@ -199,6 +164,57 @@ export class ImportCvProfileUseCase implements IImportCvProfileUseCase {
       awards: awards.length,
       filledContact,
     };
+  }
+
+  /**
+   * Counted in the database (`countByUserId`), never from the cached lists, and
+   * one after another: they share the transaction's one connection.
+   */
+  private async assertRoomForAll(
+    userId: string,
+    adding: Record<
+      | 'workExperiences'
+      | 'educations'
+      | 'skills'
+      | 'certifications'
+      | 'languages'
+      | 'projects'
+      | 'awards',
+      number
+    >,
+  ): Promise<void> {
+    const sections = [
+      [
+        this.deps.workExperienceRepository,
+        adding.workExperiences,
+        CONTENT_LIMITS.WORK_EXPERIENCES_PER_USER,
+        'work experiences',
+      ],
+      [
+        this.deps.educationRepository,
+        adding.educations,
+        CONTENT_LIMITS.EDUCATIONS_PER_USER,
+        'education entries',
+      ],
+      [this.deps.skillRepository, adding.skills, CONTENT_LIMITS.SKILLS_PER_USER, 'skills'],
+      [
+        this.deps.certificationRepository,
+        adding.certifications,
+        CONTENT_LIMITS.CERTIFICATIONS_PER_USER,
+        'certifications',
+      ],
+      [
+        this.deps.languageRepository,
+        adding.languages,
+        CONTENT_LIMITS.LANGUAGES_PER_USER,
+        'languages',
+      ],
+      [this.deps.projectRepository, adding.projects, CONTENT_LIMITS.PROJECTS_PER_USER, 'projects'],
+      [this.deps.awardRepository, adding.awards, CONTENT_LIMITS.AWARDS_PER_USER, 'awards'],
+    ] as const;
+    for (const [repository, count, limit, label] of sections) {
+      assertRoomFor(await repository.countByUserId(userId), count, limit, label);
+    }
   }
 
   private checkSection<T>(entries: readonly T[], max: number, label: string): readonly T[] {

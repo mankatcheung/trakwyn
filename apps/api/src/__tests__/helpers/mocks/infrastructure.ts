@@ -13,6 +13,7 @@ import type { IOutboundUrlPolicy } from '#src/use-cases/ports/IOutboundUrlPolicy
 import type { ICaptchaVerifier } from '#src/use-cases/ports/ICaptchaVerifier.js';
 import type { IRateLimiter } from '#src/use-cases/ports/IRateLimiter.js';
 import type { ITransactionManager } from '#src/use-cases/ports/ITransactionManager.js';
+import type { IOwnerLock } from '#src/use-cases/ports/IOwnerLock.js';
 import type { IToolCallObserver, ToolCallMeta } from '#src/use-cases/ports/IToolCallObserver.js';
 
 /** Accepts every token unless overridden — the refusals are what tests assert on. */
@@ -57,6 +58,12 @@ export const makeTransactionManager = (
   overrides?: Partial<ITransactionManager>,
 ): ITransactionManager => ({
   run: vi.fn().mockImplementation((fn: () => Promise<unknown>) => fn()),
+  ...overrides,
+});
+
+export const makeOwnerLock = (overrides?: Partial<IOwnerLock>): IOwnerLock => ({
+  lockUser: vi.fn().mockResolvedValue(undefined),
+  lockApplication: vi.fn().mockResolvedValue(undefined),
   ...overrides,
 });
 

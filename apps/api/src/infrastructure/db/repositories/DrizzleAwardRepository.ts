@@ -1,4 +1,4 @@
-import { desc, eq } from 'drizzle-orm';
+import { desc, eq, count } from 'drizzle-orm';
 import type { DrizzleDb, DrizzleClient } from '../client.js';
 import { award } from '../schema.js';
 import type { Award } from '#src/domain/award/Award.js';
@@ -20,6 +20,11 @@ export class DrizzleAwardRepository implements IAwardRepository {
 
   private get db(): DrizzleClient {
     return getClient(this.database);
+  }
+
+  async countByUserId(userId: string): Promise<number> {
+    const [row] = await this.db.select({ n: count() }).from(award).where(eq(award.userId, userId));
+    return row?.n ?? 0;
   }
 
   async findAllByUserId(userId: string): Promise<Award[]> {

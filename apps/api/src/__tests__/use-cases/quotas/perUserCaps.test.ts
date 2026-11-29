@@ -73,7 +73,7 @@ describe('per-user caps (JEF-339)', () => {
     it('only counts the caller’s own skills', async () => {
       const { useCase, skillRepository } = build(0);
       await useCase.execute(input);
-      expect(skillRepository.findAllByUserId).toHaveBeenCalledWith('user-1');
+      expect(skillRepository.countByUserId).toHaveBeenCalledWith('user-1');
     });
   });
 
