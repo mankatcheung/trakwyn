@@ -132,6 +132,28 @@ describe('DrizzleApplicationRepository', () => {
       expect((await db.db.select({ b: user.documentBytes }).from(user))[0].b).toBe(300);
     });
 
+    it('releases the bytes of every document present at delete time and keeps the rest charged', async () => {
+      await repo.create(BASE_APP);
+      await repo.create({ ...BASE_APP, id: 'app-2' });
+      const doc = (id: string, applicationId: string, sizeBytes: number) => ({
+        id,
+        applicationId,
+        name: `${id}.pdf`,
+        mimeType: 'application/pdf',
+        sizeBytes,
+        storageKey: `k-${id}`,
+      });
+      await db.db
+        .insert(document)
+        .values([doc('d1', 'app-1', 300), doc('d2', 'app-1', 700), doc('d3', 'app-2', 250)]);
+      await db.db.update(user).set({ documentBytes: 1250 }).where(eq(user.id, 'u1'));
+
+      await repo.delete('app-1');
+
+      expect(await db.db.select().from(document)).toHaveLength(1);
+      expect((await db.db.select({ b: user.documentBytes }).from(user))[0].b).toBe(250);
+    });
+
     it('releases a trashed application bytes only when it is deleted for good, never below zero', async () => {
       await repo.create(BASE_APP);
       await db.db.insert(document).values({
