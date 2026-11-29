@@ -9,6 +9,8 @@ export interface CreateShareLinkData {
 
 export interface IShareLinkRepository {
   findAllByUserId(userId: string): Promise<ShareLink[]>;
+  /** Counted in the database, never from a cache: the content caps rely on it (JEF-704). */
+  countByUserId(userId: string): Promise<number>;
   findByTokenHash(tokenHash: string): Promise<ShareLink | null>;
   findByIdAndUserId(id: string, userId: string): Promise<ShareLink | null>;
   create(data: CreateShareLinkData): Promise<ShareLink>;

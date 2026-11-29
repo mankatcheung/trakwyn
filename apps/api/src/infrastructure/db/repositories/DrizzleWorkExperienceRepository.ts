@@ -1,4 +1,4 @@
-import { eq, desc } from 'drizzle-orm';
+import { eq, desc, count } from 'drizzle-orm';
 import type { DrizzleDb, DrizzleClient } from '../client.js';
 import { workExperience } from '../schema.js';
 import type { WorkExperience } from '#src/domain/workExperience/WorkExperience.js';
@@ -20,6 +20,14 @@ export class DrizzleWorkExperienceRepository implements IWorkExperienceRepositor
 
   private get db(): DrizzleClient {
     return getClient(this.database);
+  }
+
+  async countByUserId(userId: string): Promise<number> {
+    const [row] = await this.db
+      .select({ n: count() })
+      .from(workExperience)
+      .where(eq(workExperience.userId, userId));
+    return row?.n ?? 0;
   }
 
   async findAllByUserId(userId: string): Promise<WorkExperience[]> {

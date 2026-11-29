@@ -1,4 +1,4 @@
-import { desc, eq } from 'drizzle-orm';
+import { desc, eq, count } from 'drizzle-orm';
 import type { DrizzleDb, DrizzleClient } from '../client.js';
 import { project } from '../schema.js';
 import type { Project } from '#src/domain/project/Project.js';
@@ -20,6 +20,14 @@ export class DrizzleProjectRepository implements IProjectRepository {
 
   private get db(): DrizzleClient {
     return getClient(this.database);
+  }
+
+  async countByUserId(userId: string): Promise<number> {
+    const [row] = await this.db
+      .select({ n: count() })
+      .from(project)
+      .where(eq(project.userId, userId));
+    return row?.n ?? 0;
   }
 
   async findAllByUserId(userId: string): Promise<Project[]> {

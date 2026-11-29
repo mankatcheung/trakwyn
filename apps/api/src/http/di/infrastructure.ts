@@ -41,6 +41,7 @@ import { IpLocationService } from '#src/infrastructure/device/IpLocationService.
 import { WebPushService } from '#src/infrastructure/push/WebPushService.js';
 import { ExpoPushService } from '#src/infrastructure/push/ExpoPushService.js';
 import { DrizzleTransactionManager } from '#src/infrastructure/db/DrizzleTransactionManager.js';
+import { DrizzleOwnerLock } from '#src/infrastructure/db/DrizzleOwnerLock.js';
 import { LlmApiKeyCipher } from '#src/infrastructure/llm/LlmApiKeyCipher.js';
 import { OutboundUrlPolicy } from '#src/infrastructure/net/OutboundUrlPolicy.js';
 import { PlatformLLMProviderFactory } from '#src/infrastructure/llm/PlatformLLMProviderFactory.js';
@@ -139,6 +140,8 @@ export const infrastructure = {
   cache: asValue(buildCache()),
   sessionBlocklist: asValue(buildSessionBlocklist()),
   transactionManager: asClass(DrizzleTransactionManager, { lifetime: Lifetime.SINGLETON }),
+  // Row locks for the count-then-insert content caps (JEF-704).
+  ownerLock: asClass(DrizzleOwnerLock, { lifetime: Lifetime.SINGLETON }),
   totpProvider: asClass(TotpProvider, { lifetime: Lifetime.SINGLETON }),
   passwordHasher: asClass(NodeRsPasswordHasher, { lifetime: Lifetime.SINGLETON }),
   googleOAuthProvider: asClass(GoogleOAuthProviderImpl, { lifetime: Lifetime.SINGLETON }),

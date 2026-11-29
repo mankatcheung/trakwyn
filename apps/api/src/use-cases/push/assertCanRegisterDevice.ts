@@ -14,6 +14,10 @@ interface DeviceRegistration {
  * registered must always be allowed to re-register (browsers and the app do so
  * on every launch). The cap only applies to an endpoint the user does not
  * have yet (JEF-339).
+ *
+ * Callers run it and the upsert inside `withUserLock` (JEF-704), so parallel
+ * registrations count one after the other. `findByUserId` is not cached, so it
+ * reads the locked transaction's view.
  */
 export async function assertCanRegisterDevice(
   repository: IPushSubscriptionRepository,

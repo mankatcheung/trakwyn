@@ -10,10 +10,23 @@ import { vi } from 'vitest';
 import type { ApiToken } from '#src/domain/apiToken/ApiToken.js';
 import type { IApiTokenRepository } from '#src/use-cases/ports/IApiTokenRepository.js';
 
+/**
+ * `countByUserId` that agrees with whatever list the test gave `findAllByUserId`,
+ * so a test seeds one list and both reads see it (JEF-704).
+ */
+const countOfList = () =>
+  vi.fn(async function (
+    this: { findAllByUserId(userId: string): Promise<unknown[]> },
+    userId: string,
+  ): Promise<number> {
+    return (await this.findAllByUserId(userId)).length;
+  });
+
 export const makeApiTokenRepository = (
   overrides?: Partial<IApiTokenRepository>,
 ): IApiTokenRepository => ({
   findAllByUserId: vi.fn().mockResolvedValue([]),
+  countByUserId: countOfList(),
   findById: vi.fn().mockResolvedValue(null),
   findByTokenHash: vi.fn().mockResolvedValue(null),
   findByIdAndUserId: vi.fn().mockResolvedValue(null),

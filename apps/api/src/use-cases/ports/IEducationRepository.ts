@@ -7,6 +7,8 @@ export type UpdateEducationData = Partial<
 
 export interface IEducationRepository {
   findAllByUserId(userId: string): Promise<Education[]>;
+  /** Counted in the database, never from a cache: the content caps rely on it (JEF-704). */
+  countByUserId(userId: string): Promise<number>;
   findById(id: string): Promise<Education | null>;
   create(data: CreateEducationData): Promise<Education>;
   update(id: string, data: UpdateEducationData): Promise<Education>;

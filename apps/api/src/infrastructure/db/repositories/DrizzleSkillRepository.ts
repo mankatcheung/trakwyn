@@ -1,4 +1,4 @@
-import { eq, desc } from 'drizzle-orm';
+import { eq, desc, count } from 'drizzle-orm';
 import type { DrizzleDb, DrizzleClient } from '../client.js';
 import { skill } from '../schema.js';
 import type { Skill } from '#src/domain/skill/Skill.js';
@@ -20,6 +20,11 @@ export class DrizzleSkillRepository implements ISkillRepository {
 
   private get db(): DrizzleClient {
     return getClient(this.database);
+  }
+
+  async countByUserId(userId: string): Promise<number> {
+    const [row] = await this.db.select({ n: count() }).from(skill).where(eq(skill.userId, userId));
+    return row?.n ?? 0;
   }
 
   async findAllByUserId(userId: string): Promise<Skill[]> {

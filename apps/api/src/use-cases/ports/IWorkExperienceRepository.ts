@@ -7,6 +7,8 @@ export type UpdateWorkExperienceData = Partial<
 
 export interface IWorkExperienceRepository {
   findAllByUserId(userId: string): Promise<WorkExperience[]>;
+  /** Counted in the database, never from a cache: the content caps rely on it (JEF-704). */
+  countByUserId(userId: string): Promise<number>;
   findById(id: string): Promise<WorkExperience | null>;
   create(data: CreateWorkExperienceData): Promise<WorkExperience>;
   update(id: string, data: UpdateWorkExperienceData): Promise<WorkExperience>;

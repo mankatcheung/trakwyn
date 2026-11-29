@@ -1,4 +1,4 @@
-import { desc, eq } from 'drizzle-orm';
+import { desc, eq, count } from 'drizzle-orm';
 import type { DrizzleDb, DrizzleClient } from '../client.js';
 import { certification } from '../schema.js';
 import type { Certification } from '#src/domain/certification/Certification.js';
@@ -20,6 +20,14 @@ export class DrizzleCertificationRepository implements ICertificationRepository 
 
   private get db(): DrizzleClient {
     return getClient(this.database);
+  }
+
+  async countByUserId(userId: string): Promise<number> {
+    const [row] = await this.db
+      .select({ n: count() })
+      .from(certification)
+      .where(eq(certification.userId, userId));
+    return row?.n ?? 0;
   }
 
   async findAllByUserId(userId: string): Promise<Certification[]> {
