@@ -1,6 +1,7 @@
 import { describe, it, expect, vi } from 'vitest';
 import { BulkAddTagToApplicationsUseCase } from '#src/use-cases/jobs/BulkAddTagToApplicationsUseCase.js';
 import { makeApplication, makeApplicationRepository } from '#src/__tests__/helpers/mocks/jobs.js';
+import { makeTransactionManager } from '#src/__tests__/helpers/mocks/infrastructure.js';
 import type { IUpdateApplicationUseCase } from '#src/use-cases/jobs/IUpdateApplicationUseCase.js';
 
 const stub = <T>(methods: Partial<T>): T => methods as T;
@@ -93,5 +94,56 @@ describe('BulkAddTagToApplicationsUseCase', () => {
       applicationId: 'app-2',
       tags: ['urgent'],
     });
+  });
+
+  it('stops at the first missing id without tagging the ids after it (JEF-696)', async () => {
+    const applicationRepository = makeApplicationRepository({
+      findById: vi
+        .fn()
+        .mockImplementation((id: string) =>
+          Promise.resolve(id === 'app-missing' ? null : makeApplication({ id, userId: 'user-1' })),
+        ),
+    });
+    const updateApplicationUseCase = stub<IUpdateApplicationUseCase>({
+      execute: vi.fn().mockResolvedValue(makeApplication()),
+    });
+    const useCase = new BulkAddTagToApplicationsUseCase({
+      applicationRepository,
+      updateApplicationUseCase,
+      generateId: () => 'tag-id',
+    });
+
+    const err = await useCase
+      .execute({
+        userId: 'user-1',
+        applicationIds: ['app-1', 'app-missing', 'app-2'],
+        tag: 'urgent',
+      })
+      .catch((e) => e);
+
+    expect((err as { code: string }).code).toBe('NOT_FOUND');
+    expect(updateApplicationUseCase.execute).toHaveBeenCalledTimes(1);
+    expect(applicationRepository.findById).not.toHaveBeenCalledWith('app-2');
+  });
+
+  it('wraps the batch in a single transaction when transactionManager is provided', async () => {
+    const applicationRepository = makeApplicationRepository({
+      findById: vi.fn().mockResolvedValue(makeApplication({ userId: 'user-1' })),
+    });
+    const updateApplicationUseCase = stub<IUpdateApplicationUseCase>({
+      execute: vi.fn().mockResolvedValue(makeApplication()),
+    });
+    const transactionManager = makeTransactionManager();
+    const useCase = new BulkAddTagToApplicationsUseCase({
+      applicationRepository,
+      updateApplicationUseCase,
+      generateId: () => 'tag-id',
+      transactionManager,
+    });
+
+    await useCase.execute({ userId: 'user-1', applicationIds: ['app-1', 'app-2'], tag: 'urgent' });
+
+    expect(transactionManager.run).toHaveBeenCalledOnce();
+    expect(updateApplicationUseCase.execute).toHaveBeenCalledTimes(2);
   });
 });

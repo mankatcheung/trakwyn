@@ -2,6 +2,7 @@ import { ForbiddenError, NotFoundError } from '#src/use-cases/errors/DomainError
 import type { IApplicationRepository } from '#src/use-cases/ports/IApplicationRepository.js';
 import type { IUpdateApplicationUseCase } from '#src/use-cases/jobs/IUpdateApplicationUseCase.js';
 import type { ITransactionManager } from '#src/use-cases/ports/ITransactionManager.js';
+import { runInTransaction } from '#src/use-cases/runInTransaction.js';
 import { assertValidBulkIds } from '#src/use-cases/jobs/bulkValidation.js';
 import type {
   IBulkAddTagToApplicationsUseCase,
@@ -22,26 +23,32 @@ export class BulkAddTagToApplicationsUseCase implements IBulkAddTagToApplication
   async execute(input: BulkAddTagToApplicationsInput): Promise<BulkAddTagToApplicationsOutput> {
     assertValidBulkIds(input.applicationIds);
 
-    const run = () =>
-      Promise.all(
-        input.applicationIds.map(async (applicationId) => {
-          const app = await this.deps.applicationRepository.findById(applicationId);
-          if (!app) {
-            throw new NotFoundError('Application not found');
-          }
-          if (app.userId !== input.userId) {
-            throw new ForbiddenError('Forbidden');
-          }
+    // One item at a time (JEF-696): with Promise.all a failed item rolled the
+    // transaction back while the others were still running, and their later
+    // writes then committed on their own.
+    return runInTransaction(this.deps.transactionManager, async () => {
+      const updated: BulkAddTagToApplicationsOutput = [];
+      for (const applicationId of input.applicationIds) {
+        updated.push(await this.addTag(input, applicationId));
+      }
+      return updated;
+    });
+  }
 
-          const tags = app.tags.includes(input.tag) ? app.tags : [...app.tags, input.tag];
-          return this.deps.updateApplicationUseCase.execute({
-            userId: input.userId,
-            applicationId,
-            tags,
-          });
-        }),
-      );
+  private async addTag(input: BulkAddTagToApplicationsInput, applicationId: string) {
+    const app = await this.deps.applicationRepository.findById(applicationId);
+    if (!app) {
+      throw new NotFoundError('Application not found');
+    }
+    if (app.userId !== input.userId) {
+      throw new ForbiddenError('Forbidden');
+    }
 
-    return this.deps.transactionManager ? this.deps.transactionManager.run(run) : run();
+    const tags = app.tags.includes(input.tag) ? app.tags : [...app.tags, input.tag];
+    return this.deps.updateApplicationUseCase.execute({
+      userId: input.userId,
+      applicationId,
+      tags,
+    });
   }
 }
