@@ -2,6 +2,7 @@ import { describe, it, expect, beforeAll, afterAll, beforeEach } from 'vitest';
 import { DrizzleUserRepository } from '#src/infrastructure/db/repositories/DrizzleUserRepository.js';
 import { createTestDb, type TestDb } from '#src/__tests__/helpers/createTestDb.js';
 import { user } from '#src/infrastructure/db/schema.js';
+import { ConflictError } from '#src/use-cases/errors/DomainError.js';
 
 describe('DrizzleUserRepository', () => {
   let db: TestDb;
@@ -197,6 +198,47 @@ describe('DrizzleUserRepository', () => {
       await expect(
         db.db.insert(user).values({ id: 'u2', email: 'A@B.COM', passwordHash: 'hashed' }),
       ).rejects.toThrow();
+    });
+  });
+
+  describe('a lost race for an email (JEF-705)', () => {
+    // The use cases check findByEmail first; these are the writes that lose a
+    // race past that check and hit the unique index instead.
+    it('answers a create with an email differing only in case with the register conflict', async () => {
+      await repo.create({ id: 'u1', email: 'taken@example.com' });
+
+      const err = await repo.create({ id: 'u2', email: 'Taken@Example.COM' }).catch((e) => e);
+
+      expect(err).toBeInstanceOf(ConflictError);
+      expect(err).toMatchObject({ code: 'CONFLICT', message: 'Email already registered' });
+    });
+
+    it('answers a conflict even when the stored row kept its case', async () => {
+      await db.db.insert(user).values({ id: 'u1', email: 'Taken@Example.com' });
+
+      const err = await repo.create({ id: 'u2', email: 'taken@example.com' }).catch((e) => e);
+
+      expect(err).toBeInstanceOf(ConflictError);
+    });
+
+    it('answers an email update onto a taken address with the email-change conflict', async () => {
+      await repo.create({ id: 'u1', email: 'taken@example.com' });
+      await repo.create({ id: 'u2', email: 'mine@example.com' });
+
+      const err = await repo.update('u2', { email: 'TAKEN@example.com' }).catch((e) => e);
+
+      expect(err).toBeInstanceOf(ConflictError);
+      expect(err).toMatchObject({ code: 'CONFLICT', message: 'Email already in use' });
+      expect((await repo.findById('u2'))?.email).toBe('mine@example.com');
+    });
+
+    it('leaves a different unique violation as it was', async () => {
+      await repo.create({ id: 'u1', email: 'a@example.com' });
+
+      const err = await repo.create({ id: 'u1', email: 'b@example.com' }).catch((e) => e);
+
+      expect(err).toBeInstanceOf(Error);
+      expect(err).not.toBeInstanceOf(ConflictError);
     });
   });
 

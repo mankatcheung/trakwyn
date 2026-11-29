@@ -4,6 +4,12 @@ import { oauthAccount } from '../schema.js';
 import type { OAuthAccount, OAuthProviderName } from '#src/domain/oauthAccount/OAuthAccount.js';
 import type { IOAuthAccountRepository } from '#src/use-cases/ports/IOAuthAccountRepository.js';
 import { getClient } from '../transactionContext.js';
+import { ConflictError } from '#src/use-cases/errors/DomainError.js';
+import { DATABASE } from '#src/infrastructure/config/constants.js';
+import { isUniqueViolation } from '../uniqueViolation.js';
+
+/** `LinkOAuthAccountUseCase`'s pre-check message, so a lost race reads the same (JEF-705). */
+const PROVIDER_ACCOUNT_LINKED = 'This account is already linked to another user';
 
 export class DrizzleOAuthAccountRepository implements IOAuthAccountRepository {
   private readonly database: DrizzleDb;
@@ -45,7 +51,16 @@ export class DrizzleOAuthAccountRepository implements IOAuthAccountRepository {
     providerAccountId: string;
     email: string | null;
   }): Promise<OAuthAccount> {
-    const [row] = await this.db.insert(oauthAccount).values(data).returning();
+    const [row] = await this.db
+      .insert(oauthAccount)
+      .values(data)
+      .returning()
+      .catch((error: unknown) => {
+        if (isUniqueViolation(error, DATABASE.UNIQUE_CONSTRAINT.OAUTH_ACCOUNT_PROVIDER)) {
+          throw new ConflictError(PROVIDER_ACCOUNT_LINKED);
+        }
+        throw error;
+      });
     return this.toEntity(row);
   }
 

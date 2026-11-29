@@ -18,6 +18,9 @@ import type {
 import type { ITransactionManager } from '#src/use-cases/ports/ITransactionManager.js';
 import { runInTransaction } from '#src/use-cases/runInTransaction.js';
 
+const EMAIL_ALREADY_HAS_ACCOUNT =
+  'An account with this email already exists. Log in and link this provider from account settings.';
+
 interface Deps {
   userRepository: IUserRepository;
   oauthAccountRepository: IOAuthAccountRepository;
@@ -64,9 +67,7 @@ export class LoginOrSignupWithOAuthUseCase implements ILoginOrSignupWithOAuthUse
       // to an existing account based only on a matching email is a known
       // account-takeover vector. The user must log in with their existing
       // method first and link this provider explicitly from settings.
-      throw new ConflictError(
-        'An account with this email already exists. Log in and link this provider from account settings.',
-      );
+      throw new ConflictError(EMAIL_ALREADY_HAS_ACCOUNT);
     }
     if (existingUser) {
       return this.takeOverUnverifiedAccount(
@@ -76,6 +77,19 @@ export class LoginOrSignupWithOAuthUseCase implements ILoginOrSignupWithOAuthUse
       );
     }
 
+    return this.signUp(email, input.provider, profile).catch((error: unknown) => {
+      // Another request created this email between the check above and the
+      // insert (JEF-705): answer as the check would have.
+      if (error instanceof ConflictError) throw new ConflictError(EMAIL_ALREADY_HAS_ACCOUNT);
+      throw error;
+    });
+  }
+
+  private signUp(
+    email: string,
+    provider: LoginOrSignupWithOAuthInput['provider'],
+    profile: { providerAccountId: string; name: string | null },
+  ): Promise<LoginOrSignupWithOAuthOutput> {
     return runInTransaction(this.deps.transactionManager, async () => {
       const user = await this.deps.userRepository.create({
         id: this.deps.generateId(),
@@ -87,7 +101,7 @@ export class LoginOrSignupWithOAuthUseCase implements ILoginOrSignupWithOAuthUse
       await this.deps.oauthAccountRepository.create({
         id: this.deps.generateId(),
         userId: user.id,
-        provider: input.provider,
+        provider,
         providerAccountId: profile.providerAccountId,
         email,
       });

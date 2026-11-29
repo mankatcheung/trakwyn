@@ -8,6 +8,21 @@ import type { AiSource } from '#src/domain/user/AiSource.js';
 import type { OnboardingGoal } from '#src/domain/user/OnboardingGoal.js';
 import type { IUserRepository } from '#src/use-cases/ports/IUserRepository.js';
 import { getClient } from '../transactionContext.js';
+import { ConflictError } from '#src/use-cases/errors/DomainError.js';
+import { DATABASE } from '#src/infrastructure/config/constants.js';
+import { isUniqueViolation } from '../uniqueViolation.js';
+
+/** The pre-check messages of `RegisterUseCase` and `ConfirmEmailChangeUseCase`, so a lost race reads the same (JEF-705). */
+const EMAIL_TAKEN_ON_CREATE = 'Email already registered';
+const EMAIL_TAKEN_ON_UPDATE = 'Email already in use';
+
+/** Rethrows a violation of the email key as a `ConflictError`; anything else unchanged. */
+function rethrowEmailTaken(error: unknown, message: string): never {
+  if (isUniqueViolation(error, DATABASE.UNIQUE_CONSTRAINT.USER_EMAIL)) {
+    throw new ConflictError(message);
+  }
+  throw error;
+}
 
 export class DrizzleUserRepository implements IUserRepository {
   private readonly database: DrizzleDb;
@@ -76,7 +91,8 @@ export class DrizzleUserRepository implements IUserRepository {
     const [row] = await this.db
       .insert(user)
       .values({ ...data, email: normalizeEmail(data.email) })
-      .returning();
+      .returning()
+      .catch((error: unknown) => rethrowEmailTaken(error, EMAIL_TAKEN_ON_CREATE));
     return this.toEntity(row);
   }
 
@@ -123,7 +139,8 @@ export class DrizzleUserRepository implements IUserRepository {
       .update(user)
       .set({ ...normalizeEmails(data), updatedAt: new Date() })
       .where(eq(user.id, id))
-      .returning();
+      .returning()
+      .catch((error: unknown) => rethrowEmailTaken(error, EMAIL_TAKEN_ON_UPDATE));
     return this.toEntity(row);
   }
 

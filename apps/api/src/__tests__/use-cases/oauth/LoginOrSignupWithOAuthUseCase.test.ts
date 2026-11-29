@@ -9,6 +9,7 @@ import {
 import { makeUser, makeUserRepository } from '#src/__tests__/helpers/mocks/user.js';
 import { makeSessionRepository } from '#src/__tests__/helpers/mocks/sessions.js';
 import { makeEmailVerificationTokenRepository } from '#src/__tests__/helpers/mocks/auth.js';
+import { ConflictError } from '#src/use-cases/errors/DomainError.js';
 
 const input = {
   provider: 'google' as const,
@@ -136,6 +137,42 @@ describe('LoginOrSignupWithOAuthUseCase', () => {
       email: 'test@example.com',
     });
     expect(result).toEqual({ user: createdUser, isNewUser: true });
+  });
+
+  it('answers a sign-up that loses the race for the email as the pre-check would (JEF-705)', async () => {
+    const useCase = new LoginOrSignupWithOAuthUseCase({
+      userRepository: makeUserRepository({
+        findByEmail: vi.fn().mockResolvedValue(null),
+        create: vi.fn().mockRejectedValue(new ConflictError('Email already registered')),
+      }),
+      oauthAccountRepository: makeOAuthAccountRepository(),
+      oauthProviderRegistry: makeOAuthProviderRegistry(),
+      generateId: vi.fn().mockReturnValue('id'),
+      ...takeoverDeps(),
+    });
+
+    const err = await useCase.execute(input).catch((e) => e);
+
+    expect(err).toBeInstanceOf(ConflictError);
+    expect((err as Error).message).toBe(
+      'An account with this email already exists. Log in and link this provider from account settings.',
+    );
+  });
+
+  it('passes other sign-up failures through unchanged', async () => {
+    const failure = new Error('connection lost');
+    const useCase = new LoginOrSignupWithOAuthUseCase({
+      userRepository: makeUserRepository({
+        findByEmail: vi.fn().mockResolvedValue(null),
+        create: vi.fn().mockRejectedValue(failure),
+      }),
+      oauthAccountRepository: makeOAuthAccountRepository(),
+      oauthProviderRegistry: makeOAuthProviderRegistry(),
+      generateId: vi.fn().mockReturnValue('id'),
+      ...takeoverDeps(),
+    });
+
+    await expect(useCase.execute(input)).rejects.toBe(failure);
   });
 
   describe('an unverified account already holds the email (JEF-438)', () => {
