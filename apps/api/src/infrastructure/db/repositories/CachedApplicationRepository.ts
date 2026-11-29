@@ -10,6 +10,7 @@ import type {
 } from '#src/use-cases/ports/IApplicationRepository.js';
 import type { ICache } from '#src/infrastructure/cache/ICache.js';
 import { CACHE_KEYS } from '#src/infrastructure/config/constants.js';
+import { runAfterCommit } from '#src/infrastructure/db/transactionContext.js';
 
 interface Deps {
   drizzleApplicationRepository: IApplicationRepository;
@@ -50,16 +51,20 @@ export class CachedApplicationRepository implements IApplicationRepository {
 
   async create(data: CreateApplicationData): Promise<Application> {
     const result = await this.inner.create(data);
-    await this.cache.deleteByPrefix(CACHE_KEYS.appListPrefix(result.userId));
-    // The user row carries the application count (billing status reads it).
-    await this.cache.delete(CACHE_KEYS.userById(result.userId));
+    await runAfterCommit(async () => {
+      await this.cache.deleteByPrefix(CACHE_KEYS.appListPrefix(result.userId));
+      // The user row carries the application count (billing status reads it).
+      await this.cache.delete(CACHE_KEYS.userById(result.userId));
+    });
     return result;
   }
 
   async update(id: string, data: UpdateApplicationData): Promise<Application> {
     const result = await this.inner.update(id, data);
-    await this.cache.delete(CACHE_KEYS.appById(id));
-    await this.cache.deleteByPrefix(CACHE_KEYS.appListPrefix(result.userId));
+    await runAfterCommit(async () => {
+      await this.cache.delete(CACHE_KEYS.appById(id));
+      await this.cache.deleteByPrefix(CACHE_KEYS.appListPrefix(result.userId));
+    });
     return result;
   }
 
@@ -75,8 +80,10 @@ export class CachedApplicationRepository implements IApplicationRepository {
     orderedIds: string[],
   ): Promise<Application[]> {
     const result = await this.inner.reorderBoard(userId, status, orderedIds);
-    await Promise.all(orderedIds.map((id) => this.cache.delete(CACHE_KEYS.appById(id))));
-    await this.cache.deleteByPrefix(CACHE_KEYS.appListPrefix(userId));
+    await runAfterCommit(async () => {
+      await Promise.all(orderedIds.map((id) => this.cache.delete(CACHE_KEYS.appById(id))));
+      await this.cache.deleteByPrefix(CACHE_KEYS.appListPrefix(userId));
+    });
     return result;
   }
 
@@ -89,13 +96,15 @@ export class CachedApplicationRepository implements IApplicationRepository {
     // being served out of the Trash list until the entry expired on its own.
     const existing = await this.inner.findByIdIncludingTrashed(id);
     await this.inner.delete(id);
-    await this.cache.delete(CACHE_KEYS.appById(id));
-    if (existing) {
-      await this.cache.deleteByPrefix(CACHE_KEYS.appListPrefix(existing.userId));
-      await this.cache.delete(CACHE_KEYS.appTrashList(existing.userId));
-      // Its documents went with it, and so did their share of `documentBytes` (JEF-425).
-      await this.cache.delete(CACHE_KEYS.userById(existing.userId));
-    }
+    await runAfterCommit(async () => {
+      await this.cache.delete(CACHE_KEYS.appById(id));
+      if (existing) {
+        await this.cache.deleteByPrefix(CACHE_KEYS.appListPrefix(existing.userId));
+        await this.cache.delete(CACHE_KEYS.appTrashList(existing.userId));
+        // Its documents went with it, and so did their share of `documentBytes` (JEF-425).
+        await this.cache.delete(CACHE_KEYS.userById(existing.userId));
+      }
+    });
   }
 
   async findDueForReminder(): Promise<Application[]> {
@@ -137,17 +146,21 @@ export class CachedApplicationRepository implements IApplicationRepository {
   }
 
   private async invalidate(id: string, userId?: string): Promise<void> {
-    await this.cache.delete(CACHE_KEYS.appById(id));
-    if (userId) {
-      await this.cache.deleteByPrefix(CACHE_KEYS.appListPrefix(userId));
-      await this.cache.delete(CACHE_KEYS.appTrashList(userId));
-    }
+    await runAfterCommit(async () => {
+      await this.cache.delete(CACHE_KEYS.appById(id));
+      if (userId) {
+        await this.cache.deleteByPrefix(CACHE_KEYS.appListPrefix(userId));
+        await this.cache.delete(CACHE_KEYS.appTrashList(userId));
+      }
+    });
   }
 
   async updateReminderSentAt(id: string, sentAt: Date): Promise<void> {
     const existing = await this.findById(id);
     await this.inner.updateReminderSentAt(id, sentAt);
-    await this.cache.delete(CACHE_KEYS.appById(id));
-    if (existing) await this.cache.deleteByPrefix(CACHE_KEYS.appListPrefix(existing.userId));
+    await runAfterCommit(async () => {
+      await this.cache.delete(CACHE_KEYS.appById(id));
+      if (existing) await this.cache.deleteByPrefix(CACHE_KEYS.appListPrefix(existing.userId));
+    });
   }
 }

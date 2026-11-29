@@ -42,7 +42,9 @@ export class CachedApiTokenRepository implements IApiTokenRepository {
 
   async create(data: CreateApiTokenData): Promise<ApiToken> {
     const result = await this.inner.create(data);
-    await this.cache.delete(CACHE_KEYS.apiTokenList(result.userId));
+    await runAfterCommit(async () => {
+      await this.cache.delete(CACHE_KEYS.apiTokenList(result.userId));
+    });
     return result;
   }
 

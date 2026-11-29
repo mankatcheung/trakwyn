@@ -4,6 +4,7 @@ import type { IUserRepository } from '#src/use-cases/ports/IUserRepository.js';
 import type { ICache } from '#src/infrastructure/cache/ICache.js';
 import { BoundedMap } from '#src/infrastructure/cache/BoundedMap.js';
 import { CACHE, CACHE_KEYS } from '#src/infrastructure/config/constants.js';
+import { runAfterCommit } from '#src/infrastructure/db/transactionContext.js';
 
 interface Deps {
   drizzleUserRepository: IUserRepository;
@@ -75,18 +76,24 @@ export class CachedUserRepository implements IUserRepository {
     // RegisterUseCase/LoginOrSignupWithOAuthUseCase call findByEmail() first to
     // check for a duplicate, which may have cached a "not found" result for this
     // exact email — clear it so the new user is immediately visible to that check.
-    await this.cache.delete(CACHE_KEYS.userByEmail(result.email));
+    await runAfterCommit(async () => {
+      await this.cache.delete(CACHE_KEYS.userByEmail(result.email));
+    });
     return result;
   }
 
   async update(id: string, data: Parameters<IUserRepository['update']>[1]): Promise<User> {
     const result = await this.inner.update(id, data);
     const oldEmail = this.emailByUserId.get(id);
-    await this.cache.delete(CACHE_KEYS.userById(id));
-    await this.cache.delete(CACHE_KEYS.userByEmail(result.email));
-    if (oldEmail && oldEmail !== result.email) {
-      await this.cache.delete(CACHE_KEYS.userByEmail(oldEmail));
-    }
+    // Once committed: evicting earlier lets a concurrent read re-cache the old row,
+    // old passwordHash and plan included (JEF-699).
+    await runAfterCommit(async () => {
+      await this.cache.delete(CACHE_KEYS.userById(id));
+      await this.cache.delete(CACHE_KEYS.userByEmail(result.email));
+      if (oldEmail && oldEmail !== result.email) {
+        await this.cache.delete(CACHE_KEYS.userByEmail(oldEmail));
+      }
+    });
     this.emailByUserId.set(id, result.email);
     return result;
   }
@@ -94,9 +101,11 @@ export class CachedUserRepository implements IUserRepository {
   async delete(id: string): Promise<void> {
     const email = this.emailByUserId.get(id);
     await this.inner.delete(id);
-    await this.cache.delete(CACHE_KEYS.userById(id));
     this.emailByUserId.delete(id);
-    if (email) await this.cache.delete(CACHE_KEYS.userByEmail(email));
+    await runAfterCommit(async () => {
+      await this.cache.delete(CACHE_KEYS.userById(id));
+      if (email) await this.cache.delete(CACHE_KEYS.userByEmail(email));
+    });
   }
 
   // The counter is read back through findById (billing status, `me`), so a
@@ -108,17 +117,25 @@ export class CachedUserRepository implements IUserRepository {
     periodStart: Date,
   ): Promise<boolean> {
     const reserved = await this.inner.reserveAiCredits(userId, credits, limit, periodStart);
-    if (reserved) await this.cache.delete(CACHE_KEYS.userById(userId));
+    if (reserved) {
+      await runAfterCommit(async () => {
+        await this.cache.delete(CACHE_KEYS.userById(userId));
+      });
+    }
     return reserved;
   }
 
   async releaseAiCredits(userId: string, credits: number, periodStart: Date): Promise<void> {
     await this.inner.releaseAiCredits(userId, credits, periodStart);
-    await this.cache.delete(CACHE_KEYS.userById(userId));
+    await runAfterCommit(async () => {
+      await this.cache.delete(CACHE_KEYS.userById(userId));
+    });
   }
 
   async updateLastDigestSentAt(id: string, sentAt: Date): Promise<void> {
     await this.inner.updateLastDigestSentAt(id, sentAt);
-    await this.cache.delete(CACHE_KEYS.userById(id));
+    await runAfterCommit(async () => {
+      await this.cache.delete(CACHE_KEYS.userById(id));
+    });
   }
 }

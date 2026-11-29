@@ -7,6 +7,7 @@ import type {
 import type { IInterviewRoundRepository } from '#src/use-cases/ports/IInterviewRoundRepository.js';
 import type { ICache } from '#src/infrastructure/cache/ICache.js';
 import { CACHE_KEYS } from '#src/infrastructure/config/constants.js';
+import { runAfterCommit } from '#src/infrastructure/db/transactionContext.js';
 
 interface Deps {
   drizzleMockInterviewQuestionRepository: IMockInterviewQuestionRepository;
@@ -60,7 +61,9 @@ export class CachedMockInterviewQuestionRepository implements IMockInterviewQues
 
   private async invalidateRound(interviewRoundId: string): Promise<void> {
     const round = await this.rounds.findById(interviewRoundId);
-    await this.cache.delete(CACHE_KEYS.roundById(interviewRoundId));
-    if (round) await this.cache.delete(CACHE_KEYS.roundList(round.applicationId));
+    await runAfterCommit(async () => {
+      await this.cache.delete(CACHE_KEYS.roundById(interviewRoundId));
+      if (round) await this.cache.delete(CACHE_KEYS.roundList(round.applicationId));
+    });
   }
 }
