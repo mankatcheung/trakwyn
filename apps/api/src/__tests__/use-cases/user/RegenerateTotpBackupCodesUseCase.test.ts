@@ -6,6 +6,7 @@ import {
   makeTotpBackupCodeRepository,
 } from '#src/__tests__/helpers/mocks/auth.js';
 import { makeUser, makeUserRepository } from '#src/__tests__/helpers/mocks/user.js';
+import { makeTransactionManager } from '#src/__tests__/helpers/mocks/infrastructure.js';
 
 describe('RegenerateTotpBackupCodesUseCase', () => {
   it('requires an enabled TOTP account', async () => {
@@ -72,9 +73,37 @@ describe('RegenerateTotpBackupCodesUseCase', () => {
     expect(result.backupCodes).toHaveLength(10);
     expect(result.backupCodes.every((code) => /^[0-9a-f]{16}$/.test(code))).toBe(true);
     expect(backupCodeRepository.deleteAllForUser).toHaveBeenCalledWith('user-1');
-    expect(backupCodeRepository.create).toHaveBeenCalledTimes(10);
+    // One batch insert, not one insert per code (JEF-697).
+    expect(backupCodeRepository.create).not.toHaveBeenCalled();
+    expect(backupCodeRepository.createMany).toHaveBeenCalledTimes(1);
+    expect(vi.mocked(backupCodeRepository.createMany).mock.calls[0][0]).toHaveLength(10);
     expect(securityEventRepository.create).toHaveBeenCalledWith(
       expect.objectContaining({ eventType: 'totp_backup_codes_regenerated' }),
     );
+  });
+
+  it('deletes and re-creates the codes inside one transaction, and fails when the insert does', async () => {
+    const user = makeUser({ totpEnabled: true, passwordHash: 'stored-hash' });
+    const backupCodeRepository = makeTotpBackupCodeRepository({
+      createMany: vi.fn().mockRejectedValue(new Error('insert failed')),
+    });
+    const securityEventRepository = makeSecurityEventRepository();
+    const transactionManager = makeTransactionManager();
+    const useCase = new RegenerateTotpBackupCodesUseCase({
+      passwordHasher: makePasswordHasher(),
+      userRepository: makeUserRepository({ findById: vi.fn().mockResolvedValue(user) }),
+      totpBackupCodeRepository: backupCodeRepository,
+      securityEventRepository,
+      generateId: () => 'id',
+      transactionManager,
+    });
+
+    await expect(
+      useCase.execute({ userId: 'user-1', currentPassword: 'password', authTime: Date.now() }),
+    ).rejects.toThrow('insert failed');
+
+    expect(transactionManager.run).toHaveBeenCalledTimes(1);
+    expect(backupCodeRepository.deleteAllForUser).toHaveBeenCalledWith('user-1');
+    expect(securityEventRepository.create).not.toHaveBeenCalled();
   });
 });

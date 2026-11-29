@@ -32,6 +32,39 @@ describe('DrizzleTotpBackupCodeRepository', () => {
     });
   });
 
+  describe('createMany', () => {
+    it('persists every row for the user', async () => {
+      await repo.createMany([
+        { id: 'code-1', userId: 'user-1', codeHash: 'hash-1' },
+        { id: 'code-2', userId: 'user-1', codeHash: 'hash-2' },
+        { id: 'code-3', userId: 'user-1', codeHash: 'hash-3' },
+      ]);
+
+      for (const hash of ['hash-1', 'hash-2', 'hash-3']) {
+        const found = await repo.findByCodeHash(hash);
+        expect(found?.userId).toBe('user-1');
+        expect(found?.usedAt).toBeNull();
+      }
+    });
+
+    it('inserts none of the rows when one of them is rejected (one statement, JEF-697)', async () => {
+      await repo.create({ id: 'existing', userId: 'user-1', codeHash: 'taken' });
+
+      await expect(
+        repo.createMany([
+          { id: 'code-1', userId: 'user-1', codeHash: 'hash-1' },
+          { id: 'code-2', userId: 'user-1', codeHash: 'taken' },
+        ]),
+      ).rejects.toThrow();
+
+      expect(await repo.findByCodeHash('hash-1')).toBeNull();
+    });
+
+    it('does nothing for an empty list', async () => {
+      await expect(repo.createMany([])).resolves.toBeUndefined();
+    });
+  });
+
   describe('findByCodeHash', () => {
     it('returns the code when it exists', async () => {
       await repo.create({ id: 'code-1', userId: 'user-1', codeHash: 'hash-1' });

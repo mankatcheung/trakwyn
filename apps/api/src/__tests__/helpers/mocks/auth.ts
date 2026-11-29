@@ -140,6 +140,7 @@ export const makeTotpBackupCodeRepository = (
   overrides?: Partial<ITotpBackupCodeRepository>,
 ): ITotpBackupCodeRepository => ({
   create: vi.fn(),
+  createMany: vi.fn().mockResolvedValue(undefined),
   findByCodeHash: vi.fn().mockResolvedValue(null),
   markUsed: vi.fn().mockResolvedValue(true),
   deleteAllForUser: vi.fn().mockResolvedValue(undefined),

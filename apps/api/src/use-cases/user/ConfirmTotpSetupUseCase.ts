@@ -53,14 +53,15 @@ export class ConfirmTotpSetupUseCase implements IConfirmTotpSetupUseCase {
     // so the flag, the codes and the audit row commit together or not at all.
     await runInTransaction(this.deps.transactionManager, async () => {
       await this.deps.userRepository.update(input.userId, { totpEnabled: true });
-      await Promise.all(
-        backupCodes.map((code) =>
-          this.deps.totpBackupCodeRepository.create({
-            id: this.deps.generateId(),
-            userId: input.userId,
-            codeHash: createHash('sha256').update(code).digest('hex'),
-          }),
-        ),
+      // One statement, not one insert per code: with Promise.all a failed insert
+      // rolled back while the others were still running, and those committed
+      // outside the transaction (JEF-697).
+      await this.deps.totpBackupCodeRepository.createMany(
+        backupCodes.map((code) => ({
+          id: this.deps.generateId(),
+          userId: input.userId,
+          codeHash: createHash('sha256').update(code).digest('hex'),
+        })),
       );
 
       await this.deps.securityEventRepository.create({

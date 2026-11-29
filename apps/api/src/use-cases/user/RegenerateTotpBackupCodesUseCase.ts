@@ -54,14 +54,15 @@ export class RegenerateTotpBackupCodesUseCase implements IRegenerateTotpBackupCo
     // user with 2FA on and no backup codes at all.
     await runInTransaction(this.deps.transactionManager, async () => {
       await this.deps.totpBackupCodeRepository.deleteAllForUser(input.userId);
-      await Promise.all(
-        backupCodes.map((code) =>
-          this.deps.totpBackupCodeRepository.create({
-            id: this.deps.generateId(),
-            userId: input.userId,
-            codeHash: createHash('sha256').update(code).digest('hex'),
-          }),
-        ),
+      // One statement, not one insert per code: with Promise.all a failed insert
+      // rolled back while the others were still running, and those committed
+      // outside the transaction (JEF-697).
+      await this.deps.totpBackupCodeRepository.createMany(
+        backupCodes.map((code) => ({
+          id: this.deps.generateId(),
+          userId: input.userId,
+          codeHash: createHash('sha256').update(code).digest('hex'),
+        })),
       );
 
       await this.deps.securityEventRepository.create({

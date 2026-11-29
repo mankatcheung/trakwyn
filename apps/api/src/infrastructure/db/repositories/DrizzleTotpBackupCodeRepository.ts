@@ -21,6 +21,13 @@ export class DrizzleTotpBackupCodeRepository implements ITotpBackupCodeRepositor
     return this.toEntity(row);
   }
 
+  async createMany(
+    rows: ReadonlyArray<{ id: string; userId: string; codeHash: string }>,
+  ): Promise<void> {
+    if (rows.length === 0) return;
+    await this.db.insert(totpBackupCode).values([...rows]);
+  }
+
   async findByCodeHash(codeHash: string): Promise<TotpBackupCode | null> {
     const [row] = await this.db
       .select()
