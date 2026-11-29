@@ -27,8 +27,8 @@ function build(
   { user = makeUser() as ReturnType<typeof makeUser> | null, isNew = true } = {},
 ) {
   const userRepository = makeUserRepository({
-    findById: vi.fn().mockResolvedValue(user),
-    findByBillingCustomerId: vi.fn().mockResolvedValue(null),
+    findByIdForUpdate: vi.fn().mockResolvedValue(user),
+    findByBillingCustomerIdForUpdate: vi.fn().mockResolvedValue(null),
   });
   const billingEventRepository = makeBillingEventRepository({
     tryRecord: vi.fn().mockResolvedValue(isNew),
@@ -107,9 +107,53 @@ describe('HandleBillingWebhookUseCase', () => {
     const { useCase, userRepository } = build(
       event({ kind: 'subscription_started', subscriptionId: 'sub-1' }, { userId: null }),
     );
-    vi.mocked(userRepository.findByBillingCustomerId).mockResolvedValue(makeUser({ id: 'user-9' }));
+    vi.mocked(userRepository.findByBillingCustomerIdForUpdate).mockResolvedValue(
+      makeUser({ id: 'user-9' }),
+    );
     await useCase.execute(INPUT);
     expect(userRepository.update).toHaveBeenCalledWith('user-9', expect.anything());
+    expect(userRepository.findByBillingCustomerIdForUpdate).toHaveBeenCalledWith('cus-1');
+  });
+
+  // JEF-701: the plan change is computed from this read, so it must lock the row
+  // and never come from the cache.
+  it('reads the user with a row lock, inside the transaction, never the plain reads', async () => {
+    const { useCase, userRepository, transactionManager } = build(
+      event({ kind: 'pass_purchased', months: 3 }),
+    );
+    let inTransaction = false;
+    let ranInside = false;
+    vi.mocked(transactionManager.run).mockImplementation(async (fn) => {
+      inTransaction = true;
+      try {
+        return await fn();
+      } finally {
+        inTransaction = false;
+      }
+    });
+    vi.mocked(userRepository.findByIdForUpdate).mockImplementation(async () => {
+      ranInside = inTransaction;
+      return makeUser();
+    });
+    await useCase.execute(INPUT);
+    expect(userRepository.findByIdForUpdate).toHaveBeenCalledWith('user-1');
+    expect(ranInside).toBe(true);
+    expect(userRepository.findById).not.toHaveBeenCalled();
+    expect(userRepository.findByBillingCustomerId).not.toHaveBeenCalled();
+  });
+
+  it('falls back to the locking customer-id read when the user id is unknown', async () => {
+    const { useCase, userRepository } = build(
+      event({ kind: 'subscription_started', subscriptionId: 'sub-1' }),
+      { user: null },
+    );
+    vi.mocked(userRepository.findByBillingCustomerIdForUpdate).mockResolvedValue(
+      makeUser({ id: 'user-9' }),
+    );
+    await expect(useCase.execute(INPUT)).resolves.toBe('applied');
+    expect(userRepository.findByIdForUpdate).toHaveBeenCalledWith('user-1');
+    expect(userRepository.findByBillingCustomerIdForUpdate).toHaveBeenCalledWith('cus-1');
+    expect(userRepository.findByBillingCustomerId).not.toHaveBeenCalled();
   });
 
   describe('pass', () => {

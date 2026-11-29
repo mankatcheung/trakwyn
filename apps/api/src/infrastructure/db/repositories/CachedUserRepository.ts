@@ -64,6 +64,16 @@ export class CachedUserRepository implements IUserRepository {
     return this.inner.findByBillingCustomerId(customerId);
   }
 
+  // Never cached (JEF-701): a locking read must see the committed row, and the
+  // lock only exists if the query reaches the database.
+  findByIdForUpdate(id: string): Promise<User | null> {
+    return this.inner.findByIdForUpdate(id);
+  }
+
+  findByBillingCustomerIdForUpdate(customerId: string): Promise<User | null> {
+    return this.inner.findByBillingCustomerIdForUpdate(customerId);
+  }
+
   async create(data: {
     id: string;
     email: string;
