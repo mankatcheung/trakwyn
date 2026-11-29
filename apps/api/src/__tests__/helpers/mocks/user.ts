@@ -15,6 +15,8 @@ export const makeUserRepository = (overrides?: Partial<IUserRepository>): IUserR
   findByEmail: vi.fn(),
   findByBackupEmail: vi.fn(),
   findByBillingCustomerId: vi.fn(),
+  findByIdForUpdate: vi.fn(),
+  findByBillingCustomerIdForUpdate: vi.fn(),
   findAll: vi.fn().mockResolvedValue([]),
   findScheduledForDeletionBefore: vi.fn().mockResolvedValue([]),
   create: vi.fn(),

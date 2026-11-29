@@ -52,6 +52,21 @@ export class DrizzleUserRepository implements IUserRepository {
     return row ? this.toEntity(row) : null;
   }
 
+  async findByIdForUpdate(id: string): Promise<User | null> {
+    const [row] = await this.db.select().from(user).where(eq(user.id, id)).limit(1).for('update');
+    return row ? this.toEntity(row) : null;
+  }
+
+  async findByBillingCustomerIdForUpdate(customerId: string): Promise<User | null> {
+    const [row] = await this.db
+      .select()
+      .from(user)
+      .where(eq(user.billingCustomerId, customerId))
+      .limit(1)
+      .for('update');
+    return row ? this.toEntity(row) : null;
+  }
+
   async findAll(): Promise<User[]> {
     const rows = await this.db.select().from(user).orderBy(asc(user.createdAt));
     return rows.map((r) => this.toEntity(r));

@@ -43,6 +43,47 @@ describe('CachedUserRepository', () => {
     });
   });
 
+  // JEF-701: the billing webhook computes a plan change from these reads, so
+  // they must reach the database (where the row lock is taken) every time.
+  describe('locking reads', () => {
+    it('findByIdForUpdate always goes to inner, even with the user cached', async () => {
+      const { repo, inner } = makeRepo();
+      vi.mocked(inner.findById).mockResolvedValue(user);
+      vi.mocked(inner.findByIdForUpdate).mockResolvedValue({ ...user, plan: 'pro' });
+
+      await repo.findById('user-1');
+      const first = await repo.findByIdForUpdate('user-1');
+      const second = await repo.findByIdForUpdate('user-1');
+
+      expect(first?.plan).toBe('pro');
+      expect(second?.plan).toBe('pro');
+      expect(inner.findByIdForUpdate).toHaveBeenCalledTimes(2);
+      expect(inner.findById).toHaveBeenCalledOnce();
+    });
+
+    it('findByIdForUpdate does not populate the cache', async () => {
+      const { repo, inner } = makeRepo();
+      vi.mocked(inner.findByIdForUpdate).mockResolvedValue(user);
+      vi.mocked(inner.findById).mockResolvedValue(user);
+
+      await repo.findByIdForUpdate('user-1');
+      await repo.findById('user-1');
+
+      expect(inner.findById).toHaveBeenCalledOnce();
+    });
+
+    it('findByBillingCustomerIdForUpdate always goes to inner', async () => {
+      const { repo, inner } = makeRepo();
+      vi.mocked(inner.findByBillingCustomerIdForUpdate).mockResolvedValue(user);
+
+      await repo.findByBillingCustomerIdForUpdate('cus-1');
+      await repo.findByBillingCustomerIdForUpdate('cus-1');
+
+      expect(inner.findByBillingCustomerIdForUpdate).toHaveBeenCalledTimes(2);
+      expect(inner.findByBillingCustomerIdForUpdate).toHaveBeenCalledWith('cus-1');
+    });
+  });
+
   describe('findByEmail', () => {
     it('fetches from inner on first call and populates cache', async () => {
       const { repo, inner } = makeRepo();

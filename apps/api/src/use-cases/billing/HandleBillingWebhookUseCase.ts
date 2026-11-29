@@ -53,13 +53,19 @@ export class HandleBillingWebhookUseCase {
     });
   }
 
+  /**
+   * Locks the user's row for the rest of the transaction (JEF-701): the plan
+   * change is computed from this read, so two different events for one user
+   * (two passes, a cancel and a start) must apply one after the other, not both
+   * from the same old row. The locking reads also skip the user cache.
+   */
   private async findUser(event: BillingWebhookEvent): Promise<User | null> {
     if (event.userId) {
-      const byId = await this.deps.userRepository.findById(event.userId);
+      const byId = await this.deps.userRepository.findByIdForUpdate(event.userId);
       if (byId) return byId;
     }
     return event.customerId
-      ? this.deps.userRepository.findByBillingCustomerId(event.customerId)
+      ? this.deps.userRepository.findByBillingCustomerIdForUpdate(event.customerId)
       : null;
   }
 

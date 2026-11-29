@@ -8,6 +8,14 @@ export interface IUserRepository {
   findByEmail(email: string): Promise<User | null>;
   findByBackupEmail(email: string): Promise<User | null>;
   findByBillingCustomerId(customerId: string): Promise<User | null>;
+  /**
+   * `findById` with the row locked (`for update`) until the ambient transaction
+   * ends (JEF-701), so a read-then-write cannot race another one for the same
+   * user. Never cached. Outside a transaction the lock is released at once.
+   */
+  findByIdForUpdate(id: string): Promise<User | null>;
+  /** `findByBillingCustomerId` with the row locked, as `findByIdForUpdate` (JEF-701). */
+  findByBillingCustomerIdForUpdate(customerId: string): Promise<User | null>;
   findAll(): Promise<User[]>;
   /** Accounts whose scheduled deletion date is at or before `cutoff` (JEF-463), oldest first. */
   findScheduledForDeletionBefore(cutoff: Date): Promise<User[]>;
