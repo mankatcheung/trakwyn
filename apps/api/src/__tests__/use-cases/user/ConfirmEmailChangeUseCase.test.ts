@@ -182,4 +182,31 @@ describe('ConfirmEmailChangeUseCase', () => {
     ).resolves.toBeUndefined();
     expect(userRepository.update).toHaveBeenCalled();
   });
+
+  it('throws UNAUTHORIZED and changes no email when a concurrent confirmation spent the link first', async () => {
+    const token = makeEmailVerificationToken({
+      id: 'token-1',
+      tokenHash: TOKEN_HASH,
+      userId: 'user-1',
+      newEmail: 'new@example.com',
+      expiresAt: new Date(Date.now() + 60 * 60 * 1000),
+    });
+    const emailVerificationTokenRepository = makeEmailVerificationTokenRepository({
+      findByTokenHash: vi.fn().mockResolvedValue(token),
+      markUsed: vi.fn().mockResolvedValue(false),
+    });
+    const userRepository = makeUserRepository({ findByEmail: vi.fn().mockResolvedValue(null) });
+    const securityEventRepository = makeSecurityEventRepository();
+
+    const err = await new ConfirmEmailChangeUseCase(
+      makeDeps({ userRepository, emailVerificationTokenRepository, securityEventRepository }),
+    )
+      .execute({ token: RAW_TOKEN })
+      .catch((e) => e);
+
+    expect((err as { code: string }).code).toBe('UNAUTHORIZED');
+    expect((err as Error).message).toBe('Invalid or expired confirmation link');
+    expect(userRepository.update).not.toHaveBeenCalled();
+    expect(securityEventRepository.create).not.toHaveBeenCalled();
+  });
 });

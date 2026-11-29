@@ -96,4 +96,25 @@ describe('VerifyEmailUseCase', () => {
     );
     expect(emailVerificationTokenRepository.markUsed).toHaveBeenCalledWith('verify-1');
   });
+
+  it('throws UNAUTHORIZED and leaves the user unverified when a concurrent use spent the link first', async () => {
+    const verificationToken = makeEmailVerificationToken({
+      id: 'verify-1',
+      tokenHash: TOKEN_HASH,
+      expiresAt: new Date(Date.now() + 60 * 60 * 1000),
+    });
+    const emailVerificationTokenRepository = makeEmailVerificationTokenRepository({
+      findByTokenHash: vi.fn().mockResolvedValue(verificationToken),
+      markUsed: vi.fn().mockResolvedValue(false),
+    });
+    const userRepository = makeUserRepository();
+
+    const err = await new VerifyEmailUseCase({ userRepository, emailVerificationTokenRepository })
+      .execute({ token: RAW_TOKEN })
+      .catch((e) => e);
+
+    expect((err as { code: string }).code).toBe('UNAUTHORIZED');
+    expect((err as Error).message).toBe('Invalid or expired verification link');
+    expect(userRepository.update).not.toHaveBeenCalled();
+  });
 });

@@ -37,8 +37,14 @@ export class ResetPasswordUseCase implements IResetPasswordUseCase {
     // One transaction: a failure after the password changes must not leave the
     // reset link reusable or the old sessions alive.
     await runInTransaction(this.deps.transactionManager, async () => {
+      // Spend the link first, conditionally: two submissions at the same moment
+      // both pass the check above, and only the one that spends it may reset the
+      // password (JEF-698). Throwing here rolls the transaction back.
+      const spent = await this.deps.passwordResetTokenRepository.markUsed(resetToken.id);
+      if (!spent) {
+        throw new UnauthorizedError('Invalid or expired reset link');
+      }
       await this.deps.userRepository.update(resetToken.userId, { passwordHash });
-      await this.deps.passwordResetTokenRepository.markUsed(resetToken.id);
       // Invalidate every existing session so a refresh token stolen before the
       // reset can't survive it — otherwise the whole point of the reset is defeated.
       await this.deps.sessionRepository.revokeAllForUser(resetToken.userId);

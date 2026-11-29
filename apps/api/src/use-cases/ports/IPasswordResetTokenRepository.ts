@@ -8,6 +8,7 @@ export interface IPasswordResetTokenRepository {
     expiresAt: Date;
   }): Promise<PasswordResetToken>;
   findByTokenHash(tokenHash: string): Promise<PasswordResetToken | null>;
-  markUsed(id: string): Promise<void>;
+  /** Spends the token; false when it was already spent (a concurrent use won). */
+  markUsed(id: string): Promise<boolean>;
   deleteAllForUser(userId: string): Promise<void>;
 }

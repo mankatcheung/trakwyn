@@ -44,11 +44,15 @@ export class ConfirmEmailChangeUseCase implements IConfirmEmailChangeUseCase {
 
     const newEmail = verificationToken.newEmail;
     await runInTransaction(this.deps.transactionManager, async () => {
+      // Spend the link first; a concurrent use that already spent it wins (JEF-698).
+      const spent = await this.deps.emailVerificationTokenRepository.markUsed(verificationToken.id);
+      if (!spent) {
+        throw new UnauthorizedError('Invalid or expired confirmation link');
+      }
       await this.deps.userRepository.update(verificationToken.userId, {
         email: newEmail,
         emailVerifiedAt: new Date(),
       });
-      await this.deps.emailVerificationTokenRepository.markUsed(verificationToken.id);
 
       await this.deps.securityEventRepository.create({
         id: this.deps.generateId(),

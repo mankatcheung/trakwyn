@@ -122,4 +122,31 @@ describe('ResetPasswordUseCase', () => {
     expect(passwordResetTokenRepository.markUsed).toHaveBeenCalledWith('reset-1');
     expect(sessionRepository.revokeAllForUser).toHaveBeenCalledWith('user-1');
   });
+
+  it('throws UNAUTHORIZED and changes nothing when a concurrent reset spent the link first', async () => {
+    const resetToken = makePasswordResetToken({
+      id: 'reset-1',
+      userId: 'user-1',
+      tokenHash: TOKEN_HASH,
+      expiresAt: new Date(Date.now() + 60 * 60 * 1000),
+    });
+    const passwordResetTokenRepository = makePasswordResetTokenRepository({
+      findByTokenHash: vi.fn().mockResolvedValue(resetToken),
+      markUsed: vi.fn().mockResolvedValue(false),
+    });
+    const userRepository = makeUserRepository();
+    const sessionRepository = makeSessionRepository();
+
+    const err = await new ResetPasswordUseCase(
+      makeDeps({ userRepository, passwordResetTokenRepository, sessionRepository }),
+    )
+      .execute({ token: RAW_TOKEN, newPassword: 'newPassword123' })
+      .catch((e) => e);
+
+    expect((err as { code: string }).code).toBe('UNAUTHORIZED');
+    expect((err as Error).message).toBe('Invalid or expired reset link');
+    expect(passwordResetTokenRepository.markUsed).toHaveBeenCalledWith('reset-1');
+    expect(userRepository.update).not.toHaveBeenCalled();
+    expect(sessionRepository.revokeAllForUser).not.toHaveBeenCalled();
+  });
 });

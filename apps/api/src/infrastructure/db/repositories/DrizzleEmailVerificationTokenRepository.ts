@@ -1,4 +1,4 @@
-import { eq } from 'drizzle-orm';
+import { and, eq, isNull } from 'drizzle-orm';
 import type { DrizzleDb, DrizzleClient } from '../client.js';
 import { emailVerificationToken } from '../schema.js';
 import type { EmailVerificationToken } from '#src/domain/emailVerificationToken/EmailVerificationToken.js';
@@ -36,11 +36,15 @@ export class DrizzleEmailVerificationTokenRepository implements IEmailVerificati
     return row ? this.toEntity(row) : null;
   }
 
-  async markUsed(id: string): Promise<void> {
-    await this.db
+  // Conditional so two simultaneous submissions of one link cannot both spend it:
+  // only the first update finds usedAt still null (JEF-698).
+  async markUsed(id: string): Promise<boolean> {
+    const rows = await this.db
       .update(emailVerificationToken)
       .set({ usedAt: new Date() })
-      .where(eq(emailVerificationToken.id, id));
+      .where(and(eq(emailVerificationToken.id, id), isNull(emailVerificationToken.usedAt)))
+      .returning({ id: emailVerificationToken.id });
+    return rows.length > 0;
   }
 
   async deleteAllForUser(userId: string): Promise<void> {

@@ -1,4 +1,4 @@
-import { eq } from 'drizzle-orm';
+import { and, eq, isNull } from 'drizzle-orm';
 import type { DrizzleDb, DrizzleClient } from '../client.js';
 import { passwordResetToken } from '../schema.js';
 import type { PasswordResetToken } from '#src/domain/passwordResetToken/PasswordResetToken.js';
@@ -35,11 +35,15 @@ export class DrizzlePasswordResetTokenRepository implements IPasswordResetTokenR
     return row ? this.toEntity(row) : null;
   }
 
-  async markUsed(id: string): Promise<void> {
-    await this.db
+  // Conditional so two simultaneous submissions of one link cannot both spend it:
+  // only the first update finds usedAt still null (JEF-698).
+  async markUsed(id: string): Promise<boolean> {
+    const rows = await this.db
       .update(passwordResetToken)
       .set({ usedAt: new Date() })
-      .where(eq(passwordResetToken.id, id));
+      .where(and(eq(passwordResetToken.id, id), isNull(passwordResetToken.usedAt)))
+      .returning({ id: passwordResetToken.id });
+    return rows.length > 0;
   }
 
   async deleteAllForUser(userId: string): Promise<void> {
