@@ -308,6 +308,15 @@ export class DrizzleApplicationRepository implements IApplicationRepository {
 
   async delete(id: string): Promise<void> {
     const exec = async (client: DrizzleClient): Promise<void> => {
+      // Lock the row first: an upload locks it too (its documentCount update),
+      // so one committing between the sum and the delete would be cascaded
+      // away with its bytes still charged (JEF-702).
+      await client
+        .select({ id: jobApplication.id })
+        .from(jobApplication)
+        .where(eq(jobApplication.id, id))
+        .for('update');
+
       // Documents cascade with the application, so their bytes are released
       // here, in the same transaction, before the rows are gone.
       const [stored] = await client
