@@ -54,6 +54,30 @@ test.describe('Authentication flows', () => {
     await expect(page).toHaveURL(/dashboard/);
   });
 
+  // The frame is drawn by the browser: never in the raw HTML, and on screen for
+  // as long as the session gate takes to answer.
+  test('the app frame is rendered by the browser while the session gate answers', async ({
+    page,
+  }) => {
+    await registerAndLogin(page, { email: uniqueEmail('frame'), password: 'SecurePass123' });
+
+    const html = await (await page.request.get('/dashboard')).text();
+    expect(html).not.toContain('app-shell-pending');
+
+    let release = () => {};
+    const held = new Promise<void>((resolve) => (release = resolve));
+    await page.route('**/graphql', async (route) => {
+      await held;
+      await route.continue();
+    });
+
+    await page.goto('/dashboard');
+    await expect(page.getByTestId('app-shell-pending')).toBeVisible();
+
+    release();
+    await expect(page.getByTestId('app-shell-pending')).toBeHidden();
+  });
+
   test('unauthenticated users are redirected to /login from protected routes', async ({ page }) => {
     await page.goto('/dashboard');
     await expect(page).toHaveURL(/login/);
