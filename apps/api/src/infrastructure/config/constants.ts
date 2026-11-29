@@ -188,6 +188,17 @@ export const DATABASE = {
   POOL_CONNECTION_TIMEOUT_MS: 10_000,
   /** OID of `int8` — what `count(*)` and `sum()` over `integer` return; parsed to a JS number. */
   INT8_OID: 20,
+  /** SQLSTATE `unique_violation`, raised by node-postgres and PGlite alike. */
+  UNIQUE_VIOLATION_CODE: '23505',
+  /**
+   * Unique keys whose violation means a race the use case's pre-check lost
+   * (JEF-705); the repositories answer them with a `ConflictError`. Each must
+   * match its `uniqueIndex` name in `db/schema/`.
+   */
+  UNIQUE_CONSTRAINT: {
+    USER_EMAIL: 'User_email_lower_key',
+    OAUTH_ACCOUNT_PROVIDER: 'OAuthAccount_provider_providerAccountId_key',
+  },
 } as const;
 
 /** Captcha provider selection and the Turnstile siteverify endpoint (JEF-401). */
