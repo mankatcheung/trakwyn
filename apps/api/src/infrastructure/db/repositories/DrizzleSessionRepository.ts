@@ -1,4 +1,4 @@
-import { eq, and, ne, isNull, gt, desc } from 'drizzle-orm';
+import { eq, and, ne, isNull, gt, desc, sql } from 'drizzle-orm';
 import type { DrizzleDb, DrizzleClient } from '../client.js';
 import { session } from '../schema.js';
 import type { Session } from '#src/domain/session/Session.js';
@@ -61,8 +61,10 @@ export class DrizzleSessionRepository implements ISessionRepository {
       .where(eq(session.id, id));
   }
 
-  async rotateRefreshToken(id: string, data: RotateRefreshTokenData): Promise<void> {
-    await this.db
+  async rotateRefreshToken(id: string, data: RotateRefreshTokenData): Promise<boolean> {
+    // `is not distinct from`: the legacy branch expects null, which `=` never matches.
+    const expected = data.expectedCurrentRefreshTokenId;
+    const rows = await this.db
       .update(session)
       .set({
         lastUsedAt: new Date(),
@@ -71,7 +73,14 @@ export class DrizzleSessionRepository implements ISessionRepository {
         previousRefreshTokenId: data.previousRefreshTokenId,
         previousRotatedAt: data.previousRotatedAt,
       })
-      .where(eq(session.id, id));
+      .where(
+        and(
+          eq(session.id, id),
+          sql`${session.currentRefreshTokenId} is not distinct from ${expected}`,
+        ),
+      )
+      .returning({ id: session.id });
+    return rows.length > 0;
   }
 
   async revoke(id: string): Promise<void> {

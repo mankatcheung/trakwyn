@@ -83,7 +83,7 @@ export class BlocklistingSessionRepository implements ISessionRepository {
     return this.inner.touch(id, expiresAt);
   }
 
-  rotateRefreshToken(id: string, data: RotateRefreshTokenData): Promise<void> {
+  rotateRefreshToken(id: string, data: RotateRefreshTokenData): Promise<boolean> {
     return this.inner.rotateRefreshToken(id, data);
   }
 
