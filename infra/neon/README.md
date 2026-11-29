@@ -22,6 +22,60 @@ Things worth knowing:
 - **There is no pooler setting.** Neon pools every endpoint. `host_pooling` is the `-pooler` host that the API's `database-url` must use; `host` is the direct one that migrations use (`infra/gcp/README.md`, §3).
 - **The region is checked, not set.** A project's region is fixed when it is created. The endpoint's postcondition fails the plan if the compute is not in `var.region`. That happens only if `project_id` or `endpoint_id` points at the wrong project.
 
+## Session timeouts on the role
+
+The API's sessions are limited on the server (JEF-703), so a query blocked on a lock or a transaction left open by a bug fails in seconds instead of holding one of the pool's 10 connections (`DATABASE.POOL_MAX`) until the instance stalls:
+
+| Setting                               | Value | Why                                                                                                         |
+| ------------------------------------- | ----- | ----------------------------------------------------------------------------------------------------------- |
+| `statement_timeout`                   | `15s` | Well above any normal query, well below Cloud Run's 600 s request timeout (`infra/gcp/cloud_run.tf`).       |
+| `lock_timeout`                        | `5s`  | A lock wait longer than this is a conflict, not a queue; fail it before it ties up a connection.            |
+| `idle_in_transaction_session_timeout` | `30s` | No request holds a transaction open while it does other work this long; a session that does has leaked one. |
+
+The values are `DATABASE.STATEMENT_TIMEOUT_MS`, `LOCK_TIMEOUT_MS` and `IDLE_IN_TRANSACTION_SESSION_TIMEOUT_MS` in `apps/api/src/infrastructure/config/constants.ts`. `neonRoleTimeouts.test.ts` fails if the SQL below drifts from them. A timeout is logged as `db.timeout` at `warn` and counted in `trakwyn.db.timeouts` by `kind` (`statement`, `lock`, `idle_in_transaction`).
+
+**Why on the role, and not in the API's pool.** pg's `statement_timeout`, `lock_timeout` and `idle_in_transaction_session_timeout` client options, and `options=-c …`, travel as startup parameters (pg's `client.js`, `getStartupConf`). The pooled URL goes through PgBouncer, which [accepts only the startup parameters it tracks and raises an error for every other one](https://www.pgbouncer.org/config.html#ignore_startup_parameters), and [Neon's PgBouncer settings](https://neon.com/docs/connect/connection-pooling#neon-pgbouncer-configuration-settings) list no `ignore_startup_parameters` or `track_extra_parameters`. So setting them in the pool would make every connection fail with `unsupported startup parameter`. A `SET` after connecting does not work either: [the pooler runs in transaction mode, where session `SET` is not supported](https://neon.com/docs/connect/connection-pooling#connection-pooling-in-transaction-mode). [Neon's own workaround is `ALTER ROLE … SET`](https://neon.com/docs/connect/connection-pooling#common-issues-with-set-statements), which Postgres applies to every new server connection the pooler opens for that role. `createDb.test.ts` checks that the pool sends none of them.
+
+**Not in Terraform.** `kislerdm/neon` has no resource for role settings, and `neon_role` is not managed here anyway (above). This is SQL run by hand, once.
+
+**Migrations are not affected.** They connect as the same role, so `applyMigrations.ts` lifts all three with `SET LOCAL … = 0` at the start of its transaction, before it waits on its advisory lock.
+
+**Things to know:**
+
+- A role setting applies to _new_ server connections. Server connections the pooler already holds keep the old values until they close: the compute's next scale to zero (five idle minutes) or a restart clears them.
+- It applies to everything that connects as this role, through either URL: the console's SQL editor, `psql`, and the API's one-off scripts (`plan`, `seed`, `email-verification`). Lift it for a session that needs longer with `SET statement_timeout = 0` on the **direct** URL.
+- Through the pooler, the idle-in-transaction timeout may reach the API as a dropped connection rather than as `25P03`. It is then logged as `Postgres pool: checked-out client error`, not counted as a timeout.
+
+### Checking and applying
+
+The role is `database_owner` (`neondb_owner` by default), the user in both connection strings. Run these with `psql` and the connection strings from Secret Manager (`database-url`, pooled) and CI's `PRODUCTION_DATABASE_URL` (direct); never paste them into a file.
+
+1. Before: record what production has now. Through the **pooled** URL, which is what the API sees:
+
+   ```sql
+   SHOW statement_timeout;
+   SHOW lock_timeout;
+   SHOW idle_in_transaction_session_timeout;
+   SELECT r.rolname, d.datname, s.setconfig
+   FROM pg_db_role_setting s
+   LEFT JOIN pg_roles r ON r.oid = s.setrole
+   LEFT JOIN pg_database d ON d.oid = s.setdatabase;
+   ```
+
+   Postgres's defaults are `0` (no limit) for all three. Neon may set its own at the compute level; this has not been checked yet. Record what production shows here (replace this sentence) before changing anything, and if a value is already set, decide whether the role setting should differ from it.
+
+2. Apply, through the **direct** URL, after the PR that lifts the limits for migrations is deployed (otherwise the next `migrate-db` runs under them):
+
+   ```sql
+   ALTER ROLE neondb_owner SET statement_timeout = '15s';
+   ALTER ROLE neondb_owner SET lock_timeout = '5s';
+   ALTER ROLE neondb_owner SET idle_in_transaction_session_timeout = '30s';
+   ```
+
+3. After: open a **new** session through the pooled URL and run the three `SHOW`s again; they should print `15s`, `5s` and `30s`. Then check that the limit fires and is reported: `SELECT pg_sleep(20);` through the pooled URL fails after 15 s with `canceling statement due to statement timeout`. In the API it shows up as a `db.timeout` log line and in `trakwyn.db.timeouts`.
+
+**Roll back** with `ALTER ROLE neondb_owner RESET statement_timeout;` (and the same for the other two), through the direct URL.
+
 ## Why there is no `neon_project`
 
 `kislerdm/neon`'s `neon_project` resource reads the default database owner's live password on every refresh, not only at creation. It then writes that password, and `connection_uri`/`connection_uri_pooler` built from it, into state. That role is the one the API connects as. Managing the project would put production's database password in the state bucket, against the rule `infra/gcp` follows, that secrets never enter Terraform state. `infra/upstash` breaks that rule knowingly, because its provider leaves no alternative (`infra/upstash/README.md`, "Credentials in state"). Here there is one: `neon_branch`, `neon_endpoint` and `neon_database` read no credentials, so leaving the project out keeps this root's state free of secrets.

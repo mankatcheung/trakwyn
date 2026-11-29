@@ -186,6 +186,25 @@ export const DATABASE = {
   POOL_IDLE_TIMEOUT_MS: 10_000,
   /** How long a request waits for a connection, queued or opening one, before pg-pool fails it. */
   POOL_CONNECTION_TIMEOUT_MS: 10_000,
+  /**
+   * Server-side limits for the API's sessions (JEF-703), so a blocked query or
+   * a leaked transaction fails fast instead of holding one of `POOL_MAX`
+   * connections. The statement limit stays well below Cloud Run's 600 s
+   * request timeout (`infra/gcp/cloud_run.tf`).
+   *
+   * **They are set on the Neon role, not sent by the pool.** pg passes its
+   * `statement_timeout`/`lock_timeout`/`idle_in_transaction_session_timeout`
+   * options as startup parameters, which the pooler (PgBouncer, transaction
+   * mode) refuses with "unsupported startup parameter", and a session `SET`
+   * does not stick there. `ALTER ROLE … SET` reaches every server connection
+   * the pooler opens. The SQL, and how to check it, is in
+   * `infra/neon/README.md`; `neonRoleTimeouts.test.ts` holds it to these
+   * values. Migrations lift all three for their own transaction
+   * (`applyMigrations.ts`). Here they label the timeout log lines.
+   */
+  STATEMENT_TIMEOUT_MS: 15_000,
+  LOCK_TIMEOUT_MS: 5_000,
+  IDLE_IN_TRANSACTION_SESSION_TIMEOUT_MS: 30_000,
   /** OID of `int8` — what `count(*)` and `sum()` over `integer` return; parsed to a JS number. */
   INT8_OID: 20,
 } as const;

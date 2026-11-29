@@ -42,6 +42,11 @@ export const METRICS = {
    * client as the same INTERNAL_ERROR.
    */
   DB_POOL_ACQUIRE_TIMEOUTS: 'trakwyn.db.pool_acquire_timeouts',
+  /**
+   * A statement, lock wait or open transaction the server cut off — attribute:
+   * kind (JEF-703). The limits are `DATABASE.*_TIMEOUT_MS`, set on the Neon role.
+   */
+  DB_TIMEOUTS: 'trakwyn.db.timeouts',
   /** A request a rate limiter rejected — attributes: route, subject (JEF-350). */
   RATE_LIMITED: 'trakwyn.security.rate_limited',
   /** A URL `OutboundUrlPolicy` refused — attributes: reason, purpose (JEF-350). */
@@ -108,6 +113,9 @@ export type OutboundUrlRefusalReason =
  * `connecting` a new client (Neon waking, the network).
  */
 export type PoolAcquirePhase = 'queued' | 'connecting';
+
+/** Which server-side limit cut a session off (JEF-703): `statement_timeout`, `lock_timeout` or `idle_in_transaction_session_timeout`. */
+export type DatabaseTimeoutKind = 'statement' | 'lock' | 'idle_in_transaction';
 
 /** The pool's own counts at one moment — pg's `totalCount`, `idleCount` and `waitingCount`. */
 export interface DatabasePoolState {
@@ -204,6 +212,8 @@ export interface IMetrics {
   observeDatabasePool(read: () => DatabasePoolState): void;
   /** A query never got a connection within POOL_CONNECTION_TIMEOUT_MS (JEF-372). */
   recordDatabasePoolAcquireTimeout(phase: PoolAcquirePhase): void;
+  /** The server cancelled a statement or lock wait, or ended an idle transaction, at its limit (JEF-703). */
+  recordDatabaseTimeout(kind: DatabaseTimeoutKind): void;
   /** A rate limiter rejected a request (JEF-350). `route` and `subject` are both bounded sets. */
   recordRateLimited(route: string, subject: RateLimitSubject): void;
   /** `OutboundUrlPolicy` refused to let the server connect somewhere (JEF-350). */
@@ -244,6 +254,7 @@ export const noopMetrics: IMetrics = {
   recordDatabasePoolError: () => {},
   observeDatabasePool: () => {},
   recordDatabasePoolAcquireTimeout: () => {},
+  recordDatabaseTimeout: () => {},
   recordRateLimited: () => {},
   recordOutboundUrlRefused: () => {},
   recordEmailSent: () => {},
@@ -279,6 +290,7 @@ class OtelMetrics implements IMetrics {
   private circuitTransitions?: Counter;
   private databasePoolErrors?: Counter;
   private databasePoolAcquireTimeouts?: Counter;
+  private databaseTimeouts?: Counter;
   private rateLimited?: Counter;
   private outboundUrlRefused?: Counter;
   private emailsSent?: Counter;
@@ -365,6 +377,14 @@ class OtelMetrics implements IMetrics {
       },
     );
     this.databasePoolAcquireTimeouts.add(1, { phase });
+  }
+
+  recordDatabaseTimeout(kind: DatabaseTimeoutKind): void {
+    this.databaseTimeouts ??= this.meter.createCounter(METRICS.DB_TIMEOUTS, {
+      description:
+        'Postgres statements, lock waits and idle transactions cut off by a server limit',
+    });
+    this.databaseTimeouts.add(1, { kind });
   }
 
   recordRateLimited(route: string, subject: RateLimitSubject): void {

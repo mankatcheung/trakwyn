@@ -6,6 +6,7 @@ import type {
   PoolAcquirePhase,
 } from '#src/infrastructure/observability/metrics.js';
 import type { ILogger } from '#src/use-cases/ports/ILogger.js';
+import { instrumentCheckout } from './queryTimeouts.js';
 
 /**
  * pg-pool's two acquire-timeout errors, and the log event for either
@@ -52,6 +53,9 @@ export function acquireTimeoutPhase(err: unknown): PoolAcquirePhase | null {
 /**
  * Measures pool saturation (JEF-372): reports the pool's counts as gauges,
  * and counts and logs every query that timed out waiting for a connection.
+ * Every client it hands out is passed to `instrumentCheckout`, which does the
+ * same for the server-side statement, lock and idle-in-transaction timeouts
+ * (JEF-703, `queryTimeouts.ts`).
  *
  * Every checkout goes through `pool.connect`, including the ones `pool.query`
  * makes for Drizzle's plain queries (it calls `this.connect`), so wrapping
@@ -95,13 +99,20 @@ export function instrumentPool(
     if (callback) {
       return connect((err, client, done) => {
         if (err) onFailure(err);
+        if (client) instrumentCheckout(client, { logger, metrics });
         callback(err, client, done);
       });
     }
-    return (connect() as Promise<pg.PoolClient>).catch((err: unknown) => {
-      onFailure(err);
-      throw err;
-    });
+    return (connect() as Promise<pg.PoolClient>).then(
+      (client) => {
+        instrumentCheckout(client, { logger, metrics });
+        return client;
+      },
+      (err: unknown) => {
+        onFailure(err);
+        throw err;
+      },
+    );
   };
 
   pool.connect = instrumented as pg.Pool['connect'];

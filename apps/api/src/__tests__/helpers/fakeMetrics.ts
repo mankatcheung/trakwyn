@@ -2,6 +2,7 @@ import type {
   BreakerOpenReason,
   CostMismatchDirection,
   DatabasePoolState,
+  DatabaseTimeoutKind,
   EmailOutcome,
   EmailTemplate,
   FailOpenReason,
@@ -77,6 +78,7 @@ export interface FakeMetrics extends IMetrics {
   /** The `read` callbacks handed to `observeDatabasePool` — call one to see what the gauge would export. */
   databasePoolObservers: Array<() => DatabasePoolState>;
   databasePoolAcquireTimeouts: PoolAcquirePhase[];
+  databaseTimeouts: DatabaseTimeoutKind[];
   rateLimited: RateLimitedEvent[];
   outboundUrlRefused: OutboundUrlRefusedEvent[];
   emailsSent: EmailSentEvent[];
@@ -107,6 +109,7 @@ export function makeFakeMetrics(): FakeMetrics {
     databasePoolErrors: 0,
     databasePoolObservers: [],
     databasePoolAcquireTimeouts: [],
+    databaseTimeouts: [],
     rateLimited: [],
     outboundUrlRefused: [],
     emailsSent: [],
@@ -142,6 +145,9 @@ export function makeFakeMetrics(): FakeMetrics {
     },
     recordDatabasePoolAcquireTimeout: (phase) => {
       fake.databasePoolAcquireTimeouts.push(phase);
+    },
+    recordDatabaseTimeout: (kind) => {
+      fake.databaseTimeouts.push(kind);
     },
     recordRateLimited: (route, subject) => {
       fake.rateLimited.push({ route, subject });

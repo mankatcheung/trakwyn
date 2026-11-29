@@ -13,6 +13,20 @@ const DEFAULT_MIGRATIONS_DIR = join(import.meta.dirname, '..', '..', '..', 'driz
  */
 const MIGRATION_LOCK_KEY = 342_001;
 
+/**
+ * The API's session limits (JEF-703, `DATABASE.STATEMENT_TIMEOUT_MS`), turned
+ * off for the migration transaction. Production sets them on the role the
+ * migrations also connect as, and a migration is exactly the long,
+ * lock-taking work they would cut off. `SET LOCAL` rather than a connection
+ * option: it ends with the transaction, works over any connection, and is the
+ * same on PGlite.
+ */
+const LIFTED_SESSION_LIMITS = [
+  'statement_timeout',
+  'lock_timeout',
+  'idle_in_transaction_session_timeout',
+] as const;
+
 interface JournalEntry {
   idx: number;
   tag: string;
@@ -81,6 +95,10 @@ export async function applyMigrations(
   const entries = readJournal(migrationsDir);
 
   return db.transaction(async (tx) => {
+    // Before the advisory lock, whose wait `lock_timeout` would also cut off.
+    for (const setting of LIFTED_SESSION_LIMITS) {
+      await tx.execute(sql.raw(`SET LOCAL ${setting} = 0`));
+    }
     await tx.execute(sql`SELECT pg_advisory_xact_lock(${MIGRATION_LOCK_KEY})`);
     await tx.execute(sql`
       CREATE TABLE IF NOT EXISTS "__drizzle_migrations" (
