@@ -1,4 +1,5 @@
 import { lazy, Suspense, useState } from 'react';
+import { preloadChunk } from '#/lib/staleChunkReload';
 
 const loadCheatSheet = () =>
   import('./ShortcutCheatSheet').then((m) => ({ default: m.ShortcutCheatSheet }));
@@ -7,7 +8,7 @@ const ShortcutCheatSheet = lazy(loadCheatSheet);
 /** Starts fetching the cheat sheet's code, e.g. when the user hovers its button. */
 // eslint-disable-next-line react-refresh/only-export-components -- non-component export; move to its own file when next touched (JEF-639).
 export function preloadShortcutCheatSheet(): void {
-  void loadCheatSheet();
+  void preloadChunk(loadCheatSheet);
 }
 
 /**
