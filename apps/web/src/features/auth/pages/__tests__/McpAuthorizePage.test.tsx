@@ -45,6 +45,15 @@ describe('McpAuthorizePage', () => {
     vi.unstubAllGlobals();
   });
 
+  it('says the request is invalid without asking the API when parameters are missing', async () => {
+    mockUseSearch.mockReturnValue({ scope: 'read' });
+
+    render(<McpAuthorizePage />);
+
+    expect(await screen.findByText('This authorization request is invalid.')).toBeInTheDocument();
+    expect(fetchMock).not.toHaveBeenCalled();
+  });
+
   it('shows the requesting client and the scope it asked for', async () => {
     fetchMock.mockResolvedValue(
       jsonResponse(200, { client_name: 'Claude Desktop', consent_token: 'consent-1' }),

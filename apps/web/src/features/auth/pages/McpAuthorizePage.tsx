@@ -3,6 +3,9 @@ import { Link, useSearch } from '@tanstack/react-router';
 import { API_ORIGIN } from '#/lib/apiOrigin';
 import { useLocale } from '#/lib/i18n';
 import { SubmitButton } from '@trakwyn/ui';
+import { mcpAuthorizeRequestSchema } from '../lib/mcpAuthorizeSearch';
+
+const INVALID_REQUEST = 'This authorization request is invalid.';
 
 export function McpAuthorizePage() {
   const { t } = useLocale();
@@ -14,7 +17,11 @@ export function McpAuthorizePage() {
   const [error, setError] = useState<string | null>(null);
 
   useEffect(() => {
-    const query = new URLSearchParams(search);
+    // The route lets an incomplete link through instead of throwing; render
+    // shows it as invalid, so don't ask the API about it.
+    const request = mcpAuthorizeRequestSchema.safeParse(search);
+    if (!request.success) return;
+    const query = new URLSearchParams(request.data);
     fetch(`${API_ORIGIN}/oauth/authorize/approve?${query.toString()}`, {
       credentials: 'include',
     })
@@ -29,7 +36,7 @@ export function McpAuthorizePage() {
           return;
         }
         if (!response.ok || !body.client_name || !body.consent_token) {
-          setError(body.error ?? 'This authorization request is invalid.');
+          setError(body.error ?? INVALID_REQUEST);
           return;
         }
         setClientName(body.client_name);
@@ -63,7 +70,8 @@ export function McpAuthorizePage() {
     },
     null,
   );
-  const shownError = error ?? submitError;
+  const isCompleteRequest = mcpAuthorizeRequestSchema.safeParse(search).success;
+  const shownError = isCompleteRequest ? (error ?? submitError) : INVALID_REQUEST;
 
   const loginReturnTo = `/oauth/authorize?${new URLSearchParams(search).toString()}`;
 
