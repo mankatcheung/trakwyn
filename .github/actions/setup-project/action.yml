@@ -7,9 +7,9 @@ description: Install pnpm, setup Node.js, install dependencies
 runs:
   using: composite
   steps:
+    # No `version:` here: the action reads `packageManager` from the root
+    # package.json, and fails every job if the two are both set and differ.
     - uses: pnpm/action-setup@v6
-      with:
-        version: 12.21.0
 
     - uses: actions/setup-node@v7
       with:
