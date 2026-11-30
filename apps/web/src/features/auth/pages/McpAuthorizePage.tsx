@@ -11,6 +11,7 @@ export function McpAuthorizePage() {
   const { t } = useLocale();
   const search = useSearch({ from: '/oauth/authorize' });
   const [clientName, setClientName] = useState<string | null>(null);
+  const [grantedScope, setGrantedScope] = useState<string | null>(null);
   // Issued by the GET below and required by the POST: it is what proves to the
   // API that this decision came from a consent screen the user was shown.
   const [consentToken, setConsentToken] = useState<string | null>(null);
@@ -28,6 +29,7 @@ export function McpAuthorizePage() {
       .then(async (response) => {
         const body = (await response.json()) as {
           client_name?: string;
+          scope?: string;
           consent_token?: string;
           error?: string;
         };
@@ -40,6 +42,9 @@ export function McpAuthorizePage() {
           return;
         }
         setClientName(body.client_name);
+        // The scope the API resolved ("read full" is granted as "full"), so the
+        // user sees what they are approving rather than the raw request.
+        setGrantedScope(body.scope ?? null);
         setConsentToken(body.consent_token);
       })
       .catch(() => setError('Unable to load the authorization request.'));
@@ -100,7 +105,7 @@ export function McpAuthorizePage() {
               <strong>{clientName}</strong> {t('mcp.authorizationRequest')}
             </p>
             <p className="text-sm text-stone-600 dark:text-stone-300">
-              {t('mcp.requestedScope')} <strong>{search.scope}</strong>
+              {t('mcp.requestedScope')} <strong>{grantedScope ?? search.scope}</strong>
             </p>
             <form action={submit} className="flex gap-3">
               <SubmitButton name="decision" value="deny" variant="secondary">

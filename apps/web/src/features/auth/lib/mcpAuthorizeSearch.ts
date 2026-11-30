@@ -9,7 +9,9 @@ export const mcpAuthorizeRequestSchema = z.object({
   client_id: z.string(),
   redirect_uri: z.string(),
   response_type: z.literal('code'),
-  scope: z.enum(['read', 'full']),
+  // Space-delimited (RFC 6749 s3.3): mcp-remote and Claude's connector send
+  // "read full". The API resolves it and answers `invalid_scope` itself.
+  scope: z.string(),
   code_challenge: z.string(),
   code_challenge_method: z.literal('S256'),
   state: z.string().optional(),

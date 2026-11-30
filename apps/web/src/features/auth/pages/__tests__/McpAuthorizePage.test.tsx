@@ -54,6 +54,20 @@ describe('McpAuthorizePage', () => {
     expect(fetchMock).not.toHaveBeenCalled();
   });
 
+  it('accepts the space-delimited "read full" that Claude and mcp-remote send', async () => {
+    mockUseSearch.mockReturnValue({ ...SEARCH, scope: 'read full' });
+    fetchMock.mockResolvedValue(
+      jsonResponse(200, { client_name: 'Claude', scope: 'full', consent_token: 'consent-1' }),
+    );
+
+    render(<McpAuthorizePage />);
+
+    expect(await screen.findByText('Claude')).toBeInTheDocument();
+    // What the API granted, not the raw request.
+    expect(screen.getByText('full')).toBeInTheDocument();
+    expect(String(fetchMock.mock.calls[0]?.[0])).toContain('scope=read+full');
+  });
+
   it('shows the requesting client and the scope it asked for', async () => {
     fetchMock.mockResolvedValue(
       jsonResponse(200, { client_name: 'Claude Desktop', consent_token: 'consent-1' }),
