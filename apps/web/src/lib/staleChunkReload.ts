@@ -65,3 +65,20 @@ export function watchForStaleChunks(): () => void {
     clearTimeout(timer);
   };
 }
+
+/**
+ * Starts loading a lazy chunk ahead of use (on hover or focus), as a best
+ * effort. A stale-chunk failure is absorbed: Vite has already fired
+ * `vite:preloadError`, which `watchForStaleChunks` turns into a reload, and
+ * a fire-and-forget caller would otherwise leave it as an unhandled rejection
+ * that error tracking reports as a bug. Any other failure still rejects.
+ */
+export function preloadChunk(load: () => Promise<unknown>): Promise<void> {
+  return load().then(
+    () => undefined,
+    (error: unknown) => {
+      if (isStaleChunkError(error)) return;
+      throw error;
+    },
+  );
+}

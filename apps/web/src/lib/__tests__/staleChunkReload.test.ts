@@ -2,6 +2,7 @@ import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 import {
   clearStaleChunkGuard,
   isStaleChunkError,
+  preloadChunk,
   reloadForStaleChunk,
   watchForStaleChunks,
 } from '#/lib/staleChunkReload';
@@ -101,5 +102,25 @@ describe('watchForStaleChunks', () => {
     window.dispatchEvent(new Event('vite:preloadError'));
     expect(reload).toHaveBeenCalledTimes(2);
     stop();
+  });
+});
+
+describe('preloadChunk', () => {
+  it('starts the load and resolves once it has', async () => {
+    const load = vi.fn(() => Promise.resolve({}));
+    await expect(preloadChunk(load)).resolves.toBeUndefined();
+    expect(load).toHaveBeenCalledOnce();
+  });
+
+  it('absorbs a stale-chunk failure, which vite:preloadError already recovers from', async () => {
+    const stale = new TypeError(
+      'Failed to fetch dynamically imported module: https://www.trakwyn.com/assets/ShortcutCheatSheet-ifmdOC6a.js',
+    );
+    await expect(preloadChunk(() => Promise.reject(stale))).resolves.toBeUndefined();
+  });
+
+  it('lets any other failure surface', async () => {
+    const bug = new Error('module threw while evaluating');
+    await expect(preloadChunk(() => Promise.reject(bug))).rejects.toBe(bug);
   });
 });
