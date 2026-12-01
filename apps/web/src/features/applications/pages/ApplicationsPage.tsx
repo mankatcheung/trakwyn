@@ -20,6 +20,7 @@ import {
   TrashIcon,
   XIcon,
 } from 'lucide-react';
+import { useStuckSentinel } from '#/hooks/useStuckSentinel';
 import { getRouteApi } from '@tanstack/react-router';
 import { applicationsPageQueryOptions } from '#/features/applications/graphql/applicationsPageQueries';
 import { StatusSelect } from '#/features/applications/components/StatusSelect';
@@ -58,6 +59,7 @@ function ApplicationsPage() {
     [data],
   );
 
+  const { sentinelRef: stuckSentinelRef, stuck } = useStuckSentinel();
   const sentinelRef = useInfiniteScrollSentinel(() => fetchNextPage(), Boolean(hasNextPage));
 
   const allSelected = apps.length > 0 && apps.every((a) => selectedIds.has(a.id));
@@ -89,7 +91,11 @@ function ApplicationsPage() {
           mobile header while the list scrolls (top-0, not top-14: the shell's
           <main> already pads its top by the header's height). The negative
           margin and padding let the opaque background span the page gutters. */}
-      <div className="sticky top-0 z-20 -mx-4 mb-4 bg-stone-50 px-4 pt-4 pb-1 sm:static sm:mx-0 sm:mb-0 sm:bg-transparent sm:p-0 dark:bg-stone-900 dark:sm:bg-transparent">
+      <div ref={stuckSentinelRef} aria-hidden className="-mb-px h-px" />
+      <div
+        data-stuck={stuck}
+        className="sticky top-0 z-20 -mx-4 mb-4 border-b border-transparent bg-stone-50 px-4 pt-4 pb-1 transition-colors data-[stuck=true]:border-stone-200 motion-reduce:transition-none sm:static sm:mx-0 sm:mb-0 sm:border-b-0 sm:bg-transparent sm:p-0 dark:bg-stone-900 dark:data-[stuck=true]:border-stone-700 dark:sm:bg-transparent"
+      >
         <div className="mb-4 flex items-center justify-between sm:mb-6">
           <h1 className="text-2xl font-medium text-stone-900 dark:text-stone-100">
             {t('applications.title')}

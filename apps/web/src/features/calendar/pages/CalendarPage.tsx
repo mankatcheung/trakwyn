@@ -2,6 +2,7 @@ import { useQuery } from '@tanstack/react-query';
 import { useMemo, useState } from 'react';
 import { ErrorState } from '#/components/ErrorState';
 import { useLocale } from '#/lib/i18n';
+import { useStuckSentinel } from '#/hooks/useStuckSentinel';
 import { ChevronLeftIcon, ChevronRightIcon } from 'lucide-react';
 import { Skeleton } from '@trakwyn/ui';
 import { CalendarLegend } from '../components/CalendarLegend';
@@ -59,6 +60,7 @@ function formatWeekRange(start: Date, end: Date, formatDate: FormatDate): string
 }
 
 export function CalendarPage() {
+  const { sentinelRef: stuckSentinelRef, stuck } = useStuckSentinel();
   const { t, locale, formatDate } = useLocale();
   const EVENT_LABEL: Record<CalendarEventKind, string> = {
     applied: t('status.applied'),
@@ -151,7 +153,11 @@ export function CalendarPage() {
       {/* Below sm the title, Day/Week/Month picker stay pinned
           under the fixed mobile header while the grid scrolls. top-0, not top-14:
           the shell's <main> already pads its top by the header's height. */}
-      <div className="sticky top-0 z-20 -mx-4 mb-3 bg-stone-50 px-4 pt-4 pb-1 sm:static sm:mx-0 sm:mb-0 sm:bg-transparent sm:p-0 dark:bg-stone-900 dark:sm:bg-transparent">
+      <div ref={stuckSentinelRef} aria-hidden className="-mb-px h-px" />
+      <div
+        data-stuck={stuck}
+        className="sticky top-0 z-20 -mx-4 mb-3 border-b border-transparent bg-stone-50 px-4 pt-4 pb-1 transition-colors data-[stuck=true]:border-stone-200 motion-reduce:transition-none sm:static sm:mx-0 sm:mb-0 sm:border-b-0 sm:bg-transparent sm:p-0 dark:bg-stone-900 dark:data-[stuck=true]:border-stone-700 dark:sm:bg-transparent"
+      >
         <div className="flex flex-wrap items-center justify-between gap-3 sm:mb-4">
           <h1 className="text-xl font-medium text-stone-900 dark:text-stone-100">
             {t('nav.calendar')}
