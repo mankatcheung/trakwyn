@@ -1,5 +1,5 @@
 import { describe, it, expect, vi, beforeEach, afterEach } from 'vitest';
-import { render, screen, waitFor, fireEvent } from '@testing-library/react';
+import { act, render, screen, waitFor, fireEvent } from '@testing-library/react';
 import { QueryClient, QueryClientProvider } from '@tanstack/react-query';
 
 const { mockGqlRequest, mockUseSearch, mockToast } = vi.hoisted(() => {
@@ -292,8 +292,13 @@ describe('ApplicationsPage', () => {
   describe('infinite scroll', () => {
     class FakeIntersectionObserver implements IntersectionObserver {
       static instances: FakeIntersectionObserver[] = [];
+      // The page also runs a stuck-toolbar observer (useStuckSentinel); the
+      // infinite-scroll one is the one with the 200px margin.
+      static infiniteScroll() {
+        return FakeIntersectionObserver.instances.filter((o) => o.rootMargin === '200px');
+      }
       readonly root = null;
-      readonly rootMargin = '';
+      readonly rootMargin: string;
       readonly scrollMargin = '';
       readonly thresholds: ReadonlyArray<number> = [];
       observe = vi.fn();
@@ -303,8 +308,9 @@ describe('ApplicationsPage', () => {
         return [];
       }
       private readonly callback: IntersectionObserverCallback;
-      constructor(callback: IntersectionObserverCallback) {
+      constructor(callback: IntersectionObserverCallback, options?: IntersectionObserverInit) {
         this.callback = callback;
+        this.rootMargin = options?.rootMargin ?? '';
         FakeIntersectionObserver.instances.push(this);
       }
       trigger(isIntersecting: boolean) {
@@ -366,8 +372,8 @@ describe('ApplicationsPage', () => {
         ),
       );
 
-      expect(FakeIntersectionObserver.instances).toHaveLength(1);
-      FakeIntersectionObserver.instances[0].trigger(true);
+      expect(FakeIntersectionObserver.infiniteScroll()).toHaveLength(1);
+      FakeIntersectionObserver.infiniteScroll()[0].trigger(true);
 
       await waitFor(() => expect(screen.getByText('Vercel')).toBeInTheDocument());
       expect(mockGqlRequest).toHaveBeenLastCalledWith(
@@ -398,7 +404,22 @@ describe('ApplicationsPage', () => {
       render(<ApplicationsPage />, { wrapper: Wrapper });
       await waitFor(() => expect(screen.getByText('Stripe')).toBeInTheDocument());
 
-      expect(FakeIntersectionObserver.instances).toHaveLength(0);
+      expect(FakeIntersectionObserver.infiniteScroll()).toHaveLength(0);
+    });
+
+    it('marks the pinned toolbar as stuck once the page scrolls under the header', async () => {
+      mockGqlRequest.mockResolvedValue(page([], false, null));
+      const { container } = render(<ApplicationsPage />, { wrapper: Wrapper });
+      const bar = container.querySelector('[data-stuck]');
+      expect(bar).toHaveAttribute('data-stuck', 'false');
+
+      const stuckObserver = FakeIntersectionObserver.instances.find(
+        (o) => o.rootMargin === '-56px 0px 0px 0px',
+      );
+      expect(stuckObserver).toBeDefined();
+      act(() => stuckObserver?.trigger(false));
+
+      expect(bar).toHaveAttribute('data-stuck', 'true');
     });
   });
 
