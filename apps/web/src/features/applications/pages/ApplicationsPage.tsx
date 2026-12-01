@@ -86,17 +86,19 @@ function ApplicationsPage() {
   const selectedCount = selectedIds.size;
 
   return (
-    <div className="mx-auto max-w-5xl px-4 pb-24 sm:p-8">
-      {/* Below sm the title row, search and filters stay pinned under the fixed
-          mobile header while the list scrolls (top-0, not top-14: the shell's
-          <main> already pads its top by the header's height). The negative
-          margin and padding let the opaque background span the page gutters. */}
+    <div className="mx-auto max-w-5xl px-4 pb-24 sm:px-8 sm:pb-8">
+      {/* The title row, search and filters stay pinned at the top of the scrolling
+          <main> at every width (a phone, an iPad in either orientation, a
+          desktop). top-0, not top-14: below lg <main> already pads its top by
+          the fixed mobile header's height, and sticky sticks inside that
+          padding. The negative margin and padding let the opaque background
+          span the page gutters. */}
       <div ref={stuckSentinelRef} aria-hidden className="-mb-px h-px" />
       <div
         data-stuck={stuck}
-        className="sticky top-0 z-20 -mx-4 mb-4 border-b border-transparent bg-stone-50 px-4 pt-4 pb-1 transition-colors data-[stuck=true]:border-stone-200 motion-reduce:transition-none sm:static sm:mx-0 sm:mb-0 sm:border-b-0 sm:bg-transparent sm:p-0 dark:bg-stone-900 dark:data-[stuck=true]:border-stone-700 dark:sm:bg-transparent"
+        className="sticky top-0 z-20 -mx-4 mb-4 border-b border-transparent bg-stone-50 px-4 pt-4 pb-1 transition-colors data-[stuck=true]:border-stone-200 motion-reduce:transition-none sm:-mx-8 sm:px-8 sm:pt-8 dark:bg-stone-900 dark:data-[stuck=true]:border-stone-700"
       >
-        <div className="mb-4 flex items-center justify-between sm:mb-6">
+        <div className="mb-4 flex items-center justify-between">
           <h1 className="text-2xl font-medium text-stone-900 dark:text-stone-100">
             {t('applications.title')}
           </h1>
@@ -128,7 +130,7 @@ function ApplicationsPage() {
           </div>
         </div>
 
-        <div className="relative mb-3 sm:mb-4">
+        <div className="relative mb-3">
           <SearchIcon
             size={15}
             className="pointer-events-none absolute top-1/2 left-3 -translate-y-1/2 text-stone-400"
@@ -152,7 +154,7 @@ function ApplicationsPage() {
         {/* JEF-232: below sm each control collapses to its icon so the four of
           them share one phone row; labels come back at sm. */}
         <div
-          className="mb-2 flex items-center gap-2 sm:mb-6 sm:gap-3"
+          className="mb-2 flex items-center gap-2 sm:gap-3"
           data-screenshot="application-filters"
         >
           <StatusSelect
