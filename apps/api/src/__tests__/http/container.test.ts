@@ -19,6 +19,21 @@ describe('buildContainer', () => {
     expect(container.resolve('tokenService')).toBeInstanceOf(JwtTokenService);
   }, 15_000);
 
+  it('builds a cache that is bypassed inside a transaction (JEF-706)', async () => {
+    const { buildContainer } = await import('#src/http/container.js');
+    const { txStorage } = await import('#src/infrastructure/db/transactionContext.js');
+    const cache = buildContainer().resolve('cache');
+    let fetches = 0;
+    const read = () => cache.getOrSet('jef-706', async () => ++fetches);
+
+    await txStorage.run({} as never, async () => {
+      await read();
+      await read();
+    });
+
+    expect(fetches).toBe(2);
+  });
+
   it('resolves the offer use cases and resolver through proxy injection', async () => {
     const { buildContainer } = await import('#src/http/container.js');
 
