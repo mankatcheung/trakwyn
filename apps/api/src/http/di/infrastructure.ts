@@ -12,6 +12,7 @@ import type { ICache } from '#src/infrastructure/cache/ICache.js';
 import { MemoryCache } from '#src/infrastructure/cache/MemoryCache.js';
 import { RedisCache } from '#src/infrastructure/cache/RedisCache.js';
 import { InstrumentedCache } from '#src/infrastructure/cache/InstrumentedCache.js';
+import { TransactionAwareCache } from '#src/infrastructure/cache/TransactionAwareCache.js';
 import { getRedisClient } from '#src/infrastructure/cache/redisClient.js';
 import type { ISessionBlocklist } from '#src/use-cases/ports/ISessionBlocklist.js';
 import { MemorySessionBlocklist } from '#src/infrastructure/sessionBlocklist/MemorySessionBlocklist.js';
@@ -103,8 +104,9 @@ function buildCache(): ICache {
   const redis = getRedisClient();
   const inner = redis ? new RedisCache({ redis }) : new MemoryCache();
   // Hit/miss counters are recorded at the port boundary so both
-  // implementations are measured identically (JEF-129).
-  return new InstrumentedCache({ inner });
+  // implementations are measured identically (JEF-129). The transaction
+  // bypass sits outside them, so a skipped read is neither a hit nor a miss.
+  return new TransactionAwareCache({ inner: new InstrumentedCache({ inner }) });
 }
 
 /**

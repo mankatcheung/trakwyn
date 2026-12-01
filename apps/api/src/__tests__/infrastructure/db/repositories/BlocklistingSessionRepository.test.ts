@@ -1,4 +1,6 @@
-import { describe, it, expect, vi } from 'vitest';
+import { afterAll, beforeAll, describe, it, expect, vi } from 'vitest';
+import { createTestDb, type TestDb } from '#src/__tests__/helpers/createTestDb.js';
+import { DrizzleTransactionManager } from '#src/infrastructure/db/DrizzleTransactionManager.js';
 import { BlocklistingSessionRepository } from '#src/infrastructure/db/repositories/BlocklistingSessionRepository.js';
 import { MemorySessionBlocklist } from '#src/infrastructure/sessionBlocklist/MemorySessionBlocklist.js';
 import { makeSession, makeSessionRepository } from '#src/__tests__/helpers/mocks/sessions.js';
@@ -88,6 +90,56 @@ describe('BlocklistingSessionRepository', () => {
     await repo.touch('session-1', new Date());
 
     expect(inner.touch).toHaveBeenCalled();
+    expect(await sessionBlocklist.isRevoked('session-1')).toBe(false);
+  });
+});
+
+describe('BlocklistingSessionRepository inside a transaction (JEF-706)', () => {
+  let testDb: TestDb;
+  let transactions: DrizzleTransactionManager;
+
+  beforeAll(async () => {
+    testDb = await createTestDb();
+    transactions = new DrizzleTransactionManager({ db: testDb.db });
+  });
+
+  afterAll(async () => {
+    await testDb.cleanup();
+  });
+
+  type Repo = ReturnType<typeof makeRepo>['repo'];
+
+  const revocations: [name: string, revoke: (repo: Repo) => Promise<void>][] = [
+    ['revoke', (repo) => repo.revoke('session-1')],
+    ['revokeAllForUser', (repo) => repo.revokeAllForUser('user-1')],
+    ['revokeAllForUserExcept', (repo) => repo.revokeAllForUserExcept('user-1', 'session-current')],
+  ];
+
+  const activeSessions = () => ({
+    findActiveByUserId: vi.fn().mockResolvedValue([makeSession({ id: 'session-1' })]),
+  });
+
+  it.each(revocations)('%s blocklists only once the transaction commits', async (_name, revoke) => {
+    const { repo, sessionBlocklist } = makeRepo(activeSessions());
+
+    await transactions.run(async () => {
+      await revoke(repo);
+      expect(await sessionBlocklist.isRevoked('session-1')).toBe(false);
+    });
+
+    expect(await sessionBlocklist.isRevoked('session-1')).toBe(true);
+  });
+
+  it.each(revocations)('%s blocklists nothing on rollback', async (_name, revoke) => {
+    const { repo, sessionBlocklist } = makeRepo(activeSessions());
+
+    await expect(
+      transactions.run(async () => {
+        await revoke(repo);
+        throw new Error('simulated failure');
+      }),
+    ).rejects.toThrow('simulated failure');
+
     expect(await sessionBlocklist.isRevoked('session-1')).toBe(false);
   });
 });

@@ -5,6 +5,7 @@ import type {
   RotateRefreshTokenData,
 } from '#src/use-cases/ports/ISessionRepository.js';
 import type { ISessionBlocklist } from '#src/use-cases/ports/ISessionBlocklist.js';
+import { runAfterCommit } from '#src/infrastructure/db/transactionContext.js';
 
 interface Deps {
   drizzleSessionRepository: ISessionRepository;
@@ -31,6 +32,11 @@ interface Deps {
  * fail open and never throw), so a blocklist outage degrades to the old
  * "revocation applies at next refresh" behaviour rather than failing the
  * revocation itself.
+ *
+ * Inside a transaction the blocklist write waits for the commit (JEF-706): it
+ * is a network call that must not hold the transaction open, and a rollback
+ * must not leave a session blocklisted that the DB never revoked. It still
+ * finishes before `ITransactionManager.run` resolves.
  */
 export class BlocklistingSessionRepository implements ISessionRepository {
   private readonly inner: ISessionRepository;
@@ -43,7 +49,7 @@ export class BlocklistingSessionRepository implements ISessionRepository {
 
   async revoke(id: string): Promise<void> {
     await this.inner.revoke(id);
-    await this.blocklist.revoke(id);
+    await this.blocklistAfterCommit([id]);
   }
 
   async revokeAllForUserExcept(userId: string, exceptId: string): Promise<void> {
@@ -51,15 +57,19 @@ export class BlocklistingSessionRepository implements ISessionRepository {
     // "active", so there'd be nothing left to enumerate.
     const affected = await this.inner.findActiveByUserId(userId);
     await this.inner.revokeAllForUserExcept(userId, exceptId);
-    await Promise.all(
-      affected.filter((s) => s.id !== exceptId).map((s) => this.blocklist.revoke(s.id)),
-    );
+    await this.blocklistAfterCommit(affected.filter((s) => s.id !== exceptId).map((s) => s.id));
   }
 
   async revokeAllForUser(userId: string): Promise<void> {
     const affected = await this.inner.findActiveByUserId(userId);
     await this.inner.revokeAllForUser(userId);
-    await Promise.all(affected.map((s) => this.blocklist.revoke(s.id)));
+    await this.blocklistAfterCommit(affected.map((s) => s.id));
+  }
+
+  private blocklistAfterCommit(sessionIds: string[]): Promise<void> {
+    return runAfterCommit(async () => {
+      await Promise.all(sessionIds.map((id) => this.blocklist.revoke(id)));
+    });
   }
 
   // ── Pass-through: nothing below revokes a session ──

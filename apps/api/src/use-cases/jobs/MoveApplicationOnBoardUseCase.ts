@@ -45,8 +45,7 @@ export class MoveApplicationOnBoardUseCase implements IMoveApplicationOnBoardUse
 
     // Every other id must already be a live card of this user's in the
     // destination column. Read outside the transaction, so this goes through
-    // the ordinary cached path rather than caching a row nothing has
-    // committed yet.
+    // the ordinary cached path; a read inside one skips the cache (JEF-706).
     const owned = await this.deps.applicationRepository.findAllByUserId(userId, {
       status: toStatus,
     });
