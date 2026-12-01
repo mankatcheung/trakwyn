@@ -4,10 +4,10 @@ import { useStuckSentinel } from '#/hooks/useStuckSentinel';
 
 class FakeIntersectionObserver implements IntersectionObserver {
   static instances: FakeIntersectionObserver[] = [];
-  readonly root = null;
   readonly scrollMargin = '';
   readonly thresholds: ReadonlyArray<number> = [];
-  readonly rootMargin: string;
+  readonly rootMargin = '';
+  readonly root: Element | Document | null;
   observe = vi.fn();
   unobserve = vi.fn();
   disconnect = vi.fn();
@@ -18,7 +18,7 @@ class FakeIntersectionObserver implements IntersectionObserver {
 
   constructor(callback: IntersectionObserverCallback, options?: IntersectionObserverInit) {
     this.callback = callback;
-    this.rootMargin = options?.rootMargin ?? '';
+    this.root = options?.root ?? null;
     FakeIntersectionObserver.instances.push(this);
   }
 
@@ -41,15 +41,31 @@ describe('useStuckSentinel', () => {
     window.IntersectionObserver = originalIntersectionObserver;
   });
 
-  it('starts not stuck and observes the sentinel below the mobile header', () => {
+  it('starts not stuck and observes the sentinel within its scroll container', () => {
+    const scroller = document.createElement('main');
+    scroller.style.overflowY = 'auto';
+    const sentinel = document.createElement('div');
+    scroller.appendChild(sentinel);
+    document.body.appendChild(scroller);
+    const { result } = renderHook(() => useStuckSentinel());
+
+    act(() => result.current.sentinelRef(sentinel));
+
+    expect(result.current.stuck).toBe(false);
+    expect(FakeIntersectionObserver.instances).toHaveLength(1);
+    // The scroller's content box excludes the padding the shell leaves for the
+    // fixed mobile header, so one observer is right at every width.
+    expect(FakeIntersectionObserver.instances[0].root).toBe(scroller);
+    expect(FakeIntersectionObserver.instances[0].observe).toHaveBeenCalledWith(sentinel);
+    scroller.remove();
+  });
+
+  it('falls back to the viewport when nothing above the sentinel scrolls', () => {
     const { result } = renderHook(() => useStuckSentinel());
 
     act(() => result.current.sentinelRef(document.createElement('div')));
 
-    expect(result.current.stuck).toBe(false);
-    expect(FakeIntersectionObserver.instances).toHaveLength(1);
-    expect(FakeIntersectionObserver.instances[0].rootMargin).toBe('-56px 0px 0px 0px');
-    expect(FakeIntersectionObserver.instances[0].observe).toHaveBeenCalledOnce();
+    expect(FakeIntersectionObserver.instances[0].root).toBeNull();
   });
 
   it('is stuck while the sentinel is out of view and clears when it returns', () => {

@@ -414,7 +414,7 @@ describe('ApplicationsPage', () => {
       expect(bar).toHaveAttribute('data-stuck', 'false');
 
       const stuckObserver = FakeIntersectionObserver.instances.find(
-        (o) => o.rootMargin === '-56px 0px 0px 0px',
+        (o) => o.rootMargin !== '200px',
       );
       expect(stuckObserver).toBeDefined();
       act(() => stuckObserver?.trigger(false));
