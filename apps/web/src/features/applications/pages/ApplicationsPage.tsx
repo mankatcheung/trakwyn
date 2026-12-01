@@ -86,9 +86,10 @@ function ApplicationsPage() {
   return (
     <div className="mx-auto max-w-5xl px-4 pb-24 sm:p-8">
       {/* Below sm the title row, search and filters stay pinned under the fixed
-          mobile header (top-14) while the list scrolls. The negative margin and
-          padding let the opaque background span the page gutters. */}
-      <div className="sticky top-14 z-20 -mx-4 mb-4 bg-stone-50 px-4 pt-4 pb-1 sm:static sm:mx-0 sm:mb-0 sm:bg-transparent sm:p-0 dark:bg-stone-900 dark:sm:bg-transparent">
+          mobile header while the list scrolls (top-0, not top-14: the shell's
+          <main> already pads its top by the header's height). The negative
+          margin and padding let the opaque background span the page gutters. */}
+      <div className="sticky top-0 z-20 -mx-4 mb-4 bg-stone-50 px-4 pt-4 pb-1 sm:static sm:mx-0 sm:mb-0 sm:bg-transparent sm:p-0 dark:bg-stone-900 dark:sm:bg-transparent">
         <div className="mb-4 flex items-center justify-between sm:mb-6">
           <h1 className="text-2xl font-medium text-stone-900 dark:text-stone-100">
             {t('applications.title')}

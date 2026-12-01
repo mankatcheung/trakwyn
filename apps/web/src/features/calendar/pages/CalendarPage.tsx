@@ -149,8 +149,9 @@ export function CalendarPage() {
   return (
     <div className="mx-auto max-w-6xl px-4 pb-4 sm:p-8">
       {/* Below sm the title, Day/Week/Month picker stay pinned
-          under the fixed mobile header (top-14) while the grid scrolls. */}
-      <div className="sticky top-14 z-20 -mx-4 mb-3 bg-stone-50 px-4 pt-4 pb-1 sm:static sm:mx-0 sm:mb-0 sm:bg-transparent sm:p-0 dark:bg-stone-900 dark:sm:bg-transparent">
+          under the fixed mobile header while the grid scrolls. top-0, not top-14:
+          the shell's <main> already pads its top by the header's height. */}
+      <div className="sticky top-0 z-20 -mx-4 mb-3 bg-stone-50 px-4 pt-4 pb-1 sm:static sm:mx-0 sm:mb-0 sm:bg-transparent sm:p-0 dark:bg-stone-900 dark:sm:bg-transparent">
         <div className="flex flex-wrap items-center justify-between gap-3 sm:mb-4">
           <h1 className="text-xl font-medium text-stone-900 dark:text-stone-100">
             {t('nav.calendar')}
