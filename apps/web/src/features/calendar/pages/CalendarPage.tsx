@@ -147,25 +147,29 @@ export function CalendarPage() {
           });
 
   return (
-    <div className="mx-auto max-w-6xl p-4 sm:p-8">
-      <div className="mb-4 flex flex-wrap items-center justify-between gap-3">
-        <h1 className="text-xl font-medium text-stone-900 dark:text-stone-100">
-          {t('nav.calendar')}
-        </h1>
-        <div className="flex gap-1 rounded-lg bg-stone-100 p-0.5 dark:bg-stone-800">
-          {VIEW_MODES.map(({ mode, label }) => (
-            <button
-              key={mode}
-              onClick={() => changeViewMode(mode)}
-              className={`rounded-md px-3 py-1 text-sm transition-colors ${
-                viewMode === mode
-                  ? 'bg-white text-stone-900 shadow-sm dark:bg-stone-700 dark:text-stone-100'
-                  : 'text-stone-500 hover:text-stone-700 dark:text-stone-400 dark:hover:text-stone-200'
-              }`}
-            >
-              {label}
-            </button>
-          ))}
+    <div className="mx-auto max-w-6xl px-4 pb-4 sm:p-8">
+      {/* Below sm the title, Day/Week/Month picker stay pinned
+          under the fixed mobile header (top-14) while the grid scrolls. */}
+      <div className="sticky top-14 z-20 -mx-4 mb-3 bg-stone-50 px-4 pt-4 pb-1 sm:static sm:mx-0 sm:mb-0 sm:bg-transparent sm:p-0 dark:bg-stone-900 dark:sm:bg-transparent">
+        <div className="flex flex-wrap items-center justify-between gap-3 sm:mb-4">
+          <h1 className="text-xl font-medium text-stone-900 dark:text-stone-100">
+            {t('nav.calendar')}
+          </h1>
+          <div className="flex gap-1 rounded-lg bg-stone-100 p-0.5 dark:bg-stone-800">
+            {VIEW_MODES.map(({ mode, label }) => (
+              <button
+                key={mode}
+                onClick={() => changeViewMode(mode)}
+                className={`rounded-md px-3 py-1 text-sm transition-colors ${
+                  viewMode === mode
+                    ? 'bg-white text-stone-900 shadow-sm dark:bg-stone-700 dark:text-stone-100'
+                    : 'text-stone-500 hover:text-stone-700 dark:text-stone-400 dark:hover:text-stone-200'
+                }`}
+              >
+                {label}
+              </button>
+            ))}
+          </div>
         </div>
       </div>
 
