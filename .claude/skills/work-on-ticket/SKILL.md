@@ -1,6 +1,6 @@
 ---
 name: work-on-ticket
-description: Implement a Trakwyn Linear ticket end-to-end — move it to In Progress, work in a worktree under .claude/worktrees, implement only what the ticket says with tests, capture before/after screenshots for UI changes, open a PR, and move the issue to In Review. Use when the user gives a Linear issue key (for example JEF-208) and asks to work on, implement, pick up, or ship it.
+description: Implement a Trakwyn Linear ticket end-to-end — move it to In Progress, work in a worktree under .claude/worktrees, implement only what the ticket says with tests, capture before/after screenshots for UI changes, open a PR, move the issue to In Review, then have a fresh-context subagent review the PR and fix its comments. Use when the user gives a Linear issue key (for example JEF-208) and asks to work on, implement, pick up, or ship it.
 model: sonnet
 ---
 
@@ -96,8 +96,68 @@ conventions and PR rules; this skill sequences them. Where they differ, follow
     directly and does not merge from the CLI, so do not merge. Do not set the
     issue to Done; that happens after the merge or when the user asks.
 
-11. **Stop what you started.** Dev servers, watchers, vitest workers, Playwright
-    browsers and simulators from steps 4, 6 and 7 must not outlive the job.
+11. **Get a fresh-context review.** Once the PR is open, spawn one reviewer
+    with the Agent tool. This skill is the user's request for that subagent.
+    - Use `subagent_type: "code-reviewer"` (`general-purpose` if it is not
+      available). **Never `fork`:** a fork inherits this conversation, and the
+      reviewer must not be influenced by it.
+    - The prompt holds only the inputs below and the reviewer instructions. Do
+      **not** add your summary of the change, your reasoning, your plan, test
+      results or the spots you think are weak or fine.
+    - Inputs: PR number and URL, the worktree's absolute path, the base branch,
+      and the ticket's key, description and comments copied verbatim (the
+      reviewer may not have Linear access).
+    - Reviewer instructions, to include in the prompt:
+      - Work in that worktree. Read the root `CLAUDE.md` and the nested ones for
+        the files changed, then review `git diff origin/<base>...HEAD`. The work
+        is committed, so the staged and unstaged diffs are empty.
+      - Do not edit files, commit or push.
+      - Comment only on what has to change or should improve: bugs, security,
+        missing tests, broken repo conventions, scope beyond or short of the
+        ticket. No praise and no style preferences.
+      - Post **one** GitHub review with inline comments, from the worktree:
+        `gh api repos/{owner}/{repo}/pulls/<n>/reviews --method POST --input <file>`,
+        where the JSON file is written to a `mktemp -d` directory, not the repo:
+
+        ```json
+        {
+          "commit_id": "<head sha>",
+          "event": "COMMENT",
+          "body": "…",
+          "comments": [{ "path": "…", "line": 42, "side": "RIGHT", "body": "…" }]
+        }
+        ```
+
+        Use `COMMENT`: GitHub rejects "request changes" on your own PR.
+
+      - Start each comment with `[CRITICAL]`, `[HIGH]`, `[MEDIUM]` or `[LOW]`,
+        then say what is wrong and what to change.
+      - `line` must be inside a diff hunk, or GitHub rejects the whole review.
+        Put findings about other lines in the review `body`.
+      - With no findings, still post the review, saying so in the `body`.
+      - Return the review id, its URL and the count per severity.
+    - Wait for it to finish, then confirm the review is on the PR. If it failed
+      or posted nothing, say so; do not report the PR as reviewed.
+
+12. **Fix the review comments.**
+    - Read them from GitHub, not only from the subagent's report:
+      `gh api repos/{owner}/{repo}/pulls/<n>/reviews/<review id>` for the body
+      and `.../reviews/<review id>/comments --paginate` for the inline ones.
+    - Check each against the code before acting. Fix every `CRITICAL` and
+      `HIGH`, and the rest too, unless the comment is wrong or asks for work
+      outside the ticket. Report anything out of scope to the user instead of
+      doing it.
+    - Re-run step 6. If a fix changes the UI, redo steps 7 and 8. Then commit
+      and push to the same branch.
+    - Reply to every inline comment, with the fixing commit or the reason for
+      not changing it:
+      `gh api repos/{owner}/{repo}/pulls/<n>/comments/<comment id>/replies -f body='…'`.
+      Answer findings from the review body in one `gh pr comment`. Leave the
+      threads unresolved for the user to check.
+    - One review round. Do not spawn a second reviewer unless the user asks.
+
+13. **Stop what you started.** Dev servers, watchers, vitest workers, Playwright
+    browsers and simulators from steps 4, 6, 7 and 12 must not outlive the job.
     From the worktree run `pnpm stop:worktree` and confirm it lists nothing
     left (`pnpm stop:worktree --dry-run`). Start servers with
     `run_in_background` so they can be stopped, and never with `nohup`,
