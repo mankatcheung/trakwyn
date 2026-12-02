@@ -5,6 +5,7 @@
 #
 #   pnpm e2e:local                      # every flow on an iOS simulator
 #   pnpm e2e:local android              # every flow on an Android emulator
+#   pnpm e2e:local all                  # every flow on iOS, then on Android
 #   pnpm e2e:local ios 04 06            # only the flows numbered 04 and 06
 #   pnpm e2e:local ios --smoke          # only the flows tagged `smoke`
 #   pnpm e2e:local ios --skip-build     # reuse the app already on the device
@@ -20,16 +21,19 @@ set -uo pipefail
 
 usage() {
   cat <<'EOF'
-Usage: pnpm e2e:local [ios|android] [NN ...] [options]
+Usage: pnpm e2e:local [ios|android|all] [NN ...] [options]
 
-  ios | android     platform to run on (default: ios)
+  ios | android | all
+                    platform to run on (default: ios). all runs iOS, then
+                    Android, and fails if either does
   NN                run only the flow files that start with NN, e.g. 04 06
                     (default: every flow)
 
 Options:
   --smoke           run only the flows tagged `smoke` (what a pull request runs)
   --skip-build      reuse the app already installed on the device
-  --device ID       iOS simulator UDID or Android adb serial (default: picked)
+  --device ID       iOS simulator UDID or Android adb serial (default: picked;
+                    not with all)
   --window          show the device on screen: the Android emulator window (default:
                     headless) or Simulator.app for the iOS simulator
   --keep            leave a device this script booted running afterwards
@@ -65,10 +69,11 @@ KEEP_DEVICE=0
 SHOW_WINDOW=0
 DEVICE=""
 FLOW_PREFIXES=()
+ARGS=("$@")
 
 while [ $# -gt 0 ]; do
   case "$1" in
-    ios | android) PLATFORM="$1" ;;
+    ios | android | all) PLATFORM="$1" ;;
     --skip-build) SKIP_BUILD=1 ;;
     --smoke) SMOKE=1 ;;
     --keep) KEEP_DEVICE=1 ;;
@@ -87,6 +92,40 @@ while [ $# -gt 0 ]; do
   esac
   shift
 done
+
+# --- both platforms --------------------------------------------------------
+
+# One full run of this script per platform, one after the other: each gets its
+# own API, database, logs and clean-up, and a failure (a broken build included)
+# does not skip the other. Not in parallel: two release builds and two devices
+# starve each other.
+run_both() {
+  local platform arg args=() summary=() status=0 interrupted=0
+  for arg in "${ARGS[@]}"; do
+    [ "$arg" = all ] || args+=("$arg")
+  done
+  # Ctrl-C reaches the running platform too; this stops the next one starting.
+  trap 'interrupted=1' INT TERM
+  for platform in ios android; do
+    echo
+    echo "######## $platform ########"
+    if bash "${BASH_SOURCE[0]}" "${args[@]+"${args[@]}"}" "$platform"; then
+      summary+=("$platform: passed")
+    else
+      summary+=("$platform: failed")
+      status=1
+    fi
+    [ "$interrupted" = 0 ] || exit 130
+  done
+  echo
+  printf '%s\n' "${summary[@]}"
+  exit "$status"
+}
+
+if [ "$PLATFORM" = all ]; then
+  [ -z "$DEVICE" ] || die "--device names one platform's device, so it cannot be used with all"
+  run_both
+fi
 
 ROOT="$(git rev-parse --show-toplevel 2>/dev/null)" || die "run this from inside the repository"
 MOBILE="$ROOT/apps/mobile"

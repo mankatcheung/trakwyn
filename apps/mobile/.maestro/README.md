@@ -16,6 +16,7 @@ curl -Ls https://get.maestro.mobile.dev | bash
 
 pnpm e2e:local                 # every flow on an iOS simulator
 pnpm e2e:local android         # on an Android emulator
+pnpm e2e:local all             # iOS, then Android
 pnpm e2e:local ios 04 06       # only the flows numbered 04 and 06
 pnpm e2e:local ios --smoke     # only the flows tagged smoke
 pnpm e2e:local ios --skip-build   # reuse the app already on the device
@@ -28,6 +29,11 @@ Release app against that API, installs it, runs Maestro and stops everything it
 started. The first build takes 10 to 20 minutes on iOS and longer on Android;
 later ones are incremental. It prints where the logs, screenshots and view
 hierarchies of a failed flow are.
+
+`all` runs the whole script once per platform, one after the other, so a failure
+on iOS still runs Android. It prints one line per platform at the end and exits
+non-zero if either failed. Flow numbers and options apply to both, except
+`--device`.
 
 It exists because each of these cost an afternoon the first time:
 
