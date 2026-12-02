@@ -80,6 +80,10 @@ function reviveDates<T>(value: T): T {
  * case, which is still far better than the unmitigated thundering herd this
  * replaces.
  *
+ * Production puts CoalescingCache in front (JEF-710), so concurrent misses on
+ * one instance arrive here as one call; the lock is what covers other
+ * instances.
+ *
  * The default budget (~1s) and lock lifetime suit a database read. A slower
  * caller passes its own (JEF-709). Its waiters can wait much longer, so they
  * also watch the lock and stop as soon as it is gone with nothing cached (the

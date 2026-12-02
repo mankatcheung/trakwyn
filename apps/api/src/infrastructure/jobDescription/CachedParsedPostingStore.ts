@@ -20,7 +20,9 @@ export function parsedPostingKey(pageText: string): string {
 /**
  * `IParsedPostingCache` over the shared `ICache` (Redis in production), so a
  * posting that two users paste a link to is parsed once. `getOrSet` also
- * single-flights, so two simultaneous first parses make one model call.
+ * single-flights, so two simultaneous first parses make one model call: on one
+ * instance in CoalescingCache (or MemoryCache), across instances through
+ * RedisCache's lock.
  */
 export class CachedParsedPostingStore implements IParsedPostingCache {
   constructor(private readonly deps: Deps) {}

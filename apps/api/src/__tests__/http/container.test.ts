@@ -34,6 +34,38 @@ describe('buildContainer', () => {
     expect(fetches).toBe(2);
   });
 
+  /** The `inner` chain of a decorated cache, outermost first. */
+  function cacheLayers(cache: unknown): string[] {
+    const layers: string[] = [];
+    let layer = cache as { inner?: unknown } | undefined;
+    while (layer) {
+      layers.push(layer.constructor.name);
+      layer = layer.inner as { inner?: unknown } | undefined;
+    }
+    return layers;
+  }
+
+  it('coalesces concurrent misses in front of Redis (JEF-710)', async () => {
+    const { buildCache } = await import('#src/http/di/infrastructure.js');
+
+    expect(cacheLayers(buildCache({} as never))).toEqual([
+      'TransactionAwareCache',
+      'InstrumentedCache',
+      'CoalescingCache',
+      'RedisCache',
+    ]);
+  });
+
+  it('leaves MemoryCache unwrapped, since it coalesces itself (JEF-710)', async () => {
+    const { buildCache } = await import('#src/http/di/infrastructure.js');
+
+    expect(cacheLayers(buildCache(null))).toEqual([
+      'TransactionAwareCache',
+      'InstrumentedCache',
+      'MemoryCache',
+    ]);
+  });
+
   it('resolves the offer use cases and resolver through proxy injection', async () => {
     const { buildContainer } = await import('#src/http/container.js');
 
