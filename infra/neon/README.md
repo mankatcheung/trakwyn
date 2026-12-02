@@ -62,7 +62,16 @@ The role is `database_owner` (`neondb_owner` by default), the user in both conne
    LEFT JOIN pg_database d ON d.oid = s.setdatabase;
    ```
 
-   Postgres's defaults are `0` (no limit) for all three. Neon may set its own at the compute level; this has not been checked yet. Record what production shows here (replace this sentence) before changing anything, and if a value is already set, decide whether the role setting should differ from it.
+   Production on 2026-12-02, before any role setting, run in the Neon console's SQL editor (not through the pooled URL):
+
+   | Query                                      | Result  |
+   | ------------------------------------------ | ------- |
+   | `SHOW statement_timeout`                   | `0`     |
+   | `SHOW lock_timeout`                        | `0`     |
+   | `SHOW idle_in_transaction_session_timeout` | `5min`  |
+   | `pg_db_role_setting`                       | no rows |
+
+   So no role or database setting existed. Statements and lock waits had no limit, and the `5min` idle-in-transaction limit comes from elsewhere (Neon's [compatibility page](https://neon.com/docs/reference/compatibility) lists `300000` ms as its default). The `30s` role setting below tightens it, and resetting the role setting goes back to `5min`.
 
 2. Apply, through the **direct** URL, after the PR that lifts the limits for migrations is deployed (otherwise the next `migrate-db` runs under them):
 
