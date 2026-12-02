@@ -1,5 +1,23 @@
 # Changelog
 
+## [0.22.0](https://github.com/mankatcheung/trakwyn/compare/web-v0.21.1...web-v0.22.0) (2026-12-02)
+
+
+### Features
+
+* **web:** pin the application list and calendar toolbars on mobile ([#1695](https://github.com/mankatcheung/trakwyn/issues/1695)) ([b27ccaf](https://github.com/mankatcheung/trakwyn/commit/b27ccaf1aedad211dbd05706828762ff31462867))
+* **web:** server-render the signed-in app frame while the app loads ([#1665](https://github.com/mankatcheung/trakwyn/issues/1665)) ([62f8446](https://github.com/mankatcheung/trakwyn/commit/62f8446eb7b0d2e5da608b06fff16d77c1cc3ee9))
+
+
+### Bug Fixes
+
+* **web:** accept the space-delimited MCP scope the API already accepts ([#1692](https://github.com/mankatcheung/trakwyn/issues/1692)) ([abe5dbc](https://github.com/mankatcheung/trakwyn/commit/abe5dbcef9294644e8c7852ce4d8d77dc87fc54e))
+* **web:** frame the phone hero screenshot as a device on narrow screens ([#1664](https://github.com/mankatcheung/trakwyn/issues/1664)) ([2104fa7](https://github.com/mankatcheung/trakwyn/commit/2104fa7637ad94b2d6cb9d92e9f12c803955f413))
+* **web:** keep the pinned toolbars pinned at tablet and desktop widths (JEF-708) ([#1698](https://github.com/mankatcheung/trakwyn/issues/1698)) ([41d1242](https://github.com/mankatcheung/trakwyn/commit/41d124283a98bfa778c1e21c03e6b003be62b5a7))
+* **web:** show an invalid MCP authorization request instead of a route error ([#1691](https://github.com/mankatcheung/trakwyn/issues/1691)) ([2a264ef](https://github.com/mankatcheung/trakwyn/commit/2a264ef73ab633accaff6978206555bd64a75455))
+* **web:** show the progress-bar track and fill finished bars green (JEF-695) ([#1667](https://github.com/mankatcheung/trakwyn/issues/1667)) ([52191e4](https://github.com/mankatcheung/trakwyn/commit/52191e42dfb666a334854bac4c26517da9a372d1))
+* **web:** stop reporting the shortcut cheat sheet's stale-chunk preload as an error ([#1690](https://github.com/mankatcheung/trakwyn/issues/1690)) ([b44103c](https://github.com/mankatcheung/trakwyn/commit/b44103c8b33406eb746828c32c568a0d0fbd4c1a))
+
 ## [0.21.1](https://github.com/mankatcheung/trakwyn/compare/web-v0.21.0...web-v0.21.1) (2026-11-25)
 
 
