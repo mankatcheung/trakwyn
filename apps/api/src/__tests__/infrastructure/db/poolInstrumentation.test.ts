@@ -11,6 +11,10 @@ import {
 import { makeFakeMetrics } from '#src/__tests__/helpers/fakeMetrics.js';
 import { makeLogger } from '#src/__tests__/helpers/mocks/infrastructure.js';
 
+/** A checked-out client: something with the `query`, `on` and `release` a checkout is given. */
+const makeFakeClient = () =>
+  Object.assign(new EventEmitter(), { query: vi.fn(), release: vi.fn() });
+
 const queueTimeout = () => new Error(POOL_ACQUIRE_TIMEOUT.QUEUED_MESSAGE);
 const connectTimeout = () => new Error(POOL_ACQUIRE_TIMEOUT.CONNECTING_MESSAGE);
 
@@ -89,7 +93,7 @@ describe('instrumentPool (JEF-372)', () => {
   });
 
   it('hands a checked-out client through untouched', async () => {
-    const client = { release: vi.fn() };
+    const client = makeFakeClient();
     const pool = makeFakePool(vi.fn().mockResolvedValue(client));
     instrumentPool(pool, { logger: makeLogger(), metrics: makeFakeMetrics() });
 
@@ -98,7 +102,7 @@ describe('instrumentPool (JEF-372)', () => {
 
   it('registers the gauge once, on the first checkout, reading the live counts', async () => {
     const counts = { totalCount: 2, idleCount: 2, waitingCount: 0 };
-    const pool = makeFakePool(vi.fn().mockResolvedValue({}), counts);
+    const pool = makeFakePool(vi.fn().mockResolvedValue(makeFakeClient()), counts);
     const metrics = makeFakeMetrics();
     instrumentPool(pool, { logger: makeLogger(), metrics });
 

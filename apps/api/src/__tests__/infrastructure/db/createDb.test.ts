@@ -124,6 +124,38 @@ describe('createDb', { timeout: 60_000 }, () => {
     expect(metrics.databasePoolAcquireTimeouts).toEqual([]);
   });
 
+  /**
+   * pg sends these as startup parameters, and Neon's pooler (PgBouncer)
+   * refuses a connection that carries one it does not track, so setting them
+   * here would take production down rather than limit it (JEF-703). The
+   * limits live on the Neon role (infra/neon/README.md).
+   */
+  it('builds the pool without session-limit startup parameters, which the pooler refuses', async () => {
+    const on = vi.spyOn(pg.Pool.prototype, 'on');
+    try {
+      handle = await createDb('postgres://nobody:nothing@127.0.0.1:1/none', {
+        logger: makeLogger(),
+        metrics: makeFakeMetrics(),
+      });
+      const pool = on.mock.contexts[0] as pg.Pool & { options: Record<string, unknown> };
+      expect(pool.options).toMatchObject({
+        max: DATABASE.POOL_MAX,
+        idleTimeoutMillis: DATABASE.POOL_IDLE_TIMEOUT_MS,
+        connectionTimeoutMillis: DATABASE.POOL_CONNECTION_TIMEOUT_MS,
+      });
+      for (const startupParameter of [
+        'statement_timeout',
+        'lock_timeout',
+        'idle_in_transaction_session_timeout',
+        'options',
+      ]) {
+        expect(pool.options[startupParameter]).toBeUndefined();
+      }
+    } finally {
+      on.mockRestore();
+    }
+  });
+
   it('parses int8 to a number on the pg driver', () => {
     // Production reads count(*)/sum() through node-postgres; without this
     // parser they arrive as strings and `count + 1` concatenates.

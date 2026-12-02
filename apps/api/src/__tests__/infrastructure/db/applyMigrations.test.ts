@@ -71,6 +71,39 @@ describe('applyMigrations', { timeout: 60_000 }, () => {
     expect(await tableNames(handle)).toEqual(expect.arrayContaining(['A', 'B']));
   });
 
+  /**
+   * Production sets the API's statement, lock and idle-in-transaction limits
+   * on the role the migrations connect as too (JEF-703). A session-level SET
+   * stands in for that role default here: PGlite is one session, so it holds.
+   */
+  it("runs with the API's session limits lifted, and leaves them in place afterwards", async () => {
+    handle = await createDb('pglite:memory');
+    await handle.db.execute(sql`SET statement_timeout = '15s'`);
+    await handle.db.execute(sql`SET lock_timeout = '5s'`);
+    await handle.db.execute(sql`SET idle_in_transaction_session_timeout = '30s'`);
+    fixtureDir = writeMigrations({
+      '0000_seen': [
+        'CREATE TABLE "Seen" AS SELECT',
+        "current_setting('statement_timeout') AS statement,",
+        "current_setting('lock_timeout') AS lock,",
+        "current_setting('idle_in_transaction_session_timeout') AS idle;",
+      ].join(' '),
+    });
+
+    await applyMigrations(handle.db, fixtureDir);
+
+    const seen = (await handle.db.execute(sql`SELECT * FROM "Seen"`)) as unknown as {
+      rows: { statement: string; lock: string; idle: string }[];
+    };
+    expect(seen.rows).toEqual([{ statement: '0', lock: '0', idle: '0' }]);
+
+    // SET LOCAL: the session's own values are back once the run commits.
+    const after = (await handle.db.execute(
+      sql`SELECT current_setting('statement_timeout') AS statement`,
+    )) as unknown as { rows: { statement: string }[] };
+    expect(after.rows).toEqual([{ statement: '15s' }]);
+  });
+
   it('rolls the whole run back when a migration fails part-way', async () => {
     handle = await createDb('pglite:memory');
     fixtureDir = writeMigrations({

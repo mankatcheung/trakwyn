@@ -61,6 +61,10 @@ function pgliteDataDir(url: string): string {
 
 function createPoolDb(url: string, options: CreateDbOptions): DbHandle {
   const { logger = rootLogger, metrics = otelMetrics } = options;
+  // No `statement_timeout`, `lock_timeout`, `idle_in_transaction_session_timeout`
+  // or `options` here (JEF-703): pg sends them as startup parameters, and
+  // Neon's pooler refuses a connection that carries one. The limits are set
+  // on the Neon role instead; see DATABASE.STATEMENT_TIMEOUT_MS.
   const pool = new pg.Pool({
     connectionString: url,
     max: DATABASE.POOL_MAX,

@@ -72,7 +72,7 @@ describe('OtelMetrics', () => {
    * pool at every export, so a pool that is stuck — no checkouts, no
    * releases — still reports how many requests are waiting.
    */
-  it('exports the pool gauges from one read of the pool, and the acquire-timeout counter', async () => {
+  it('exports the pool gauges from one read of the pool, and the acquire-timeout and server-timeout counters', async () => {
     const exporter = new InMemoryMetricExporter(AggregationTemporality.CUMULATIVE);
     const reader = new PeriodicExportingMetricReader({ exporter, exportIntervalMillis: 60_000 });
     const provider = new MeterProvider({ readers: [reader] });
@@ -84,6 +84,7 @@ describe('OtelMetrics', () => {
       return { total: 10, idle: 3, waiting: 4 };
     });
     otelMetrics.recordDatabasePoolAcquireTimeout('queued');
+    otelMetrics.recordDatabaseTimeout('lock');
 
     await reader.forceFlush();
 
@@ -106,6 +107,10 @@ describe('OtelMetrics', () => {
     const timeout = byName(METRICS.DB_POOL_ACQUIRE_TIMEOUTS)?.dataPoints[0];
     expect(timeout?.value).toBe(1);
     expect(timeout?.attributes).toEqual({ phase: 'queued' });
+
+    const serverTimeout = byName(METRICS.DB_TIMEOUTS)?.dataPoints[0];
+    expect(serverTimeout?.value).toBe(1);
+    expect(serverTimeout?.attributes).toEqual({ kind: 'lock' });
 
     await provider.shutdown();
   });
