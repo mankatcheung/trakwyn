@@ -34,6 +34,10 @@ export class CachedParsedPostingStore implements IParsedPostingCache {
         return parse();
       },
       PARSED_POSTING_CACHE.TTL_MS,
+      {
+        lockTtlMs: PARSED_POSTING_CACHE.LOCK_TTL_MS,
+        maxWaitMs: PARSED_POSTING_CACHE.MAX_WAIT_MS,
+      },
     );
     return { value, cached: !parsedHere };
   }

@@ -1,4 +1,5 @@
-import { describe, it, expect, vi } from 'vitest';
+import { afterEach, describe, it, expect, vi } from 'vitest';
+import { CACHE } from '#src/infrastructure/config/constants.js';
 import { RedisCache } from '#src/infrastructure/cache/RedisCache.js';
 import { CircuitBreaker } from '#src/infrastructure/resilience/CircuitBreaker.js';
 import type { IRedisClient } from '#src/infrastructure/cache/IRedisClient.js';
@@ -55,6 +56,16 @@ class FakeRedisClient implements IRedisClient {
     let count = 0;
     for (const key of keys) if (this.store.delete(key)) count++;
     return count;
+  }
+
+  /** Knows one script, the compare-and-delete that releases a lock. */
+  async eval(script: string, keys: string[], args: string[]): Promise<unknown> {
+    this.checkFailing();
+    if (script !== CACHE.RELEASE_LOCK_SCRIPT) throw new Error('unknown script');
+    const key = keys[0]!;
+    if (!this.isLive(key) || this.store.get(key)!.value !== args[0]) return 0;
+    this.store.delete(key);
+    return 1;
   }
 
   async incr(key: string): Promise<number> {
@@ -192,6 +203,104 @@ describe('RedisCache', () => {
 
       expect(result).toBe('fallback-value');
       expect(fetch).toHaveBeenCalledOnce();
+    });
+  });
+
+  describe('slow fetches (JEF-709)', () => {
+    const after = <T>(ms: number, value: T) =>
+      new Promise<T>((resolve) => setTimeout(() => resolve(value), ms));
+
+    afterEach(() => {
+      vi.useRealTimers();
+    });
+
+    it('fetches once for concurrent misses when the fetch fits the caller’s wait budget', async () => {
+      vi.useFakeTimers();
+      const { cache } = makeCache();
+      const fetch = vi.fn(() => after(5_000, 'value'));
+      const opts = { lockTtlMs: 10_000, maxWaitMs: 8_000 };
+
+      const results = Promise.all(
+        Array.from({ length: 5 }, () => cache.getOrSet('key', fetch, 60_000, opts)),
+      );
+      await vi.advanceTimersByTimeAsync(6_000);
+
+      expect(await results).toEqual(Array(5).fill('value'));
+      expect(fetch).toHaveBeenCalledOnce();
+    });
+
+    it('keeps the short default wait for a caller that sets no budget', async () => {
+      vi.useFakeTimers();
+      const { cache } = makeCache();
+      const fetch = vi.fn(() => after(5_000, 'value'));
+
+      const results = Promise.all([cache.getOrSet('key', fetch), cache.getOrSet('key', fetch)]);
+      await vi.advanceTimersByTimeAsync(11_000);
+      await results;
+
+      expect(fetch).toHaveBeenCalledTimes(2);
+    });
+
+    it('stops waiting and fetches once the caller’s budget runs out', async () => {
+      vi.useFakeTimers();
+      const { cache, redis } = makeCache();
+      await redis.set('lock:key', 'someone-else', { nx: true, px: 60_000 });
+      const fetch = vi.fn().mockResolvedValue('fallback');
+
+      const result = cache.getOrSet('key', fetch, 60_000, { maxWaitMs: 3_000 });
+      await vi.advanceTimersByTimeAsync(2_900);
+      expect(fetch).not.toHaveBeenCalled();
+      await vi.advanceTimersByTimeAsync(200);
+
+      expect(await result).toBe('fallback');
+    });
+
+    it('does not sit out the budget when the lock is gone and nothing was cached', async () => {
+      vi.useFakeTimers();
+      const { cache, redis } = makeCache();
+      await redis.set('lock:key', 'someone-else', { nx: true, px: 500 });
+      const fetch = vi.fn().mockResolvedValue('fallback');
+
+      const result = cache.getOrSet('key', fetch, 60_000, { maxWaitMs: 30_000 });
+      await vi.advanceTimersByTimeAsync(700);
+
+      expect(fetch).toHaveBeenCalledOnce();
+      expect(await result).toBe('fallback');
+    });
+
+    it('holds the lock for the lifetime the caller asks for, under its own token', async () => {
+      const { cache, redis } = makeCache();
+      const set = vi.spyOn(redis, 'set');
+
+      await cache.getOrSet('a', async () => 1, 60_000, { lockTtlMs: 35_000 });
+      await cache.getOrSet('b', async () => 1);
+
+      const locks = set.mock.calls.filter(([key]) => key.startsWith('lock:'));
+      expect(locks.map(([, , options]) => options?.px)).toEqual([35_000, 10_000]);
+      expect(locks[0]![1]).not.toBe(locks[1]![1]);
+    });
+
+    it('releases its own lock after the fetch', async () => {
+      const { cache, redis } = makeCache();
+
+      await cache.getOrSet('key', async () => 'value');
+
+      expect(await redis.get('lock:key')).toBeNull();
+    });
+
+    it('leaves a lock another caller took after its own expired', async () => {
+      vi.useFakeTimers();
+      const { cache, redis } = makeCache();
+
+      const result = cache.getOrSet('key', () => after(2_000, 'value'), 60_000, {
+        lockTtlMs: 1_000,
+      });
+      await vi.advanceTimersByTimeAsync(1_500);
+      await redis.set('lock:key', 'second-owner', { nx: true, px: 10_000 });
+      await vi.advanceTimersByTimeAsync(1_000);
+      await result;
+
+      expect(await redis.get('lock:key')).toBe('second-owner');
     });
   });
 

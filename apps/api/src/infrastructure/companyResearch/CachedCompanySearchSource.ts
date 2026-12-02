@@ -39,6 +39,7 @@ export class CachedCompanySearchSource implements ICompanyResearchSource {
       key,
       () => this.deps.inner.research(query),
       COMPANY_SEARCH.TTL_MS,
+      { lockTtlMs: COMPANY_SEARCH.LOCK_TTL_MS, maxWaitMs: COMPANY_SEARCH.MAX_WAIT_MS },
     );
 
     if (result === null) await this.deps.cache.delete(key);

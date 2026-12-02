@@ -14,6 +14,10 @@ class BrokenRedisClient implements IRedisClient {
   async set(): Promise<never> {
     throw new Error('Redis unavailable');
   }
+  async eval(): Promise<unknown> {
+    throw new Error('Redis unavailable');
+  }
+
   async incr(): Promise<never> {
     throw new Error('Redis unavailable');
   }

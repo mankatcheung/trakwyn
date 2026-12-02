@@ -1,3 +1,4 @@
+import { COMPANY_SEARCH } from '#src/infrastructure/config/constants.js';
 import { describe, expect, it, vi } from 'vitest';
 import { MemoryCache } from '#src/infrastructure/cache/MemoryCache.js';
 import { CachedCompanySearchSource } from '#src/infrastructure/companyResearch/CachedCompanySearchSource.js';
@@ -101,5 +102,22 @@ describe('CachedCompanySearchSource', () => {
     const second = await cached.research(query);
 
     expect(second?.pages[0].publishedAt).toBe('2026-03-12T00:00:00.000Z');
+  });
+
+  it('lets a second caller wait as long as a slow fetch takes (JEF-709)', async () => {
+    const getOrSet = vi.fn().mockResolvedValue(RESEARCH);
+    const cached = new CachedCompanySearchSource({
+      cache: { getOrSet, delete: vi.fn(), deleteByPrefix: vi.fn() },
+      inner: makeCompanyResearchSource(),
+    });
+
+    await cached.research({ company: 'Acme', jobUrl: 'https://acme.com/jobs/1' });
+
+    expect(getOrSet).toHaveBeenCalledWith(
+      expect.any(String),
+      expect.any(Function),
+      COMPANY_SEARCH.TTL_MS,
+      { lockTtlMs: COMPANY_SEARCH.LOCK_TTL_MS, maxWaitMs: COMPANY_SEARCH.MAX_WAIT_MS },
+    );
   });
 });

@@ -18,13 +18,15 @@ function makeCache() {
 }
 
 describe('TransactionAwareCache (JEF-706)', () => {
-  it('reads through the inner cache outside a transaction, with the same TTL', async () => {
+  it('reads through the inner cache outside a transaction, with the same TTL and stampede budget', async () => {
     const { inner, cache } = makeCache();
     const fetch = vi.fn().mockResolvedValue('from-db');
 
-    await expect(cache.getOrSet('key', fetch, 1000)).resolves.toBe('cached');
+    const stampede = { lockTtlMs: 2000, maxWaitMs: 1500 };
 
-    expect(inner.getOrSet).toHaveBeenCalledWith('key', fetch, 1000);
+    await expect(cache.getOrSet('key', fetch, 1000, stampede)).resolves.toBe('cached');
+
+    expect(inner.getOrSet).toHaveBeenCalledWith('key', fetch, 1000, stampede);
   });
 
   it('goes straight to the source inside a transaction', async () => {
