@@ -1,5 +1,25 @@
 # Changelog
 
+## [0.22.0](https://github.com/mankatcheung/trakwyn/compare/api-v0.21.1...api-v0.22.0) (2026-12-02)
+
+
+### Bug Fixes
+
+* **api:** answer a duplicate email race with a conflict instead of a 500 (JEF-705) ([#1680](https://github.com/mankatcheung/trakwyn/issues/1680)) ([8f2aa21](https://github.com/mankatcheung/trakwyn/commit/8f2aa218c18f16df5bbc2ab128e06bd57c8368d5))
+* **api:** clear cache entries only after the transaction commits (JEF-699) ([#1684](https://github.com/mankatcheung/trakwyn/issues/1684)) ([5c075f9](https://github.com/mankatcheung/trakwyn/commit/5c075f9fbffc55c507ad268cbb22d1be2ede7315))
+* **api:** coalesce concurrent cache misses within an instance (JEF-710) ([#1703](https://github.com/mankatcheung/trakwyn/issues/1703)) ([8d88a33](https://github.com/mankatcheung/trakwyn/commit/8d88a33d4d2e19adc72d2bb7e8d683d40ac27709))
+* **api:** enforce per-user content caps behind a row lock (JEF-704) ([#1687](https://github.com/mankatcheung/trakwyn/issues/1687)) ([22fc95d](https://github.com/mankatcheung/trakwyn/commit/22fc95d2d31603c8057bc1d75561e62b8d154772))
+* **api:** insert TOTP backup codes in one statement (JEF-697) ([#1685](https://github.com/mankatcheung/trakwyn/issues/1685)) ([36a04e8](https://github.com/mankatcheung/trakwyn/commit/36a04e8430c49db282b3a9a4b7b28cf832be0f7c))
+* **api:** keep Redis calls out of open database transactions (JEF-706) ([#1694](https://github.com/mankatcheung/trakwyn/issues/1694)) ([ff33513](https://github.com/mankatcheung/trakwyn/commit/ff3351338f44164d40a17f9469e8872f187c33e5))
+* **api:** lock the application before releasing its document storage on delete (JEF-702) ([#1679](https://github.com/mankatcheung/trakwyn/issues/1679)) ([8bad96b](https://github.com/mankatcheung/trakwyn/commit/8bad96b4a9ac05b9fa1b105d1d4b79938fac8a0b))
+* **api:** lock the user row while applying a billing webhook (JEF-701) ([#1682](https://github.com/mankatcheung/trakwyn/issues/1682)) ([9be94f5](https://github.com/mankatcheung/trakwyn/commit/9be94f5e2e2a71483ef59c3e51db7ff95ca11de1))
+* **api:** make account-deletion and token-revocation writes atomic (JEF-694) ([#1662](https://github.com/mankatcheung/trakwyn/issues/1662)) ([5c34c37](https://github.com/mankatcheung/trakwyn/commit/5c34c37b96f3c4a924cc4690d93dbd58599a521f))
+* **api:** rotate refresh tokens with a conditional update so simultaneous refreshes converge (JEF-700) ([#1686](https://github.com/mankatcheung/trakwyn/issues/1686)) ([1aa83e4](https://github.com/mankatcheung/trakwyn/commit/1aa83e4c54dcba4595b1191318a4c5e02deb0bba))
+* **api:** run bulk application updates one at a time inside their transaction (JEF-696) ([#1683](https://github.com/mankatcheung/trakwyn/issues/1683)) ([7caf349](https://github.com/mankatcheung/trakwyn/commit/7caf34963eeb84cd4d5f9631f75e1e8b1f981926))
+* **api:** set statement, lock and idle-in-transaction timeouts on the API's Postgres pool (JEF-703) ([#1688](https://github.com/mankatcheung/trakwyn/issues/1688)) ([dec536a](https://github.com/mankatcheung/trakwyn/commit/dec536a780c03ff76dc46c6442138ea86e954071))
+* **api:** spend password reset and verification links with a conditional update (JEF-698) ([#1681](https://github.com/mankatcheung/trakwyn/issues/1681)) ([dc436a2](https://github.com/mankatcheung/trakwyn/commit/dc436a20365c4daf9e98007e562c5d66e123055d))
+* **api:** stop slow cache fetches running in duplicate under the stampede lock (JEF-709) ([#1700](https://github.com/mankatcheung/trakwyn/issues/1700)) ([87b6dc5](https://github.com/mankatcheung/trakwyn/commit/87b6dc53585497a31dd6769741f1aa9ba622afdb))
+
 ## [0.21.1](https://github.com/mankatcheung/trakwyn/compare/api-v0.21.0...api-v0.21.1) (2026-11-25)
 
 
