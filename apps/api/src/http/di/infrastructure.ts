@@ -11,6 +11,8 @@ import { buildCaptchaVerifier } from '#src/infrastructure/captcha/buildCaptchaVe
 import type { ICache } from '#src/infrastructure/cache/ICache.js';
 import { MemoryCache } from '#src/infrastructure/cache/MemoryCache.js';
 import { RedisCache } from '#src/infrastructure/cache/RedisCache.js';
+import { CoalescingCache } from '#src/infrastructure/cache/CoalescingCache.js';
+import type { IRedisClient } from '#src/infrastructure/cache/IRedisClient.js';
 import { InstrumentedCache } from '#src/infrastructure/cache/InstrumentedCache.js';
 import { TransactionAwareCache } from '#src/infrastructure/cache/TransactionAwareCache.js';
 import { getRedisClient } from '#src/infrastructure/cache/redisClient.js';
@@ -100,9 +102,13 @@ const GitHubOAuthProviderImpl: GitHubOAuthProviderConstructor = useFakeOAuth
   ? FakeGitHubOAuthProvider
   : GitHubOAuthProvider;
 
-function buildCache(): ICache {
-  const redis = getRedisClient();
-  const inner = redis ? new RedisCache({ redis }) : new MemoryCache();
+/** Exported so a test can check the layers with and without Redis (JEF-710). */
+export function buildCache(redis: IRedisClient | null = getRedisClient()): ICache {
+  // Concurrent misses on one instance share a call before reaching Redis.
+  // MemoryCache already does that itself.
+  const inner = redis
+    ? new CoalescingCache({ inner: new RedisCache({ redis }) })
+    : new MemoryCache();
   // Hit/miss counters are recorded at the port boundary so both
   // implementations are measured identically (JEF-129). The transaction
   // bypass sits outside them, so a skipped read is neither a hit nor a miss.

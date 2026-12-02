@@ -14,9 +14,9 @@ interface CacheEntry<T> {
 export class MemoryCache implements ICache {
   private readonly store = new Map<string, CacheEntry<unknown>>();
   // Single-flight: concurrent getOrSet calls for the same key on a miss
-  // share one in-flight fetch instead of each hitting the DB. This is the
-  // in-process analogue of RedisCache's distributed lock — it doesn't help
-  // across instances, but it's free and correctness never hurts.
+  // share one in-flight fetch instead of each hitting the DB. In production
+  // CoalescingCache does this in front of RedisCache, whose lock covers other
+  // instances; MemoryCache has it built in and is not wrapped (JEF-710).
   private readonly inFlight = new Map<string, Promise<unknown>>();
   private readonly ttlMs: number;
   private readonly maxEntries: number;
