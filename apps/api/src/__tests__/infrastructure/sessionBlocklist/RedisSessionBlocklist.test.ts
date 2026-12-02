@@ -39,6 +39,10 @@ class FakeRedisClient implements IRedisClient {
     return 'OK';
   }
 
+  async eval(): Promise<unknown> {
+    throw new Error('not used here');
+  }
+
   async incr(key: string): Promise<number> {
     this.checkFailing();
     const entry = this.isLive(key) ? this.store.get(key)! : undefined;

@@ -97,4 +97,17 @@ describe('InstrumentedCache', () => {
     expect(inner.delete).toHaveBeenCalledWith('key-1');
     expect(inner.deleteByPrefix).toHaveBeenCalledWith('prefix:');
   });
+
+  it('passes the TTL and stampede budget to the inner cache (JEF-709)', async () => {
+    const getOrSet = vi.fn().mockResolvedValue('value');
+    const cache = new InstrumentedCache({
+      inner: { getOrSet, delete: vi.fn(), deleteByPrefix: vi.fn() },
+      metrics: makeFakeMetrics(),
+    });
+    const stampede = { lockTtlMs: 2000, maxWaitMs: 1500 };
+
+    await cache.getOrSet('key', async () => 'value', 1000, stampede);
+
+    expect(getOrSet).toHaveBeenCalledWith('key', expect.any(Function), 1000, stampede);
+  });
 });

@@ -1,4 +1,4 @@
-import type { ICache } from './ICache.js';
+import type { ICache, StampedeOptions } from './ICache.js';
 import { otelMetrics, type IMetrics } from '#src/infrastructure/observability/metrics.js';
 
 interface Deps {
@@ -40,7 +40,12 @@ export class InstrumentedCache implements ICache {
     this.metrics = metrics;
   }
 
-  async getOrSet<T>(key: string, fetch: () => Promise<T>, ttlMs?: number): Promise<T> {
+  async getOrSet<T>(
+    key: string,
+    fetch: () => Promise<T>,
+    ttlMs?: number,
+    stampede?: StampedeOptions,
+  ): Promise<T> {
     let fetched = false;
     const value = await this.inner.getOrSet(
       key,
@@ -49,6 +54,7 @@ export class InstrumentedCache implements ICache {
         return fetch();
       },
       ttlMs,
+      stampede,
     );
 
     if (fetched) this.metrics.recordCacheMiss();

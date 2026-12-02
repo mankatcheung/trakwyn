@@ -1,3 +1,4 @@
+import type { ICache } from '#src/infrastructure/cache/ICache.js';
 import { describe, it, expect, vi, beforeEach } from 'vitest';
 import { MemoryCache } from '#src/infrastructure/cache/MemoryCache.js';
 
@@ -81,6 +82,19 @@ describe('MemoryCache', () => {
     const second = await cache.getOrSet('nullable', fetch);
     expect(first).toBeNull();
     expect(second).toBeNull();
+    expect(fetch).toHaveBeenCalledOnce();
+  });
+
+  it('single-flights whatever stampede budget a caller passes (JEF-709)', async () => {
+    const cache: ICache = new MemoryCache(60_000);
+    const fetch = vi.fn().mockResolvedValue('value');
+    const opts = { lockTtlMs: 1, maxWaitMs: 1 };
+
+    await Promise.all([
+      cache.getOrSet('key', fetch, 60_000, opts),
+      cache.getOrSet('key', fetch, 60_000, opts),
+    ]);
+
     expect(fetch).toHaveBeenCalledOnce();
   });
 

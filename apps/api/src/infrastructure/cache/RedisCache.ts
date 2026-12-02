@@ -1,9 +1,10 @@
+import { nanoid } from 'nanoid';
 import { CACHE } from '#src/infrastructure/config/constants.js';
 import {
   CircuitBreaker,
   CircuitBreakerOpenError,
 } from '#src/infrastructure/resilience/CircuitBreaker.js';
-import type { ICache } from './ICache.js';
+import type { ICache, StampedeOptions } from './ICache.js';
 import type { IRedisClient } from './IRedisClient.js';
 import { otelMetrics, type IMetrics } from '#src/infrastructure/observability/metrics.js';
 import { rootLogger } from '#src/infrastructure/observability/rootLogger.js';
@@ -79,6 +80,13 @@ function reviveDates<T>(value: T): T {
  * case, which is still far better than the unmitigated thundering herd this
  * replaces.
  *
+ * The default budget (~1s) and lock lifetime suit a database read. A slower
+ * caller passes its own (JEF-709). Its waiters can wait much longer, so they
+ * also watch the lock and stop as soon as it is gone with nothing cached (the
+ * holder failed). The lock holds its owner's token and is released only while
+ * that still matches: a fetch that outlives its lock must not release the one
+ * another caller has since taken.
+ *
  * Every Redis call goes through a CircuitBreaker (JEF-159): Redis is an
  * add-on reliability/performance layer, not a dependency the app should go
  * down with. On any failure — a genuine Redis error, or the breaker already
@@ -127,9 +135,10 @@ export class RedisCache implements ICache {
     key: string,
     fetch: () => Promise<T>,
     ttlMs = CACHE.DEFAULT_TTL_MS,
+    stampede: StampedeOptions = {},
   ): Promise<T> {
     try {
-      return await this.getOrSetViaRedis(key, fetch, ttlMs);
+      return await this.getOrSetViaRedis(key, fetch, ttlMs, stampede);
     } catch (err) {
       this.metrics.recordFailOpen(
         'cache',
@@ -150,13 +159,15 @@ export class RedisCache implements ICache {
     key: string,
     fetch: () => Promise<T>,
     ttlMs: number,
+    { lockTtlMs = this.lockTtlMs, maxWaitMs }: StampedeOptions,
   ): Promise<T> {
     const hit = await this.breaker.execute(() => this.redis.get<Envelope<T>>(key));
     if (hit !== null) return reviveDates(hit.v);
 
     const lockKey = `lock:${key}`;
+    const token = nanoid();
     const acquired = await this.breaker.execute(() =>
-      this.redis.set(lockKey, '1', { nx: true, px: this.lockTtlMs }),
+      this.redis.set(lockKey, token, { nx: true, px: lockTtlMs }),
     );
 
     if (acquired !== null) {
@@ -170,15 +181,14 @@ export class RedisCache implements ICache {
         // Best-effort: an unlock failure isn't worth discarding an
         // otherwise-successful result over — the lock's own PX ttl
         // (lockTtlMs) expires it regardless.
-        await this.breaker.execute(() => this.redis.del(lockKey)).catch(() => {});
+        await this.breaker
+          .execute(() => this.redis.eval(CACHE.RELEASE_LOCK_SCRIPT, [lockKey], [token]))
+          .catch(() => {});
       }
     }
 
-    for (let i = 0; i < this.maxPollAttempts; i++) {
-      await sleep(this.pollIntervalMs);
-      const retry = await this.breaker.execute(() => this.redis.get<Envelope<T>>(key));
-      if (retry !== null) return reviveDates(retry.v);
-    }
+    const filled = await this.waitForHolder<T>(key, lockKey, maxWaitMs);
+    if (filled !== null) return reviveDates(filled.v);
 
     // The lock-holder didn't finish in time — fetch directly rather than
     // waiting forever, and still populate the cache for the next reader.
@@ -187,6 +197,35 @@ export class RedisCache implements ICache {
       this.redis.set(key, { v: value } satisfies Envelope<T>, { px: ttlMs }),
     );
     return value;
+  }
+
+  /**
+   * Polls for what the lock-holder writes; `null` when this caller should
+   * fetch for itself. A caller's own budget is measured on the clock, since
+   * Redis round trips would stretch a count of attempts well past it.
+   */
+  private async waitForHolder<T>(
+    key: string,
+    lockKey: string,
+    maxWaitMs: number | undefined,
+  ): Promise<Envelope<T> | null> {
+    const read = () => this.breaker.execute(() => this.redis.get<Envelope<T>>(key));
+    const deadline = maxWaitMs === undefined ? undefined : Date.now() + maxWaitMs;
+
+    for (let attempt = 0; ; attempt++) {
+      const expired =
+        deadline === undefined ? attempt >= this.maxPollAttempts : Date.now() >= deadline;
+      if (expired) return null;
+
+      await sleep(this.pollIntervalMs);
+      const value = await read();
+      if (value !== null) return value;
+
+      if (deadline === undefined) continue;
+      const lock = await this.breaker.execute(() => this.redis.get(lockKey));
+      // Read once more: the holder may have written and released in between.
+      if (lock === null) return read();
+    }
   }
 
   async delete(key: string): Promise<void> {

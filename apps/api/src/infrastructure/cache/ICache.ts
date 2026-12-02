@@ -1,3 +1,11 @@
+/** Sized to a slow fetch; without them the defaults suit a database read. */
+export interface StampedeOptions {
+  /** How long the populate-lock lasts if its holder never releases it. */
+  lockTtlMs?: number;
+  /** How long a concurrent miss waits for the holder before fetching itself. */
+  maxWaitMs?: number;
+}
+
 /**
  * Cache-aside port implemented by both MemoryCache (per-instance, dev/test)
  * and RedisCache (shared across instances, production — see JEF-127).
@@ -8,9 +16,17 @@
  * one method is what lets an implementation guard against cache stampedes
  * (only one caller actually invokes `fetch` on a miss; concurrent callers
  * for the same key wait for its result instead of all hitting the DB).
+ *
+ * How long a caller waits is only right for a fetch of about that length, so
+ * a slow one passes its own `StampedeOptions` (JEF-709).
  */
 export interface ICache {
-  getOrSet<T>(key: string, fetch: () => Promise<T>, ttlMs?: number): Promise<T>;
+  getOrSet<T>(
+    key: string,
+    fetch: () => Promise<T>,
+    ttlMs?: number,
+    stampede?: StampedeOptions,
+  ): Promise<T>;
   delete(key: string): Promise<void>;
   deleteByPrefix(prefix: string): Promise<void>;
 }

@@ -1,4 +1,4 @@
-import type { ICache } from '#src/infrastructure/cache/ICache.js';
+import type { ICache, StampedeOptions } from '#src/infrastructure/cache/ICache.js';
 import { txStorage } from '#src/infrastructure/db/transactionContext.js';
 
 interface Deps {
@@ -21,8 +21,13 @@ export class TransactionAwareCache implements ICache {
     this.inner = inner;
   }
 
-  getOrSet<T>(key: string, fetch: () => Promise<T>, ttlMs?: number): Promise<T> {
-    return txStorage.getStore() ? fetch() : this.inner.getOrSet(key, fetch, ttlMs);
+  getOrSet<T>(
+    key: string,
+    fetch: () => Promise<T>,
+    ttlMs?: number,
+    stampede?: StampedeOptions,
+  ): Promise<T> {
+    return txStorage.getStore() ? fetch() : this.inner.getOrSet(key, fetch, ttlMs, stampede);
   }
 
   delete(key: string): Promise<void> {

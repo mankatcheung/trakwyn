@@ -593,13 +593,23 @@ export const JOB_POSTING_FETCH = {
   MIN_CONTENT_REGION_CHARS: 200,
 } as const;
 
+const COMPANY_PAGE_TIMEOUT_MS = 8_000;
+const COMPANY_PAGE_MAX_REDIRECTS = 3;
+
 /** Reading the company's own site for a briefing (JEF-475). Shared between users, keyed on the site's host. */
 export const COMPANY_RESEARCH = {
   USER_AGENT: JOB_POSTING_FETCH.USER_AGENT,
-  TIMEOUT_MS: 8_000,
+  TIMEOUT_MS: COMPANY_PAGE_TIMEOUT_MS,
   MAX_BYTES: 512 * 1024,
   /** Each hop is re-checked against the outbound URL policy. */
-  MAX_REDIRECTS: 3,
+  MAX_REDIRECTS: COMPANY_PAGE_MAX_REDIRECTS,
+  /**
+   * Stampede budget (JEF-709): one page following every redirect, each timing
+   * out. A read is up to five pages, so a site slow on all of them can still
+   * be read twice; waiting that long would be worse.
+   */
+  LOCK_TTL_MS: COMPANY_PAGE_TIMEOUT_MS * (COMPANY_PAGE_MAX_REDIRECTS + 1),
+  MAX_WAIT_MS: COMPANY_PAGE_TIMEOUT_MS * COMPANY_PAGE_MAX_REDIRECTS,
   /** Per page, after tags are removed; the use case caps the total again. */
   MAX_CHARS_PER_PAGE: 3_000,
   /** A page with less text than this is a shell (a script-rendered homepage), not something to cite. */
@@ -657,6 +667,9 @@ export const COMPANY_SEARCH = {
   MAX_TITLE_CHARS: 120,
   /** A company name longer than this is not one; it is cut before it reaches a query or a key. */
   MAX_COMPANY_CHARS: 80,
+  /** Stampede budget (JEF-709): the two searches run together, each within `TAVILY.TIMEOUT_MS`. */
+  LOCK_TTL_MS: TAVILY.TIMEOUT_MS * 2,
+  MAX_WAIT_MS: TAVILY.TIMEOUT_MS * 1.5,
   KEY_PREFIX: 'company-search',
   /** Bump when the queries or how results are cleaned change, so old entries are not served. */
   VERSION: 'v1',
@@ -667,6 +680,9 @@ export const COMPANY_SEARCH = {
 /** Parsed postings shared between users, keyed on the fetched page's text (JEF-450). */
 export const PARSED_POSTING_CACHE = {
   KEY_PREFIX: 'parsed-posting',
+  /** Stampede budget (JEF-709): long enough for a model to parse a posting. */
+  LOCK_TTL_MS: 35_000,
+  MAX_WAIT_MS: 30_000,
   /** Bump when the parse prompt or output shape changes, so old entries are not served. */
   VERSION: 'v1',
   /** Postings rarely change and expire within weeks. */
@@ -703,10 +719,14 @@ export const CACHE = {
   // Stampede protection (RedisCache.getOrSet): how long a populate-lock is
   // held before self-expiring (covers a crash mid-fetch), and how long a
   // concurrent miss polls for the lock-holder's result before giving up and
-  // fetching directly itself.
+  // fetching directly itself. These two suit a database read; a slower caller
+  // passes its own `LOCK_TTL_MS` and `MAX_WAIT_MS` (JEF-709).
   STAMPEDE_LOCK_TTL_MS: 10_000,
   STAMPEDE_POLL_INTERVAL_MS: 50,
   STAMPEDE_MAX_POLL_ATTEMPTS: 20, // ~1s of waiting
+  /** Deletes the lock only while it still holds the releasing caller's token. */
+  RELEASE_LOCK_SCRIPT:
+    "if redis.call('get', KEYS[1]) == ARGV[1] then return redis.call('del', KEYS[1]) end return 0",
   // Bearer credentials are cached far more briefly than the 5-minute default.
   // A cached row carries its own revokedAt, so revocation is only dangerous in
   // the gap between the DB write and the cache delete — this is the ceiling on

@@ -1,3 +1,4 @@
+import { PARSED_POSTING_CACHE } from '#src/infrastructure/config/constants.js';
 import { describe, it, expect, vi } from 'vitest';
 import { MemoryCache } from '#src/infrastructure/cache/MemoryCache.js';
 import {
@@ -51,6 +52,10 @@ describe('CachedParsedPostingStore', () => {
       parsedPostingKey('page'),
       expect.any(Function),
       7 * 24 * 60 * 60 * 1000,
+      {
+        lockTtlMs: PARSED_POSTING_CACHE.LOCK_TTL_MS,
+        maxWaitMs: PARSED_POSTING_CACHE.MAX_WAIT_MS,
+      },
     );
   });
 
