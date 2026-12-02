@@ -17,6 +17,11 @@ interface Deps {
  *
  * Entries are keyed on the cache key alone, since callers that share a key
  * agree on the TTL and stampede budget.
+ *
+ * A joiner waits as long as the shared call takes, as with MemoryCache:
+ * `maxWaitMs` bounds only the wait for another instance's lock. So a call that
+ * never settles holds its key here until the key is evicted, and what `fetch`
+ * calls needs its own timeout.
  */
 export class CoalescingCache implements ICache {
   private readonly inner: ICache;

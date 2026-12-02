@@ -2,7 +2,11 @@
 export interface StampedeOptions {
   /** How long the populate-lock lasts if its holder never releases it. */
   lockTtlMs?: number;
-  /** How long a concurrent miss waits for the holder before fetching itself. */
+  /**
+   * How long a concurrent miss waits for the lock holder before fetching
+   * itself. Not a limit on joining a call already in progress on the same
+   * instance, which lasts as long as that call does.
+   */
   maxWaitMs?: number;
 }
 
