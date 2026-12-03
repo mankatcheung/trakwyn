@@ -44,6 +44,8 @@ Now read every line. Check job titles, dates, numbers and skills against what re
 
 Once the editor has text in it, the helper offers **Polish** in place of **Generate**. It suggests a tidier version of your wording and shows it to you first. Choose **Replace my text** to use it, **Insert below** to keep both and compare, or **Discard** to leave your draft as it was.
 
+![The suggested wording beside the editor, with Replace my text, Insert below and Discard](./polish-preview.webp)
+
 Nothing in your resume changes until you choose.
 
 ## 5. Check it against the job
@@ -56,10 +58,10 @@ You get a score, a short summary, and two lists: keywords your resume already co
 
 ## Tips
 
-- **Regenerate the match after editing.** When a resume changes, its old score is marked as out of date. Open the score and select **Regenerate**.
-- **Starting over replaces everything.** **Regenerate from scratch** in the helper writes a new draft over your text, and asks you to confirm first.
+- **Give one instruction at a time.** A short, clear request is easier to judge than a long list.
+- **Keep your profile up to date.** The first draft can only use what is there.
+- **Check the missing keywords honestly.** Add one only if you could talk about it in an interview.
 - **Keep one resume per application.** It is the easiest way to remember what each employer saw.
-- **Export when it is ready.** Open the resume and select **Export PDF**.
 
 ## Next: the cover letter
 

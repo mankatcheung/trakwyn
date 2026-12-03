@@ -65,6 +65,10 @@ test('Build a resume tailored to a job posting', async ({ page }) => {
   await expect(helper.getByText(t('aiHelper.previewTitle'))).toBeVisible();
   await expect(helper.getByRole('button', { name: t('aiHelper.replace') })).toBeVisible();
   await expect(helper.getByRole('button', { name: t('aiHelper.insertBelow') })).toBeVisible();
+  await helper
+    .getByRole('region', { name: t('aiHelper.previewTitle') })
+    .evaluate((el) => el.scrollIntoView({ block: 'center' }));
+  await shot(page, 'polish-preview');
   await helper.getByRole('button', { name: t('aiHelper.discard') }).click();
   await expect(page.getByRole('button', { name: t('documentDraftEdit.exportPdf') })).toBeVisible();
 
@@ -78,5 +82,10 @@ test('Build a resume tailored to a job posting', async ({ page }) => {
   await expect(dialog.getByText(t('resumeMatch.missingKeywords'))).toBeVisible();
   // The time of the check is the server's real clock, so it is left out of the image.
   await dialog.getByText(/^Generated /).evaluate((el) => (el.style.visibility = 'hidden'));
+  // So is the new resume's date in the list behind it, which is listed first.
+  await page
+    .getByText(/^Edited /)
+    .first()
+    .evaluate((el) => (el.style.visibility = 'hidden'));
   await shot(page, 'resume-match');
 });
