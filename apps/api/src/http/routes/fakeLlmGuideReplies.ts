@@ -1,5 +1,6 @@
 import {
   COMPANY_BRIEFING_PROMPT_TASK,
+  POLISH_DRAFT_PROMPT_TASK,
   RESUME_MATCH_PROMPT_TASK,
   RESUME_PROMPT_TASK,
 } from '#src/use-cases/constants.js';
@@ -62,6 +63,28 @@ const SEEDED_RESUME = {
   ],
 };
 
+/** The match for `SEEDED_RESUME` itself, so its keywords agree with what that resume says. */
+const SEEDED_RESUME_MATCH = {
+  matchPercentage: 81,
+  matchedKeywords: ['React', 'Node.js', 'PostgreSQL', 'SaaS'],
+  missingKeywords: ['GraphQL', 'Automated testing'],
+  summary:
+    'The resume shows the core stack and work on a SaaS product. Say more about testing, and name GraphQL if you have used it.',
+};
+
+/** What Polish suggests for `SEEDED_RESUME`: tighter wording, the same facts. */
+const POLISHED_SEEDED_RESUME = `## Summary
+
+Software Engineer with SaaS dashboard and customer-facing web app experience in React, Node.js and PostgreSQL.
+
+## Experience
+
+### Software Engineer, Acme Corp (2022 - 2024)
+
+- Built and maintained the main SaaS dashboard.
+- Led the move from class components to React hooks.
+- Mentored 2 junior engineers.`;
+
 /** Only the seeded demo profile has this employer; other resume requests keep the e2e reply. */
 const SEEDED_PROFILE_MARKER = 'Digital Agency Co.';
 
@@ -85,7 +108,11 @@ A recruiter call, a technical interview with system design, then a conversation 
 - A question about how the team is growing.`;
 
 export function fakeGuideReply(system: string, user: string): string | null {
-  if (system.includes(RESUME_MATCH_PROMPT_TASK)) return JSON.stringify(RESUME_MATCH);
+  const isSeededResume = user.includes(SEEDED_RESUME.summary);
+  if (system.includes(RESUME_MATCH_PROMPT_TASK)) {
+    return JSON.stringify(isSeededResume ? SEEDED_RESUME_MATCH : RESUME_MATCH);
+  }
+  if (system.includes(POLISH_DRAFT_PROMPT_TASK) && isSeededResume) return POLISHED_SEEDED_RESUME;
   if (system.includes(COMPANY_BRIEFING_PROMPT_TASK)) return COMPANY_BRIEFING;
   if (system.includes(RESUME_PROMPT_TASK) && user.includes(SEEDED_PROFILE_MARKER)) {
     return JSON.stringify(SEEDED_RESUME);
