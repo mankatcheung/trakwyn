@@ -108,6 +108,27 @@ describe('seed steps', () => {
     );
   });
 
+  it("gives one application's rows distinct times, so every list has one order (JEF-716)", async () => {
+    const techCorp = (await db.db.select().from(jobApplication)).find(
+      (a) => a.company === 'TechCorp',
+    );
+    const ofTechCorp = <T extends { applicationId: string; createdAt: Date }>(rows: T[]) =>
+      rows
+        .filter((r) => r.applicationId === techCorp?.id)
+        .sort((a, b) => a.createdAt.getTime() - b.createdAt.getTime());
+    const notes = ofTechCorp(await db.db.select().from(note));
+    const people = ofTechCorp(await db.db.select().from(contact));
+    const rounds = ofTechCorp(await db.db.select().from(interviewRound));
+
+    for (const rows of [notes, people, rounds]) {
+      expect(new Set(rows.map((r) => r.createdAt.getTime())).size).toBe(rows.length);
+    }
+    // Notes are listed newest first, the other two oldest first.
+    expect(notes[notes.length - 1]?.content).toBe('Had a great phone screen with the recruiter.');
+    expect(people[0]?.name).toBe('Bob Martinez');
+    expect(rounds[0]?.type).toBe('phone');
+  });
+
   it('writes only activity event types the API knows, with the payload the app reads (JEF-693)', async () => {
     const logs = await db.db.select().from(activityLog);
 
