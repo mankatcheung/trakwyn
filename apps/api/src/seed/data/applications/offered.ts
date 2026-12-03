@@ -1,4 +1,5 @@
 import type { SeedApplication } from '../../types.js';
+import { SEED_ANCHOR } from '../../clock.js';
 
 const dayMs = 86_400_000;
 
@@ -11,7 +12,7 @@ export const offeredApplications: SeedApplication[] = [
     location: 'Austin, TX',
     salaryRange: '$170k – $220k + equity',
     description: 'Lead a team of 4 engineers building the next-gen analytics platform.',
-    appliedAt: new Date(Date.now() - 21 * dayMs),
+    appliedAt: new Date(SEED_ANCHOR - 21 * dayMs),
     starred: true,
     source: 'Referral',
     tags: ['senior', 'leadership', 'startup'],
@@ -24,22 +25,22 @@ export const offeredApplications: SeedApplication[] = [
     interviewRounds: [
       {
         type: 'phone',
-        scheduledAt: new Date(Date.now() - 18 * dayMs),
-        completedAt: new Date(Date.now() - 18 * dayMs),
+        scheduledAt: new Date(SEED_ANCHOR - 18 * dayMs),
+        completedAt: new Date(SEED_ANCHOR - 18 * dayMs),
         interviewerName: 'Eve Johnson',
         outcome: 'passed',
       },
       {
         type: 'technical',
-        scheduledAt: new Date(Date.now() - 14 * dayMs),
-        completedAt: new Date(Date.now() - 14 * dayMs),
+        scheduledAt: new Date(SEED_ANCHOR - 14 * dayMs),
+        completedAt: new Date(SEED_ANCHOR - 14 * dayMs),
         interviewerName: 'Frank Lee',
         outcome: 'passed',
       },
       {
         type: 'onsite',
-        scheduledAt: new Date(Date.now() - 10 * dayMs),
-        completedAt: new Date(Date.now() - 10 * dayMs),
+        scheduledAt: new Date(SEED_ANCHOR - 10 * dayMs),
+        completedAt: new Date(SEED_ANCHOR - 10 * dayMs),
         interviewerName: null,
         outcome: 'passed',
       },
@@ -76,7 +77,7 @@ export const offeredApplications: SeedApplication[] = [
     salaryRange: '$185k – $250k',
     description:
       'Build observability pipeline infrastructure handling millions of events per second.',
-    appliedAt: new Date(Date.now() - 35 * dayMs),
+    appliedAt: new Date(SEED_ANCHOR - 35 * dayMs),
     starred: false,
     source: 'Recruiter outreach',
     tags: ['backend', 'infrastructure', 'observability'],
@@ -91,29 +92,29 @@ export const offeredApplications: SeedApplication[] = [
     interviewRounds: [
       {
         type: 'phone',
-        scheduledAt: new Date(Date.now() - 30 * dayMs),
-        completedAt: new Date(Date.now() - 30 * dayMs),
+        scheduledAt: new Date(SEED_ANCHOR - 30 * dayMs),
+        completedAt: new Date(SEED_ANCHOR - 30 * dayMs),
         interviewerName: 'Lisa Chang',
         outcome: 'passed',
       },
       {
         type: 'technical',
-        scheduledAt: new Date(Date.now() - 25 * dayMs),
-        completedAt: new Date(Date.now() - 25 * dayMs),
+        scheduledAt: new Date(SEED_ANCHOR - 25 * dayMs),
+        completedAt: new Date(SEED_ANCHOR - 25 * dayMs),
         interviewerName: 'Tom Wilson',
         outcome: 'passed',
       },
       {
         type: 'onsite',
-        scheduledAt: new Date(Date.now() - 20 * dayMs),
-        completedAt: new Date(Date.now() - 20 * dayMs),
+        scheduledAt: new Date(SEED_ANCHOR - 20 * dayMs),
+        completedAt: new Date(SEED_ANCHOR - 20 * dayMs),
         interviewerName: 'Architecture team',
         outcome: 'passed',
       },
       {
         type: 'hr',
-        scheduledAt: new Date(Date.now() - 15 * dayMs),
-        completedAt: new Date(Date.now() - 15 * dayMs),
+        scheduledAt: new Date(SEED_ANCHOR - 15 * dayMs),
+        completedAt: new Date(SEED_ANCHOR - 15 * dayMs),
         interviewerName: 'VP Engineering',
         outcome: 'passed',
       },

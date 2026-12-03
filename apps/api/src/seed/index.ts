@@ -68,7 +68,7 @@ export async function runSeed(
   await seedEducations(db, userId, now);
   await seedSkills(db, userId, now);
   await seedConversations(db, userId, now);
-  await seedNotifications(db, userId);
+  await seedNotifications(db, userId, now);
 
   console.log('\nSeed complete!');
 }

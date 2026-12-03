@@ -1,4 +1,5 @@
 import { CONTENT_LIMITS } from '#src/use-cases/constants.js';
+import { SEED_ANCHOR } from '../../clock.js';
 import type { SeedApplication, SeedContact, SeedInterviewRound, SeedOffer } from '../../types.js';
 
 /**
@@ -28,8 +29,8 @@ const contacts = (count: number): SeedContact[] =>
 const rounds = (count: number): SeedInterviewRound[] =>
   range(count).map((n) => ({
     type: 'phone',
-    scheduledAt: new Date(Date.now() - (count - n + 1) * dayMs),
-    completedAt: new Date(Date.now() - (count - n + 1) * dayMs),
+    scheduledAt: new Date(SEED_ANCHOR - (count - n + 1) * dayMs),
+    completedAt: new Date(SEED_ANCHOR - (count - n + 1) * dayMs),
     interviewerName: `Interviewer ${n}`,
     outcome: 'passed',
   }));
@@ -62,7 +63,7 @@ function quotaApplication(
     location: 'Remote',
     salaryRange: null,
     description: 'Seeded at the content caps to show the quota hints. Safe to delete.',
-    appliedAt: new Date(Date.now() - 2 * dayMs),
+    appliedAt: new Date(SEED_ANCHOR - 2 * dayMs),
     starred: false,
     source: 'Seed',
     tags: tags(upTo(limits.TAGS_PER_APPLICATION, fraction)),
