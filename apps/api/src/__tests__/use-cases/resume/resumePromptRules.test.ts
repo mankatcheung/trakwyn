@@ -50,10 +50,30 @@ describe('resume prompt rules', () => {
     const text = system();
 
     expect(text).toContain("Writing for a recruiter's first skim");
-    expect(text).toContain('Open with the role the candidate is applying for');
+    expect(text).toContain('Open with the nearest job title the candidate has really held');
     expect(text).toContain('start each with a strong action verb');
     expect(text).toContain('Put the bullet that best matches the posting first in each role');
     expect(text).toContain('Order the skill groups');
+  });
+
+  it('states a result only when the background does, and adds no duty, quality or setting (JEF-712)', () => {
+    const text = system();
+
+    expect(text).toContain('State a result only when the background states one');
+    expect(text).toContain(
+      'Never add a duty, quality, setting or degree that the background does not state',
+    );
+    expect(text).toContain('fast-paced');
+    expect(text).toContain('one short bullet');
+    // The old wording invited a made-up outcome for every bullet.
+    expect(text).not.toContain('what came of it');
+  });
+
+  it('keeps the headline to a title the candidate has held, not the one applied for (JEF-712)', () => {
+    const text = system();
+
+    expect(text).toContain('never the title of the role they are applying for');
+    expect(text).not.toContain('Open with the role the candidate is applying for');
   });
 
   it('gives recent roles more room than old ones, and asks for about a page', () => {
