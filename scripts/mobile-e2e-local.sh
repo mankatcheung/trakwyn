@@ -1,4 +1,5 @@
 #!/usr/bin/env bash
+# shellcheck disable=SC2329 # the stages are called indirectly, through timed()
 # Runs the mobile Maestro flows (apps/mobile/.maestro) on a local iOS simulator
 # or Android emulator, the way the nightly jobs do, so a failing flow is found
 # before the push instead of the next morning (JEF-660).
@@ -62,6 +63,46 @@ warn() {
   echo "warning: $*" >&2
 }
 
+format_seconds() {
+  if [ "$1" -lt 60 ]; then
+    echo "${1}s"
+  else
+    printf '%dm %02ds\n' "$(($1 / 60))" "$(($1 % 60))"
+  fi
+}
+
+# SECONDS is bash's own count since the script started.
+TIMINGS=()
+STAGE=""
+STAGE_STARTED=0
+
+record_stage() {
+  TIMINGS+=("$(printf '  %7s  %s' "$(format_seconds "$((SECONDS - STAGE_STARTED))")" "$1")")
+}
+
+# timed "label" command [args...]: runs the command in this shell, so it can set
+# globals, and logs how long it took. A stage that exits is logged by cleanup.
+timed() {
+  STAGE="$1"
+  STAGE_STARTED=$SECONDS
+  shift
+  "$@"
+  local status=$?
+  echo "$STAGE took $(format_seconds "$((SECONDS - STAGE_STARTED))")"
+  record_stage "$STAGE"
+  STAGE=""
+  return "$status"
+}
+
+print_timings() {
+  [ -z "$STAGE" ] || record_stage "$STAGE (did not finish)"
+  [ "${#TIMINGS[@]}" -gt 0 ] || return 0
+  echo
+  echo "Time per stage ($PLATFORM):"
+  printf '%s\n' "${TIMINGS[@]}"
+  printf '  %7s  %s\n' "$(format_seconds "$SECONDS")" "total, clean-up included"
+}
+
 PLATFORM="ios"
 SKIP_BUILD=0
 SMOKE=0
@@ -100,7 +141,7 @@ done
 # does not skip the other. Not in parallel: two release builds and two devices
 # starve each other.
 run_both() {
-  local platform arg args=() summary=() status=0 interrupted=0
+  local platform arg args=() summary=() status=0 interrupted=0 started result
   for arg in "${ARGS[@]}"; do
     [ "$arg" = all ] || args+=("$arg")
   done
@@ -109,12 +150,13 @@ run_both() {
   for platform in ios android; do
     echo
     echo "######## $platform ########"
-    if bash "${BASH_SOURCE[0]}" "${args[@]+"${args[@]}"}" "$platform"; then
-      summary+=("$platform: passed")
-    else
-      summary+=("$platform: failed")
+    started=$SECONDS
+    result=passed
+    bash "${BASH_SOURCE[0]}" "${args[@]+"${args[@]}"}" "$platform" || {
+      result=failed
       status=1
-    fi
+    }
+    summary+=("$platform: $result ($(format_seconds "$((SECONDS - started))"))")
     [ "$interrupted" = 0 ] || exit 130
   done
   echo
@@ -169,6 +211,7 @@ cleanup() {
     git -C "$ROOT" checkout -- apps/mobile/package.json
   fi
   rm -rf "$RUN_DIR/pglite"
+  print_timings
   echo
   echo "Logs and Maestro output: $RUN_DIR"
   exit "$status"
@@ -529,19 +572,19 @@ flow_targets() {
   done
 }
 
+# The first launch after a simulator reboot is the slowest; pay for it here.
+warm_up_ios() {
+  step "Warming up the simulator"
+  "$MAESTRO" --device "$DEVICE" test "$MAESTRO_DIR/warm-up/first-launch.yml" \
+    > "$RUN_DIR/warm-up.log" 2>&1 || warn "the warm-up flow failed (log: $RUN_DIR/warm-up.log)"
+}
+
 run_flows() {
   local targets=()
   local line
   while IFS= read -r line; do
     targets+=("$line")
   done < <(flow_targets)
-
-  if [ "$PLATFORM" = ios ]; then
-    # The first launch after a simulator reboot is the slowest; pay for it here.
-    step "Warming up the simulator"
-    "$MAESTRO" --device "$DEVICE" test "$MAESTRO_DIR/warm-up/first-launch.yml" \
-      > "$RUN_DIR/warm-up.log" 2>&1 || warn "the warm-up flow failed (log: $RUN_DIR/warm-up.log)"
-  fi
 
   local tag_args=()
   [ "$SMOKE" -eq 1 ] && tag_args=(--include-tags smoke)
@@ -553,19 +596,24 @@ run_flows() {
 # --- main ------------------------------------------------------------------
 
 find_tools
-start_api
+timed "Starting the API" start_api
 forward_flow_port
 
 if [ "$PLATFORM" = ios ]; then
-  prepare_ios_device
-  [ "$SKIP_BUILD" = 1 ] || build_ios
+  timed "Starting the simulator" prepare_ios_device
+  [ "$SKIP_BUILD" = 1 ] || timed "Building and installing the app" build_ios
+  timed "Warming up the simulator" warm_up_ios
 else
-  prepare_android_device
-  [ "$SKIP_BUILD" = 1 ] || build_android
+  timed "Starting the emulator" prepare_android_device
+  [ "$SKIP_BUILD" = 1 ] || timed "Building and installing the app" build_android
 fi
 
-run_flows
+timed "Running the flows" run_flows
 STATUS=$?
+
+echo
+echo "Time per flow ($PLATFORM):"
+node "$ROOT/scripts/mobile-e2e-flow-times.mjs" "$RUN_DIR/maestro"
 
 echo
 if [ "$STATUS" = 0 ]; then

@@ -35,6 +35,11 @@ on iOS still runs Android. It prints one line per platform at the end and exits
 non-zero if either failed. Flow numbers and options apply to both, except
 `--device`.
 
+A run logs how long each stage took (API, simulator or emulator, build, flows)
+as it goes, and ends with those times and one line per flow. A flow's time is
+from its first command to its last, so the flows add up to less than the
+"Running the flows" stage, which includes Maestro's own start-up.
+
 It exists because each of these cost an afternoon the first time:
 
 - **Maestro needs a JDK 17 or newer.** The system `java` may be 1.8; Android
