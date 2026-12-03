@@ -11,7 +11,7 @@ import { FeatureRow, type FeatureRowProps } from '#/features/marketing/component
 import { ThemedScreenshot } from '#/features/marketing/components/ThemedScreenshot';
 import { FaqSection, type FaqItem } from '#/features/marketing/components/FaqSection';
 import { useLocale } from '#/lib/i18n';
-import { SITE_URL } from '#/lib/seo';
+import { buildLandingStructuredData } from '#/lib/landingStructuredData';
 
 const DESCRIPTION =
   'Save jobs from any posting with one click, keep every application on one board, and get cover letters and resumes drafted from your own experience. Free to start.';
@@ -23,20 +23,7 @@ const LANDING_FAQ: readonly FaqItem[] = [
   { id: 'mobile', questionKey: 'faq.mobile.q', answerKey: 'faq.mobile.a' },
 ];
 
-const STRUCTURED_DATA = {
-  '@context': 'https://schema.org',
-  '@type': 'SoftwareApplication',
-  name: 'Trakwyn',
-  applicationCategory: 'BusinessApplication',
-  operatingSystem: 'Web',
-  description: DESCRIPTION,
-  url: SITE_URL,
-  offers: {
-    '@type': 'Offer',
-    price: '0',
-    priceCurrency: 'USD',
-  },
-};
+const STRUCTURED_DATA = buildLandingStructuredData(DESCRIPTION);
 
 /**
  * The four deep-dive `/features/*` pages (JEF-228) — kept in the same order

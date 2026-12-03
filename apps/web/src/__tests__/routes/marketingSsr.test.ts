@@ -49,6 +49,7 @@ const PRERENDERED_MARKETING: Record<string, string> = {
 const PRERENDERED_FEEDS: Record<string, string> = {
   '/guides/rss.xml': 'guides/rss[.]xml.ts',
   '/sitemap.xml': 'sitemap[.]xml.ts',
+  '/llms.txt': 'llms[.]txt.ts',
 };
 
 /**

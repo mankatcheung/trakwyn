@@ -331,6 +331,31 @@ describe('LandingPage', () => {
     expect(faqScript?.mainEntity).toHaveLength(ids.length);
   });
 
+  it('describes the app and its organization in JSON-LD (JEF-718)', () => {
+    mockHasSessionCookie.mockReturnValue(false);
+    const { container } = render(<LandingPage />);
+
+    const graph = [...container.querySelectorAll('script[type="application/ld+json"]')]
+      .map((s) => JSON.parse(s.textContent ?? '{}') as { '@graph'?: Record<string, unknown>[] })
+      .find((d) => d['@graph'])?.['@graph'];
+    const app = graph?.find((n) => n['@type'] === 'SoftwareApplication');
+    const org = graph?.find((n) => n['@type'] === 'Organization');
+
+    expect(app).toMatchObject({
+      operatingSystem: 'Web, iOS, Android, Chrome',
+      offers: { '@type': 'AggregateOffer', lowPrice: '0', highPrice: '49', priceCurrency: 'USD' },
+    });
+    expect(app?.featureList).toHaveLength(4);
+    expect(app?.screenshot).toMatch(/\.webp$/);
+    expect(app).not.toHaveProperty('aggregateRating');
+    expect(org).toMatchObject({
+      name: 'Trakwyn',
+      url: 'https://www.trakwyn.com',
+      logo: 'https://www.trakwyn.com/logo512.png',
+      sameAs: [],
+    });
+  });
+
   describe('logged-in landing behaviour (JEF-236)', () => {
     it('never navigates away on mount, even when a session already exists', () => {
       // JEF-213 forced logged-in visitors from `/` over to /dashboard;

@@ -103,6 +103,7 @@ const config = defineConfig(({ command }) => ({
               '/guides': { prerender: true },
               '/guides/rss.xml': { prerender: true },
               '/sitemap.xml': { prerender: true },
+              '/llms.txt': { prerender: true },
               // The same pages once more per non-English locale, `/zh-hk/pricing`
               // and so on (JEF-653). The router rewrite (lib/localeRewrite.ts)
               // maps each back to the route above, rendered in that language.

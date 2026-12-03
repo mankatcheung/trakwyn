@@ -159,6 +159,29 @@ describe('localized heads (JEF-653)', () => {
     );
   });
 
+  describe('search terms (JEF-718)', () => {
+    it.each([
+      ['en', /job application tracker/i, /job application tracker/i],
+      ['zh-CN', /求职申请追踪/, /求职申请追踪/],
+      ['zh-HK', /求職追蹤/, /求職申請追蹤/],
+      ['zh-TW', /求職追蹤/, /求職申請追蹤/],
+    ] as const)('puts the phrase in the %s home and tracking titles', (locale, home, tracking) => {
+      expect(seoText('home', locale).title).toMatch(home);
+      expect(seoText('tracking', locale).title).toMatch(tracking);
+    });
+
+    it.each(INDEXED_LOCALES)(
+      'keeps %s titles to 60 characters and descriptions to 160',
+      (locale) => {
+        for (const key of ['home', 'features', 'tracking', 'analytics'] as const) {
+          const { title, description } = seoText(key, locale);
+          expect(title.length).toBeLessThanOrEqual(60);
+          expect(description.length).toBeLessThanOrEqual(160);
+        }
+      },
+    );
+  });
+
   describe('seoText', () => {
     it.each(INDEXED_LOCALES.flatMap((l) => ALL_SEO_KEYS.map((k) => [l, k] as const)))(
       '%s has real text for %s',

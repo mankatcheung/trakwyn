@@ -44,7 +44,7 @@ describe('a prefixed URL', () => {
     const meta = leaf?.meta ?? [];
     const links = leaf?.links ?? [];
 
-    expect(metaValue(meta, 'og:title')).toBe('申請追蹤與看板 — Trakwyn');
+    expect(metaValue(meta, 'og:title')).toBe('求職申請追蹤與看板 — Trakwyn');
     expect(metaValue(meta, 'og:locale')).toBe('zh_TW');
     expect(links).toContainEqual({
       rel: 'canonical',

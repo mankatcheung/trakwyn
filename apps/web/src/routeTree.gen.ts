@@ -19,6 +19,7 @@ import { Route as ConfirmAccountDeletionRouteImport } from './routes/confirm-acc
 import { Route as ConfirmBackupEmailRouteImport } from './routes/confirm-backup-email';
 import { Route as ConfirmEmailChangeRouteImport } from './routes/confirm-email-change';
 import { Route as ForgotPasswordRouteImport } from './routes/forgot-password';
+import { Route as LlmsDottxtRouteImport } from './routes/llms[.]txt';
 import { Route as LoginRouteImport } from './routes/login';
 import { Route as PricingRouteImport } from './routes/pricing';
 import { Route as PrivacyRouteImport } from './routes/privacy';
@@ -83,11 +84,12 @@ const AccessibilityRoute = AccessibilityRouteImport.update({
   path: '/accessibility',
   getParentRoute: () => rootRouteImport,
 } as any);
-const AccountDeletionScheduledRoute = AccountDeletionScheduledRouteImport.update({
-  id: '/account-deletion-scheduled',
-  path: '/account-deletion-scheduled',
-  getParentRoute: () => rootRouteImport,
-} as any);
+const AccountDeletionScheduledRoute =
+  AccountDeletionScheduledRouteImport.update({
+    id: '/account-deletion-scheduled',
+    path: '/account-deletion-scheduled',
+    getParentRoute: () => rootRouteImport,
+  } as any);
 const AiMcpSetupRoute = AiMcpSetupRouteImport.update({
   id: '/ai-mcp-setup',
   path: '/ai-mcp-setup',
@@ -116,6 +118,11 @@ const ConfirmEmailChangeRoute = ConfirmEmailChangeRouteImport.update({
 const ForgotPasswordRoute = ForgotPasswordRouteImport.update({
   id: '/forgot-password',
   path: '/forgot-password',
+  getParentRoute: () => rootRouteImport,
+} as any);
+const LlmsDottxtRoute = LlmsDottxtRouteImport.update({
+  id: '/llms.txt',
+  path: '/llms.txt',
   getParentRoute: () => rootRouteImport,
 } as any);
 const LoginRoute = LoginRouteImport.update({
@@ -188,21 +195,23 @@ const AuthenticatedDashboardRoute = AuthenticatedDashboardRouteImport.update({
   path: '/dashboard',
   getParentRoute: () => AuthenticatedRouteRoute,
 } as any);
-const AuthenticatedNotificationsRoute = AuthenticatedNotificationsRouteImport.update({
-  id: '/notifications',
-  path: '/notifications',
-  getParentRoute: () => AuthenticatedRouteRoute,
-} as any);
+const AuthenticatedNotificationsRoute =
+  AuthenticatedNotificationsRouteImport.update({
+    id: '/notifications',
+    path: '/notifications',
+    getParentRoute: () => AuthenticatedRouteRoute,
+  } as any);
 const AuthenticatedOffersRoute = AuthenticatedOffersRouteImport.update({
   id: '/offers',
   path: '/offers',
   getParentRoute: () => AuthenticatedRouteRoute,
 } as any);
-const AuthenticatedSettingsRouteRoute = AuthenticatedSettingsRouteRouteImport.update({
-  id: '/settings',
-  path: '/settings',
-  getParentRoute: () => AuthenticatedRouteRoute,
-} as any);
+const AuthenticatedSettingsRouteRoute =
+  AuthenticatedSettingsRouteRouteImport.update({
+    id: '/settings',
+    path: '/settings',
+    getParentRoute: () => AuthenticatedRouteRoute,
+  } as any);
 const AuthenticatedWelcomeRoute = AuthenticatedWelcomeRouteImport.update({
   id: '/welcome',
   path: '/welcome',
@@ -223,11 +232,12 @@ const FeaturesAnalyticsRoute = FeaturesAnalyticsRouteImport.update({
   path: '/features/analytics',
   getParentRoute: () => rootRouteImport,
 } as any);
-const FeaturesResumeCoverLetterRoute = FeaturesResumeCoverLetterRouteImport.update({
-  id: '/features/resume-cover-letter',
-  path: '/features/resume-cover-letter',
-  getParentRoute: () => rootRouteImport,
-} as any);
+const FeaturesResumeCoverLetterRoute =
+  FeaturesResumeCoverLetterRouteImport.update({
+    id: '/features/resume-cover-letter',
+    path: '/features/resume-cover-letter',
+    getParentRoute: () => rootRouteImport,
+  } as any);
 const FeaturesTrackingRoute = FeaturesTrackingRouteImport.update({
   id: '/features/tracking',
   path: '/features/tracking',
@@ -253,92 +263,107 @@ const OauthAuthorizeRoute = OauthAuthorizeRouteImport.update({
   path: '/oauth/authorize',
   getParentRoute: () => rootRouteImport,
 } as any);
-const AuthenticatedApplicationsIndexRoute = AuthenticatedApplicationsIndexRouteImport.update({
-  id: '/applications/',
-  path: '/applications/',
-  getParentRoute: () => AuthenticatedRouteRoute,
-} as any);
-const AuthenticatedApplicationsBoardRoute = AuthenticatedApplicationsBoardRouteImport.update({
-  id: '/applications/board',
-  path: '/applications/board',
-  getParentRoute: () => AuthenticatedRouteRoute,
-} as any);
-const AuthenticatedApplicationsNewRoute = AuthenticatedApplicationsNewRouteImport.update({
-  id: '/applications/new',
-  path: '/applications/new',
-  getParentRoute: () => AuthenticatedRouteRoute,
-} as any);
-const AuthenticatedApplicationsTrashRoute = AuthenticatedApplicationsTrashRouteImport.update({
-  id: '/applications/trash',
-  path: '/applications/trash',
-  getParentRoute: () => AuthenticatedRouteRoute,
-} as any);
-const AuthenticatedAssistantIndexRoute = AuthenticatedAssistantIndexRouteImport.update({
-  id: '/assistant/',
-  path: '/assistant/',
-  getParentRoute: () => AuthenticatedRouteRoute,
-} as any);
-const AuthenticatedAssistantHistoryRoute = AuthenticatedAssistantHistoryRouteImport.update({
-  id: '/assistant/history',
-  path: '/assistant/history',
-  getParentRoute: () => AuthenticatedRouteRoute,
-} as any);
-const AuthenticatedProfileIndexRoute = AuthenticatedProfileIndexRouteImport.update({
-  id: '/profile/',
-  path: '/profile/',
-  getParentRoute: () => AuthenticatedRouteRoute,
-} as any);
-const AuthenticatedSettingsIndexRoute = AuthenticatedSettingsIndexRouteImport.update({
-  id: '/',
-  path: '/',
-  getParentRoute: () => AuthenticatedSettingsRouteRoute,
-} as any);
+const AuthenticatedApplicationsIndexRoute =
+  AuthenticatedApplicationsIndexRouteImport.update({
+    id: '/applications/',
+    path: '/applications/',
+    getParentRoute: () => AuthenticatedRouteRoute,
+  } as any);
+const AuthenticatedApplicationsBoardRoute =
+  AuthenticatedApplicationsBoardRouteImport.update({
+    id: '/applications/board',
+    path: '/applications/board',
+    getParentRoute: () => AuthenticatedRouteRoute,
+  } as any);
+const AuthenticatedApplicationsNewRoute =
+  AuthenticatedApplicationsNewRouteImport.update({
+    id: '/applications/new',
+    path: '/applications/new',
+    getParentRoute: () => AuthenticatedRouteRoute,
+  } as any);
+const AuthenticatedApplicationsTrashRoute =
+  AuthenticatedApplicationsTrashRouteImport.update({
+    id: '/applications/trash',
+    path: '/applications/trash',
+    getParentRoute: () => AuthenticatedRouteRoute,
+  } as any);
+const AuthenticatedAssistantIndexRoute =
+  AuthenticatedAssistantIndexRouteImport.update({
+    id: '/assistant/',
+    path: '/assistant/',
+    getParentRoute: () => AuthenticatedRouteRoute,
+  } as any);
+const AuthenticatedAssistantHistoryRoute =
+  AuthenticatedAssistantHistoryRouteImport.update({
+    id: '/assistant/history',
+    path: '/assistant/history',
+    getParentRoute: () => AuthenticatedRouteRoute,
+  } as any);
+const AuthenticatedProfileIndexRoute =
+  AuthenticatedProfileIndexRouteImport.update({
+    id: '/profile/',
+    path: '/profile/',
+    getParentRoute: () => AuthenticatedRouteRoute,
+  } as any);
+const AuthenticatedSettingsIndexRoute =
+  AuthenticatedSettingsIndexRouteImport.update({
+    id: '/',
+    path: '/',
+    getParentRoute: () => AuthenticatedSettingsRouteRoute,
+  } as any);
 const AuthenticatedSettingsAiRoute = AuthenticatedSettingsAiRouteImport.update({
   id: '/ai',
   path: '/ai',
   getParentRoute: () => AuthenticatedSettingsRouteRoute,
 } as any);
-const AuthenticatedSettingsDangerZoneRoute = AuthenticatedSettingsDangerZoneRouteImport.update({
-  id: '/danger-zone',
-  path: '/danger-zone',
-  getParentRoute: () => AuthenticatedSettingsRouteRoute,
-} as any);
-const AuthenticatedSettingsDataRoute = AuthenticatedSettingsDataRouteImport.update({
-  id: '/data',
-  path: '/data',
-  getParentRoute: () => AuthenticatedSettingsRouteRoute,
-} as any);
-const AuthenticatedSettingsExperienceRoute = AuthenticatedSettingsExperienceRouteImport.update({
-  id: '/experience',
-  path: '/experience',
-  getParentRoute: () => AuthenticatedSettingsRouteRoute,
-} as any);
-const AuthenticatedSettingsIntegrationsRoute = AuthenticatedSettingsIntegrationsRouteImport.update({
-  id: '/integrations',
-  path: '/integrations',
-  getParentRoute: () => AuthenticatedSettingsRouteRoute,
-} as any);
+const AuthenticatedSettingsDangerZoneRoute =
+  AuthenticatedSettingsDangerZoneRouteImport.update({
+    id: '/danger-zone',
+    path: '/danger-zone',
+    getParentRoute: () => AuthenticatedSettingsRouteRoute,
+  } as any);
+const AuthenticatedSettingsDataRoute =
+  AuthenticatedSettingsDataRouteImport.update({
+    id: '/data',
+    path: '/data',
+    getParentRoute: () => AuthenticatedSettingsRouteRoute,
+  } as any);
+const AuthenticatedSettingsExperienceRoute =
+  AuthenticatedSettingsExperienceRouteImport.update({
+    id: '/experience',
+    path: '/experience',
+    getParentRoute: () => AuthenticatedSettingsRouteRoute,
+  } as any);
+const AuthenticatedSettingsIntegrationsRoute =
+  AuthenticatedSettingsIntegrationsRouteImport.update({
+    id: '/integrations',
+    path: '/integrations',
+    getParentRoute: () => AuthenticatedSettingsRouteRoute,
+  } as any);
 const AuthenticatedSettingsNotificationsRoute =
   AuthenticatedSettingsNotificationsRouteImport.update({
     id: '/notifications',
     path: '/notifications',
     getParentRoute: () => AuthenticatedSettingsRouteRoute,
   } as any);
-const AuthenticatedSettingsPlanRoute = AuthenticatedSettingsPlanRouteImport.update({
-  id: '/plan',
-  path: '/plan',
-  getParentRoute: () => AuthenticatedSettingsRouteRoute,
-} as any);
-const AuthenticatedSettingsProfileRoute = AuthenticatedSettingsProfileRouteImport.update({
-  id: '/profile',
-  path: '/profile',
-  getParentRoute: () => AuthenticatedSettingsRouteRoute,
-} as any);
-const AuthenticatedSettingsSecurityRoute = AuthenticatedSettingsSecurityRouteImport.update({
-  id: '/security',
-  path: '/security',
-  getParentRoute: () => AuthenticatedSettingsRouteRoute,
-} as any);
+const AuthenticatedSettingsPlanRoute =
+  AuthenticatedSettingsPlanRouteImport.update({
+    id: '/plan',
+    path: '/plan',
+    getParentRoute: () => AuthenticatedSettingsRouteRoute,
+  } as any);
+const AuthenticatedSettingsProfileRoute =
+  AuthenticatedSettingsProfileRouteImport.update({
+    id: '/profile',
+    path: '/profile',
+    getParentRoute: () => AuthenticatedSettingsRouteRoute,
+  } as any);
+const AuthenticatedSettingsSecurityRoute =
+  AuthenticatedSettingsSecurityRouteImport.update({
+    id: '/security',
+    path: '/security',
+    getParentRoute: () => AuthenticatedSettingsRouteRoute,
+  } as any);
 const AuthenticatedApplicationsApplicationIdIndexRoute =
   AuthenticatedApplicationsApplicationIdIndexRouteImport.update({
     id: '/applications/$applicationId/',
@@ -380,6 +405,7 @@ export interface FileRoutesByFullPath {
   '/confirm-backup-email': typeof ConfirmBackupEmailRoute;
   '/confirm-email-change': typeof ConfirmEmailChangeRoute;
   '/forgot-password': typeof ForgotPasswordRoute;
+  '/llms.txt': typeof LlmsDottxtRoute;
   '/login': typeof LoginRoute;
   '/pricing': typeof PricingRoute;
   '/privacy': typeof PrivacyRoute;
@@ -440,6 +466,7 @@ export interface FileRoutesByTo {
   '/confirm-backup-email': typeof ConfirmBackupEmailRoute;
   '/confirm-email-change': typeof ConfirmEmailChangeRoute;
   '/forgot-password': typeof ForgotPasswordRoute;
+  '/llms.txt': typeof LlmsDottxtRoute;
   '/login': typeof LoginRoute;
   '/pricing': typeof PricingRoute;
   '/privacy': typeof PrivacyRoute;
@@ -501,6 +528,7 @@ export interface FileRoutesById {
   '/confirm-backup-email': typeof ConfirmBackupEmailRoute;
   '/confirm-email-change': typeof ConfirmEmailChangeRoute;
   '/forgot-password': typeof ForgotPasswordRoute;
+  '/llms.txt': typeof LlmsDottxtRoute;
   '/login': typeof LoginRoute;
   '/pricing': typeof PricingRoute;
   '/privacy': typeof PrivacyRoute;
@@ -563,6 +591,7 @@ export interface FileRouteTypes {
     | '/confirm-backup-email'
     | '/confirm-email-change'
     | '/forgot-password'
+    | '/llms.txt'
     | '/login'
     | '/pricing'
     | '/privacy'
@@ -623,6 +652,7 @@ export interface FileRouteTypes {
     | '/confirm-backup-email'
     | '/confirm-email-change'
     | '/forgot-password'
+    | '/llms.txt'
     | '/login'
     | '/pricing'
     | '/privacy'
@@ -683,6 +713,7 @@ export interface FileRouteTypes {
     | '/confirm-backup-email'
     | '/confirm-email-change'
     | '/forgot-password'
+    | '/llms.txt'
     | '/login'
     | '/pricing'
     | '/privacy'
@@ -745,6 +776,7 @@ export interface RootRouteChildren {
   ConfirmBackupEmailRoute: typeof ConfirmBackupEmailRoute;
   ConfirmEmailChangeRoute: typeof ConfirmEmailChangeRoute;
   ForgotPasswordRoute: typeof ForgotPasswordRoute;
+  LlmsDottxtRoute: typeof LlmsDottxtRoute;
   LoginRoute: typeof LoginRoute;
   PricingRoute: typeof PricingRoute;
   PrivacyRoute: typeof PrivacyRoute;
@@ -836,6 +868,13 @@ declare module '@tanstack/react-router' {
       path: '/forgot-password';
       fullPath: '/forgot-password';
       preLoaderRoute: typeof ForgotPasswordRouteImport;
+      parentRoute: typeof rootRouteImport;
+    };
+    '/llms.txt': {
+      id: '/llms.txt';
+      path: '/llms.txt';
+      fullPath: '/llms.txt';
+      preLoaderRoute: typeof LlmsDottxtRouteImport;
       parentRoute: typeof rootRouteImport;
     };
     '/login': {
@@ -1197,21 +1236,26 @@ interface AuthenticatedSettingsRouteRouteChildren {
   AuthenticatedSettingsIndexRoute: typeof AuthenticatedSettingsIndexRoute;
 }
 
-const AuthenticatedSettingsRouteRouteChildren: AuthenticatedSettingsRouteRouteChildren = {
-  AuthenticatedSettingsAiRoute: AuthenticatedSettingsAiRoute,
-  AuthenticatedSettingsDangerZoneRoute: AuthenticatedSettingsDangerZoneRoute,
-  AuthenticatedSettingsDataRoute: AuthenticatedSettingsDataRoute,
-  AuthenticatedSettingsExperienceRoute: AuthenticatedSettingsExperienceRoute,
-  AuthenticatedSettingsIntegrationsRoute: AuthenticatedSettingsIntegrationsRoute,
-  AuthenticatedSettingsNotificationsRoute: AuthenticatedSettingsNotificationsRoute,
-  AuthenticatedSettingsPlanRoute: AuthenticatedSettingsPlanRoute,
-  AuthenticatedSettingsProfileRoute: AuthenticatedSettingsProfileRoute,
-  AuthenticatedSettingsSecurityRoute: AuthenticatedSettingsSecurityRoute,
-  AuthenticatedSettingsIndexRoute: AuthenticatedSettingsIndexRoute,
-};
+const AuthenticatedSettingsRouteRouteChildren: AuthenticatedSettingsRouteRouteChildren =
+  {
+    AuthenticatedSettingsAiRoute: AuthenticatedSettingsAiRoute,
+    AuthenticatedSettingsDangerZoneRoute: AuthenticatedSettingsDangerZoneRoute,
+    AuthenticatedSettingsDataRoute: AuthenticatedSettingsDataRoute,
+    AuthenticatedSettingsExperienceRoute: AuthenticatedSettingsExperienceRoute,
+    AuthenticatedSettingsIntegrationsRoute:
+      AuthenticatedSettingsIntegrationsRoute,
+    AuthenticatedSettingsNotificationsRoute:
+      AuthenticatedSettingsNotificationsRoute,
+    AuthenticatedSettingsPlanRoute: AuthenticatedSettingsPlanRoute,
+    AuthenticatedSettingsProfileRoute: AuthenticatedSettingsProfileRoute,
+    AuthenticatedSettingsSecurityRoute: AuthenticatedSettingsSecurityRoute,
+    AuthenticatedSettingsIndexRoute: AuthenticatedSettingsIndexRoute,
+  };
 
 const AuthenticatedSettingsRouteRouteWithChildren =
-  AuthenticatedSettingsRouteRoute._addFileChildren(AuthenticatedSettingsRouteRouteChildren);
+  AuthenticatedSettingsRouteRoute._addFileChildren(
+    AuthenticatedSettingsRouteRouteChildren,
+  );
 
 interface AuthenticatedRouteRouteChildren {
   AuthenticatedSettingsRouteRoute: typeof AuthenticatedSettingsRouteRouteWithChildren;
@@ -1252,7 +1296,8 @@ const AuthenticatedRouteRouteChildren: AuthenticatedRouteRouteChildren = {
   AuthenticatedApplicationsIndexRoute: AuthenticatedApplicationsIndexRoute,
   AuthenticatedAssistantIndexRoute: AuthenticatedAssistantIndexRoute,
   AuthenticatedProfileIndexRoute: AuthenticatedProfileIndexRoute,
-  AuthenticatedApplicationsApplicationIdEditRoute: AuthenticatedApplicationsApplicationIdEditRoute,
+  AuthenticatedApplicationsApplicationIdEditRoute:
+    AuthenticatedApplicationsApplicationIdEditRoute,
   AuthenticatedApplicationsApplicationIdIndexRoute:
     AuthenticatedApplicationsApplicationIdIndexRoute,
   AuthenticatedApplicationsApplicationIdDocumentsDraftIdRoute:
@@ -1263,9 +1308,8 @@ const AuthenticatedRouteRouteChildren: AuthenticatedRouteRouteChildren = {
     AuthenticatedApplicationsApplicationIdOffersIndexRoute,
 };
 
-const AuthenticatedRouteRouteWithChildren = AuthenticatedRouteRoute._addFileChildren(
-  AuthenticatedRouteRouteChildren,
-);
+const AuthenticatedRouteRouteWithChildren =
+  AuthenticatedRouteRoute._addFileChildren(AuthenticatedRouteRouteChildren);
 
 const rootRouteChildren: RootRouteChildren = {
   IndexRoute: IndexRoute,
@@ -1278,6 +1322,7 @@ const rootRouteChildren: RootRouteChildren = {
   ConfirmBackupEmailRoute: ConfirmBackupEmailRoute,
   ConfirmEmailChangeRoute: ConfirmEmailChangeRoute,
   ForgotPasswordRoute: ForgotPasswordRoute,
+  LlmsDottxtRoute: LlmsDottxtRoute,
   LoginRoute: LoginRoute,
   PricingRoute: PricingRoute,
   PrivacyRoute: PrivacyRoute,
