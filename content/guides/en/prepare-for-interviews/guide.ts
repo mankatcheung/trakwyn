@@ -82,8 +82,10 @@ test('Prepare for an interview with your notes and contacts', async ({ page }) =
     .fill('The move from class components to React hooks on the main dashboard.');
   await page.getByRole('button', { name: t('common.save'), exact: true }).click();
   await expect(page.getByRole('article')).toBeVisible();
-  const heading = page.getByRole('heading', { name: t('interviews.questionsHeading') });
-  await shot(page, 'questions', { locator: heading });
+  await page
+    .getByRole('heading', { name: t('interviews.questionsHeading') })
+    .evaluate((el) => el.scrollIntoView({ block: 'center' }));
+  await shot(page, 'questions');
 
   // 4. Re-read who you will meet, and your notes
   await openSection('applicationDetail.tabContacts');
