@@ -1,4 +1,5 @@
 import type { SeedApplication } from '../../types.js';
+import { SEED_ANCHOR } from '../../clock.js';
 
 const dayMs = 86_400_000;
 
@@ -11,7 +12,7 @@ export const rejectedApplications: SeedApplication[] = [
     location: 'Menlo Park, CA',
     salaryRange: '$180k – $250k',
     description: 'Work on the core product team building social features.',
-    appliedAt: new Date(Date.now() - 30 * dayMs),
+    appliedAt: new Date(SEED_ANCHOR - 30 * dayMs),
     starred: false,
     source: 'Recruiter outreach',
     tags: ['fullstack', 'senior'],
@@ -27,22 +28,22 @@ export const rejectedApplications: SeedApplication[] = [
     interviewRounds: [
       {
         type: 'phone',
-        scheduledAt: new Date(Date.now() - 28 * dayMs),
-        completedAt: new Date(Date.now() - 28 * dayMs),
+        scheduledAt: new Date(SEED_ANCHOR - 28 * dayMs),
+        completedAt: new Date(SEED_ANCHOR - 28 * dayMs),
         interviewerName: 'Grace Kim',
         outcome: 'passed',
       },
       {
         type: 'technical',
-        scheduledAt: new Date(Date.now() - 24 * dayMs),
-        completedAt: new Date(Date.now() - 24 * dayMs),
+        scheduledAt: new Date(SEED_ANCHOR - 24 * dayMs),
+        completedAt: new Date(SEED_ANCHOR - 24 * dayMs),
         interviewerName: null,
         outcome: 'passed',
       },
       {
         type: 'onsite',
-        scheduledAt: new Date(Date.now() - 21 * dayMs),
-        completedAt: new Date(Date.now() - 21 * dayMs),
+        scheduledAt: new Date(SEED_ANCHOR - 21 * dayMs),
+        completedAt: new Date(SEED_ANCHOR - 21 * dayMs),
         interviewerName: null,
         outcome: 'failed',
       },
@@ -56,7 +57,7 @@ export const rejectedApplications: SeedApplication[] = [
     location: 'San Francisco, CA',
     salaryRange: '$190k – $260k',
     description: 'Build features for the host management platform.',
-    appliedAt: new Date(Date.now() - 45 * dayMs),
+    appliedAt: new Date(SEED_ANCHOR - 45 * dayMs),
     starred: false,
     source: 'LinkedIn',
     tags: ['fullstack', 'travel', 'senior'],
@@ -68,15 +69,15 @@ export const rejectedApplications: SeedApplication[] = [
     interviewRounds: [
       {
         type: 'phone',
-        scheduledAt: new Date(Date.now() - 42 * dayMs),
-        completedAt: new Date(Date.now() - 42 * dayMs),
+        scheduledAt: new Date(SEED_ANCHOR - 42 * dayMs),
+        completedAt: new Date(SEED_ANCHOR - 42 * dayMs),
         interviewerName: 'Recruiter',
         outcome: 'passed',
       },
       {
         type: 'technical',
-        scheduledAt: new Date(Date.now() - 38 * dayMs),
-        completedAt: new Date(Date.now() - 38 * dayMs),
+        scheduledAt: new Date(SEED_ANCHOR - 38 * dayMs),
+        completedAt: new Date(SEED_ANCHOR - 38 * dayMs),
         interviewerName: null,
         outcome: 'failed',
       },

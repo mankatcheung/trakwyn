@@ -17,6 +17,7 @@ import { postingRequirementsPrompt } from '../../use-cases/prompts/postingRequir
 import { hashJobDescription } from '../../use-cases/shared/hashJobDescription.js';
 import { SEED_PROFILES, type SeedProfile } from '../profile.js';
 import { buildApplications } from '../data/applications/index.js';
+import { fromAnchorOrNull } from '../clock.js';
 
 export async function seedApplications(
   db: DrizzleDb,
@@ -31,6 +32,8 @@ export async function seedApplications(
     // screenshots (JEF-532). The demo user is deleted first, so none collide.
     const appId = `demo-app-${String(index).padStart(2, '0')}`;
 
+    const appliedAt = fromAnchorOrNull(app.appliedAt, now);
+
     await db.insert(jobApplication).values({
       id: appId,
       userId,
@@ -41,12 +44,12 @@ export async function seedApplications(
       location: app.location,
       salaryRange: app.salaryRange,
       description: app.description,
-      appliedAt: app.appliedAt,
+      appliedAt,
       starred: app.starred,
       source: app.source,
       // An application is created when it is applied to, so analytics'
       // "Applications per week" spreads over the weeks instead of one bar.
-      createdAt: app.appliedAt ?? now,
+      createdAt: appliedAt ?? now,
       updatedAt: now,
     });
 
@@ -135,8 +138,8 @@ export async function seedApplications(
         id: roundId,
         applicationId: appId,
         type: round.type,
-        scheduledAt: round.scheduledAt,
-        completedAt: round.completedAt,
+        scheduledAt: fromAnchorOrNull(round.scheduledAt, now),
+        completedAt: fromAnchorOrNull(round.completedAt, now),
         interviewerName: round.interviewerName,
         outcome: round.outcome,
         createdAt: now,

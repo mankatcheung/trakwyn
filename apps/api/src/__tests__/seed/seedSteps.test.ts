@@ -93,6 +93,21 @@ describe('seed steps', () => {
     expect(saved.promptVersion).toBe(postingRequirementsPrompt.version);
   });
 
+  it('dates applications and interviews from `now`, not from the clock (JEF-716)', async () => {
+    const day = 86_400_000;
+    const techCorp = (await db.db.select().from(jobApplication)).find(
+      (a) => a.company === 'TechCorp',
+    );
+    const rounds = (await db.db.select().from(interviewRound)).filter(
+      (r) => r.applicationId === techCorp?.id,
+    );
+
+    expect(techCorp?.appliedAt).toEqual(new Date(now.getTime() - 14 * day));
+    expect(rounds.find((r) => r.type === 'technical')?.scheduledAt).toEqual(
+      new Date(now.getTime() + 3 * day),
+    );
+  });
+
   it('writes only activity event types the API knows, with the payload the app reads (JEF-693)', async () => {
     const logs = await db.db.select().from(activityLog);
 
@@ -157,7 +172,7 @@ describe('seed steps', () => {
   });
 
   it('seeds notifications', async () => {
-    await seedNotifications(db.db, userId);
+    await seedNotifications(db.db, userId, now);
 
     const notifs = await db.db.select().from(notification);
     expect(notifs).toHaveLength(5);
