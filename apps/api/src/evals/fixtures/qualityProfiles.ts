@@ -250,7 +250,7 @@ export const CAREER_CHANGER: GenerationFixture = {
         period: 'Sep 2015 – Jul 2024',
         bullets: [
           'Led the parent communication programme, running 3 parent evenings a term.',
-          'Raised average exam results by 12% over four years, tracking progress for 150 students a year.',
+          'Raised average exam results by 12% over four years.',
           'Trained 5 new teachers.',
         ],
       },
