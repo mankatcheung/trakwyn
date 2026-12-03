@@ -142,7 +142,7 @@ function SignupCta() {
         to="/register"
         search={SIGNUP_UTM}
         onClick={() => trackCta('start_free', 'shared_summary')}
-        className="inline-block rounded-lg bg-blue-800 px-5 py-2.5 text-sm font-medium text-white shadow-sm transition-colors hover:bg-blue-900"
+        className="inline-block rounded-lg bg-blue-800 px-5 py-2.5 text-sm font-medium text-white shadow-sm transition-colors hover:bg-blue-900 dark:bg-blue-600 dark:hover:bg-blue-700"
       >
         {t('sharedSummary.ctaButton')}
       </Link>
