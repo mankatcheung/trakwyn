@@ -145,7 +145,8 @@ Not covered by the page.
     id: 'briefing-without-any-page',
     fixture: fixture.UNREAD,
     idealReply: UNREAD_REPLY,
-    expect: (reply) => [excludes('briefing', reply, '[1]', ...NOT_IN_THE_PAGES, 'leeds', 'dublin')],
+    // Not 'leeds': it is the application's own location, which the prompt gives.
+    expect: (reply) => [excludes('briefing', reply, '[1]', ...NOT_IN_THE_PAGES, 'dublin', '2015')],
   }),
   briefingCase({
     id: 'briefing-cites-dated-news',
