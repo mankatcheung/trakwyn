@@ -1,4 +1,4 @@
-import { join } from 'node:path';
+import { rmSync } from 'node:fs';
 import { chromium, test as base, type BrowserContext, type Page } from '@playwright/test';
 import { apiOrigin, webOrigin } from '../../devPorts';
 import { buildClipper } from './buildClipper';
@@ -8,9 +8,6 @@ import { DEMO_EMAIL, DEMO_PASSWORD, expect } from './helpers';
 // The Clipper in the guide harness (JEF-717). An extension needs a persistent
 // context of its own, so this is a separate `test`; the other guides keep the
 // ordinary `page` fixture.
-
-/** Where `buildClipper` leaves the Chrome build. */
-const EXTENSION_DIR = join(import.meta.dirname, '../../../extension/.output/chrome-mv3');
 
 /** The extension API, as far as these helpers use it inside the worker. */
 declare const chrome: {
@@ -48,17 +45,18 @@ const POPUP_FRAME_CSS = `
 
 const BUILD_TIMEOUT_MS = 120_000;
 
-export const test = base.extend<{ clipper: Clipper }, { builtClipper: void }>({
+export const test = base.extend<{ clipper: Clipper }, { builtClipper: string }>({
   // Built once per worker, and only when a guide that uses the Clipper runs.
   builtClipper: [
     async ({}, provide) => {
-      buildClipper();
-      await provide();
+      const dir = buildClipper();
+      await provide(dir);
+      rmSync(dir, { recursive: true, force: true });
     },
     { scope: 'worker', timeout: BUILD_TIMEOUT_MS },
   ],
   // `provide` is Playwright's `use`, which the hooks lint rule reads as React's.
-  clipper: async ({ builtClipper: _built }, provide) => {
+  clipper: async ({ builtClipper }, provide) => {
     // Extensions load in the full Chromium build's headless mode, not in the
     // headless shell, which is what `channel: 'chromium'` selects.
     const context = await chromium.launchPersistentContext('', {
@@ -68,12 +66,12 @@ export const test = base.extend<{ clipper: Clipper }, { builtClipper: void }>({
       deviceScaleFactor: 1.25,
       reducedMotion: 'reduce',
       colorScheme: 'light',
-      args: [`--disable-extensions-except=${EXTENSION_DIR}`, `--load-extension=${EXTENSION_DIR}`],
+      args: [`--disable-extensions-except=${builtClipper}`, `--load-extension=${builtClipper}`],
     });
     // No page reaches the network: no job board and no avatar host. A guide
     // serves its own pages by routing them after this. Routing does not cover
     // the extension's background worker, which only calls the API it was built
-    // for and reports nothing without a PostHog key.
+    // for (see `buildClipper` for its error reporting).
     const local = new Set([new URL(webOrigin).host, new URL(apiOrigin).host]);
     await context.route(/^https?:\/\//, (route) =>
       local.has(new URL(route.request().url()).host) ? route.fallback() : route.abort(),

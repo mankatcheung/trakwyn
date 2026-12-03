@@ -38,7 +38,7 @@ The examples here use a made-up posting for a company called Northwind Labs.
 
 Select the Trakwyn icon again. The Clipper reads the page and shows what it found: the role, the company, the location and the start of the description.
 
-Check them before you save. Job pages are all built differently, and a title or a company name can come out wrong.
+Check them before you save. Job pages are all built differently, and a title or a company name can come out wrong. The two buttons above let you read the page again: **Read with parser** uses the Clipper's own reader, and **Read with AI** asks an AI.
 
 ![The Clipper showing the role, company and location it read from the posting](./clip.webp)
 

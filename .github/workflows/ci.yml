@@ -513,7 +513,8 @@ jobs:
   # Walks each guide's steps in a browser and fails when one no longer works
   # (JEF-532): a renamed button, or a screenshot the Markdown names that the
   # script never takes. Verify mode writes nothing. It follows the `e2e` filter,
-  # which covers `content/**` and `apps/web/**`, and builds the same way.
+  # which covers `content/**` and `apps/web/**`, and the `clipper` filter, since
+  # one guide drives the built extension (JEF-717). It builds as e2e does.
   guides-verify:
     name: Guide scripts
     needs: changes

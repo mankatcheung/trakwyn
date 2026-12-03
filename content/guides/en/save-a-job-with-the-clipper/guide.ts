@@ -1,5 +1,11 @@
 import { test, type Clipper } from '../../../../apps/web/e2e/guides/clipper';
-import { expect, graphqlAsDemo, shot, signInAsDemo } from '../../../../apps/web/e2e/guides/helpers';
+import {
+  expect,
+  graphqlAsDemo,
+  shot,
+  signInAsDemo,
+  t,
+} from '../../../../apps/web/e2e/guides/helpers';
 
 /**
  * A made-up posting at a Lever-shaped address, so the Clipper's content script
@@ -43,15 +49,18 @@ const POSTING_HTML = `<!doctype html>
 /** The tab the guide drives, typed from the fixture: `content/` has no Playwright of its own. */
 type Tab = Clipper['page'];
 
-let savedId: string | undefined;
+const COMPANY = POSTING.hiringOrganization.name;
 
 // The other guides share this database: they expect no clipped application.
+// Found by company, so a run that fails right after saving is cleaned up too.
 test.afterEach(async ({ clipper }) => {
-  if (!savedId) return;
-  for (const mutation of ['deleteApplication', 'permanentlyDeleteApplication']) {
-    await graphqlAsDemo(clipper.page, `mutation ($id: ID!) { ${mutation}(id: $id) }`, {
-      id: savedId,
-    });
+  const { applications } = await graphqlAsDemo<{
+    applications: Array<{ id: string; company: string }>;
+  }>(clipper.page, `{ applications { id company } }`);
+  for (const { id } of applications.filter((a) => a.company === COMPANY)) {
+    for (const mutation of ['deleteApplication', 'permanentlyDeleteApplication']) {
+      await graphqlAsDemo(clipper.page, `mutation ($id: ID!) { ${mutation}(id: $id) }`, { id });
+    }
   }
 });
 
@@ -65,20 +74,20 @@ async function signInToClipper(clipper: Clipper, page: Tab): Promise<void> {
   await page.close();
 }
 
-/** Step 4: check what was read and save it. Resolves the new application's id. */
-async function saveClip(page: Tab): Promise<string | undefined> {
+/** Step 4: check what was read and save it. */
+async function saveClip(page: Tab): Promise<void> {
   await expect(page.getByRole('heading', { name: POSTING.title })).toBeVisible();
   await expect(page.getByText('Northwind Labs', { exact: true })).toBeVisible();
   const save = page.getByRole('button', { name: 'Save as Application' });
   await expect(save).toBeEnabled();
+  // Both are missing when the popup cannot see which page it is reading.
+  await expect(page.getByRole('button', { name: 'Read with parser' })).toBeVisible();
+  await expect(page.getByRole('button', { name: 'Read with AI' })).toBeVisible();
   await shot(page, 'clip');
   await save.click();
-  const openApplication = page.getByRole('link', { name: /open application/i });
-  await expect(openApplication).toBeVisible();
-  const id = (await openApplication.getAttribute('href'))?.split('/').at(-1);
+  await expect(page.getByRole('link', { name: /open application/i })).toBeVisible();
   await shot(page, 'saved');
   await page.close();
-  return id;
 }
 
 // The steps of index.md. Each shot() is the ./<name>.webp that step shows.
@@ -99,12 +108,18 @@ test('Save a job from any job board with the Clipper', async ({ clipper }) => {
   await shot(page, 'job-posting');
 
   // 4. Check what the Clipper read, then save it
-  savedId = await saveClip(await clipper.openPopup(page));
+  await saveClip(await clipper.openPopup(page));
 
   // 5. Find it in Applications
   await page.goto('/applications/board');
   const card = page.getByText('Northwind Labs').first();
-  await card.scrollIntoViewIfNeeded();
   await expect(card).toBeVisible();
+  // The new card is dated by the API's real clock: hide dates, so that the
+  // image reads the same on any day.
+  const details = page.getByRole('button', { name: t('applications.displayFields.pickerAria') });
+  await details.click();
+  await page.getByRole('checkbox', { name: t('applications.displayFields.date') }).uncheck();
+  await details.click();
+  await card.scrollIntoViewIfNeeded();
   await shot(page, 'board');
 });
