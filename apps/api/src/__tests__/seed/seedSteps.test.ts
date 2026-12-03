@@ -11,6 +11,7 @@ import {
   activityLog,
   contact,
   interviewRound,
+  postingRequirements,
   workExperience,
   education,
   skill,
@@ -19,6 +20,8 @@ import {
   notification,
 } from '#src/infrastructure/db/schema.js';
 import { seedApplications } from '#src/seed/steps/applications.js';
+import { postingRequirementsPrompt } from '#src/use-cases/prompts/postingRequirements.js';
+import { hashJobDescription } from '#src/use-cases/shared/hashJobDescription.js';
 import { seedWorkExperiences } from '#src/seed/steps/workExperiences.js';
 import { seedEducations } from '#src/seed/steps/educations.js';
 import { seedSkills } from '#src/seed/steps/skills.js';
@@ -76,6 +79,18 @@ describe('seed steps', () => {
       .from(offer)
       .where(notInArray(offer.applicationId, appIds));
     expect(orphanOffers).toHaveLength(0);
+  });
+
+  it("saves TechCorp's posting requirements as current, so they are not read again", async () => {
+    const [saved, ...others] = await db.db.select().from(postingRequirements);
+    expect(others).toHaveLength(0);
+    const app = (await db.db.select().from(jobApplication)).find(
+      (a) => a.id === saved.applicationId,
+    );
+
+    expect(app?.company).toBe('TechCorp');
+    expect(saved.postingHash).toBe(hashJobDescription(app?.description ?? ''));
+    expect(saved.promptVersion).toBe(postingRequirementsPrompt.version);
   });
 
   it('writes only activity event types the API knows, with the payload the app reads (JEF-693)', async () => {

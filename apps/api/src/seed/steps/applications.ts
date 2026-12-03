@@ -10,7 +10,11 @@ import {
   contact,
   interviewRound,
   offer,
+  postingRequirements,
 } from '../../infrastructure/db/schema.js';
+import { AI_PROMPT_INPUT } from '../../use-cases/constants.js';
+import { postingRequirementsPrompt } from '../../use-cases/prompts/postingRequirements.js';
+import { hashJobDescription } from '../../use-cases/shared/hashJobDescription.js';
 import { SEED_PROFILES, type SeedProfile } from '../profile.js';
 import { buildApplications } from '../data/applications/index.js';
 
@@ -60,6 +64,25 @@ export async function seedApplications(
         notes: offerEntry.notes,
         createdAt: now,
         updatedAt: now,
+      });
+    }
+
+    // Saved as the extract use case saves it, so it counts as current and no
+    // model is asked again. That also keeps a guide that generates a resume
+    // from adding it to this application for the guides that run after it.
+    if (app.postingRequirements && app.description) {
+      const { mustHave, niceToHave, keywords, seniority } = app.postingRequirements;
+      const posting = app.description.slice(0, AI_PROMPT_INPUT.POSTING_REQUIREMENTS_MAX_CHARS);
+      await db.insert(postingRequirements).values({
+        id: nanoid(),
+        applicationId: appId,
+        mustHave: JSON.stringify(mustHave),
+        niceToHave: JSON.stringify(niceToHave),
+        keywords: JSON.stringify(keywords),
+        seniority,
+        postingHash: hashJobDescription(posting),
+        promptVersion: postingRequirementsPrompt.version,
+        generatedAt: now,
       });
     }
 
