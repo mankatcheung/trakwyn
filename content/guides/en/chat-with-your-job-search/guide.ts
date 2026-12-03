@@ -42,8 +42,11 @@ async function removeWhatTheGuideAdded(page: Parameters<typeof signInAsDemo>[0])
 }
 
 test.afterEach(async ({ page }) => {
-  await removeWhatTheGuideAdded(page);
-  await removeDemoAiKey(page);
+  try {
+    await removeWhatTheGuideAdded(page);
+  } finally {
+    await removeDemoAiKey(page);
+  }
 });
 
 // The steps of index.md. Each shot() is the ./<name>.webp that step shows.
@@ -93,10 +96,12 @@ test('Ask the assistant about your job search', async ({ page }) => {
   await expect(added).toBeVisible();
   // The note's time is the server's real clock, so it is left out of the image.
   await added.evaluate((el) => {
-    let card: Element | null = el.parentElement;
-    while (card && !card.querySelector(':scope > p.mt-2')) card = card.parentElement;
-    const time = card?.querySelector<HTMLElement>(':scope > p.mt-2');
-    if (time) time.style.visibility = 'hidden';
+    // The time is the last line of the note's own card, two levels above its text.
+    const time = el.parentElement?.parentElement?.lastElementChild;
+    if (!(time instanceof HTMLElement) || !/\d:\d\d/.test(time.textContent ?? '')) {
+      throw new Error('note timestamp not found');
+    }
+    time.style.visibility = 'hidden';
   });
   await added.scrollIntoViewIfNeeded();
   await page.mouse.move(0, 0);
