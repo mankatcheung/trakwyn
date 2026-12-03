@@ -6,10 +6,6 @@
   title: Save a job from any job board with the Clipper
   feature: The Trakwyn Clipper browser extension
   notes: Install, sign in, clip a posting, and find it in Applications.
-- slug: use-ai-with-your-own-api-key
-  title: Use Trakwyn's AI with your own API key
-  feature: AI actions with a bring-your-own LLM key
-  notes: Add a key in settings and run one AI action. Do not recommend a provider.
 - slug: connect-an-mcp-client
   title: Connect an AI assistant to Trakwyn with MCP
   feature: MCP access

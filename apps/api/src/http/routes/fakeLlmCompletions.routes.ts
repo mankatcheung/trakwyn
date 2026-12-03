@@ -1,5 +1,6 @@
 import type { RouteDefinition } from '#src/http/ports/RouteDefinition.js';
 import { ROUTES } from '#src/http/constants.js';
+import { fakeGuideReply } from '#src/http/routes/fakeLlmGuideReplies.js';
 import {
   CV_IMPORT_PROMPT_TASK,
   MOCK_INTERVIEW_PROMPT_TASK,
@@ -174,6 +175,16 @@ export function fakeLlmCompletionsRoutes(): RouteDefinition[] {
           res.send({
             choices: [{ message: { content: JSON.stringify(FAKE_CV_PROFILE), tool_calls: [] } }],
           });
+          return;
+        }
+
+        const user = (body?.messages ?? [])
+          .filter((m) => m.role === 'user' && typeof m.content === 'string')
+          .map((m) => m.content as string)
+          .join('\n');
+        const guideReply = fakeGuideReply(system, user);
+        if (guideReply) {
+          res.send({ choices: [{ message: { content: guideReply, tool_calls: [] } }] });
           return;
         }
 

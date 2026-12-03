@@ -486,3 +486,41 @@ describe('UserLLMProviderFactory', () => {
     });
   });
 });
+
+describe('UserLLMProviderFactory with LLM_FAKE_USER_KEYS (JEF-714)', () => {
+  afterEach(() => vi.unstubAllEnvs());
+
+  const makeFactory = () =>
+    new UserLLMProviderFactory({
+      userRepository: makeUserRepository(),
+      llmApiKeyRepository: makeLlmApiKeyRepository(),
+      llmApiKeyCipher: makeLlmApiKeyCipher(),
+      outboundUrlPolicy: makeOutboundUrlPolicy(),
+      llmUsageEventRepository: makeLlmUsageEventRepository(),
+      logger: makeLogger(),
+      generateId: () => 'evt-id',
+    });
+
+  it('gives a built-in provider the fake endpoint, and Anthropic too', () => {
+    vi.stubEnv('LLM_PROVIDER_MODE', 'fake');
+    vi.stubEnv('LLM_FAKE_USER_KEYS', 'true');
+
+    const provider = makeFactory().fromCredentials({
+      provider: LLM_PROVIDER.ANTHROPIC,
+      apiKey: 'sk-demo',
+    });
+
+    expect(provider).toBeInstanceOf(OpenAICompatibleLLMProvider);
+  });
+
+  it('leaves the real provider in place without the flag', () => {
+    vi.stubEnv('LLM_PROVIDER_MODE', 'fake');
+
+    const provider = makeFactory().fromCredentials({
+      provider: LLM_PROVIDER.ANTHROPIC,
+      apiKey: 'sk-demo',
+    });
+
+    expect(provider).toBeInstanceOf(AnthropicLLMProvider);
+  });
+});

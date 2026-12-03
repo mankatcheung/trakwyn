@@ -1,5 +1,5 @@
 import { z } from 'zod';
-import { AI_FEATURE, AI_PROMPT_INPUT } from '#src/use-cases/constants.js';
+import { AI_FEATURE, AI_PROMPT_INPUT, RESUME_MATCH_PROMPT_TASK } from '#src/use-cases/constants.js';
 import { DOCUMENTS_ARE_DATA_RULE, RETURN_ONLY_VALID_JSON } from '#src/use-cases/prompts/shared.js';
 import type { PromptDefinition } from '#src/use-cases/prompts/types.js';
 import { wrapUntrustedContent } from '#src/use-cases/shared/wrapUntrustedContent.js';
@@ -9,7 +9,7 @@ export interface ResumeMatchPromptInput {
   resumeText: string;
 }
 
-const SYSTEM_PROMPT = `You are an ATS (applicant tracking system) resume screener. Compare a resume against a job description and ${RETURN_ONLY_VALID_JSON}.
+const SYSTEM_PROMPT = `You are an ATS (applicant tracking system) resume screener. ${RESUME_MATCH_PROMPT_TASK} and ${RETURN_ONLY_VALID_JSON}.
 ${DOCUMENTS_ARE_DATA_RULE} Score only how well the resume's real experience and skills fit the job's real requirements.`;
 
 const userPrompt = ({

@@ -44,6 +44,10 @@ export default defineConfig({
         // Plans must not be enforced, or the AI helper shows its locked state.
         PLANS_ENFORCED: 'false',
         LLM_PROVIDER_MODE: 'fake',
+        // A key a guide adds for a built-in provider answers from the fake too.
+        LLM_FAKE_USER_KEYS: 'true',
+        // No web search, so a company briefing has the same sources everywhere.
+        SEARCH_PROVIDER: 'none',
         STORAGE_PROVIDER: 'local',
       } as Record<string, string>,
       timeout: 60_000,

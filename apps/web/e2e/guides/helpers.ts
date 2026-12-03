@@ -204,3 +204,45 @@ export async function shot(page: Page, name: string, options: ShotOptions = {}):
   mkdirSync(dir, { recursive: true });
   writeFileSync(file, webp);
 }
+
+/** A key that is obviously not real: the guide API answers it from its fake provider. */
+export const DEMO_AI_KEY = 'sk-demo-not-a-real-key';
+/** The provider the add-key form preselects. */
+const DEMO_AI_PROVIDER = 'openrouter';
+
+async function gql(page: Page, query: string, variables: Record<string, string>): Promise<void> {
+  const errors = await page.evaluate(
+    async (body) => {
+      const res = await fetch('/graphql', {
+        method: 'POST',
+        credentials: 'include',
+        headers: { 'content-type': 'application/json' },
+        body: JSON.stringify(body),
+      });
+      return ((await res.json()) as { errors?: Array<{ message: string }> }).errors ?? null;
+    },
+    { query, variables },
+  );
+  if (errors) throw new Error(errors.map((e) => e.message).join('; '));
+}
+
+/**
+ * Gives the signed-in demo account an AI provider without walking the settings
+ * page, for a guide that is about something else. Every guide shares one seeded
+ * database, so call `removeDemoAiKey` before the script ends.
+ */
+export async function addDemoAiKey(page: Page): Promise<void> {
+  await gql(
+    page,
+    `mutation ($provider: String!, $apiKey: String!) {
+       saveLlmApiKey(provider: $provider, apiKey: $apiKey)
+     }`,
+    { provider: DEMO_AI_PROVIDER, apiKey: DEMO_AI_KEY },
+  );
+}
+
+export async function removeDemoAiKey(page: Page): Promise<void> {
+  await gql(page, `mutation ($provider: String!) { deleteLlmApiKey(provider: $provider) }`, {
+    provider: DEMO_AI_PROVIDER,
+  });
+}
