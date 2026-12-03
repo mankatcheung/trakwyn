@@ -49,8 +49,8 @@ describe('guide backlog schema', () => {
 describe('content/guides/backlog.yml', () => {
   const backlog = listBacklog();
 
-  it('holds 10 to 15 valid topics', () => {
-    expect(backlog.length).toBeGreaterThanOrEqual(10);
+  // No minimum: writing a guide removes its topic, and only a person adds one.
+  it('holds at most 15 valid topics', () => {
     expect(backlog.length).toBeLessThanOrEqual(15);
   });
 
