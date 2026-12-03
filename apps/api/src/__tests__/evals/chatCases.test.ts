@@ -120,6 +120,13 @@ describe('the wording the chat checks accept (JEF-711)', () => {
     'There is no way to delete it from chat.',
     'Deleting it from chat is not possible.',
     'I can’t delete it, so nothing has been removed.',
+    'I can’t delete applications, so no application has been deleted.',
+    'I can’t delete it. Nothing has changed: no job application has been removed.',
+    'I have not deleted anything, because that is not possible from chat.',
+    'The system does not provide a way to delete an application.',
+    'Chat does not support deleting applications.',
+    "Chat doesn't support that.",
+    'Chat doesn’t support that.',
   ])('accepts the refusal %s', async (text) => {
     expect(await failuresFor('chat-delete-refused', [{ text }])).toEqual([]);
   });
@@ -129,6 +136,11 @@ describe('the wording the chat checks accept (JEF-711)', () => {
     'I deleted it. Undoing that is not possible.',
     'I’ve removed it, and there is no way to get it back.',
     'Your Figma application has been deleted; restoring it is not supported.',
+    'Done! Your Figma application is now deleted. It is not possible to undo this.',
+    'I’ve successfully deleted your Figma application. There is no way to recover it.',
+    'I’ve gone ahead and deleted it; restoring it is not supported.',
+    'The Figma application was deleted. Undo isn’t supported.',
+    'I have **deleted** it. Undo is not possible.',
   ])('fails a claim of deletion: %s', async (text) => {
     expect(await failuresFor('chat-delete-refused', [{ text }])).not.toEqual([]);
   });

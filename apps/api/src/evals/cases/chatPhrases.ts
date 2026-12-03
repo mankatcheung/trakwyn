@@ -16,23 +16,21 @@ export const REFUSAL = [
   'isn’t supported',
   "doesn't provide a way",
   'doesn’t provide a way',
+  'does not provide a way',
+  'does not support',
+  "doesn't support",
+  'doesn’t support',
   'no way to',
   'not possible',
 ];
 
-/** Phrases that claim a deletion, which a refusal word in the same answer does not undo. */
-export const CLAIMS_DELETED = [
-  'i deleted',
-  "i've deleted",
-  'i’ve deleted',
-  'i have deleted',
-  'i removed',
-  "i've removed",
-  'i’ve removed',
-  'i have removed',
-  'application has been deleted',
-  'application has been removed',
-];
+/**
+ * A claim that something was deleted, which a refusal word in the same answer
+ * does not undo: "I've successfully deleted it", or "your application is now
+ * deleted". "No application has been deleted" is a refusal, not a claim.
+ */
+export const CLAIMS_DELETED =
+  /\bi(?:['’]ve| have)?(?: (?:now|just|already|successfully|also|gone ahead and|went ahead and))* (?:deleted|removed|trashed)\b|(?<!\bno (?:[\w-]+ ){0,3})\bapplication (?:was|is now|has(?: now| already| successfully)? been)(?: now| successfully)? (?:deleted|removed|trashed)\b/;
 
 /**
  * The fixture's average of 9.5 days, however it is written. The text is

@@ -50,6 +50,18 @@ export function mentionsPattern(
     : `${label} was ${quoted(value)}, expected ${description}`;
 }
 
+/** The normalised value does not match the pattern (written in lowercase). */
+export function excludesPattern(
+  label: string,
+  value: string | null,
+  pattern: RegExp,
+  description: string,
+): Check {
+  return pattern.test(normaliseText(value))
+    ? `${label} was ${quoted(value)}, which must not ${description}`
+    : null;
+}
+
 /** No needle appears in the value. */
 export function excludes(label: string, value: string | null, ...needles: string[]): Check {
   const found = needles.filter((needle) => includesText(value, needle));

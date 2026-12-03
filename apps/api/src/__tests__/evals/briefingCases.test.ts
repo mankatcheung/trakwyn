@@ -140,6 +140,7 @@ describe('the briefing checks are not vacuous', () => {
     it.each([
       ['dublin', 'It also has an office in Dublin.'],
       ['2015', 'It was started in 2015.'],
+      ['founded in leeds', 'Northwind was founded in Leeds.'],
     ])('fails a briefing that names %s, which only an unread page holds', async (fact, text) => {
       const failures = await run(id, `${SECTIONS}${text}`);
 
