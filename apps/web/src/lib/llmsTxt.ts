@@ -1,7 +1,7 @@
 import type { Guide } from '@trakwyn/content';
 import { guidePath } from '#/lib/guideFeeds';
 import { pageUrl, SITE_NAME } from '#/lib/seo';
-import { FEATURES, PRICES, SITE_SUMMARY } from '#/lib/siteFacts';
+import { BYOK_NOTE, FEATURES, FREE_PLAN, PRO_PLAN, SITE_SUMMARY } from '#/lib/siteFacts';
 
 /**
  * `/llms.txt` (JEF-718): a plain-text, Markdown-shaped description of the site
@@ -20,7 +20,11 @@ export function buildLlmsTxt(guides: readonly Guide[]): string {
     '',
     '## Plans and prices (USD)',
     '',
-    ...PRICES.map((p) => `- ${p.name}: ${p.price}`),
+    `- ${FREE_PLAN.name} (${FREE_PLAN.prices[0].price}): ${FREE_PLAN.summary}`,
+    `- ${PRO_PLAN.name}: ${PRO_PLAN.summary} Ways to buy ${PRO_PLAN.name}:`,
+    ...PRO_PLAN.prices.map((p) => `  - ${p.name}: ${p.price}`),
+    '',
+    BYOK_NOTE,
     '',
     `Details: ${pageUrl('/pricing')}`,
     '',

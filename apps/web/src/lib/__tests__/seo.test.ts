@@ -1,6 +1,7 @@
 import { readFileSync } from 'node:fs';
 import { join } from 'node:path';
 import { beforeAll, describe, expect, it } from 'vitest';
+import enGB from '#/i18n/en-GB.json';
 import { ensureLocaleLoaded } from '#/lib/i18n';
 import { INDEXED_LOCALES, localizedPath } from '#/lib/localePaths';
 import {
@@ -168,6 +169,14 @@ describe('localized heads (JEF-653)', () => {
     ] as const)('puts the phrase in the %s home and tracking titles', (locale, home, tracking) => {
       expect(seoText('home', locale).title).toMatch(home);
       expect(seoText('tracking', locale).title).toMatch(tracking);
+    });
+
+    it('carries the phrase in the en-GB bundle too, though it has no URLs of its own', () => {
+      const bundle = enGB as Record<string, string>;
+      expect(bundle['seo.home.title']).toMatch(/job application tracker/i);
+      expect(bundle['seo.tracking.title']).toMatch(/job application tracker/i);
+      expect(bundle['seo.home.title'].length).toBeLessThanOrEqual(60);
+      expect(bundle['seo.home.description'].length).toBeLessThanOrEqual(160);
     });
 
     it.each(INDEXED_LOCALES)(

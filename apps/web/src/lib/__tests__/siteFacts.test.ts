@@ -1,4 +1,5 @@
 import { describe, expect, it } from 'vitest';
+import en from '#/i18n/en.json';
 import { buildLandingStructuredData } from '#/lib/landingStructuredData';
 import { buildLlmsTxt } from '#/lib/llmsTxt';
 import { HIGH_PRICE, LOW_PRICE, PRICES, parseUsd } from '#/lib/siteFacts';
@@ -27,12 +28,28 @@ describe('site facts', () => {
     expect(nodes.map((n) => n['@type'])).toEqual(['SoftwareApplication', 'Organization']);
     expect(nodes[0].description).toBe('A description.');
   });
+
+  it('describes the app with the home meta description by default', () => {
+    const nodes = buildLandingStructuredData()['@graph'] as { description?: string }[];
+    expect(nodes[0].description).toBe(en['seo.home.description']);
+  });
 });
 
 describe('buildLlmsTxt', () => {
   it('has a title, a summary and every price', () => {
     const text = buildLlmsTxt([]);
     expect(text).toMatch(/^# Trakwyn\n\n> Trakwyn is a free job application tracker/);
-    for (const p of PRICES) expect(text).toContain(`- ${p.name}: ${p.price}`);
+    for (const p of PRICES) expect(text).toContain(p.price);
+  });
+
+  it('names the plans, says the paid options are Pro, and what each plan includes', () => {
+    const text = buildLlmsTxt([]);
+    expect(text).toContain(
+      '- Free ($0): Track your search and try the AI tools. Up to 50 applications',
+    );
+    expect(text).toMatch(
+      /- Pro: .*2 GB of storage.*Ways to buy Pro:\n {2}- Monthly subscription: \$12/,
+    );
+    expect(text).toContain('Bring your own API key on any plan');
   });
 });

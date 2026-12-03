@@ -31,13 +31,36 @@ export interface PlanPrice {
   price: string;
 }
 
-/** The free plan and every way to buy Pro, cheapest first. */
-export const PRICES: readonly PlanPrice[] = [
-  { name: 'Free', price: text('pricing.freePrice') },
-  { name: text('pricing.monthlyName'), price: text('pricing.monthlyPrice') },
-  { name: text('pricing.pass3Name'), price: text('pricing.pass3Price') },
-  { name: text('pricing.pass6Name'), price: text('pricing.pass6Price') },
-];
+export interface Plan {
+  name: string;
+  summary: string;
+  /** One price for the free plan; every way to buy Pro, cheapest first. */
+  prices: readonly PlanPrice[];
+}
+
+export const FREE_PLAN: Plan = {
+  name: text('plan.badgeFree'),
+  summary: `${text('pricing.freeTagline')} Up to ${text('pricing.freeApplications')} applications and ${text('pricing.freeStorage')} of storage.`,
+  prices: [{ name: text('plan.badgeFree'), price: text('pricing.freePrice') }],
+};
+
+export const PRO_PLAN: Plan = {
+  name: text('plan.badgePro'),
+  summary: `${text('pricing.proTagline')} ${text('pricing.proStorage')} of storage and ${text('pricing.proAiCredits')}.`,
+  prices: [
+    { name: text('pricing.monthlyName'), price: text('pricing.monthlyPrice') },
+    { name: text('pricing.pass3Name'), price: text('pricing.pass3Price') },
+    { name: text('pricing.pass6Name'), price: text('pricing.pass6Price') },
+  ],
+};
+
+export const PLANS: readonly Plan[] = [FREE_PLAN, PRO_PLAN];
+
+/** Bring-your-own-key AI works on every plan. */
+export const BYOK_NOTE = text('pricing.byok');
+
+/** Every price on the site, free plan included. */
+export const PRICES: readonly PlanPrice[] = PLANS.flatMap((p) => p.prices);
 
 const AMOUNTS = PRICES.map((p) => parseUsd(p.price));
 export const LOW_PRICE = Math.min(...AMOUNTS);
@@ -76,6 +99,9 @@ export const FEATURES: readonly FeatureFact[] = [
 /** What Trakwyn is, in a sentence an assistant can repeat. */
 export const SITE_SUMMARY =
   'Trakwyn is a free job application tracker. Save jobs from any posting with one click, keep every application on one Kanban board, and get cover letters and resumes drafted from your own experience.';
+
+/** The home page's meta description, also the JSON-LD description, so the two stay one text. */
+export const HOME_DESCRIPTION = text('seo.home.description');
 
 export const LOGO_URL = pageUrl('/logo512.png');
 export const SCREENSHOT_URL = pageUrl('/screenshots/board-light.webp');

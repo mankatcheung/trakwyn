@@ -2,6 +2,7 @@ import { pageUrl, SITE_NAME, SITE_URL } from '#/lib/seo';
 import {
   FEATURES,
   HIGH_PRICE,
+  HOME_DESCRIPTION,
   LOGO_URL,
   LOW_PRICE,
   PRICE_CURRENCY,
@@ -14,7 +15,9 @@ import {
  * `sameAs` stays empty until the social profiles exist, and there is no
  * `aggregateRating` until there are real public reviews.
  */
-export function buildLandingStructuredData(description: string): Record<string, unknown> {
+export function buildLandingStructuredData(
+  description: string = HOME_DESCRIPTION,
+): Record<string, unknown> {
   return {
     '@context': 'https://schema.org',
     '@graph': [

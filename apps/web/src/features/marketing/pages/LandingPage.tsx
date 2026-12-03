@@ -13,9 +13,6 @@ import { FaqSection, type FaqItem } from '#/features/marketing/components/FaqSec
 import { useLocale } from '#/lib/i18n';
 import { buildLandingStructuredData } from '#/lib/landingStructuredData';
 
-const DESCRIPTION =
-  'Save jobs from any posting with one click, keep every application on one board, and get cover letters and resumes drafted from your own experience. Free to start.';
-
 const LANDING_FAQ: readonly FaqItem[] = [
   { id: 'free', questionKey: 'faq.free.q', answerKey: 'faq.free.a' },
   { id: 'privacy', questionKey: 'faq.privacy.q', answerKey: 'faq.privacy.a' },
@@ -23,7 +20,7 @@ const LANDING_FAQ: readonly FaqItem[] = [
   { id: 'mobile', questionKey: 'faq.mobile.q', answerKey: 'faq.mobile.a' },
 ];
 
-const STRUCTURED_DATA = buildLandingStructuredData(DESCRIPTION);
+const STRUCTURED_DATA = buildLandingStructuredData();
 
 /**
  * The four deep-dive `/features/*` pages (JEF-228) — kept in the same order
