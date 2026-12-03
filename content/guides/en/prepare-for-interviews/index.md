@@ -25,7 +25,7 @@ When a new invitation arrives, choose **Add interview round**. Pick the **Type**
 
 ![The new interview round form with the type, time and interviewer filled in](./add-round.webp)
 
-Then choose **Export to Calendar**. Trakwyn downloads an `.ics` file with your scheduled rounds, which you can open in the calendar app on your computer or phone.
+Then choose **Export to Calendar**. Trakwyn downloads an `.ics` file with every round on this application that has a date, past ones included, which you can open in the calendar app on your computer or phone.
 
 ## 3. Write down what you were asked last time
 

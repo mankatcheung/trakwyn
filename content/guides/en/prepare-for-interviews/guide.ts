@@ -69,6 +69,8 @@ test('Prepare for an interview with your notes and contacts', async ({ page }) =
   expect((await download).suggestedFilename()).toMatch(/\.ics$/);
 
   // 3. Write down what you were asked last time
+  // The question goes on the phone round, which is listed first; make sure of it.
+  await expect(page.getByText(/^with /).first()).toHaveText('with Bob Martinez');
   await page
     .getByRole('button', { name: t('interviews.noQuestionsYet') })
     .first()
@@ -92,9 +94,12 @@ test('Prepare for an interview with your notes and contacts', async ({ page }) =
   await expect(page.getByText('Carol Wu', { exact: true })).toBeVisible();
   // The rounds are still on screen while the section changes.
   await expect(page.getByText('with David Park')).toBeHidden();
+  // No hover highlight left on the section menu in the image.
+  await page.mouse.move(0, 0);
   await shot(page, 'contacts');
   await openSection('applicationDetail.tabNotes');
   await expect(page.getByText(/review system design/i)).toBeVisible();
+  await page.mouse.move(0, 0);
   await shot(page, 'notes');
 
   // 5. Get a company briefing
