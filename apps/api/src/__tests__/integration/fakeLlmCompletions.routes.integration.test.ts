@@ -7,6 +7,7 @@ import {
   MOCK_INTERVIEW_PROMPT_TASK,
 } from '#src/use-cases/constants.js';
 import { companyBriefingPrompt } from '#src/use-cases/prompts/companyBriefing.js';
+import { polishDraftPrompt } from '#src/use-cases/prompts/polishDraft.js';
 import {
   resumeMatchPrompt,
   resumeMatchResponseSchema,
@@ -170,6 +171,29 @@ describe('fake LLM completions route — LLM_PROVIDER_MODE=fake', () => {
     expect(parsed.matchPercentage).toBeGreaterThan(0);
     expect(parsed.matchedKeywords?.length).toBeGreaterThan(0);
     expect(parsed.missingKeywords?.length).toBeGreaterThan(0);
+  });
+
+  it('matches and polishes the generated demo resume against what it says (JEF-715)', async () => {
+    const resumeText =
+      'Software Engineer who built and maintained a SaaS dashboard and a customer-facing web app, working with React, Node.js and PostgreSQL.';
+    const content = await complete(
+      resumeMatchPrompt.build({ jobDescription: 'Full stack role', resumeText }),
+    );
+
+    const parsed = resumeMatchResponseSchema.parse(JSON.parse(content));
+    expect(parsed.matchedKeywords).toContain('SaaS');
+    expect(parsed.matchedKeywords).not.toContain('GraphQL');
+    expect(parsed.missingKeywords).toContain('GraphQL');
+
+    const polished = await complete(
+      polishDraftPrompt.build({
+        type: 'resume',
+        text: resumeText,
+        instructions: null,
+        customAiPrompt: null,
+      }),
+    );
+    expect(polished.startsWith('## Summary')).toBe(true);
   });
 
   it("replies with a resume grounded in the demo account's profile (JEF-715)", async () => {

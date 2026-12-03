@@ -11,6 +11,12 @@ export const interviewingApplications: SeedApplication[] = [
     location: 'New York, NY',
     salaryRange: '$140k – $180k',
     description: 'Work across the stack on a SaaS platform serving 10k+ businesses.',
+    postingRequirements: {
+      mustHave: ['Work across the stack', 'Experience with a SaaS platform'],
+      niceToHave: [],
+      keywords: ['Full stack', 'SaaS'],
+      seniority: null,
+    },
     appliedAt: new Date(Date.now() - 14 * dayMs),
     starred: false,
     source: 'Company website',

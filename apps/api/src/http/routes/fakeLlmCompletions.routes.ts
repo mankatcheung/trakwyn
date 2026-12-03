@@ -159,6 +159,16 @@ export function fakeLlmCompletionsRoutes(): RouteDefinition[] {
           res.send({ choices: [{ message: { content: FAKE_MOCK_ANSWER, tool_calls: [] } }] });
           return;
         }
+        const user = (body?.messages ?? [])
+          .filter((m) => m.role === 'user' && typeof m.content === 'string')
+          .map((m) => m.content as string)
+          .join('\n');
+        const guideReply = fakeGuideReply(system, user);
+        if (guideReply) {
+          res.send({ choices: [{ message: { content: guideReply, tool_calls: [] } }] });
+          return;
+        }
+
         if (system.includes(POLISH_DRAFT_PROMPT_TASK)) {
           res.send({ choices: [{ message: { content: FAKE_POLISHED_DRAFT, tool_calls: [] } }] });
           return;
@@ -175,16 +185,6 @@ export function fakeLlmCompletionsRoutes(): RouteDefinition[] {
           res.send({
             choices: [{ message: { content: JSON.stringify(FAKE_CV_PROFILE), tool_calls: [] } }],
           });
-          return;
-        }
-
-        const user = (body?.messages ?? [])
-          .filter((m) => m.role === 'user' && typeof m.content === 'string')
-          .map((m) => m.content as string)
-          .join('\n');
-        const guideReply = fakeGuideReply(system, user);
-        if (guideReply) {
-          res.send({ choices: [{ message: { content: guideReply, tool_calls: [] } }] });
           return;
         }
 
