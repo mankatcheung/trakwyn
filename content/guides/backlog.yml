@@ -10,9 +10,6 @@
   title: Read your job search funnel in Analytics
   feature: Analytics
   notes: What each chart counts, using the demo data only.
-- slug: prepare-for-interviews
-  title: Prepare for an interview with your notes and contacts
-  feature: Interviews on an application
 - slug: compare-offers
   title: Compare job offers side by side
   feature: Offers
@@ -20,9 +17,6 @@
   title: Restore a deleted application from Trash
   feature: Trash
   notes: Deleted applications are purged after 30 days.
-- slug: build-a-tailored-resume
-  title: Build a resume tailored to a job posting
-  feature: Resume generation
 - slug: chat-with-your-job-search
   title: Ask the assistant about your job search
   feature: Chat assistant
