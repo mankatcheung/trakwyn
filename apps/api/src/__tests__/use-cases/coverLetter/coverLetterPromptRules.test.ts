@@ -31,7 +31,8 @@ describe('cover letter prompt rules', () => {
   it('adds no duty, tool, result, number, quality or working style the background does not state', () => {
     const text = build('Engineer at Acme');
 
-    expect(text).toContain('Say only what they state');
+    // Named, so the rule cannot attach to the untrusted job description.
+    expect(text).toContain('Say only what "My background" and "My resume" state');
     expect(text).toContain('duty, tool, result, number, quality or working style');
     expect(text).toContain('fast-paced');
     expect(text).toContain('proven track record');

@@ -72,7 +72,9 @@ describe('resume prompt rules', () => {
   it('keeps the headline to a title the candidate has held, not the one applied for (JEF-712)', () => {
     const text = system();
 
-    expect(text).toContain('never the title of the role they are applying for');
+    expect(text).toContain('never a title they have not held');
+    // A candidate who already holds the target title may still lead with it.
+    expect(text).not.toContain('never the title of the role they are applying for');
     expect(text).not.toContain('Open with the role the candidate is applying for');
   });
 
