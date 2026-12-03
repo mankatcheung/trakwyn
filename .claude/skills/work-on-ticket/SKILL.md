@@ -1,6 +1,6 @@
 ---
 name: work-on-ticket
-description: Implement a Trakwyn Linear ticket end-to-end — move it to In Progress, work in a worktree under .claude/worktrees, implement only what the ticket says with tests, capture before/after screenshots for UI changes, open a PR, move the issue to In Review, then have fresh-context code and security reviewer subagents review the PR and fix their comments. Use when the user gives a Linear issue key (for example JEF-208) and asks to work on, implement, pick up, or ship it.
+description: Implement a Trakwyn Linear ticket end-to-end — move it to In Progress, work in a worktree under .claude/worktrees, implement only what the ticket says with tests, capture before screenshots for UI changes, open a PR, move the issue to In Review, then have fresh-context code and security reviewer subagents review the PR and fix their comments, and last build the Before / After PDF. Use when the user gives a Linear issue key (for example JEF-208) and asks to work on, implement, pick up, or ship it.
 model: sonnet
 ---
 
@@ -68,92 +68,72 @@ conventions and PR rules; this skill sequences them. Where they differ, follow
    `pnpm lint`, `pnpm typecheck` from the monorepo root. Report failures with
    their output; do not hide or skip them.
 
-7. **Capture "after" screenshots** of exactly the same screens, viewports and
-   states as step 4, named `...-after.png`. Check no real user data or secrets
-   are on screen.
-
-8. **Build a Before / After PDF** (mandatory when step 4 was not skipped):
-   - Write a throwaway HTML page in the job tmp dir (never the repo): ticket
-     key and a one-line summary, then a section per surface (Web wide, Web
-     narrow, Mobile screens) with each before/after pair side by side and
-     labelled. Embed the PNGs as `data:` URIs or local `file://` paths.
-   - Render with Playwright
-     (`page.pdf({ format: 'A4', landscape: true, printBackground: true })`),
-     one surface per page where it fits, named `<key>-before-after.pdf`. Open
-     it (Read with `pages`) and confirm every image is present and legible.
-   - **Upload it to Linear** (`prepare_attachment_upload` /
-     `create_attachment_from_upload`, title "Before / After") and **comment on
-     the issue** with `save_comment` linking it. Confirm the comment exists.
-   - GitHub cannot render a PDF from a PR body, so put the Linear attachment
-     link under `## Before / After` in the PR and say so.
-
-9. **Check the diff.** `git status`: confirm every intended file is staged
+7. **Check the diff.** `git status`: confirm every intended file is staged
    (assets, LICENSE, migrations included). Screenshots stay out of the repo.
 
-10. **Commit, push, open the PR** (with the Before / After link when
-    screenshots exist), then set the Linear issue to **In Review** with the PR
-    link. Verify the PDF comment is on the issue. The user reviews PRs
-    directly and does not merge from the CLI, so do not merge. Do not set the
-    issue to Done; that happens after the merge or when the user asks.
+8. **Commit, push, open the PR**, then set the Linear issue to **In Review**
+   with the PR link. The user reviews PRs directly and does not merge from the
+   CLI, so do not merge. Do not set the issue to Done; that happens after the
+   merge or when the user asks.
 
-11. **Get fresh-context reviews.** Once the PR is open, spawn two reviewers
-    with the Agent tool, both in the same message so they run in parallel. This
-    skill is the user's request for those subagents.
-    - **Code reviewer:** `subagent_type: "code-reviewer"`.
-    - **Security reviewer:** `subagent_type: "security-reviewer"`. Add to its
-      prompt that, in place of the "Comment only on" list below, it reviews only
-      for security problems this PR introduces: authentication and authorization, input validation, injection, XSS, SSRF
-      (see the outbound URL rule in `CLAUDE.md`), secrets, and sensitive data
-      in logs or responses. Run it on every PR, however small.
-    - Use `general-purpose` for either type that is not available. **Never
-      `fork`:** a fork inherits this conversation, and a reviewer must not be
-      influenced by it.
-    - Each prompt holds only the inputs below and the reviewer instructions. Do
-      **not** add your summary of the change, your reasoning, your plan, test
-      results or the spots you think are weak or fine.
-    - Inputs: PR number and URL, the worktree's absolute path, the base branch,
-      the ticket's key, description and comments copied verbatim (the reviewer
-      may not have Linear access), and any scope instructions or answers the
-      user gave in this session, also verbatim.
-    - Reviewer instructions, to include in the prompt:
-      - Work in that worktree. Read the root `CLAUDE.md` and the nested ones for
-        the files changed, then review `git diff origin/<base>...HEAD`. The work
-        is committed, so the staged and unstaged diffs are empty.
-      - Do not edit files, commit or push.
-      - The repository is **public**, so the review is world-readable. Do not
-        quote ticket or user text beyond what a finding needs. Never post
-        secrets, or an exploitable issue that is already on the base branch;
-        return those only in your report, for the user.
-      - Comment only on what has to change or should improve: bugs, security,
-        missing tests, broken repo conventions, scope beyond or short of the
-        ticket. No praise and no style preferences.
-      - Post **one** GitHub review with inline comments, from the worktree. Open
-        the review `body` with `Code review` or `Security review`:
-        `gh api repos/{owner}/{repo}/pulls/<n>/reviews --method POST --input <file>`,
-        where the JSON file is written to a `mktemp -d` directory, not the repo:
+9. **Get fresh-context reviews.** Once the PR is open, spawn two reviewers
+   with the Agent tool, both in the same message so they run in parallel. This
+   skill is the user's request for those subagents.
+   - **Code reviewer:** `subagent_type: "code-reviewer"`.
+   - **Security reviewer:** `subagent_type: "security-reviewer"`. Add to its
+     prompt that, in place of the "Comment only on" list below, it reviews only
+     for security problems this PR introduces: authentication and authorization, input validation, injection, XSS, SSRF
+     (see the outbound URL rule in `CLAUDE.md`), secrets, and sensitive data
+     in logs or responses. Run it on every PR, however small.
+   - Use `general-purpose` for either type that is not available. **Never
+     `fork`:** a fork inherits this conversation, and a reviewer must not be
+     influenced by it.
+   - Each prompt holds only the inputs below and the reviewer instructions. Do
+     **not** add your summary of the change, your reasoning, your plan, test
+     results or the spots you think are weak or fine.
+   - Inputs: PR number and URL, the worktree's absolute path, the base branch,
+     the ticket's key, description and comments copied verbatim (the reviewer
+     may not have Linear access), and any scope instructions or answers the
+     user gave in this session, also verbatim.
+   - Reviewer instructions, to include in the prompt:
+     - Work in that worktree. Read the root `CLAUDE.md` and the nested ones for
+       the files changed, then review `git diff origin/<base>...HEAD`. The work
+       is committed, so the staged and unstaged diffs are empty.
+     - Do not edit files, commit or push.
+     - The repository is **public**, so the review is world-readable. Do not
+       quote ticket or user text beyond what a finding needs. Never post
+       secrets, or an exploitable issue that is already on the base branch;
+       return those only in your report, for the user.
+     - Comment only on what has to change or should improve: bugs, security,
+       missing tests, broken repo conventions, scope beyond or short of the
+       ticket. No praise and no style preferences.
+     - Post **one** GitHub review with inline comments, from the worktree. Open
+       the review `body` with `Code review` or `Security review`:
+       `gh api repos/{owner}/{repo}/pulls/<n>/reviews --method POST --input <file>`,
+       where the JSON file is written to a `mktemp -d` directory, not the repo:
 
-        ```json
-        {
-          "commit_id": "<head sha>",
-          "event": "COMMENT",
-          "body": "…",
-          "comments": [{ "path": "…", "line": 42, "side": "RIGHT", "body": "…" }]
-        }
-        ```
+       ```json
+       {
+         "commit_id": "<head sha>",
+         "event": "COMMENT",
+         "body": "…",
+         "comments": [{ "path": "…", "line": 42, "side": "RIGHT", "body": "…" }]
+       }
+       ```
 
-        Use `COMMENT`: GitHub rejects "request changes" on your own PR.
+       Use `COMMENT`: GitHub rejects "request changes" on your own PR.
 
-      - Start each comment with `[CRITICAL]`, `[HIGH]`, `[MEDIUM]` or `[LOW]`,
-        then say what is wrong and what to change.
-      - `line` must be inside a diff hunk, or GitHub rejects the whole review.
-        Put findings about other lines in the review `body`.
-      - With no findings, still post the review, saying so in the `body`.
-      - Return the review id, its URL and the count per severity.
-    - Wait for both to finish, then confirm both reviews are on the PR. If one
-      failed or posted nothing, say which; do not report the PR as having had
-      that review.
+     - Start each comment with `[CRITICAL]`, `[HIGH]`, `[MEDIUM]` or `[LOW]`,
+       then say what is wrong and what to change.
+     - `line` must be inside a diff hunk, or GitHub rejects the whole review.
+       Put findings about other lines in the review `body`.
+     - With no findings, still post the review, saying so in the `body`.
+     - Return the review id, its URL and the count per severity.
+   - Wait for both to finish, then confirm both reviews are on the PR. If one
+     failed or posted nothing, say which; do not report the PR as having had
+     that review.
 
-12. **Fix the review comments** from both reviews.
+10. **Fix the review comments** from both reviews.
     - Read them from GitHub, not only from the subagents' reports, once per
       review id:
       `gh api repos/{owner}/{repo}/pulls/<n>/reviews/<review id>` for the body,
@@ -164,8 +144,7 @@ conventions and PR rules; this skill sequences them. Where they differ, follow
       `HIGH`, and the rest too, unless the comment is wrong or asks for work
       outside the ticket and the user's scope decisions. Report anything out of
       scope to the user instead of doing it.
-    - Re-run step 6. If a fix changes the UI, redo steps 7 and 8. Then commit
-      and push to the same branch.
+    - Re-run step 6, then commit and push to the same branch.
     - Reply to every inline comment, with the fixing commit or the reason for
       not changing it:
       `gh api repos/{owner}/{repo}/pulls/<n>/comments/<comment id>/replies -F body=@<file>`.
@@ -176,8 +155,29 @@ conventions and PR rules; this skill sequences them. Where they differ, follow
     - One review round, with one reviewer of each kind. Do not spawn more unless
       the user asks.
 
+11. **Capture "after" screenshots** (only once the review fixes are pushed)
+    of exactly the same screens, viewports and states as step 4, named
+    `...-after.png`. Skip when step 4 was skipped. Check no real user data or
+    secrets are on screen.
+
+12. **Build a Before / After PDF**, the last deliverable (mandatory when
+    step 4 was not skipped):
+    - Write a throwaway HTML page in the job tmp dir (never the repo): ticket
+      key and a one-line summary, then a section per surface (Web wide, Web
+      narrow, Mobile screens) with each before/after pair side by side and
+      labelled. Embed the PNGs as `data:` URIs or local `file://` paths.
+    - Render with Playwright
+      (`page.pdf({ format: 'A4', landscape: true, printBackground: true })`),
+      one surface per page where it fits, named `<key>-before-after.pdf`. Open
+      it (Read with `pages`) and confirm every image is present and legible.
+    - **Upload it to Linear** (`prepare_attachment_upload` /
+      `create_attachment_from_upload`, title "Before / After") and **comment on
+      the issue** with `save_comment` linking it. Confirm the comment exists.
+    - GitHub cannot render a PDF from a PR body, so put the Linear attachment
+      link under `## Before / After` in the PR body (`gh pr edit`) and say so.
+
 13. **Stop what you started.** Dev servers, watchers, vitest workers, Playwright
-    browsers and simulators from steps 4, 6, 7 and 12 must not outlive the job.
+    browsers and simulators from steps 4, 6, 10 and 11 must not outlive the job.
     From the worktree run `pnpm stop:worktree` and confirm it lists nothing
     left (`pnpm stop:worktree --dry-run`). Start servers with
     `run_in_background` so they can be stopped, and never with `nohup`,
