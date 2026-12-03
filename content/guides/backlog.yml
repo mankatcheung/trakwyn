@@ -2,10 +2,6 @@
 # nothing worth a guide of its own, the drafting job may take the next topic
 # here; it never invents one. Remove a topic once its guide is merged.
 # Schema: backlogEntrySchema in content/src/index.ts.
-- slug: save-a-job-with-the-clipper
-  title: Save a job from any job board with the Clipper
-  feature: The Trakwyn Clipper browser extension
-  notes: Install, sign in, clip a posting, and find it in Applications.
 - slug: connect-an-mcp-client
   title: Connect an AI assistant to Trakwyn with MCP
   feature: MCP access

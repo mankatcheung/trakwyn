@@ -107,6 +107,13 @@ describe('ci.yml gates', () => {
     expect(e2e).toContain('name: playwright-report-${{ matrix.shard }}');
   });
 
+  // JEF-717: one guide drives the built Clipper, so an extension change must
+  // run the guides without running e2e.
+  it('runs the guide scripts for an extension change too', () => {
+    expect(job('guides-verify')).toContain("needs.changes.outputs.clipper == 'true'");
+    expect(ci).toMatch(/clipper:\n\s+- 'apps\/extension\/\*\*'/);
+  });
+
   // JEF-490: e2e drives apps/web against apps/api, so a pull request that
   // touches only mobile, the extension or the CLI cannot affect it.
   it('gates e2e on its own filter, which leaves out mobile, the extension and the CLI', () => {
