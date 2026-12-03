@@ -17,10 +17,6 @@
   title: Restore a deleted application from Trash
   feature: Trash
   notes: Deleted applications are purged after 30 days.
-- slug: chat-with-your-job-search
-  title: Ask the assistant about your job search
-  feature: Chat assistant
-  notes: Writes are proposals the user confirms; show the confirm step.
 - slug: plan-your-week-with-the-calendar
   title: Plan your week with the calendar
   feature: Calendar

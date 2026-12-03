@@ -1,6 +1,10 @@
 import type { RouteDefinition } from '#src/http/ports/RouteDefinition.js';
 import { ROUTES } from '#src/http/constants.js';
-import { fakeGuideReply } from '#src/http/routes/fakeLlmGuideReplies.js';
+import {
+  fakeGuideChatTurn,
+  fakeGuideReply,
+  type FakeChatTurn,
+} from '#src/http/routes/fakeLlmGuideReplies.js';
 import {
   CV_IMPORT_PROMPT_TASK,
   MOCK_INTERVIEW_PROMPT_TASK,
@@ -84,17 +88,33 @@ const FAKE_CV_PROFILE = {
 /**
  * The OpenAI streaming chunk shape `OpenAICompatibleLLMProvider.
  * completeWithToolsStream()` parses (JEF-239) — one delta chunk carrying the
- * whole canned reply, then a finish chunk, then the `[DONE]` sentinel. Sent
- * as a single `.send()` body rather than genuinely streamed in pieces: this
- * fake endpoint stays on the `RouteDefinition`/`IHttpResponse` abstraction
- * (a real SSE endpoint needs incremental raw-response writes that port
- * doesn't support — see `ROUTES.CHAT_STREAM`'s doc comment), and the
- * consuming parser only cares that the bytes form valid SSE frames, not how
- * many `fetch()` reads they arrived in.
+ * whole canned reply or one whole tool call, then a finish chunk, then the
+ * `[DONE]` sentinel. Sent as a single `.send()` body rather than genuinely
+ * streamed in pieces: this fake endpoint stays on the
+ * `RouteDefinition`/`IHttpResponse` abstraction (a real SSE endpoint needs
+ * incremental raw-response writes that port doesn't support — see
+ * `ROUTES.CHAT_STREAM`'s doc comment), and the consuming parser only cares
+ * that the bytes form valid SSE frames, not how many `fetch()` reads they
+ * arrived in.
  */
-function fakeChatStreamBody(content: string): string {
-  const deltaChunk = JSON.stringify({ choices: [{ delta: { role: 'assistant', content } }] });
-  const finishChunk = JSON.stringify({ choices: [{ delta: {}, finish_reason: 'stop' }] });
+function fakeChatStreamBody(turn: FakeChatTurn): string {
+  const delta =
+    'content' in turn
+      ? { content: turn.content }
+      : {
+          tool_calls: [
+            {
+              index: 0,
+              id: `fake_${turn.tool}`,
+              type: 'function',
+              function: { name: turn.tool, arguments: JSON.stringify(turn.args) },
+            },
+          ],
+        };
+  const deltaChunk = JSON.stringify({ choices: [{ delta: { role: 'assistant', ...delta } }] });
+  const finishChunk = JSON.stringify({
+    choices: [{ delta: {}, finish_reason: 'content' in turn ? 'stop' : 'tool_calls' }],
+  });
   return `data: ${deltaChunk}\n\ndata: ${finishChunk}\n\ndata: [DONE]\n\n`;
 }
 
@@ -110,7 +130,8 @@ function fakeChatStreamBody(content: string): string {
  * present means a chat request (`StreamChatWithAssistantUseCase`'s
  * `completeWithToolsStream`, always `stream: true` — JEF-239) — replies as
  * an SSE-framed stream with plain text and no tool calls, which ends the
- * tool-use loop after one round. Absent `tools` means a `complete()` call —
+ * tool-use loop after one round; only the assistant guide's two messages get
+ * tool calls (`fakeGuideChatTurn`). Absent `tools` means a `complete()` call —
  * currently only GenerateResumeUseCase, which requires strict JSON matching
  * its schema and grounds every company/institution against the user's own
  * stored profile, so the canned resume below only works together with a
@@ -129,7 +150,11 @@ export function fakeLlmCompletionsRoutes(): RouteDefinition[] {
           res
             .status(200)
             .header('Content-Type', 'text/event-stream')
-            .send(fakeChatStreamBody(FAKE_CHAT_REPLY));
+            .send(
+              fakeChatStreamBody(
+                fakeGuideChatTurn(body.messages ?? []) ?? { content: FAKE_CHAT_REPLY },
+              ),
+            );
           return;
         }
 
