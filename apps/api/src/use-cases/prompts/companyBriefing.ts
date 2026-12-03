@@ -1,4 +1,8 @@
-import { AI_FEATURE, AI_PROMPT_INPUT } from '#src/use-cases/constants.js';
+import {
+  AI_FEATURE,
+  AI_PROMPT_INPUT,
+  COMPANY_BRIEFING_PROMPT_TASK,
+} from '#src/use-cases/constants.js';
 import { promptMessages } from '#src/use-cases/prompts/shared.js';
 import {
   fenceUserInstructions,
@@ -24,7 +28,7 @@ export interface CompanyBriefingPromptInput {
   customAiPrompt: string | null | undefined;
 }
 
-const SYSTEM_PROMPT = `You are a career research assistant preparing a candidate for a job application. Given a company, role, and job description, write a concise pre-interview briefing covering:
+const SYSTEM_PROMPT = `You are a career research assistant preparing a candidate for a job application. Given a company, role, and job description, ${COMPANY_BRIEFING_PROMPT_TASK} covering:
 
 1. Company overview — what the company does, in a sentence or two.
 2. Culture signals — what's likely true about how this company operates, based on its industry, size, and the tone of the job description.

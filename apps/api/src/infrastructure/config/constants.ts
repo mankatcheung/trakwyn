@@ -73,6 +73,12 @@ export const ENV = {
   EXTENSION_OAUTH_IDS: 'EXTENSION_OAUTH_IDS',
   OAUTH_PROVIDER_MODE: 'OAUTH_PROVIDER_MODE',
   LLM_PROVIDER_MODE: 'LLM_PROVIDER_MODE',
+  /**
+   * `'true'` also answers users' own provider keys from the fake completions
+   * route (JEF-714). Only read with `LLM_PROVIDER_MODE=fake`, never in
+   * production. The guide scripts set it so a built-in provider is not called.
+   */
+  LLM_FAKE_USER_KEYS: 'LLM_FAKE_USER_KEYS',
   OUTBOUND_URL_POLICY: 'OUTBOUND_URL_POLICY',
   /** `'true'` turns on the platform-owned LLM path (Hosted AI, JEF-446). Unset, nothing changes. */
   HOSTED_AI_ENABLED: 'HOSTED_AI_ENABLED',

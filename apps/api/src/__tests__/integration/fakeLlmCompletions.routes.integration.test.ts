@@ -1,7 +1,21 @@
 import { describe, it, expect, beforeAll, afterAll } from 'vitest';
 import { buildTestApp, type TestApp } from './helpers/buildTestApp.js';
 import { ENV, LLM_PROVIDER_MODE } from '#src/infrastructure/config/constants.js';
-import { CV_IMPORT_PROMPT_TASK, MOCK_INTERVIEW_PROMPT_TASK } from '#src/use-cases/constants.js';
+import {
+  COMPANY_BRIEFING_PROMPT_TASK,
+  CV_IMPORT_PROMPT_TASK,
+  MOCK_INTERVIEW_PROMPT_TASK,
+} from '#src/use-cases/constants.js';
+import { companyBriefingPrompt } from '#src/use-cases/prompts/companyBriefing.js';
+import { polishDraftPrompt } from '#src/use-cases/prompts/polishDraft.js';
+import {
+  resumeMatchPrompt,
+  resumeMatchResponseSchema,
+} from '#src/use-cases/prompts/resumeMatch.js';
+import { resumePrompt } from '#src/use-cases/prompts/resume.js';
+import { assertGrounded } from '#src/use-cases/resume/resumeGrounding.js';
+import { educations } from '#src/seed/data/educations.js';
+import { workExperiences } from '#src/seed/data/workExperiences.js';
 
 describe('fake LLM completions route — LLM_PROVIDER_MODE=fake', () => {
   let testApp: TestApp;
@@ -137,5 +151,96 @@ describe('fake LLM completions route — LLM_PROVIDER_MODE=fake', () => {
     const content = JSON.parse(res.json().choices[0].message.content);
     expect(content.experience[0]).toMatchObject({ company: 'Acme Corp', title: 'Senior Engineer' });
     expect(content.education[0]).toMatchObject({ institution: 'State University' });
+  });
+
+  const complete = async (messages: Array<{ role: string; content: unknown }>): Promise<string> => {
+    const res = await testApp.app.inject({
+      method: 'POST',
+      url: '/llm-test/fake/chat/completions',
+      payload: { model: 'fake-model', messages },
+    });
+    return res.json().choices[0].message.content;
+  };
+
+  it('replies with a resume match the use case can read (JEF-714)', async () => {
+    const content = await complete(
+      resumeMatchPrompt.build({ jobDescription: 'Full stack role', resumeText: 'React, Node.js' }),
+    );
+
+    const parsed = resumeMatchResponseSchema.parse(JSON.parse(content));
+    expect(parsed.matchPercentage).toBeGreaterThan(0);
+    expect(parsed.matchedKeywords?.length).toBeGreaterThan(0);
+    expect(parsed.missingKeywords?.length).toBeGreaterThan(0);
+  });
+
+  it('matches and polishes the generated demo resume against what it says (JEF-715)', async () => {
+    const resumeText =
+      'Software Engineer who built and maintained a SaaS dashboard and a customer-facing web app, working with React, Node.js and PostgreSQL.';
+    const content = await complete(
+      resumeMatchPrompt.build({ jobDescription: 'Full stack role', resumeText }),
+    );
+
+    const parsed = resumeMatchResponseSchema.parse(JSON.parse(content));
+    expect(parsed.matchedKeywords).toContain('SaaS');
+    expect(parsed.matchedKeywords).not.toContain('GraphQL');
+    expect(parsed.missingKeywords).toContain('GraphQL');
+
+    const polished = await complete(
+      polishDraftPrompt.build({
+        type: 'resume',
+        text: resumeText,
+        instructions: null,
+        customAiPrompt: null,
+      }),
+    );
+    expect(polished.startsWith('## Summary')).toBe(true);
+  });
+
+  it("replies with a resume grounded in the demo account's profile (JEF-715)", async () => {
+    const content = await complete(
+      resumePrompt.build({
+        app: { company: 'TechCorp', role: 'Full Stack Developer' },
+        profileText: workExperiences.map((w) => `${w.title}, ${w.company}`).join('\n'),
+        applicationContext: '',
+        crossApplicationContext: '',
+        customAiPrompt: null,
+      }),
+    );
+
+    const resume = JSON.parse(content);
+    expect(resume.experience[0].company).toBe(workExperiences[0]!.company);
+    expect(() =>
+      assertGrounded(resume, {
+        workExperiences,
+        educations,
+        skills: [],
+        certifications: [],
+        languages: [],
+        projects: [],
+        awards: [],
+      } as unknown as Parameters<typeof assertGrounded>[1]),
+    ).not.toThrow();
+  });
+
+  it('keeps the e2e reply for other requests that carry the demo profile', async () => {
+    const content = await complete([
+      { role: 'system', content: 'You are a professional cover letter writer.' },
+      { role: 'user', content: 'Junior Developer, Digital Agency Co.' },
+    ]);
+
+    expect(JSON.parse(content).summary).toBe('Experienced engineer.');
+  });
+
+  it('replies with a markdown company briefing (JEF-716)', async () => {
+    const messages = companyBriefingPrompt.build({
+      app: { company: 'TechCorp', role: 'Full Stack Developer' },
+      customAiPrompt: null,
+    });
+    expect(JSON.stringify(messages)).toContain(COMPANY_BRIEFING_PROMPT_TASK);
+
+    const content = await complete(messages);
+
+    expect(content.startsWith('## Company overview')).toBe(true);
+    expect(content).toContain('## Talking points');
   });
 });

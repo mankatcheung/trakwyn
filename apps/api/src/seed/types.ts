@@ -29,6 +29,14 @@ export interface SeedOffer {
   notes: string | null;
 }
 
+/** The posting already read into requirements (JEF-593), so generating a resume reuses it. */
+export interface SeedPostingRequirements {
+  mustHave: string[];
+  niceToHave: string[];
+  keywords: string[];
+  seniority: string | null;
+}
+
 export interface SeedApplication {
   company: string;
   role: string;
@@ -45,6 +53,7 @@ export interface SeedApplication {
   contacts: SeedContact[];
   interviewRounds: SeedInterviewRound[];
   offers?: SeedOffer[];
+  postingRequirements?: SeedPostingRequirements;
 }
 
 export interface SeedWorkExperience {

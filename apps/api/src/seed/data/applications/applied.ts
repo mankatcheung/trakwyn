@@ -1,4 +1,5 @@
 import type { SeedApplication } from '../../types.js';
+import { SEED_ANCHOR } from '../../clock.js';
 
 const dayMs = 86_400_000;
 
@@ -11,7 +12,7 @@ export const appliedApplications: SeedApplication[] = [
     location: 'San Francisco, CA (Remote)',
     salaryRange: '$160k – $200k',
     description: 'Build and maintain the main product dashboard using React and TypeScript.',
-    appliedAt: new Date(Date.now() - 5 * dayMs),
+    appliedAt: new Date(SEED_ANCHOR - 5 * dayMs),
     starred: true,
     source: 'LinkedIn',
     tags: ['frontend', 'senior', 'remote'],
@@ -32,7 +33,7 @@ export const appliedApplications: SeedApplication[] = [
     location: 'New York, NY',
     salaryRange: '$150k – $190k',
     description: "Build collaborative features for Notion's workspace product.",
-    appliedAt: new Date(Date.now() - 3 * dayMs),
+    appliedAt: new Date(SEED_ANCHOR - 3 * dayMs),
     starred: false,
     source: 'LinkedIn',
     tags: ['product', 'frontend', 'collaboration'],
@@ -48,7 +49,7 @@ export const appliedApplications: SeedApplication[] = [
     location: 'Remote (US/EU)',
     salaryRange: '$170k – $210k',
     description: 'Build high-performance project management tools with TypeScript and React.',
-    appliedAt: new Date(Date.now() - 1 * dayMs),
+    appliedAt: new Date(SEED_ANCHOR - 1 * dayMs),
     starred: true,
     source: 'Company website',
     tags: ['fullstack', 'typescript', 'remote'],

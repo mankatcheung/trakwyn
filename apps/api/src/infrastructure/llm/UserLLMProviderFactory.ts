@@ -1,4 +1,5 @@
 import { PROVIDER_REGISTRY } from '#src/infrastructure/llm/providerRegistry.js';
+import { fakeUserKeyProvider } from '#src/infrastructure/llm/fakeUserKeyProvider.js';
 import { effectivePlan } from '#src/domain/plan/Plan.js';
 import { aiModelTier } from '#src/use-cases/plans/aiModelTier.js';
 import {
@@ -207,12 +208,13 @@ export class UserLLMProviderFactory implements ILLMProviderFactory {
       llmApiKeyCipherContext(key.userId, key.provider),
     );
     const resolvedModel = model ?? key.model;
-    const rawProvider = entry.create({
+    const params = {
       apiKey,
       model: resolvedModel,
       baseUrl: key.baseUrl,
       outboundUrlPolicy: this.deps.outboundUrlPolicy,
-    });
+    };
+    const rawProvider = fakeUserKeyProvider(params) ?? entry.create(params);
     if (!trackUsage) {
       return {
         provider: rawProvider,
@@ -298,11 +300,12 @@ export class UserLLMProviderFactory implements ILLMProviderFactory {
     const entry = PROVIDER_REGISTRY[credentials.provider];
     if (!entry) return null;
 
-    return entry.create({
+    const params = {
       apiKey: credentials.apiKey,
       model: credentials.model ?? null,
       baseUrl: credentials.baseUrl ?? null,
       outboundUrlPolicy: this.deps.outboundUrlPolicy,
-    });
+    };
+    return fakeUserKeyProvider(params) ?? entry.create(params);
   }
 }

@@ -105,6 +105,7 @@ test('Track your first job application', async ({ page }) => {
 ```
 
 - **Helpers** (`apps/web/e2e/guides/helpers.ts`): `signInAsDemo(page)` (refuses to continue as anyone else), `t(key)` (the English text of an i18n key), `field(page, label)` (the input under a form label), and `shot(page, name, { locator?, mask? })`. Find elements by role and `t()` text wherever possible, so a renamed button fails verify.
+- **AI helpers:** `addDemoAiKey(page)` and `removeDemoAiKey(page)` give the demo account a fake provider key, and `graphqlAsDemo(page, query, variables)` does other setup and cleanup. Every guide shares one seeded database, so a script removes its key, and anything else it adds to a seeded application, in `test.afterEach`.
 - **`shot` names** must be literals, and must match the `./<name>.webp` images in `index.md` one to one. `guideScripts.test.ts` checks both directions, and `shot` checks the name again at run time.
 - **Verify** (`pnpm guides:verify`) runs the steps and writes nothing. CI runs it on every pull request that touches `content/**` or `apps/web/**` (`guides-verify`, part of `ci-ok`).
 - **Capture** (`pnpm guides:capture`) also writes the images, but only those that changed visibly (more than 0.1% of pixels), so a rerun with no UI change leaves `git status` clean. Commit the images that changed with the UI change.

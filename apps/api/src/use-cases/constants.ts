@@ -785,6 +785,14 @@ export const DRAFT_HISTORY = {
 export const POLISH_DRAFT_PROMPT_TASK = 'polish a resume or cover letter the user wrote';
 
 /**
+ * The task sentences the resume, resume match and company briefing prompts carry; the
+ * fake LLM route reads them to pick a canned reply (JEF-714).
+ */
+export const RESUME_PROMPT_TASK = 'SELECT, ORDER and REWORD what you are given';
+export const RESUME_MATCH_PROMPT_TASK = 'Compare a resume against a job description';
+export const COMPANY_BRIEFING_PROMPT_TASK = 'write a concise pre-interview briefing';
+
+/**
  * The gap questions shown beside an application's resumes (JEF-594). Short
  * lists on purpose: a few questions get answered, a wall of them does not.
  */

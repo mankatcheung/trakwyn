@@ -1,4 +1,5 @@
 import type { SeedApplication } from '../../types.js';
+import { SEED_ANCHOR } from '../../clock.js';
 
 const dayMs = 86_400_000;
 
@@ -11,7 +12,13 @@ export const interviewingApplications: SeedApplication[] = [
     location: 'New York, NY',
     salaryRange: '$140k – $180k',
     description: 'Work across the stack on a SaaS platform serving 10k+ businesses.',
-    appliedAt: new Date(Date.now() - 14 * dayMs),
+    postingRequirements: {
+      mustHave: ['Work across the stack', 'Experience with a SaaS platform'],
+      niceToHave: [],
+      keywords: ['Full stack', 'SaaS'],
+      seniority: null,
+    },
+    appliedAt: new Date(SEED_ANCHOR - 14 * dayMs),
     starred: false,
     source: 'Company website',
     tags: ['fullstack', 'react', 'node'],
@@ -27,14 +34,14 @@ export const interviewingApplications: SeedApplication[] = [
     interviewRounds: [
       {
         type: 'phone',
-        scheduledAt: new Date(Date.now() - 7 * dayMs),
-        completedAt: new Date(Date.now() - 7 * dayMs),
+        scheduledAt: new Date(SEED_ANCHOR - 7 * dayMs),
+        completedAt: new Date(SEED_ANCHOR - 7 * dayMs),
         interviewerName: 'Bob Martinez',
         outcome: 'passed',
       },
       {
         type: 'technical',
-        scheduledAt: new Date(Date.now() + 3 * dayMs),
+        scheduledAt: new Date(SEED_ANCHOR + 3 * dayMs),
         completedAt: null,
         interviewerName: 'David Park',
         outcome: 'pending',
@@ -49,7 +56,7 @@ export const interviewingApplications: SeedApplication[] = [
     location: 'Remote (Global)',
     salaryRange: '$200k – $280k',
     description: 'Lead technical initiatives across the commerce platform.',
-    appliedAt: new Date(Date.now() - 21 * dayMs),
+    appliedAt: new Date(SEED_ANCHOR - 21 * dayMs),
     starred: true,
     source: 'Recruiter outreach',
     tags: ['staff', 'leadership', 'commerce'],
@@ -64,21 +71,21 @@ export const interviewingApplications: SeedApplication[] = [
     interviewRounds: [
       {
         type: 'phone',
-        scheduledAt: new Date(Date.now() - 14 * dayMs),
-        completedAt: new Date(Date.now() - 14 * dayMs),
+        scheduledAt: new Date(SEED_ANCHOR - 14 * dayMs),
+        completedAt: new Date(SEED_ANCHOR - 14 * dayMs),
         interviewerName: 'Sarah Kim',
         outcome: 'passed',
       },
       {
         type: 'technical',
-        scheduledAt: new Date(Date.now() - 7 * dayMs),
-        completedAt: new Date(Date.now() - 7 * dayMs),
+        scheduledAt: new Date(SEED_ANCHOR - 7 * dayMs),
+        completedAt: new Date(SEED_ANCHOR - 7 * dayMs),
         interviewerName: 'Marcus Chen',
         outcome: 'passed',
       },
       {
         type: 'onsite',
-        scheduledAt: new Date(Date.now() + 5 * dayMs),
+        scheduledAt: new Date(SEED_ANCHOR + 5 * dayMs),
         completedAt: null,
         interviewerName: null,
         outcome: 'pending',
@@ -93,7 +100,7 @@ export const interviewingApplications: SeedApplication[] = [
     location: 'San Francisco, CA',
     salaryRange: '$175k – $240k',
     description: "Build the rendering engine and collaboration infrastructure for Figma's web app.",
-    appliedAt: new Date(Date.now() - 10 * dayMs),
+    appliedAt: new Date(SEED_ANCHOR - 10 * dayMs),
     starred: false,
     source: 'Conference talk',
     tags: ['frontend', 'infrastructure', 'graphics'],
@@ -107,14 +114,14 @@ export const interviewingApplications: SeedApplication[] = [
     interviewRounds: [
       {
         type: 'phone',
-        scheduledAt: new Date(Date.now() - 8 * dayMs),
-        completedAt: new Date(Date.now() - 8 * dayMs),
+        scheduledAt: new Date(SEED_ANCHOR - 8 * dayMs),
+        completedAt: new Date(SEED_ANCHOR - 8 * dayMs),
         interviewerName: 'Nina Patel',
         outcome: 'passed',
       },
       {
         type: 'technical',
-        scheduledAt: new Date(Date.now() + 2 * dayMs),
+        scheduledAt: new Date(SEED_ANCHOR + 2 * dayMs),
         completedAt: null,
         interviewerName: 'Team member',
         outcome: 'pending',

@@ -11,6 +11,7 @@ import {
   activityLog,
   contact,
   interviewRound,
+  postingRequirements,
   workExperience,
   education,
   skill,
@@ -19,6 +20,8 @@ import {
   notification,
 } from '#src/infrastructure/db/schema.js';
 import { seedApplications } from '#src/seed/steps/applications.js';
+import { postingRequirementsPrompt } from '#src/use-cases/prompts/postingRequirements.js';
+import { hashJobDescription } from '#src/use-cases/shared/hashJobDescription.js';
 import { seedWorkExperiences } from '#src/seed/steps/workExperiences.js';
 import { seedEducations } from '#src/seed/steps/educations.js';
 import { seedSkills } from '#src/seed/steps/skills.js';
@@ -76,6 +79,54 @@ describe('seed steps', () => {
       .from(offer)
       .where(notInArray(offer.applicationId, appIds));
     expect(orphanOffers).toHaveLength(0);
+  });
+
+  it("saves TechCorp's posting requirements as current, so they are not read again", async () => {
+    const [saved, ...others] = await db.db.select().from(postingRequirements);
+    expect(others).toHaveLength(0);
+    const app = (await db.db.select().from(jobApplication)).find(
+      (a) => a.id === saved.applicationId,
+    );
+
+    expect(app?.company).toBe('TechCorp');
+    expect(saved.postingHash).toBe(hashJobDescription(app?.description ?? ''));
+    expect(saved.promptVersion).toBe(postingRequirementsPrompt.version);
+  });
+
+  it('dates applications and interviews from `now`, not from the clock (JEF-716)', async () => {
+    const day = 86_400_000;
+    const techCorp = (await db.db.select().from(jobApplication)).find(
+      (a) => a.company === 'TechCorp',
+    );
+    const rounds = (await db.db.select().from(interviewRound)).filter(
+      (r) => r.applicationId === techCorp?.id,
+    );
+
+    expect(techCorp?.appliedAt).toEqual(new Date(now.getTime() - 14 * day));
+    expect(rounds.find((r) => r.type === 'technical')?.scheduledAt).toEqual(
+      new Date(now.getTime() + 3 * day),
+    );
+  });
+
+  it("gives one application's rows distinct times, so every list has one order (JEF-716)", async () => {
+    const techCorp = (await db.db.select().from(jobApplication)).find(
+      (a) => a.company === 'TechCorp',
+    );
+    const ofTechCorp = <T extends { applicationId: string; createdAt: Date }>(rows: T[]) =>
+      rows
+        .filter((r) => r.applicationId === techCorp?.id)
+        .sort((a, b) => a.createdAt.getTime() - b.createdAt.getTime());
+    const notes = ofTechCorp(await db.db.select().from(note));
+    const people = ofTechCorp(await db.db.select().from(contact));
+    const rounds = ofTechCorp(await db.db.select().from(interviewRound));
+
+    for (const rows of [notes, people, rounds]) {
+      expect(new Set(rows.map((r) => r.createdAt.getTime())).size).toBe(rows.length);
+    }
+    // Notes are listed newest first, the other two oldest first.
+    expect(notes[notes.length - 1]?.content).toBe('Had a great phone screen with the recruiter.');
+    expect(people[0]?.name).toBe('Bob Martinez');
+    expect(rounds[0]?.type).toBe('phone');
   });
 
   it('writes only activity event types the API knows, with the payload the app reads (JEF-693)', async () => {
@@ -142,7 +193,7 @@ describe('seed steps', () => {
   });
 
   it('seeds notifications', async () => {
-    await seedNotifications(db.db, userId);
+    await seedNotifications(db.db, userId, now);
 
     const notifs = await db.db.select().from(notification);
     expect(notifs).toHaveLength(5);

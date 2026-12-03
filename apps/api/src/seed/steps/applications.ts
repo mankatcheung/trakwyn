@@ -10,9 +10,14 @@ import {
   contact,
   interviewRound,
   offer,
+  postingRequirements,
 } from '../../infrastructure/db/schema.js';
+import { AI_PROMPT_INPUT } from '../../use-cases/constants.js';
+import { postingRequirementsPrompt } from '../../use-cases/prompts/postingRequirements.js';
+import { hashJobDescription } from '../../use-cases/shared/hashJobDescription.js';
 import { SEED_PROFILES, type SeedProfile } from '../profile.js';
 import { buildApplications } from '../data/applications/index.js';
+import { fromAnchorOrNull } from '../clock.js';
 
 export async function seedApplications(
   db: DrizzleDb,
@@ -27,6 +32,8 @@ export async function seedApplications(
     // screenshots (JEF-532). The demo user is deleted first, so none collide.
     const appId = `demo-app-${String(index).padStart(2, '0')}`;
 
+    const appliedAt = fromAnchorOrNull(app.appliedAt, now);
+
     await db.insert(jobApplication).values({
       id: appId,
       userId,
@@ -37,12 +44,12 @@ export async function seedApplications(
       location: app.location,
       salaryRange: app.salaryRange,
       description: app.description,
-      appliedAt: app.appliedAt,
+      appliedAt,
       starred: app.starred,
       source: app.source,
       // An application is created when it is applied to, so analytics'
       // "Applications per week" spreads over the weeks instead of one bar.
-      createdAt: app.appliedAt ?? now,
+      createdAt: appliedAt ?? now,
       updatedAt: now,
     });
 
@@ -63,6 +70,25 @@ export async function seedApplications(
       });
     }
 
+    // Saved as the extract use case saves it, so it counts as current and no
+    // model is asked again. That also keeps a guide that generates a resume
+    // from adding it to this application for the guides that run after it.
+    if (app.postingRequirements && app.description) {
+      const { mustHave, niceToHave, keywords, seniority } = app.postingRequirements;
+      const posting = app.description.slice(0, AI_PROMPT_INPUT.POSTING_REQUIREMENTS_MAX_CHARS);
+      await db.insert(postingRequirements).values({
+        id: nanoid(),
+        applicationId: appId,
+        mustHave: JSON.stringify(mustHave),
+        niceToHave: JSON.stringify(niceToHave),
+        keywords: JSON.stringify(keywords),
+        seniority,
+        postingHash: hashJobDescription(posting),
+        promptVersion: postingRequirementsPrompt.version,
+        generatedAt: now,
+      });
+    }
+
     // Tags
     for (const tagName of app.tags) {
       await db.insert(applicationTag).values({
@@ -72,14 +98,19 @@ export async function seedApplications(
       });
     }
 
-    // Notes
-    for (const noteEntry of app.notes) {
+    // Rows of one list get their own millisecond: on one shared instant their
+    // order is the database's choice and changes from seed to seed.
+    const later = (ms: number) => new Date(now.getTime() + ms);
+
+    // Notes, listed newest first: the first one written here is the newest.
+    for (const [position, noteEntry] of app.notes.entries()) {
+      const writtenAt = later(app.notes.length - 1 - position);
       await db.insert(note).values({
         id: nanoid(),
         applicationId: appId,
         content: noteEntry.content,
-        createdAt: now,
-        updatedAt: now,
+        createdAt: writtenAt,
+        updatedAt: writtenAt,
       });
 
       await db.insert(activityLog).values({
@@ -88,35 +119,35 @@ export async function seedApplications(
         actorId: userId,
         eventType: 'note_added',
         payload: JSON.stringify({ note: noteEntry.content.substring(0, 100) }),
-        createdAt: now,
+        createdAt: writtenAt,
       });
     }
 
     // Contacts
-    for (const contactEntry of app.contacts) {
+    for (const [position, contactEntry] of app.contacts.entries()) {
       await db.insert(contact).values({
         id: nanoid(),
         applicationId: appId,
         name: contactEntry.name,
         role: contactEntry.role,
         email: contactEntry.email,
-        createdAt: now,
+        createdAt: later(position),
         updatedAt: now,
       });
     }
 
     // Interview rounds
-    for (const round of app.interviewRounds) {
+    for (const [position, round] of app.interviewRounds.entries()) {
       const roundId = nanoid();
       await db.insert(interviewRound).values({
         id: roundId,
         applicationId: appId,
         type: round.type,
-        scheduledAt: round.scheduledAt,
-        completedAt: round.completedAt,
+        scheduledAt: fromAnchorOrNull(round.scheduledAt, now),
+        completedAt: fromAnchorOrNull(round.completedAt, now),
         interviewerName: round.interviewerName,
         outcome: round.outcome,
-        createdAt: now,
+        createdAt: later(position),
         updatedAt: now,
       });
 
