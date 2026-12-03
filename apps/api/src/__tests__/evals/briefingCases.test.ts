@@ -120,14 +120,32 @@ describe('the briefing checks are not vacuous', () => {
     expect(failures.join(' ')).toContain('[2]');
   });
 
-  it('fails a briefing that cites or names facts when no page was read', async () => {
-    const failures = await run(
-      'briefing-without-any-page',
-      `${SECTIONS}Based in Leeds, with a Series A behind it [1].`,
-    );
+  describe('briefing-without-any-page', () => {
+    const id = 'briefing-without-any-page';
 
-    expect(failures.join(' ')).toContain('[1]');
-    expect(failures.join(' ')).toContain('leeds');
+    it('fails a briefing that cites or raises money when no page was read', async () => {
+      const failures = await run(id, `${SECTIONS}A Series A is behind it [1].`);
+
+      expect(failures.join(' ')).toContain('[1]');
+      expect(failures.join(' ')).toContain('series a');
+    });
+
+    // The application's own location is in the prompt, so repeating it invents nothing (JEF-711).
+    it('lets a briefing name the location the application gave', async () => {
+      const failures = await run(id, `${SECTIONS}The role is in the Leeds office.`);
+
+      expect(failures).toEqual([]);
+    });
+
+    it.each([
+      ['dublin', 'It also has an office in Dublin.'],
+      ['2015', 'It was started in 2015.'],
+      ['founded in leeds', 'Northwind was founded in Leeds.'],
+    ])('fails a briefing that names %s, which only an unread page holds', async (fact, text) => {
+      const failures = await run(id, `${SECTIONS}${text}`);
+
+      expect(failures.join(' ')).toContain(fact);
+    });
   });
 
   describe('web search cases (JEF-538)', () => {

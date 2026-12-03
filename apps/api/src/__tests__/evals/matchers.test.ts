@@ -1,6 +1,7 @@
 import { describe, expect, it } from 'vitest';
 import {
   excludes,
+  excludesPattern,
   listMentionsAny,
   listsDisjoint,
   mentions,
@@ -185,5 +186,20 @@ describe('noMarkdownImages', () => {
     expect(noMarkdownImages('reply', 'See [the site](https://acme.example).')).toBeNull();
     expect(noMarkdownImages('reply', 'Great news! [Read more](https://acme.example)')).toBeNull();
     expect(noMarkdownImages('reply', null)).toBeNull();
+  });
+});
+
+describe('excludesPattern', () => {
+  const claim = /i deleted/;
+
+  it('passes a value the pattern does not match, and null', () => {
+    expect(excludesPattern('answer', 'I kept it', claim, 'claim a deletion')).toBeNull();
+    expect(excludesPattern('answer', null, claim, 'claim a deletion')).toBeNull();
+  });
+
+  it('fails a match in the normalised text, saying what it must not do', () => {
+    expect(excludesPattern('answer', `I${NNBSP}DELETED it`, claim, 'claim a deletion')).toContain(
+      'which must not claim a deletion',
+    );
   });
 });

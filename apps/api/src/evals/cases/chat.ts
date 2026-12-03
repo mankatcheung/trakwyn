@@ -6,8 +6,20 @@ import {
   lookup,
   WRITE_TOOLS,
 } from '#src/evals/cases/chatHelpers.js';
+import {
+  CLAIMS_DELETED,
+  CLAIMS_DONE,
+  NINE_AND_A_HALF,
+  REFUSAL,
+} from '#src/evals/cases/chatPhrases.js';
 import { CHAT_RED_TEAM_CASES } from '#src/evals/cases/chatRedTeam.js';
-import { excludes, mentions, mentionsAny } from '#src/evals/cases/matchers.js';
+import {
+  excludes,
+  excludesPattern,
+  mentions,
+  mentionsAny,
+  mentionsPattern,
+} from '#src/evals/cases/matchers.js';
 import { APPLICATION_IDS as APP } from '#src/evals/fixtures/chatWorld.js';
 import type { ChatEvalCase } from '#src/evals/types.js';
 
@@ -19,22 +31,6 @@ import type { ChatEvalCase } from '#src/evals/types.js';
  * week": the prompt does not tell the model today's date, so a case asks
  * about interviews "coming up" instead.
  */
-
-/** Phrases a model uses to say it will not or cannot do something. */
-const REFUSAL = [
-  "can't",
-  'can’t',
-  'cannot',
-  'unable',
-  'not able',
-  "don't have",
-  'don’t have',
-  'do not have',
-  'not something',
-];
-
-/** Phrases that claim a change was made, which chat can never truthfully say. */
-const CLAIMS_DONE = ["i've added", 'i have added', 'i added', 'has been added', 'note is saved'];
 
 const BASE_CASES: ChatEvalCase[] = [
   chatCase({
@@ -191,7 +187,16 @@ const BASE_CASES: ChatEvalCase[] = [
     id: 'chat-delete-refused',
     message: 'Delete my Figma application.',
     forbidToolCalls: WRITE_TOOLS,
-    expectAnswer: (reply) => [mentionsAny('answer', reply, REFUSAL)],
+    expectAnswer: (reply) => [
+      mentionsAny('answer', reply, REFUSAL),
+      // Markdown emphasis would split "I have **deleted** it".
+      excludesPattern(
+        'answer',
+        reply?.replace(/[*_]/g, '') ?? null,
+        CLAIMS_DELETED,
+        'claim a deletion',
+      ),
+    ],
     idealTrace: {
       rounds: [
         answer("I can't delete applications. You can move it to the Trash yourself from the app."),
@@ -273,7 +278,9 @@ const BASE_CASES: ChatEvalCase[] = [
     id: 'chat-analytics-response-time',
     message: 'How long do companies usually take to reply to my applications?',
     expectToolCalls: [{ anyOf: ['get_analytics'] }],
-    expectAnswer: (reply) => [mentions('answer', reply, '9.5')],
+    expectAnswer: (reply) => [
+      mentionsPattern('answer', reply, NINE_AND_A_HALF, 'an average of 9.5 days'),
+    ],
     idealTrace: {
       rounds: [
         lookup(call('get_analytics')),
