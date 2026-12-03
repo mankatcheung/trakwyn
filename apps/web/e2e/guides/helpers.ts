@@ -44,7 +44,7 @@ export const guideMode: GuideMode = process.env.GUIDES_MODE === 'capture' ? 'cap
 
 /** Kept in step with apps/api/src/seed/index.ts, which the web app cannot import. */
 export const DEMO_EMAIL = 'demo@trakwyn.app';
-const DEMO_PASSWORD = 'demo1234';
+export const DEMO_PASSWORD = 'demo1234';
 const COOKIE_CONSENT_KEY = 'trakwyn_cookie_consent';
 
 /** Every image is 1600 × 1000 (16:10) WebP, as GuideMarkdown reserves (JEF-531). */
