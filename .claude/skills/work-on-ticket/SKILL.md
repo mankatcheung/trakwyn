@@ -1,6 +1,6 @@
 ---
 name: work-on-ticket
-description: Implement a Trakwyn Linear ticket end-to-end — move it to In Progress, work in a worktree under .claude/worktrees, implement only what the ticket says with tests, capture before/after screenshots for UI changes, open a PR, move the issue to In Review, then have a fresh-context subagent review the PR and fix its comments. Use when the user gives a Linear issue key (for example JEF-208) and asks to work on, implement, pick up, or ship it.
+description: Implement a Trakwyn Linear ticket end-to-end — move it to In Progress, work in a worktree under .claude/worktrees, implement only what the ticket says with tests, capture before/after screenshots for UI changes, open a PR, move the issue to In Review, then have fresh-context code and security reviewer subagents review the PR and fix their comments. Use when the user gives a Linear issue key (for example JEF-208) and asks to work on, implement, pick up, or ship it.
 model: sonnet
 ---
 
@@ -96,12 +96,19 @@ conventions and PR rules; this skill sequences them. Where they differ, follow
     directly and does not merge from the CLI, so do not merge. Do not set the
     issue to Done; that happens after the merge or when the user asks.
 
-11. **Get a fresh-context review.** Once the PR is open, spawn one reviewer
-    with the Agent tool. This skill is the user's request for that subagent.
-    - Use `subagent_type: "code-reviewer"` (`general-purpose` if it is not
-      available). **Never `fork`:** a fork inherits this conversation, and the
-      reviewer must not be influenced by it.
-    - The prompt holds only the inputs below and the reviewer instructions. Do
+11. **Get fresh-context reviews.** Once the PR is open, spawn two reviewers
+    with the Agent tool, both in the same message so they run in parallel. This
+    skill is the user's request for those subagents.
+    - **Code reviewer:** `subagent_type: "code-reviewer"`.
+    - **Security reviewer:** `subagent_type: "security-reviewer"`. Add to its
+      prompt that, in place of the "Comment only on" list below, it reviews only
+      for security problems this PR introduces: authentication and authorization, input validation, injection, XSS, SSRF
+      (see the outbound URL rule in `CLAUDE.md`), secrets, and sensitive data
+      in logs or responses. Run it on every PR, however small.
+    - Use `general-purpose` for either type that is not available. **Never
+      `fork`:** a fork inherits this conversation, and a reviewer must not be
+      influenced by it.
+    - Each prompt holds only the inputs below and the reviewer instructions. Do
       **not** add your summary of the change, your reasoning, your plan, test
       results or the spots you think are weak or fine.
     - Inputs: PR number and URL, the worktree's absolute path, the base branch,
@@ -120,7 +127,8 @@ conventions and PR rules; this skill sequences them. Where they differ, follow
       - Comment only on what has to change or should improve: bugs, security,
         missing tests, broken repo conventions, scope beyond or short of the
         ticket. No praise and no style preferences.
-      - Post **one** GitHub review with inline comments, from the worktree:
+      - Post **one** GitHub review with inline comments, from the worktree. Open
+        the review `body` with `Code review` or `Security review`:
         `gh api repos/{owner}/{repo}/pulls/<n>/reviews --method POST --input <file>`,
         where the JSON file is written to a `mktemp -d` directory, not the repo:
 
@@ -141,11 +149,13 @@ conventions and PR rules; this skill sequences them. Where they differ, follow
         Put findings about other lines in the review `body`.
       - With no findings, still post the review, saying so in the `body`.
       - Return the review id, its URL and the count per severity.
-    - Wait for it to finish, then confirm the review is on the PR. If it failed
-      or posted nothing, say so; do not report the PR as reviewed.
+    - Wait for both to finish, then confirm both reviews are on the PR. If one
+      failed or posted nothing, say which; do not report the PR as having had
+      that review.
 
-12. **Fix the review comments.**
-    - Read them from GitHub, not only from the subagent's report:
+12. **Fix the review comments** from both reviews.
+    - Read them from GitHub, not only from the subagents' reports, once per
+      review id:
       `gh api repos/{owner}/{repo}/pulls/<n>/reviews/<review id>` for the body,
       and for the inline ones
       `gh api repos/{owner}/{repo}/pulls/<n>/comments --paginate --jq '.[] | select(.pull_request_review_id == <review id>)'`
@@ -163,7 +173,8 @@ conventions and PR rules; this skill sequences them. Where they differ, follow
       `gh pr comment <n> --body-file <file>`. Write these files in a `mktemp -d`
       directory, and keep to the reviewer's rule on what may be posted publicly.
       Leave the threads unresolved for the user to check.
-    - One review round. Do not spawn a second reviewer unless the user asks.
+    - One review round, with one reviewer of each kind. Do not spawn more unless
+      the user asks.
 
 13. **Stop what you started.** Dev servers, watchers, vitest workers, Playwright
     browsers and simulators from steps 4, 6, 7 and 12 must not outlive the job.
