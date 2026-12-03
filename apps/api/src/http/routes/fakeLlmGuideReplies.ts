@@ -1,6 +1,7 @@
 import {
   COMPANY_BRIEFING_PROMPT_TASK,
   RESUME_MATCH_PROMPT_TASK,
+  RESUME_PROMPT_TASK,
 } from '#src/use-cases/constants.js';
 
 /*
@@ -86,6 +87,8 @@ A recruiter call, a technical interview with system design, then a conversation 
 export function fakeGuideReply(system: string, user: string): string | null {
   if (system.includes(RESUME_MATCH_PROMPT_TASK)) return JSON.stringify(RESUME_MATCH);
   if (system.includes(COMPANY_BRIEFING_PROMPT_TASK)) return COMPANY_BRIEFING;
-  if (user.includes(SEEDED_PROFILE_MARKER)) return JSON.stringify(SEEDED_RESUME);
+  if (system.includes(RESUME_PROMPT_TASK) && user.includes(SEEDED_PROFILE_MARKER)) {
+    return JSON.stringify(SEEDED_RESUME);
+  }
   return null;
 }

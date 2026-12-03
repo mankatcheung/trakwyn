@@ -513,6 +513,43 @@ describe('UserLLMProviderFactory with LLM_FAKE_USER_KEYS (JEF-714)', () => {
     expect(provider).toBeInstanceOf(OpenAICompatibleLLMProvider);
   });
 
+  it('answers a saved built-in key from the fake route, the path an AI action takes', async () => {
+    vi.stubEnv('LLM_PROVIDER_MODE', 'fake');
+    vi.stubEnv('LLM_FAKE_USER_KEYS', 'true');
+    vi.stubEnv('PORT', '3999');
+    const fetchMock = vi.fn().mockResolvedValue(
+      new Response(JSON.stringify({ choices: [{ message: { content: 'ok' } }] }), {
+        status: 200,
+      }),
+    );
+    vi.stubGlobal('fetch', fetchMock);
+    const factory = new UserLLMProviderFactory({
+      userRepository: makeUserRepository({
+        findById: vi
+          .fn()
+          .mockResolvedValue(makeUser({ defaultLlmProvider: LLM_PROVIDER.OPENROUTER })),
+      }),
+      llmApiKeyRepository: makeLlmApiKeyRepository({
+        findByUserIdAndProvider: vi
+          .fn()
+          .mockResolvedValue(makeLlmApiKey({ provider: LLM_PROVIDER.OPENROUTER })),
+      }),
+      llmApiKeyCipher: makeLlmApiKeyCipher(),
+      outboundUrlPolicy: makeOutboundUrlPolicy(),
+      llmUsageEventRepository: makeLlmUsageEventRepository(),
+      logger: makeLogger(),
+      generateId: () => 'evt-id',
+    });
+
+    const resolution = await factory.resolveForUser('user-1', { feature: AI_FEATURE.RESUME_MATCH });
+    await resolution!.provider.complete([{ role: 'user', content: 'ping' }]);
+
+    expect(fetchMock.mock.calls[0]![0]).toBe(
+      'http://127.0.0.1:3999/llm-test/fake/chat/completions',
+    );
+    vi.unstubAllGlobals();
+  });
+
   it('leaves the real provider in place without the flag', () => {
     vi.stubEnv('LLM_PROVIDER_MODE', 'fake');
 

@@ -9,6 +9,11 @@ import {
   test,
 } from '../../../../apps/web/e2e/guides/helpers';
 
+// The other guides share this database and expect no key, even when this one fails.
+test.afterEach(async ({ page }) => {
+  await removeDemoAiKey(page);
+});
+
 // The steps of index.md. Each shot() is the ./<name>.webp that step shows.
 test("Use Trakwyn's AI with your own API key", async ({ page }) => {
   await signInAsDemo(page);
@@ -52,13 +57,23 @@ test("Use Trakwyn's AI with your own API key", async ({ page }) => {
   await dialog.getByText(/^Generated /).evaluate((el) => (el.style.visibility = 'hidden'));
   await shot(page, 'resume-match');
 
-  // A resume that has never been checked offers Generate match in the same place.
+  // A resume never checked before: Generate match opens the result by itself.
+  // The seeded one with no match is empty, so write a line in it first.
   await page.goto('/applications/board');
   await page.getByText('Cloudflare').first().click();
   await expect(page).toHaveURL(/\/applications\/[^/]+$/);
+  const applicationUrl = page.url();
   await sections.getByRole('button', { name: /^resumes/i }).click();
-  await expect(page.getByRole('button', { name: t('resumeMatch.generate') })).toBeVisible();
-
-  // The other guides share this database and expect no key.
-  await removeDemoAiKey(page);
+  await page.getByText('Resume (draft)').click();
+  await expect(page).toHaveURL(/\/documents\//);
+  await page
+    .locator('[contenteditable="true"]')
+    .fill('Built services with Node.js and PostgreSQL.');
+  const saveStatus = page.getByTestId('save-status');
+  await expect(saveStatus).toHaveAttribute('data-state', 'dirty');
+  await expect(saveStatus).toHaveAttribute('data-state', 'saved');
+  await page.goto(applicationUrl);
+  await sections.getByRole('button', { name: /^resumes/i }).click();
+  await page.getByRole('button', { name: t('resumeMatch.generate') }).click();
+  await expect(dialog.getByText(t('resumeMatch.missingKeywords'))).toBeVisible();
 });

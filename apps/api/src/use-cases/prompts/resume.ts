@@ -1,5 +1,5 @@
 import { z } from 'zod';
-import { AI_FEATURE, AI_PROMPT_INPUT } from '#src/use-cases/constants.js';
+import { AI_FEATURE, AI_PROMPT_INPUT, RESUME_PROMPT_TASK } from '#src/use-cases/constants.js';
 import { promptMessages } from '#src/use-cases/prompts/shared.js';
 import type { PromptDefinition } from '#src/use-cases/prompts/types.js';
 import { wrapUntrustedContent } from '#src/use-cases/shared/wrapUntrustedContent.js';
@@ -34,7 +34,7 @@ export interface ResumePromptRequirements {
 
 const SYSTEM_PROMPT = `You are a resume writer. You will be given a candidate's real work experience, education and skills, and a job they are applying for.
 
-Your job is to SELECT, ORDER and REWORD what you are given so it reads well for this specific role. You are tailoring, not authoring.
+Your job is to ${RESUME_PROMPT_TASK} so it reads well for this specific role. You are tailoring, not authoring.
 
 Absolute rules:
 - Never invent an employer, job title, institution, qualification, date, skill or achievement. Every company and institution you name must be one that appears in the candidate's background below.

@@ -198,6 +198,15 @@ describe('fake LLM completions route — LLM_PROVIDER_MODE=fake', () => {
     ).not.toThrow();
   });
 
+  it('keeps the e2e reply for other requests that carry the demo profile', async () => {
+    const content = await complete([
+      { role: 'system', content: 'You are a professional cover letter writer.' },
+      { role: 'user', content: 'Junior Developer, Digital Agency Co.' },
+    ]);
+
+    expect(JSON.parse(content).summary).toBe('Experienced engineer.');
+  });
+
   it('replies with a markdown company briefing (JEF-716)', async () => {
     const messages = companyBriefingPrompt.build({
       app: { company: 'TechCorp', role: 'Full Stack Developer' },
