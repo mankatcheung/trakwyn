@@ -1,5 +1,18 @@
 # Changelog
 
+## [0.23.0](https://github.com/mankatcheung/trakwyn/compare/web-v0.22.0...web-v0.23.0) (2026-12-04)
+
+
+### Features
+
+* **web:** add a start-free call to action to shared summary pages (JEF-720) ([#1737](https://github.com/mankatcheung/trakwyn/issues/1737)) ([a605e1c](https://github.com/mankatcheung/trakwyn/commit/a605e1ca90615b5c970534edc120938a53a89c82))
+* **web:** target "job application tracker" in titles, enrich JSON-LD, add /llms.txt (JEF-718) ([#1736](https://github.com/mankatcheung/trakwyn/issues/1736)) ([d92ab26](https://github.com/mankatcheung/trakwyn/commit/d92ab26cc7b30c9a41b6714f40dc87a16d394021))
+
+
+### Bug Fixes
+
+* **web:** stop requiring a minimum number of guide backlog topics ([#1733](https://github.com/mankatcheung/trakwyn/issues/1733)) ([49eb573](https://github.com/mankatcheung/trakwyn/commit/49eb5739e8ef46ad3ca5af9be65f6a9ccf4fdd5b))
+
 ## [0.22.0](https://github.com/mankatcheung/trakwyn/compare/web-v0.21.1...web-v0.22.0) (2026-12-02)
 
 

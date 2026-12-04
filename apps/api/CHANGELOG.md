@@ -1,5 +1,12 @@
 # Changelog
 
+## [0.23.0](https://github.com/mankatcheung/trakwyn/compare/api-v0.22.0...api-v0.23.0) (2026-12-04)
+
+
+### Bug Fixes
+
+* **api:** stop resumes and cover letters inventing duties, qualities and results (JEF-712) ([#1709](https://github.com/mankatcheung/trakwyn/issues/1709)) ([300b8ea](https://github.com/mankatcheung/trakwyn/commit/300b8ea8b58cd5eac4e6713b6fa01c5fc7b7eb0c))
+
 ## [0.22.0](https://github.com/mankatcheung/trakwyn/compare/api-v0.21.1...api-v0.22.0) (2026-12-02)
 
 
