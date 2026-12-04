@@ -13,6 +13,12 @@ import {
   resumeMatchResponseSchema,
 } from '#src/use-cases/prompts/resumeMatch.js';
 import { resumePrompt } from '#src/use-cases/prompts/resume.js';
+import {
+  GUIDE_CHAT_CHANGE_REQUEST,
+  GUIDE_CHAT_NOTE,
+  GUIDE_CHAT_QUESTION,
+} from '#src/http/routes/fakeLlmGuideReplies.js';
+import { formatToolResultForModel } from '#src/use-cases/chat/chatAssembly.js';
 import { assertGrounded } from '#src/use-cases/resume/resumeGrounding.js';
 import { educations } from '#src/seed/data/educations.js';
 import { workExperiences } from '#src/seed/data/workExperiences.js';
@@ -242,5 +248,89 @@ describe('fake LLM completions route — LLM_PROVIDER_MODE=fake', () => {
 
     expect(content.startsWith('## Company overview')).toBe(true);
     expect(content).toContain('## Talking points');
+  });
+
+  describe('the assistant guide conversation (JEF-729)', () => {
+    const APPLICATIONS = {
+      items: [
+        { id: 'app-shop', company: 'Shopify', role: 'Staff Engineer' },
+        { id: 'app-tech', company: 'TechCorp', role: 'Full Stack Developer' },
+      ],
+    };
+    const toolRound = (name: string, result: unknown) => [
+      { role: 'assistant', content: '' },
+      { role: 'tool', content: formatToolResultForModel(name, result) },
+    ];
+
+    /** One chat round, read back the way the OpenAI-compatible adapter reads it. */
+    const chat = async (userMessage: string, after: unknown[] = []) => {
+      const res = await testApp.app.inject({
+        method: 'POST',
+        url: '/llm-test/fake/chat/completions',
+        payload: {
+          model: 'fake-model',
+          messages: [{ role: 'user', content: userMessage }, ...after],
+          stream: true,
+          tools: [{ type: 'function', function: { name: 'list_applications' } }],
+        },
+      });
+      const delta = JSON.parse(res.body.split('\n\n')[0]!.replace(/^data: /, '')).choices[0].delta;
+      const call = delta.tool_calls?.[0]?.function;
+      return {
+        content: delta.content as string | undefined,
+        tool: call?.name as string | undefined,
+        args: call ? JSON.parse(call.arguments) : undefined,
+      };
+    };
+
+    it('lists the interviewing applications before answering the question', async () => {
+      const first = await chat(GUIDE_CHAT_QUESTION);
+      expect(first).toMatchObject({ tool: 'list_applications', args: { status: 'interviewing' } });
+
+      const answer = await chat(GUIDE_CHAT_QUESTION, toolRound('list_applications', APPLICATIONS));
+      expect(answer.tool).toBeUndefined();
+      expect(answer.content).toContain('**Shopify**: Staff Engineer');
+      expect(answer.content).toContain('**TechCorp**: Full Stack Developer');
+    });
+
+    it('proposes a note on the TechCorp application, then says it needs confirming', async () => {
+      expect((await chat(GUIDE_CHAT_CHANGE_REQUEST)).tool).toBe('list_applications');
+
+      const listed = toolRound('list_applications', APPLICATIONS);
+      expect(await chat(GUIDE_CHAT_CHANGE_REQUEST, listed)).toMatchObject({
+        tool: 'create_note',
+        args: { applicationId: 'app-tech', content: GUIDE_CHAT_NOTE },
+      });
+
+      const reply = await chat(GUIDE_CHAT_CHANGE_REQUEST, [
+        ...listed,
+        ...toolRound('create_note', { status: 'proposed', proposalId: 'p1' }),
+      ]);
+      expect(reply.tool).toBeUndefined();
+      expect(reply.content).toContain('Confirm');
+    });
+
+    it.each([
+      ['there is no TechCorp application', toolRound('list_applications', { items: [] })],
+      ['the tool failed', toolRound('list_applications', { error: 'Tool call failed' })],
+      ['the note was refused', toolRound('create_note', { error: 'Tool call failed' })],
+    ])('falls back to the e2e reply when %s', async (_case, after) => {
+      expect(await chat(GUIDE_CHAT_CHANGE_REQUEST, after)).toMatchObject({
+        content: 'Fake assistant reply for e2e testing.',
+        tool: undefined,
+      });
+    });
+
+    it('keeps the e2e reply for a message that only resembles the guide', async () => {
+      expect(await chat(`${GUIDE_CHAT_QUESTION} Please.`)).toMatchObject({
+        content: 'Fake assistant reply for e2e testing.',
+        tool: undefined,
+      });
+    });
+
+    it('looks only at the newest user message', async () => {
+      const reply = await chat(GUIDE_CHAT_CHANGE_REQUEST, [{ role: 'user', content: 'hi' }]);
+      expect(reply.content).toBe('Fake assistant reply for e2e testing.');
+    });
   });
 });

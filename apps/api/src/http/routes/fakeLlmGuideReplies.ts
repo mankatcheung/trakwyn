@@ -119,3 +119,64 @@ export function fakeGuideReply(system: string, user: string): string | null {
   }
   return null;
 }
+
+/*
+ * The assistant guide's conversation (JEF-729), matched on its exact messages;
+ * every other chat request keeps the e2e reply. Each turn reads the rows from a
+ * real `list_applications` round, so the reply and the proposal card show the
+ * account's own data. content/guides/en/chat-with-your-job-search/ types the
+ * same two messages.
+ */
+export const GUIDE_CHAT_QUESTION = 'Which applications am I interviewing for?';
+export const GUIDE_CHAT_CHANGE_REQUEST =
+  'Add a note to my TechCorp application: ask how new engineers are onboarded.';
+export const GUIDE_CHAT_NOTE = 'Ask how new engineers are onboarded.';
+const GUIDE_CHAT_COMPANY = 'TechCorp';
+
+export type FakeChatTurn = { content: string } | { tool: string; args: Record<string, unknown> };
+
+interface ListedApplication {
+  id: string;
+  company: string;
+  role: string;
+}
+
+/** What a tool returned, out of the fence `formatToolResultForModel` puts around it. */
+function readToolResult(message: unknown): { name: string; result: unknown } | null {
+  const match = /^<tool_result name="(\w+)">\n([\s\S]*)\n<\/tool_result>$/.exec(String(message));
+  return match ? { name: match[1]!, result: JSON.parse(match[2]!) } : null;
+}
+
+export function fakeGuideChatTurn(
+  messages: Array<{ role?: string; content?: unknown }>,
+): FakeChatTurn | null {
+  const asked = messages.map((m) => m.role).lastIndexOf('user');
+  const request = messages[asked]?.content;
+  if (request !== GUIDE_CHAT_QUESTION && request !== GUIDE_CHAT_CHANGE_REQUEST) return null;
+
+  const results = messages.slice(asked + 1).filter((m) => m.role === 'tool');
+  const lastResult = results[results.length - 1];
+  if (!lastResult) return { tool: 'list_applications', args: { status: 'interviewing' } };
+
+  const tool = readToolResult(lastResult.content);
+  if (tool?.name === 'create_note') {
+    const { status } = tool.result as { status?: string };
+    return status === 'proposed'
+      ? {
+          content:
+            'I have proposed the note below. It is not saved yet: press **Confirm** to add it, or **Dismiss** to discard it.',
+        }
+      : null;
+  }
+
+  const items = (tool?.result as { items?: ListedApplication[] } | undefined)?.items ?? [];
+  if (request === GUIDE_CHAT_QUESTION) {
+    if (items.length === 0) return null;
+    const rows = items.map((a) => `- **${a.company}**: ${a.role}`).join('\n');
+    return { content: `These applications are at the interviewing stage:\n\n${rows}` };
+  }
+  const target = items.find((a) => a.company === GUIDE_CHAT_COMPANY);
+  return target
+    ? { tool: 'create_note', args: { applicationId: target.id, content: GUIDE_CHAT_NOTE } }
+    : null;
+}
