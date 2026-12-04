@@ -1,7 +1,9 @@
 import { useQuery } from '@tanstack/react-query';
-import { useSearch } from '@tanstack/react-router';
+import { Link, useSearch } from '@tanstack/react-router';
 import { gqlClient } from '#/graphql/client';
+import { trackCta } from '#/lib/analytics';
 import { useLocale } from '#/lib/i18n';
+import { LogoMark } from '#/components/LogoMark';
 import { useDates } from '#/hooks/useDates';
 import { Alert } from '@trakwyn/ui';
 import { SHARED_SUMMARY_QUERY } from '#/features/share/graphql/sharedSummaryQueries';
@@ -96,6 +98,8 @@ export function SharedSummaryPage() {
                 date: dates.dateTime(summary.generatedAt),
               })}
             </p>
+
+            <SignupCta />
           </>
         )}
       </div>
@@ -109,5 +113,39 @@ function SummaryStat({ label, value }: { label: string; value: number }) {
       <p className="text-2xl font-medium text-stone-900 dark:text-stone-100">{value}</p>
       <p className="mt-1 text-xs text-stone-500 dark:text-stone-400">{label}</p>
     </div>
+  );
+}
+
+const SIGNUP_UTM = {
+  utm_source: 'trakwyn',
+  utm_medium: 'share_link',
+  utm_campaign: 'shared_summary',
+} as const;
+
+/** Shown only under a loaded summary (JEF-720); an error state gets no pitch. */
+function SignupCta() {
+  const { t } = useLocale();
+  return (
+    <section className="space-y-3 border-t border-stone-200 pt-6 dark:border-stone-700">
+      <Link
+        to="/"
+        aria-label={t('marketing.brandName')}
+        className="inline-flex min-h-11 items-center"
+      >
+        <LogoMark size={24} />
+      </Link>
+      <h2 className="text-sm font-medium text-stone-900 dark:text-stone-100">
+        {t('sharedSummary.ctaTitle')}
+      </h2>
+      <p className="text-sm text-stone-500 dark:text-stone-400">{t('sharedSummary.ctaBody')}</p>
+      <Link
+        to="/register"
+        search={SIGNUP_UTM}
+        onClick={() => trackCta('start_free', 'shared_summary')}
+        className="inline-block rounded-lg bg-blue-800 px-5 py-2.5 text-sm font-medium text-white shadow-sm transition-colors hover:bg-blue-900 dark:bg-blue-600 dark:hover:bg-blue-700"
+      >
+        {t('sharedSummary.ctaButton')}
+      </Link>
+    </section>
   );
 }

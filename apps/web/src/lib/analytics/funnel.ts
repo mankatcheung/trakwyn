@@ -19,6 +19,7 @@ export type CtaLocation =
   | 'feature_hero'
   | 'feature_closing'
   | 'guide'
+  | 'shared_summary'
   | 'pricing_free'
   | 'pricing_pro';
 
