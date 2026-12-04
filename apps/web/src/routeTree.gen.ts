@@ -19,6 +19,7 @@ import { Route as ConfirmAccountDeletionRouteImport } from './routes/confirm-acc
 import { Route as ConfirmBackupEmailRouteImport } from './routes/confirm-backup-email';
 import { Route as ConfirmEmailChangeRouteImport } from './routes/confirm-email-change';
 import { Route as ForgotPasswordRouteImport } from './routes/forgot-password';
+import { Route as LlmsDottxtRouteImport } from './routes/llms[.]txt';
 import { Route as LoginRouteImport } from './routes/login';
 import { Route as PricingRouteImport } from './routes/pricing';
 import { Route as PrivacyRouteImport } from './routes/privacy';
@@ -116,6 +117,11 @@ const ConfirmEmailChangeRoute = ConfirmEmailChangeRouteImport.update({
 const ForgotPasswordRoute = ForgotPasswordRouteImport.update({
   id: '/forgot-password',
   path: '/forgot-password',
+  getParentRoute: () => rootRouteImport,
+} as any);
+const LlmsDottxtRoute = LlmsDottxtRouteImport.update({
+  id: '/llms.txt',
+  path: '/llms.txt',
   getParentRoute: () => rootRouteImport,
 } as any);
 const LoginRoute = LoginRouteImport.update({
@@ -380,6 +386,7 @@ export interface FileRoutesByFullPath {
   '/confirm-backup-email': typeof ConfirmBackupEmailRoute;
   '/confirm-email-change': typeof ConfirmEmailChangeRoute;
   '/forgot-password': typeof ForgotPasswordRoute;
+  '/llms.txt': typeof LlmsDottxtRoute;
   '/login': typeof LoginRoute;
   '/pricing': typeof PricingRoute;
   '/privacy': typeof PrivacyRoute;
@@ -440,6 +447,7 @@ export interface FileRoutesByTo {
   '/confirm-backup-email': typeof ConfirmBackupEmailRoute;
   '/confirm-email-change': typeof ConfirmEmailChangeRoute;
   '/forgot-password': typeof ForgotPasswordRoute;
+  '/llms.txt': typeof LlmsDottxtRoute;
   '/login': typeof LoginRoute;
   '/pricing': typeof PricingRoute;
   '/privacy': typeof PrivacyRoute;
@@ -501,6 +509,7 @@ export interface FileRoutesById {
   '/confirm-backup-email': typeof ConfirmBackupEmailRoute;
   '/confirm-email-change': typeof ConfirmEmailChangeRoute;
   '/forgot-password': typeof ForgotPasswordRoute;
+  '/llms.txt': typeof LlmsDottxtRoute;
   '/login': typeof LoginRoute;
   '/pricing': typeof PricingRoute;
   '/privacy': typeof PrivacyRoute;
@@ -563,6 +572,7 @@ export interface FileRouteTypes {
     | '/confirm-backup-email'
     | '/confirm-email-change'
     | '/forgot-password'
+    | '/llms.txt'
     | '/login'
     | '/pricing'
     | '/privacy'
@@ -623,6 +633,7 @@ export interface FileRouteTypes {
     | '/confirm-backup-email'
     | '/confirm-email-change'
     | '/forgot-password'
+    | '/llms.txt'
     | '/login'
     | '/pricing'
     | '/privacy'
@@ -683,6 +694,7 @@ export interface FileRouteTypes {
     | '/confirm-backup-email'
     | '/confirm-email-change'
     | '/forgot-password'
+    | '/llms.txt'
     | '/login'
     | '/pricing'
     | '/privacy'
@@ -745,6 +757,7 @@ export interface RootRouteChildren {
   ConfirmBackupEmailRoute: typeof ConfirmBackupEmailRoute;
   ConfirmEmailChangeRoute: typeof ConfirmEmailChangeRoute;
   ForgotPasswordRoute: typeof ForgotPasswordRoute;
+  LlmsDottxtRoute: typeof LlmsDottxtRoute;
   LoginRoute: typeof LoginRoute;
   PricingRoute: typeof PricingRoute;
   PrivacyRoute: typeof PrivacyRoute;
@@ -836,6 +849,13 @@ declare module '@tanstack/react-router' {
       path: '/forgot-password';
       fullPath: '/forgot-password';
       preLoaderRoute: typeof ForgotPasswordRouteImport;
+      parentRoute: typeof rootRouteImport;
+    };
+    '/llms.txt': {
+      id: '/llms.txt';
+      path: '/llms.txt';
+      fullPath: '/llms.txt';
+      preLoaderRoute: typeof LlmsDottxtRouteImport;
       parentRoute: typeof rootRouteImport;
     };
     '/login': {
@@ -1278,6 +1298,7 @@ const rootRouteChildren: RootRouteChildren = {
   ConfirmBackupEmailRoute: ConfirmBackupEmailRoute,
   ConfirmEmailChangeRoute: ConfirmEmailChangeRoute,
   ForgotPasswordRoute: ForgotPasswordRoute,
+  LlmsDottxtRoute: LlmsDottxtRoute,
   LoginRoute: LoginRoute,
   PricingRoute: PricingRoute,
   PrivacyRoute: PrivacyRoute,
