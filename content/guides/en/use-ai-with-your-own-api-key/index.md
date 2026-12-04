@@ -4,7 +4,6 @@ description: Add an API key from an AI provider you already use, test it, set a 
 date: 2026-12-03
 tags: [ai, settings]
 feature: /features/ai-assistant
-draft: true
 ---
 
 Trakwyn's AI features, such as drafting a cover letter or checking a resume against a job, can run on your own account with an AI provider. This guide shows how to add your key, check that it works, put a monthly limit on it and use it once. It takes about five minutes.

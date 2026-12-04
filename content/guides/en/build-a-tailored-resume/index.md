@@ -4,7 +4,6 @@ description: Draft a resume for one role from your saved profile and the job des
 date: 2026-12-03
 tags: [ai, documents]
 feature: /features/resume-cover-letter
-draft: true
 ---
 
 A resume that speaks to the posting is easier to read than one written for every job at once. In this guide you draft a resume for one application, tidy it up and check it against the job description. It takes about ten minutes.

@@ -3,7 +3,6 @@ title: Save a job from any job board with the Clipper
 description: Install the Trakwyn Clipper, sign in, and save the posting you are reading to your applications without copying anything by hand.
 date: 2026-12-03
 tags: [getting-started, clipper]
-draft: true
 ---
 
 You find a good role, and then you have to copy the title, the company, the link and the description into your tracker. The Trakwyn Clipper does that for you. This guide takes about five minutes and ends with a posting saved to your applications.

@@ -4,7 +4,6 @@ description: Ask questions about your own applications, then let the assistant p
 date: 2026-12-03
 tags: [ai]
 feature: /features/ai-assistant
-draft: true
 ---
 
 Trakwyn's assistant can look through your own applications and answer questions about them. It can also suggest a change, such as adding a note, but it never makes one until you say so. This guide asks one question, requests one change and confirms it.
