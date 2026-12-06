@@ -1,16 +1,46 @@
-import { useQuery } from '@tanstack/react-query';
+import {
+  keepPreviousData,
+  useInfiniteQuery,
+  useQuery,
+  useQueryClient,
+} from '@tanstack/react-query';
+import type { InfiniteData } from '@tanstack/react-query';
 import { gqlRequest } from '../../../graphql/client';
 import {
   ACTIVITY_LOGS_QUERY,
+  APPLICATIONS_PAGE_QUERY,
   APPLICATIONS_QUERY,
   APPLICATION_HEALTH_SCORE_QUERY,
   APPLICATION_QUERY,
   TRASHED_APPLICATIONS_QUERY,
 } from '../graphql/operations';
-import type { ActivityLog, Application, ApplicationHealthScore, ApplicationStatus } from '../types';
+import type {
+  ActivityLog,
+  Application,
+  ApplicationHealthScore,
+  ApplicationStatus,
+  ApplicationsPage,
+  ApplicationsPageFilters,
+} from '../types';
+
+/** How many applications one page asks for; the API's own default, set here so it is not implicit. */
+export const APPLICATIONS_PAGE_SIZE = 20;
 
 export const applicationsQueryKey = (status?: ApplicationStatus) =>
   ['applications', status ?? 'all'] as const;
+/**
+ * Under the `['applications']` prefix on purpose: every application mutation
+ * invalidates that prefix, which is what keeps the paged list current.
+ */
+export const applicationsPageQueryKey = (filters: ApplicationsPageFilters) =>
+  [
+    'applications',
+    'page',
+    filters.status ?? null,
+    filters.starred ?? false,
+    filters.likelyGhosted ?? false,
+    filters.search ?? '',
+  ] as const;
 export const applicationQueryKey = (id: string) => ['applications', 'detail', id] as const;
 export const trashedApplicationsQueryKey = ['applications', 'trash'] as const;
 export const applicationHealthScoreQueryKey = (id: string) => ['healthScore', id] as const;
@@ -24,6 +54,47 @@ export function useApplications(status?: ApplicationStatus) {
         status: status ?? null,
       }).then((data) => data.applications),
   });
+}
+
+/** The applications list, a page at a time, filtered on the server (JEF-731). */
+export function useApplicationsPage(filters: ApplicationsPageFilters) {
+  return useInfiniteQuery({
+    queryKey: applicationsPageQueryKey(filters),
+    queryFn: ({ pageParam }) =>
+      gqlRequest<{ applicationsPage: ApplicationsPage }>(APPLICATIONS_PAGE_QUERY, {
+        status: filters.status ?? null,
+        starred: filters.starred ?? null,
+        search: filters.search || null,
+        likelyGhosted: filters.likelyGhosted ?? null,
+        cursor: pageParam,
+        limit: APPLICATIONS_PAGE_SIZE,
+      }),
+    // A changed filter or search keeps the old rows on screen until its own first
+    // page lands, so typing in the search box does not blink the list to a spinner.
+    placeholderData: keepPreviousData,
+    initialPageParam: null as string | null,
+    getNextPageParam: (last) =>
+      last.applicationsPage.hasNextPage ? last.applicationsPage.nextCursor : undefined,
+  });
+}
+
+/**
+ * Pull-to-refresh for `useApplicationsPage`. `refetch()` on an infinite query
+ * re-requests every page loaded so far, one after another; a refresh should
+ * start again from the top, so this drops the pages after the first and then
+ * refetches that one.
+ */
+export function useRefreshApplicationsPage(filters: ApplicationsPageFilters) {
+  const queryClient = useQueryClient();
+  const queryKey = applicationsPageQueryKey(filters);
+
+  return async (): Promise<void> => {
+    queryClient.setQueryData<InfiniteData<{ applicationsPage: ApplicationsPage }, string | null>>(
+      queryKey,
+      (data) => data && { pages: data.pages.slice(0, 1), pageParams: data.pageParams.slice(0, 1) },
+    );
+    await queryClient.refetchQueries({ queryKey, exact: true });
+  };
 }
 
 export function useApplication(id: string) {

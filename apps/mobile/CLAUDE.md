@@ -23,6 +23,10 @@ Loaded when working under `apps/mobile`. The cross-cutting conventions are in th
 - **`PLAN_REQUIRED` (JEF-344):** `getErrorMessage` keeps the API's message, which names the Pro feature, and adds "Manage your plan on the web." There is no in-app purchase, so every screen that shows an error gets that state with no per-screen code.
 - **`expo start --web` is a dev preview only.** It keeps tokens in `localStorage`; shipping it would first require switching to the cookie mutations.
 
+## Applications list paging (JEF-731)
+
+The list screen reads `useApplicationsPage` (`applicationsPage`, 20 a page, cursor), not `useApplications`. The server does the status, starred, ghosted and search filtering; an off filter is left out of the request, and the search box is debounced (`useDebouncedValue`). The cache key is under `['applications']`, so every application mutation's existing invalidation refreshes it. Pull-to-refresh is `useRefreshApplicationsPage`, not `refetch()`, which would re-request every loaded page. `keepPreviousData` keeps the old rows up while a changed filter loads. The board, dashboard and analytics still use `useApplications`: they need the whole set to build columns and totals.
+
 ## Email verification wall (JEF-438)
 
 `app/(app)/_layout.tsx` renders `VerifyEmailRequiredScreen` (`src/features/verification/`) instead of the tabs while `me.emailVerified` is false, and `AccountDeletionScheduledScreen` (cancel or sign out) while `me.deletionScheduledAt` is set (JEF-463); the API refuses everything else for such an account. Danger Zone only _requests_ deletion (type the email, step up, a link is mailed); the confirm and cancel links open the web app. Same rules as web: the app shows while the check is in flight or fails (the API enforces the wall), resend has a 60 s cooldown, and "Use a different email" reuses `useRequestEmailChange`. There is no window focus on a phone, so the check reruns when the app returns to the foreground.
