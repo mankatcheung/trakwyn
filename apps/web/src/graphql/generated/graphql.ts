@@ -1873,6 +1873,7 @@ export type Project = {
 
 export type Query = {
   __typename?: 'Query';
+  /** @deprecated Use activityLogsPage, which returns the log a page at a time. */
   activityLogs?: Maybe<Array<ActivityLog>>;
   activityLogsPage?: Maybe<ActivityLogConnection>;
   apiTokens?: Maybe<Array<ApiToken>>;

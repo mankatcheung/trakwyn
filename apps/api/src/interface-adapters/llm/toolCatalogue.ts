@@ -286,7 +286,7 @@ export const TOOL_CATALOGUE = [
     access: 'read',
     name: 'list_activity',
     description:
-      'List the activity/audit log for a job application — status changes and other events over time',
+      'List the most recent activity/audit log entries (up to 100, newest first) for a job application — status changes and other events over time. Older entries are not returned.',
     inputSchema: {
       type: 'object',
       properties: {

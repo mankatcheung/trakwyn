@@ -32,6 +32,7 @@ builder.queryField('activityLogsPage', (t) =>
 builder.queryField('activityLogs', (t) =>
   t.field({
     type: [ActivityLogRef],
+    deprecationReason: 'Use activityLogsPage, which returns the log a page at a time.',
     args: {
       applicationId: t.arg.id({ required: true }),
     },
