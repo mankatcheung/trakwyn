@@ -85,6 +85,12 @@ export interface ActivityLog {
   createdAt: string;
 }
 
+export interface ActivityLogsPage {
+  items: ActivityLog[];
+  nextCursor: string | null;
+  hasNextPage: boolean;
+}
+
 export interface Contact {
   id: string;
   applicationId: string;

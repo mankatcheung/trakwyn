@@ -241,6 +241,8 @@
   "applicationDetail.activity.interviewAdded": "Interview round added",
   "applicationDetail.activity.fieldUpdated": "Fields updated",
   "applicationDetail.activity.updated": "Updated",
+  "applicationDetail.activity.loadMore": "Load more",
+  "applicationDetail.activity.loadFailed": "Couldn't load the activity.",
   "applicationDetail.briefingGenerated": "Generated",
   "applicationDetail.briefingNotGenerated": "Not generated",
   "applicationDetail.moreActions": "More actions",

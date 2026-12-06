@@ -51,13 +51,17 @@ export const SECTION_COUNTS_QUERY = graphql(`
   }
 `);
 
-export const ACTIVITY_LOGS_QUERY = graphql(`
-  query ActivityLogs($applicationId: ID!) {
-    activityLogs(applicationId: $applicationId) {
-      id
-      eventType
-      payload
-      createdAt
+export const ACTIVITY_LOGS_PAGE_QUERY = graphql(`
+  query ActivityLogsPage($applicationId: ID!, $cursor: String, $limit: Int) {
+    activityLogsPage(applicationId: $applicationId, cursor: $cursor, limit: $limit) {
+      items {
+        id
+        eventType
+        payload
+        createdAt
+      }
+      nextCursor
+      hasNextPage
     }
   }
 `);

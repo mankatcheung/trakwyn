@@ -42,7 +42,7 @@ function makeToolDeps() {
     generateTalkingPointsUseCase: stub({ nothingRelevant: true }),
     getDocumentsUseCase: stub(),
     getOffersUseCase: stub(),
-    getActivityLogsUseCase: stub(),
+    getActivityLogsPageUseCase: stub({ items: [], hasNextPage: false, nextCursor: null }),
     getCalendarEventsUseCase: stub(),
     getResponseTimeAnalyticsUseCase: stub({}),
     getApplicationChannelAnalyticsUseCase: stub({}),
@@ -110,6 +110,32 @@ describe('executeChatTool observation (JEF-365)', () => {
         ['proposed'],
       ]),
     );
+  });
+
+  it('list_activity reads only the newest entries, up to the page maximum, and returns them as a list (JEF-732)', async () => {
+    const deps = makeToolDeps();
+    const items = [{ id: 'log-2' }, { id: 'log-1' }];
+    deps.getActivityLogsPageUseCase.execute.mockResolvedValue({
+      items,
+      hasNextPage: true,
+      nextCursor: 'log-1',
+    });
+
+    const result = await executeChatTool(
+      toolCall('list_activity', { applicationId: 'app-1' }),
+      'user-1',
+      'conv-1',
+      deps as unknown as ChatToolDeps,
+    );
+
+    expect(deps.getActivityLogsPageUseCase.execute).toHaveBeenCalledWith({
+      userId: 'user-1',
+      applicationId: 'app-1',
+      limit: 100,
+    });
+    expect(JSON.stringify(result)).toContain('log-2');
+    expect(JSON.stringify(result)).toContain('log-1');
+    expect(JSON.stringify(result)).not.toContain('nextCursor');
   });
 
   it('routes the practice question tools to their use cases (JEF-393)', async () => {

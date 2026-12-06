@@ -13,6 +13,7 @@ export const makeActivityLogRepository = (
   overrides?: Partial<IActivityLogRepository>,
 ): IActivityLogRepository => ({
   findAllByApplicationId: vi.fn().mockResolvedValue([]),
+  findPageByApplicationId: vi.fn().mockResolvedValue({ items: [], hasNextPage: false }),
   findAllByUserId: vi.fn().mockResolvedValue([]),
   append: vi.fn(),
   ...overrides,

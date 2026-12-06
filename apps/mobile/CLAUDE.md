@@ -52,6 +52,10 @@ Create new on the Resumes and Cover letters screens (`useCreateOrOpenDraft`) ope
 
 Same behaviour as web (`apps/web/src/lib/CLAUDE.md`): `features/quota/` has the hand-written `ContentQuota` document, `useQuotaState`/`useQuotaFull` and `QuotaHint`, which stays silent below 80%. Each capped screen passes the length of the list it already holds, and `FloatingActionButton` takes `disabled` at the cap. The create errors already go through `getErrorMessage`, so a lost race shows the API's message. Call `useQuotaFull` above any early return (`rules-of-hooks`), and stub `features/quota/hooks/useQuotaState` in a screen test that has no query client. The `ContentQuota` document is checked by `graphqlDocuments.test.ts`.
 
+## Activity log paging (JEF-732)
+
+`ActivityScreen` reads `activityLogsPage` through `useActivityLogsPage` (`useInfiniteQuery`, 20 a page, cursor = the last entry's id) in a `FlatList` that loads the next page on `onEndReached`. A failed later page keeps the rows and shows Retry in the footer; it is never retried on its own. The API's old `activityLogs` query stays for shipped builds (see `apps/api/CLAUDE.md`, Client compatibility) and is dropped once they are out of use. The chat and MCP `list_activity` tools return only the newest 100 entries.
+
 ## Error reporting (JEF-349)
 
 The same rules as web (`apps/web/src/lib/analytics/CLAUDE.md`), with these differences:

@@ -103,7 +103,14 @@ export const activityLog = pgTable(
       .notNull()
       .$defaultFn(() => new Date()),
   },
-  (table) => [index('ActivityLog_applicationId_idx').on(table.applicationId)],
+  (table) => [
+    index('ActivityLog_applicationId_idx').on(table.applicationId),
+    index('ActivityLog_applicationId_createdAt_id_idx').on(
+      table.applicationId,
+      table.createdAt,
+      table.id,
+    ),
+  ],
 );
 
 export const interviewRound = pgTable(

@@ -46,7 +46,7 @@ import type { IUpdateContactUseCase } from '#src/use-cases/contacts/IUpdateConta
 import type { IUpdateInterviewRoundUseCase } from '#src/use-cases/interviewRounds/IUpdateInterviewRoundUseCase.js';
 import type { ICreateOfferUseCase } from '#src/use-cases/offers/ICreateOfferUseCase.js';
 import type { IUpdateOfferUseCase } from '#src/use-cases/offers/IUpdateOfferUseCase.js';
-import type { IGetActivityLogsUseCase } from '#src/use-cases/activityLogs/IGetActivityLogsUseCase.js';
+import type { IGetActivityLogsPageUseCase } from '#src/use-cases/activityLogs/IGetActivityLogsPageUseCase.js';
 import type { GetCalendarEventsUseCase } from '#src/use-cases/calendar/GetCalendarEventsUseCase.js';
 import type { GetResponseTimeAnalyticsUseCase } from '#src/use-cases/activityLogs/GetResponseTimeAnalyticsUseCase.js';
 import type { GetApplicationChannelAnalyticsUseCase } from '#src/use-cases/application/GetApplicationChannelAnalyticsUseCase.js';
@@ -74,7 +74,7 @@ const makeDeps = () => ({
   getInterviewRoundsUseCase: { execute: vi.fn() } as IGetInterviewRoundsUseCase,
   getDocumentsUseCase: { execute: vi.fn() } as IGetDocumentsUseCase,
   getOffersUseCase: { execute: vi.fn() } as IGetOffersUseCase,
-  getActivityLogsUseCase: { execute: vi.fn() } as IGetActivityLogsUseCase,
+  getActivityLogsPageUseCase: { execute: vi.fn() } as IGetActivityLogsPageUseCase,
   // Concrete classes (no I-interface exists for these) — only `execute` is
   // exercised here, so a minimal stand-in is enough.
   getCalendarEventsUseCase: { execute: vi.fn() } as unknown as GetCalendarEventsUseCase,
@@ -1162,7 +1162,6 @@ describe('McpController', () => {
       it.each([
         ['list_documents', 'getDocumentsUseCase'],
         ['list_offers', 'getOffersUseCase'],
-        ['list_activity', 'getActivityLogsUseCase'],
       ] as const)('%s calls %s scoped to the user and application', async (tool, dep) => {
         const payload = [{ id: 'x1' }];
         vi.mocked(deps[dep].execute).mockResolvedValue(payload as never);
@@ -1179,6 +1178,30 @@ describe('McpController', () => {
         });
         expect(body).toMatchObject({
           result: { content: [{ type: 'text', text: JSON.stringify(payload) }] },
+        });
+      });
+
+      it('list_activity reads only the newest entries, up to the page maximum, and returns them as a list (JEF-732)', async () => {
+        const items = [{ id: 'log-2' }, { id: 'log-1' }];
+        vi.mocked(deps.getActivityLogsPageUseCase.execute).mockResolvedValue({
+          items,
+          hasNextPage: true,
+          nextCursor: 'log-1',
+        } as never);
+
+        const { body } = await controller.handle(
+          rpc('tools/call', { name: 'list_activity', arguments: { applicationId: 'app-1' } }),
+          USER_ID,
+          'full',
+        );
+
+        expect(deps.getActivityLogsPageUseCase.execute).toHaveBeenCalledWith({
+          userId: USER_ID,
+          applicationId: 'app-1',
+          limit: 100,
+        });
+        expect(body).toMatchObject({
+          result: { content: [{ type: 'text', text: JSON.stringify(items) }] },
         });
       });
 

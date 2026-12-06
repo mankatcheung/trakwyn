@@ -44,7 +44,7 @@ function makeDeps(overrides?: Record<string, unknown>) {
     generateTalkingPointsUseCase: stubUseCase({ nothingRelevant: true }),
     getDocumentsUseCase: stubUseCase([]),
     getOffersUseCase: stubUseCase([]),
-    getActivityLogsUseCase: stubUseCase([]),
+    getActivityLogsPageUseCase: stubUseCase({ items: [], hasNextPage: false, nextCursor: null }),
     getCalendarEventsUseCase: stubUseCase([]),
     getResponseTimeAnalyticsUseCase: stubUseCase({}),
     getApplicationChannelAnalyticsUseCase: stubUseCase({}),

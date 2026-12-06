@@ -1,4 +1,4 @@
-import { useQuery } from '@tanstack/react-query';
+import { useInfiniteQuery } from '@tanstack/react-query';
 import {
   CalendarClock,
   Dot,
@@ -12,8 +12,8 @@ import {
 import { gqlClient } from '#/graphql/client';
 import { useLocale } from '#/lib/i18n';
 import { useDates } from '#/hooks/useDates';
-import { Card, EmptyState, Skeleton } from '@trakwyn/ui';
-import { ACTIVITY_LOGS_QUERY } from '../../graphql/applicationDetailQueries';
+import { Button, Card, EmptyState, Skeleton } from '@trakwyn/ui';
+import { ACTIVITY_LOGS_PAGE_QUERY } from '../../graphql/applicationDetailQueries';
 
 type ActivityLog = {
   id: string;
@@ -21,6 +21,14 @@ type ActivityLog = {
   payload: string;
   createdAt: string;
 };
+
+type ActivityLogsPage = {
+  items: ActivityLog[];
+  nextCursor: string | null;
+  hasNextPage: boolean;
+};
+
+const PAGE_SIZE = 20;
 
 interface EventKind {
   icon: LucideIcon;
@@ -69,21 +77,35 @@ function formatActor(payloadStr: string): string | null {
 export function ActivityTab({ applicationId }: { applicationId: string }) {
   const { t } = useLocale();
   const dates = useDates();
-  const { data, isLoading } = useQuery({
+  const {
+    data,
+    isLoading,
+    isError,
+    isFetching,
+    refetch,
+    fetchNextPage,
+    hasNextPage,
+    isFetchingNextPage,
+  } = useInfiniteQuery({
     queryKey: ['activityLogs', applicationId],
-    queryFn: async () =>
-      (await gqlClient.request(ACTIVITY_LOGS_QUERY, { applicationId })) as {
-        activityLogs: ActivityLog[];
-      },
+    queryFn: async ({ pageParam }) =>
+      (await gqlClient.request(ACTIVITY_LOGS_PAGE_QUERY, {
+        applicationId,
+        cursor: pageParam,
+        limit: PAGE_SIZE,
+      })) as { activityLogsPage: ActivityLogsPage },
+    initialPageParam: undefined as string | undefined,
+    getNextPageParam: (lastPage) =>
+      lastPage.activityLogsPage.hasNextPage ? lastPage.activityLogsPage.nextCursor : undefined,
   });
 
-  const logs = data?.activityLogs ?? [];
+  const logs = data?.pages.flatMap((page) => page.activityLogsPage.items) ?? [];
 
   return (
     <div className="space-y-3">
       {isLoading ? (
         <Skeleton className="h-16 rounded-lg" />
-      ) : logs.length === 0 ? (
+      ) : logs.length === 0 && !isError ? (
         <EmptyState size="compact" className="py-4" message="No activity yet." />
       ) : null}
       {logs.map((log) => {
@@ -109,6 +131,23 @@ export function ActivityTab({ applicationId }: { applicationId: string }) {
           </Card>
         );
       })}
+      {isError && (
+        <p role="alert" className="text-sm text-red-600 dark:text-red-400">
+          {t('applicationDetail.activity.loadFailed')}
+        </p>
+      )}
+      {(hasNextPage || isError) && (
+        <div className="flex justify-center">
+          <Button
+            variant="secondary"
+            size="sm"
+            disabled={isFetchingNextPage || isFetching}
+            onClick={() => (hasNextPage ? fetchNextPage() : refetch())}
+          >
+            {isError ? t('common.tryAgain') : t('applicationDetail.activity.loadMore')}
+          </Button>
+        </div>
+      )}
     </div>
   );
 }
