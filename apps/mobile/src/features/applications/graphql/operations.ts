@@ -124,13 +124,17 @@ export const APPLICATION_SECTION_COUNTS_QUERY = `
   }
 `;
 
-export const ACTIVITY_LOGS_QUERY = `
-  query ActivityLogs($applicationId: ID!) {
-    activityLogs(applicationId: $applicationId) {
-      id
-      eventType
-      payload
-      createdAt
+export const ACTIVITY_LOGS_PAGE_QUERY = `
+  query ActivityLogsPage($applicationId: ID!, $cursor: String, $limit: Int) {
+    activityLogsPage(applicationId: $applicationId, cursor: $cursor, limit: $limit) {
+      items {
+        id
+        eventType
+        payload
+        createdAt
+      }
+      nextCursor
+      hasNextPage
     }
   }
 `;

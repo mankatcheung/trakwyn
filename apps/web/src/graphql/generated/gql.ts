@@ -30,7 +30,7 @@ type Documents = {
   '\n  mutation UpdateApplicationFlags($id: ID!, $input: UpdateApplicationInput!) {\n    updateApplication(id: $id, input: $input) {\n      id\n      starred\n      status\n    }\n  }\n': typeof types.UpdateApplicationFlagsDocument;
   '\n  query ApplicationHealthScore($applicationId: ID!) {\n    applicationHealthScore(applicationId: $applicationId) {\n      score\n      label\n      criteria {\n        key\n        label\n        points\n        earned\n        met\n      }\n    }\n  }\n': typeof types.ApplicationHealthScoreDocument;
   '\n  query ApplicationSectionCounts($id: ID!) {\n    application(id: $id) {\n      id\n      sectionCounts {\n        notes\n        interviews\n        contacts\n        offers\n        companyBriefing\n      }\n    }\n  }\n': typeof types.ApplicationSectionCountsDocument;
-  '\n  query ActivityLogs($applicationId: ID!) {\n    activityLogs(applicationId: $applicationId) {\n      id\n      eventType\n      payload\n      createdAt\n    }\n  }\n': typeof types.ActivityLogsDocument;
+  '\n  query ActivityLogsPage($applicationId: ID!, $cursor: String, $limit: Int) {\n    activityLogsPage(applicationId: $applicationId, cursor: $cursor, limit: $limit) {\n      items {\n        id\n        eventType\n        payload\n        createdAt\n      }\n      nextCursor\n      hasNextPage\n    }\n  }\n': typeof types.ActivityLogsPageDocument;
   '\n  query CompanyBriefing($applicationId: ID!) {\n    companyBriefing(applicationId: $applicationId) {\n      id\n      applicationId\n      content\n      sources {\n        url\n        title\n        publishedAt\n      }\n      generatedAt\n    }\n  }\n': typeof types.CompanyBriefingDocument;
   '\n  mutation GenerateCompanyBriefing($applicationId: ID!, $instructions: String) {\n    generateCompanyBriefing(applicationId: $applicationId, instructions: $instructions) {\n      id\n      applicationId\n      content\n      sources {\n        url\n        title\n        publishedAt\n      }\n      generatedAt\n    }\n  }\n': typeof types.GenerateCompanyBriefingDocument;
   '\n  query Contacts($applicationId: ID!) {\n    contacts(applicationId: $applicationId) {\n      id\n      applicationId\n      name\n      role\n      email\n      phone\n      linkedinUrl\n      notes\n      createdAt\n      updatedAt\n    }\n  }\n': typeof types.ContactsDocument;
@@ -251,8 +251,8 @@ const documents: Documents = {
     types.ApplicationHealthScoreDocument,
   '\n  query ApplicationSectionCounts($id: ID!) {\n    application(id: $id) {\n      id\n      sectionCounts {\n        notes\n        interviews\n        contacts\n        offers\n        companyBriefing\n      }\n    }\n  }\n':
     types.ApplicationSectionCountsDocument,
-  '\n  query ActivityLogs($applicationId: ID!) {\n    activityLogs(applicationId: $applicationId) {\n      id\n      eventType\n      payload\n      createdAt\n    }\n  }\n':
-    types.ActivityLogsDocument,
+  '\n  query ActivityLogsPage($applicationId: ID!, $cursor: String, $limit: Int) {\n    activityLogsPage(applicationId: $applicationId, cursor: $cursor, limit: $limit) {\n      items {\n        id\n        eventType\n        payload\n        createdAt\n      }\n      nextCursor\n      hasNextPage\n    }\n  }\n':
+    types.ActivityLogsPageDocument,
   '\n  query CompanyBriefing($applicationId: ID!) {\n    companyBriefing(applicationId: $applicationId) {\n      id\n      applicationId\n      content\n      sources {\n        url\n        title\n        publishedAt\n      }\n      generatedAt\n    }\n  }\n':
     types.CompanyBriefingDocument,
   '\n  mutation GenerateCompanyBriefing($applicationId: ID!, $instructions: String) {\n    generateCompanyBriefing(applicationId: $applicationId, instructions: $instructions) {\n      id\n      applicationId\n      content\n      sources {\n        url\n        title\n        publishedAt\n      }\n      generatedAt\n    }\n  }\n':
@@ -736,8 +736,8 @@ export function graphql(
  * The graphql function is used to parse GraphQL queries into a document that can be used by GraphQL clients.
  */
 export function graphql(
-  source: '\n  query ActivityLogs($applicationId: ID!) {\n    activityLogs(applicationId: $applicationId) {\n      id\n      eventType\n      payload\n      createdAt\n    }\n  }\n',
-): (typeof documents)['\n  query ActivityLogs($applicationId: ID!) {\n    activityLogs(applicationId: $applicationId) {\n      id\n      eventType\n      payload\n      createdAt\n    }\n  }\n'];
+  source: '\n  query ActivityLogsPage($applicationId: ID!, $cursor: String, $limit: Int) {\n    activityLogsPage(applicationId: $applicationId, cursor: $cursor, limit: $limit) {\n      items {\n        id\n        eventType\n        payload\n        createdAt\n      }\n      nextCursor\n      hasNextPage\n    }\n  }\n',
+): (typeof documents)['\n  query ActivityLogsPage($applicationId: ID!, $cursor: String, $limit: Int) {\n    activityLogsPage(applicationId: $applicationId, cursor: $cursor, limit: $limit) {\n      items {\n        id\n        eventType\n        payload\n        createdAt\n      }\n      nextCursor\n      hasNextPage\n    }\n  }\n'];
 /**
  * The graphql function is used to parse GraphQL queries into a document that can be used by GraphQL clients.
  */

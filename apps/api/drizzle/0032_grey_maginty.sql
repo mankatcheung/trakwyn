@@ -1,0 +1,1 @@
+CREATE INDEX "ActivityLog_applicationId_createdAt_id_idx" ON "ActivityLog" USING btree ("applicationId","createdAt","id");

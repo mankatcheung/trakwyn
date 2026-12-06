@@ -268,6 +268,7 @@ import type { GenerateMockQuestionsUseCase } from '#src/use-cases/mockInterviewQ
 import type { GenerateMockAnswerUseCase } from '#src/use-cases/mockInterviewQuestions/GenerateMockAnswerUseCase.js';
 import type { GenerateTalkingPointsUseCase } from '#src/use-cases/mockInterviewQuestions/GenerateTalkingPointsUseCase.js';
 import type { GetActivityLogsUseCase } from '#src/use-cases/activityLogs/GetActivityLogsUseCase.js';
+import type { GetActivityLogsPageUseCase } from '#src/use-cases/activityLogs/GetActivityLogsPageUseCase.js';
 import type { GetLoginHistoryUseCase } from '#src/use-cases/loginEvents/GetLoginHistoryUseCase.js';
 import type { GetSecurityActivityUseCase } from '#src/use-cases/securityEvents/GetSecurityActivityUseCase.js';
 import type { GetChatHistoryUseCase } from '#src/use-cases/chat/GetChatHistoryUseCase.js';
@@ -742,6 +743,7 @@ export interface Cradle {
   generateMockAnswerUseCase: GenerateMockAnswerUseCase;
   generateTalkingPointsUseCase: GenerateTalkingPointsUseCase;
   getActivityLogsUseCase: GetActivityLogsUseCase;
+  getActivityLogsPageUseCase: GetActivityLogsPageUseCase;
   getLoginHistoryUseCase: GetLoginHistoryUseCase;
   getSecurityActivityUseCase: GetSecurityActivityUseCase;
   getChatHistoryUseCase: GetChatHistoryUseCase;

@@ -38,6 +38,13 @@ export type ActivityLog = {
   payload?: Maybe<Scalars['String']['output']>;
 };
 
+export type ActivityLogConnection = {
+  __typename?: 'ActivityLogConnection';
+  hasNextPage?: Maybe<Scalars['Boolean']['output']>;
+  items?: Maybe<Array<ActivityLog>>;
+  nextCursor?: Maybe<Scalars['String']['output']>;
+};
+
 /** What one hosted AI action costs, in credits. */
 export type AiCreditCost = {
   __typename?: 'AiCreditCost';
@@ -1867,6 +1874,7 @@ export type Project = {
 export type Query = {
   __typename?: 'Query';
   activityLogs?: Maybe<Array<ActivityLog>>;
+  activityLogsPage?: Maybe<ActivityLogConnection>;
   apiTokens?: Maybe<Array<ApiToken>>;
   application?: Maybe<JobApplication>;
   applicationChannelAnalytics?: Maybe<ApplicationChannelAnalytics>;
@@ -1932,6 +1940,12 @@ export type Query = {
 
 export type QueryActivityLogsArgs = {
   applicationId: Scalars['ID']['input'];
+};
+
+export type QueryActivityLogsPageArgs = {
+  applicationId: Scalars['ID']['input'];
+  cursor?: InputMaybe<Scalars['String']['input']>;
+  limit?: InputMaybe<Scalars['Int']['input']>;
 };
 
 export type QueryApplicationArgs = {
@@ -2613,19 +2627,26 @@ export type ApplicationSectionCountsQuery = {
   } | null;
 };
 
-export type ActivityLogsQueryVariables = Exact<{
+export type ActivityLogsPageQueryVariables = Exact<{
   applicationId: Scalars['ID']['input'];
+  cursor?: InputMaybe<Scalars['String']['input']>;
+  limit?: InputMaybe<Scalars['Int']['input']>;
 }>;
 
-export type ActivityLogsQuery = {
+export type ActivityLogsPageQuery = {
   __typename?: 'Query';
-  activityLogs?: Array<{
-    __typename?: 'ActivityLog';
-    id?: string | null;
-    eventType?: string | null;
-    payload?: string | null;
-    createdAt?: string | null;
-  }> | null;
+  activityLogsPage?: {
+    __typename?: 'ActivityLogConnection';
+    nextCursor?: string | null;
+    hasNextPage?: boolean | null;
+    items?: Array<{
+      __typename?: 'ActivityLog';
+      id?: string | null;
+      eventType?: string | null;
+      payload?: string | null;
+      createdAt?: string | null;
+    }> | null;
+  } | null;
 };
 
 export type CompanyBriefingQueryVariables = Exact<{
@@ -6143,13 +6164,13 @@ export const ApplicationSectionCountsDocument = {
     },
   ],
 } as unknown as DocumentNode<ApplicationSectionCountsQuery, ApplicationSectionCountsQueryVariables>;
-export const ActivityLogsDocument = {
+export const ActivityLogsPageDocument = {
   kind: 'Document',
   definitions: [
     {
       kind: 'OperationDefinition',
       operation: 'query',
-      name: { kind: 'Name', value: 'ActivityLogs' },
+      name: { kind: 'Name', value: 'ActivityLogsPage' },
       variableDefinitions: [
         {
           kind: 'VariableDefinition',
@@ -6159,27 +6180,58 @@ export const ActivityLogsDocument = {
             type: { kind: 'NamedType', name: { kind: 'Name', value: 'ID' } },
           },
         },
+        {
+          kind: 'VariableDefinition',
+          variable: { kind: 'Variable', name: { kind: 'Name', value: 'cursor' } },
+          type: { kind: 'NamedType', name: { kind: 'Name', value: 'String' } },
+        },
+        {
+          kind: 'VariableDefinition',
+          variable: { kind: 'Variable', name: { kind: 'Name', value: 'limit' } },
+          type: { kind: 'NamedType', name: { kind: 'Name', value: 'Int' } },
+        },
       ],
       selectionSet: {
         kind: 'SelectionSet',
         selections: [
           {
             kind: 'Field',
-            name: { kind: 'Name', value: 'activityLogs' },
+            name: { kind: 'Name', value: 'activityLogsPage' },
             arguments: [
               {
                 kind: 'Argument',
                 name: { kind: 'Name', value: 'applicationId' },
                 value: { kind: 'Variable', name: { kind: 'Name', value: 'applicationId' } },
               },
+              {
+                kind: 'Argument',
+                name: { kind: 'Name', value: 'cursor' },
+                value: { kind: 'Variable', name: { kind: 'Name', value: 'cursor' } },
+              },
+              {
+                kind: 'Argument',
+                name: { kind: 'Name', value: 'limit' },
+                value: { kind: 'Variable', name: { kind: 'Name', value: 'limit' } },
+              },
             ],
             selectionSet: {
               kind: 'SelectionSet',
               selections: [
-                { kind: 'Field', name: { kind: 'Name', value: 'id' } },
-                { kind: 'Field', name: { kind: 'Name', value: 'eventType' } },
-                { kind: 'Field', name: { kind: 'Name', value: 'payload' } },
-                { kind: 'Field', name: { kind: 'Name', value: 'createdAt' } },
+                {
+                  kind: 'Field',
+                  name: { kind: 'Name', value: 'items' },
+                  selectionSet: {
+                    kind: 'SelectionSet',
+                    selections: [
+                      { kind: 'Field', name: { kind: 'Name', value: 'id' } },
+                      { kind: 'Field', name: { kind: 'Name', value: 'eventType' } },
+                      { kind: 'Field', name: { kind: 'Name', value: 'payload' } },
+                      { kind: 'Field', name: { kind: 'Name', value: 'createdAt' } },
+                    ],
+                  },
+                },
+                { kind: 'Field', name: { kind: 'Name', value: 'nextCursor' } },
+                { kind: 'Field', name: { kind: 'Name', value: 'hasNextPage' } },
               ],
             },
           },
@@ -6187,7 +6239,7 @@ export const ActivityLogsDocument = {
       },
     },
   ],
-} as unknown as DocumentNode<ActivityLogsQuery, ActivityLogsQueryVariables>;
+} as unknown as DocumentNode<ActivityLogsPageQuery, ActivityLogsPageQueryVariables>;
 export const CompanyBriefingDocument = {
   kind: 'Document',
   definitions: [

@@ -26,6 +26,7 @@ import './types/InterviewRoundAnalyticsType.js';
 import './types/InterviewQuestionType.js';
 import './types/MockInterviewQuestionType.js';
 import './types/ActivityLogType.js';
+import './types/ActivityLogConnectionType.js';
 import './types/AuthPayloadType.js';
 import './types/ApiTokenType.js';
 import './types/inputs/ApplicationInputs.js';

@@ -9,6 +9,12 @@ export type ActivityLogDTO = {
   createdAt: string;
 };
 
+export type ActivityLogConnectionDTO = {
+  items: ActivityLogDTO[];
+  nextCursor: string | null;
+  hasNextPage: boolean;
+};
+
 export class ActivityLogMapper {
   toDTO(log: ActivityLog): ActivityLogDTO {
     return {

@@ -123,7 +123,9 @@ function worldDeps(proposals: ChatProposal[]): ChatToolDeps {
         forApplication(OFFERS, findApplication(input.applicationId).id),
     },
     getDocumentsUseCase: { execute: async () => [] },
-    getActivityLogsUseCase: { execute: async () => [] },
+    getActivityLogsPageUseCase: {
+      execute: async () => ({ items: [], nextCursor: null, hasNextPage: false }),
+    },
     getMockInterviewQuestionsUseCase: { execute: async () => [] },
     generateMockQuestionsUseCase: { execute: notInEval },
     generateMockAnswerUseCase: { execute: notInEval },

@@ -10,7 +10,7 @@ import type { IGenerateMockQuestionsUseCase } from '#src/use-cases/mockInterview
 import type { IGenerateTalkingPointsUseCase } from '#src/use-cases/mockInterviewQuestions/IGenerateTalkingPointsUseCase.js';
 import type { IGenerateMockAnswerUseCase } from '#src/use-cases/mockInterviewQuestions/IGenerateMockAnswerUseCase.js';
 import type { IGetOffersUseCase } from '#src/use-cases/offers/IGetOffersUseCase.js';
-import type { IGetActivityLogsUseCase } from '#src/use-cases/activityLogs/IGetActivityLogsUseCase.js';
+import type { IGetActivityLogsPageUseCase } from '#src/use-cases/activityLogs/IGetActivityLogsPageUseCase.js';
 import type { GetCalendarEventsUseCase } from '#src/use-cases/calendar/GetCalendarEventsUseCase.js';
 import type { GetResponseTimeAnalyticsUseCase } from '#src/use-cases/activityLogs/GetResponseTimeAnalyticsUseCase.js';
 import type { GetApplicationChannelAnalyticsUseCase } from '#src/use-cases/application/GetApplicationChannelAnalyticsUseCase.js';
@@ -25,7 +25,7 @@ import type { IProjectRepository } from '#src/use-cases/ports/IProjectRepository
 import type { IAwardRepository } from '#src/use-cases/ports/IAwardRepository.js';
 import type { IRateLimiter } from '#src/use-cases/ports/IRateLimiter.js';
 import { ERROR_CODES } from '#src/use-cases/errors/errorCodes.js';
-import { API_TOKEN_SCOPE } from '#src/use-cases/constants.js';
+import { API_TOKEN_SCOPE, PAGINATION } from '#src/use-cases/constants.js';
 import { projectApplicationSummary } from '#src/use-cases/chat/chatToolProjection.js';
 import { JSON_RPC_ERROR, MCP, MCP_METHOD } from '#src/interface-adapters/mcp/constants.js';
 import type { McpActor } from '#src/use-cases/shared/mcpActor.js';
@@ -90,7 +90,7 @@ interface Deps extends WriteToolDeps {
   getInterviewRoundsUseCase: IGetInterviewRoundsUseCase;
   getDocumentsUseCase: IGetDocumentsUseCase;
   getOffersUseCase: IGetOffersUseCase;
-  getActivityLogsUseCase: IGetActivityLogsUseCase;
+  getActivityLogsPageUseCase: IGetActivityLogsPageUseCase;
   getCalendarEventsUseCase: GetCalendarEventsUseCase;
   getResponseTimeAnalyticsUseCase: GetResponseTimeAnalyticsUseCase;
   getApplicationChannelAnalyticsUseCase: GetApplicationChannelAnalyticsUseCase;
@@ -400,10 +400,14 @@ export class McpController {
           if (!toStr(args.applicationId)) {
             return this.invalid(observed, id, 'applicationId is required');
           }
-          result = await this.deps.getActivityLogsUseCase.execute({
-            applicationId: toStr(args.applicationId)!,
-            userId,
-          });
+          // The newest entries only (JEF-732).
+          result = (
+            await this.deps.getActivityLogsPageUseCase.execute({
+              applicationId: toStr(args.applicationId)!,
+              userId,
+              limit: PAGINATION.MAX_LIMIT,
+            })
+          ).items;
           break;
         case 'list_calendar_events':
           result = await this.deps.getCalendarEventsUseCase.execute({ userId });

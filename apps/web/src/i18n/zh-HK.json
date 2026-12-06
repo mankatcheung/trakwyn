@@ -235,6 +235,8 @@
   "applicationDetail.activity.interviewAdded": "已新增面試輪次",
   "applicationDetail.activity.fieldUpdated": "已更新欄位",
   "applicationDetail.activity.updated": "已更新",
+  "applicationDetail.activity.loadMore": "載入更多",
+  "applicationDetail.activity.loadFailed": "無法載入動態。",
   "applicationDetail.briefingGenerated": "已生成",
   "applicationDetail.briefingNotGenerated": "未生成",
   "applicationDetail.moreActions": "更多操作",

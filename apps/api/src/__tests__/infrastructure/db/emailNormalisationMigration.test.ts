@@ -26,6 +26,16 @@ function migrationsBeforeEmailNormalisation(): string {
   return dir;
 }
 
+/** How many journal entries the real migrations hold from the email migration onward. */
+function migrationsFromEmailNormalisation(): number {
+  const journal = JSON.parse(
+    readFileSync(join(REAL_MIGRATIONS, 'meta', '_journal.json'), 'utf-8'),
+  ) as {
+    entries: { tag: string }[];
+  };
+  return journal.entries.length - journal.entries.findIndex((e) => e.tag === EMAIL_MIGRATION);
+}
+
 async function insertLegacyUser(
   handle: DbHandle,
   id: string,
@@ -73,7 +83,8 @@ describe('email normalisation migration (JEF-692)', { timeout: 60_000 }, () => {
 
     const result = await applyMigrations(legacy.db);
 
-    expect(result.applied).toBe(1);
+    // The email migration and every one after it: a later migration must not break this.
+    expect(result.applied).toBe(migrationsFromEmailNormalisation());
     expect(await emails(legacy)).toEqual([
       { id: 'u1', email: 'jeff@example.com', backup: 'backup@example.com' },
       { id: 'u2', email: 'already@lower.com', backup: null },

@@ -1,8 +1,8 @@
 import React, { useMemo } from 'react';
-import { ActivityIndicator, ScrollView, StyleSheet, Text, View } from 'react-native';
+import { ActivityIndicator, FlatList, Pressable, StyleSheet, Text, View } from 'react-native';
 import { useLocalSearchParams } from 'expo-router';
 import { useTranslation } from 'react-i18next';
-import { useActivityLogs } from '../hooks/useApplicationQueries';
+import { useActivityLogsPage } from '../hooks/useApplicationQueries';
 import { getErrorMessage } from '../../../lib/errors';
 import { useTheme } from '../../../theme/ThemeContext';
 import type { ThemeColors } from '../../../theme/colors';
@@ -16,6 +16,9 @@ const EVENT_LABELS: Record<string, string> = {
   interview_added: 'Interview round added',
   field_updated: 'Fields updated',
 };
+
+/** How far from the end of the list, in screens, the next page starts loading. */
+const LOAD_MORE_THRESHOLD = 0.5;
 
 function formatActivityDetail(eventType: string, payloadStr: string): string {
   try {
@@ -35,7 +38,18 @@ export function ActivityScreen() {
   const { colors } = useTheme();
   const styles = useMemo(() => createStyles(colors), [colors]);
   const { id: applicationId } = useLocalSearchParams<{ id: string }>();
-  const { data: activityLogs, isLoading, isError, error } = useActivityLogs(applicationId);
+  const { data, isLoading, isError, error, fetchNextPage, hasNextPage, isFetchingNextPage } =
+    useActivityLogsPage(applicationId);
+  const activityLogs = useMemo(
+    () => data?.pages.flatMap((page) => page.activityLogsPage.items) ?? [],
+    [data],
+  );
+
+  // A failed page leaves the query in `error` with the loaded pages kept, so do
+  // not ask again on our own: that would retry in a loop. The footer's Retry does.
+  const loadMore = () => {
+    if (hasNextPage && !isFetchingNextPage && !isError) void fetchNextPage();
+  };
 
   if (isLoading) {
     return (
@@ -45,7 +59,9 @@ export function ActivityScreen() {
     );
   }
 
-  if (isError) {
+  // Nothing loaded and the first request failed. A later page failing keeps the
+  // list and shows its error in the footer instead.
+  if (isError && activityLogs.length === 0) {
     return (
       <View style={styles.centered}>
         <Text style={styles.error}>{getErrorMessage(error)}</Text>
@@ -53,35 +69,66 @@ export function ActivityScreen() {
     );
   }
 
-  return (
-    <ScrollView style={styles.container} contentContainerStyle={styles.content}>
-      {activityLogs && activityLogs.length > 0 ? (
-        <View style={styles.timeline} testID="activity-timeline">
-          {activityLogs.map((log, index) => {
-            const detail = formatActivityDetail(log.eventType, log.payload);
-            return (
-              <View key={log.id} style={styles.timelineRow}>
-                <View style={styles.timelineMarkerColumn}>
-                  <View style={[styles.timelineDot, index === 0 && styles.timelineDotActive]} />
-                  {index < activityLogs.length - 1 ? <View style={styles.timelineLine} /> : null}
-                </View>
-                <View style={styles.timelineContent}>
-                  <Text style={styles.timelineTitle}>
-                    {EVENT_LABELS[log.eventType] ?? log.eventType}
-                    {detail ? <Text style={styles.timelineDetail}> — {detail}</Text> : null}
-                  </Text>
-                  <Text style={styles.timelineDate}>
-                    {new Date(log.createdAt).toLocaleString()}
-                  </Text>
-                </View>
-              </View>
-            );
-          })}
-        </View>
-      ) : (
+  if (activityLogs.length === 0) {
+    return (
+      <View style={[styles.container, styles.content]}>
         <Text style={styles.emptyText}>{t('detail.noActivityYet')}</Text>
-      )}
-    </ScrollView>
+      </View>
+    );
+  }
+
+  return (
+    <FlatList
+      style={styles.container}
+      contentContainerStyle={styles.content}
+      testID="activity-timeline"
+      data={activityLogs}
+      keyExtractor={(log) => log.id}
+      onEndReached={loadMore}
+      onEndReachedThreshold={LOAD_MORE_THRESHOLD}
+      renderItem={({ item: log, index }) => {
+        const detail = formatActivityDetail(log.eventType, log.payload);
+        // The line leads to the next row, so the last loaded row has one only
+        // while there is more to load.
+        const hasLine = index < activityLogs.length - 1 || Boolean(hasNextPage);
+        return (
+          <View style={styles.timelineRow}>
+            <View style={styles.timelineMarkerColumn}>
+              <View style={[styles.timelineDot, index === 0 && styles.timelineDotActive]} />
+              {hasLine ? <View style={styles.timelineLine} /> : null}
+            </View>
+            <View style={styles.timelineContent}>
+              <Text style={styles.timelineTitle}>
+                {EVENT_LABELS[log.eventType] ?? log.eventType}
+                {detail ? <Text style={styles.timelineDetail}> — {detail}</Text> : null}
+              </Text>
+              <Text style={styles.timelineDate}>{new Date(log.createdAt).toLocaleString()}</Text>
+            </View>
+          </View>
+        );
+      }}
+      ListFooterComponent={
+        isFetchingNextPage ? (
+          <ActivityIndicator
+            style={styles.loadingMore}
+            color={colors.primary}
+            testID="activity-load-more-spinner"
+          />
+        ) : isError ? (
+          <View style={styles.loadMoreError}>
+            <Text style={styles.error}>{getErrorMessage(error)}</Text>
+            <Pressable
+              style={styles.retryButton}
+              onPress={() => void fetchNextPage()}
+              accessibilityRole="button"
+              testID="activity-load-more-retry"
+            >
+              <Text style={styles.retryText}>{t('common:retry')}</Text>
+            </Pressable>
+          </View>
+        ) : undefined
+      }
+    />
   );
 }
 
@@ -92,7 +139,6 @@ function createStyles(colors: ThemeColors) {
     centered: { flex: 1, alignItems: 'center', justifyContent: 'center', padding: 24 },
     error: { fontSize: 14, color: colors.danger, textAlign: 'center' },
     emptyText: { fontSize: 13, color: colors.textFaint },
-    timeline: { gap: 0 },
     timelineRow: { flexDirection: 'row', gap: 12 },
     timelineMarkerColumn: { alignItems: 'center', width: 12 },
     timelineDot: {
@@ -108,5 +154,15 @@ function createStyles(colors: ThemeColors) {
     timelineTitle: { fontSize: 14, fontWeight: '500', color: colors.text },
     timelineDetail: { fontWeight: '400', color: colors.textSubtle },
     timelineDate: { fontSize: 12, color: colors.textFaint, marginTop: 2 },
+    loadingMore: { paddingVertical: 16 },
+    loadMoreError: { alignItems: 'center', gap: 8, paddingVertical: 16 },
+    retryButton: {
+      borderWidth: 1,
+      borderColor: colors.border,
+      borderRadius: 8,
+      paddingHorizontal: 16,
+      paddingVertical: 8,
+    },
+    retryText: { fontSize: 14, color: colors.text, fontWeight: '500' },
   });
 }

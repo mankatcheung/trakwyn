@@ -12,7 +12,7 @@ import type { IGenerateTalkingPointsUseCase } from '#src/use-cases/mockInterview
 import type { IGenerateMockAnswerUseCase } from '#src/use-cases/mockInterviewQuestions/IGenerateMockAnswerUseCase.js';
 import type { IGetDocumentsUseCase } from '#src/use-cases/documents/IGetDocumentsUseCase.js';
 import type { IGetOffersUseCase } from '#src/use-cases/offers/IGetOffersUseCase.js';
-import type { IGetActivityLogsUseCase } from '#src/use-cases/activityLogs/IGetActivityLogsUseCase.js';
+import type { IGetActivityLogsPageUseCase } from '#src/use-cases/activityLogs/IGetActivityLogsPageUseCase.js';
 import type { GetCalendarEventsUseCase } from '#src/use-cases/calendar/GetCalendarEventsUseCase.js';
 import type { GetResponseTimeAnalyticsUseCase } from '#src/use-cases/activityLogs/GetResponseTimeAnalyticsUseCase.js';
 import type { GetApplicationChannelAnalyticsUseCase } from '#src/use-cases/application/GetApplicationChannelAnalyticsUseCase.js';
@@ -31,7 +31,7 @@ import type { IChatWriteTools } from '#src/use-cases/ports/IChatWriteTools.js';
 import type { IChatActionProposalRepository } from '#src/use-cases/ports/IChatActionProposalRepository.js';
 import { DomainError, ValidationError } from '#src/use-cases/errors/DomainError.js';
 import { compactForModel, projectChatToolResult } from '#src/use-cases/chat/chatToolProjection.js';
-import { CHAT } from '#src/use-cases/constants.js';
+import { CHAT, PAGINATION } from '#src/use-cases/constants.js';
 import { chatPrompt } from '#src/use-cases/prompts/chat.js';
 
 // The prompt text and the history mapping moved to `use-cases/prompts/chat.ts`
@@ -73,7 +73,7 @@ export interface ChatToolDeps {
   generateTalkingPointsUseCase: IGenerateTalkingPointsUseCase;
   getDocumentsUseCase: IGetDocumentsUseCase;
   getOffersUseCase: IGetOffersUseCase;
-  getActivityLogsUseCase: IGetActivityLogsUseCase;
+  getActivityLogsPageUseCase: IGetActivityLogsPageUseCase;
   getCalendarEventsUseCase: GetCalendarEventsUseCase;
   getResponseTimeAnalyticsUseCase: GetResponseTimeAnalyticsUseCase;
   getApplicationChannelAnalyticsUseCase: GetApplicationChannelAnalyticsUseCase;
@@ -258,7 +258,14 @@ async function dispatchChatTool(
     case 'list_offers':
       return await deps.getOffersUseCase.execute({ userId, applicationId });
     case 'list_activity':
-      return await deps.getActivityLogsUseCase.execute({ userId, applicationId });
+      // The newest entries only, so a long log cannot flood the model (JEF-732).
+      return (
+        await deps.getActivityLogsPageUseCase.execute({
+          userId,
+          applicationId,
+          limit: PAGINATION.MAX_LIMIT,
+        })
+      ).items;
     case 'list_calendar_events':
       return await deps.getCalendarEventsUseCase.execute({ userId });
     case 'get_analytics': {
