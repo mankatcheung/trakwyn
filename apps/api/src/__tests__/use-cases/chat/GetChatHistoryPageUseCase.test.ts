@@ -24,12 +24,10 @@ function makeUseCase(overrides?: {
   const conversationUserId =
     overrides && 'conversationUserId' in overrides ? overrides.conversationUserId : 'user-1';
   const messageRepository = makeMessageRepository({
-    findPageByConversationId: vi
-      .fn()
-      .mockResolvedValue({
-        messages: overrides?.messages ?? [],
-        hasMore: overrides?.hasMore ?? false,
-      }),
+    findPageByConversationId: vi.fn().mockResolvedValue({
+      messages: overrides?.messages ?? [],
+      hasMore: overrides?.hasMore ?? false,
+    }),
   });
   const chatActionProposalRepository = makeChatActionProposalRepository({
     findAllByMessageIds: vi.fn().mockResolvedValue(overrides?.proposals ?? []),
