@@ -406,6 +406,58 @@ describe('ApplicationsListScreen', () => {
     });
   });
 
+  describe('when loading more fails', () => {
+    const failure = { response: { errors: [{ message: 'Connection lost' }] } };
+
+    it('keeps the loaded rows on screen instead of replacing them with the error', async () => {
+      showPage(applications, { isError: true, error: failure, hasNextPage: true });
+
+      const { getByText } = await renderScreen();
+
+      expect(getByText('Backend Engineer')).toBeTruthy();
+      expect(getByText('Frontend Engineer')).toBeTruthy();
+      expect(getByText('Connection lost')).toBeTruthy();
+    });
+
+    it('offers a retry that asks for the next page again', async () => {
+      const fetchNextPage = jest.fn();
+      showPage(applications, { isError: true, error: failure, hasNextPage: true, fetchNextPage });
+
+      const { getByTestId } = await renderScreen();
+
+      await fireEvent.press(getByTestId('applications-load-more-retry'));
+
+      expect(fetchNextPage).toHaveBeenCalledTimes(1);
+    });
+
+    it('does not keep asking by itself while the error is showing', async () => {
+      const fetchNextPage = jest.fn();
+      showPage(applications, { isError: true, error: failure, hasNextPage: true, fetchNextPage });
+
+      const { getByTestId } = await renderScreen();
+
+      await fireEvent(getByTestId('applications-list'), 'endReached');
+
+      expect(fetchNextPage).not.toHaveBeenCalled();
+    });
+
+    it('shows no retry when nothing failed', async () => {
+      showPage(applications, { hasNextPage: true });
+
+      const { queryByTestId } = await renderScreen();
+
+      expect(queryByTestId('applications-load-more-retry')).toBeNull();
+    });
+  });
+
+  it('does not show the pull-to-refresh indicator while a changed filter loads', async () => {
+    showPage(applications, { isRefetching: true, isPlaceholderData: true });
+
+    const { getByTestId } = await renderScreen();
+
+    expect(getByTestId('applications-list').props.refreshControl.props.refreshing).toBe(false);
+  });
+
   it('starts again from the first page on pull-to-refresh, with the current filters', async () => {
     showPage();
 

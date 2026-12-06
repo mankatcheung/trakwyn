@@ -69,6 +69,7 @@ export function ApplicationsListScreen() {
     isError,
     error,
     isRefetching,
+    isPlaceholderData,
     fetchNextPage,
     hasNextPage,
     isFetchingNextPage,
@@ -80,8 +81,10 @@ export function ApplicationsListScreen() {
     [data],
   );
 
+  // A failed page leaves the query in `error` with the loaded pages kept, so do
+  // not ask again on our own: that would retry in a loop. The footer's Retry does.
   const loadMore = () => {
-    if (hasNextPage && !isFetchingNextPage) void fetchNextPage();
+    if (hasNextPage && !isFetchingNextPage && !isError) void fetchNextPage();
   };
 
   return (
@@ -169,7 +172,7 @@ export function ApplicationsListScreen() {
 
           {isLoading ? (
             <ActivityIndicator style={styles.loading} size="large" color={colors.primary} />
-          ) : isError ? (
+          ) : isError && !data ? (
             <View style={styles.centered}>
               <Text style={styles.error}>{getErrorMessage(error)}</Text>
             </View>
@@ -185,7 +188,9 @@ export function ApplicationsListScreen() {
               contentContainerStyle={styles.list}
               refreshControl={
                 <RefreshControl
-                  refreshing={isRefetching && !isFetchingNextPage}
+                  // Only a real pull or refetch: not a page loading, and not the
+                  // previous rows being held up while a changed filter loads.
+                  refreshing={isRefetching && !isFetchingNextPage && !isPlaceholderData}
                   onRefresh={() => void refreshFromStart()}
                 />
               }
@@ -198,6 +203,18 @@ export function ApplicationsListScreen() {
                     color={colors.primary}
                     testID="applications-load-more-spinner"
                   />
+                ) : isError ? (
+                  <View style={styles.loadMoreError}>
+                    <Text style={styles.error}>{getErrorMessage(error)}</Text>
+                    <Pressable
+                      style={styles.retryButton}
+                      onPress={() => void fetchNextPage()}
+                      accessibilityRole="button"
+                      testID="applications-load-more-retry"
+                    >
+                      <Text style={styles.retryText}>{t('common:retry')}</Text>
+                    </Pressable>
+                  </View>
                 ) : undefined
               }
               renderItem={({ item }) => (
@@ -295,6 +312,16 @@ function createStyles(colors: ThemeColors) {
     separator: { height: 12 },
     loading: { marginTop: 40 },
     loadingMore: { paddingVertical: 16 },
+    loadMoreError: { alignItems: 'center', gap: 8, paddingVertical: 16 },
+    retryButton: {
+      paddingHorizontal: 16,
+      paddingVertical: 8,
+      borderRadius: 8,
+      borderWidth: 1,
+      borderColor: colors.border,
+      backgroundColor: colors.surface,
+    },
+    retryText: { fontSize: 14, color: colors.text, fontWeight: '500' },
     centered: { flex: 1, alignItems: 'center', justifyContent: 'center', padding: 24 },
     emptyText: { fontSize: 14, color: colors.textSubtle },
     error: { fontSize: 14, color: colors.danger, textAlign: 'center' },
