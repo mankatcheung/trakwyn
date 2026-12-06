@@ -64,7 +64,7 @@ type Documents = {
   '\n  query Conversations {\n    conversations {\n      id\n      title\n      llmProvider\n      llmModel\n      createdAt\n      updatedAt\n    }\n  }\n': typeof types.ConversationsDocument;
   '\n  query RecentConversations($limit: Int!) {\n    conversations(limit: $limit) {\n      id\n      title\n      llmProvider\n      llmModel\n      createdAt\n      updatedAt\n    }\n  }\n': typeof types.RecentConversationsDocument;
   '\n  query SearchConversations($query: String!) {\n    searchConversations(query: $query) {\n      id\n      title\n      llmProvider\n      llmModel\n      createdAt\n      updatedAt\n    }\n  }\n': typeof types.SearchConversationsDocument;
-  '\n  query ChatHistory($conversationId: ID!) {\n    chatHistory(conversationId: $conversationId) {\n      id\n      role\n      content\n      createdAt\n      myRating {\n        rating\n        reason\n      }\n      proposals {\n        id\n        toolName\n        summary\n        status\n        error\n      }\n    }\n  }\n': typeof types.ChatHistoryDocument;
+  '\n  query ChatHistoryPage($conversationId: ID!, $before: String) {\n    chatHistoryPage(conversationId: $conversationId, before: $before) {\n      hasMore\n      cursor\n      messages {\n        id\n        role\n        content\n        createdAt\n        myRating {\n          rating\n          reason\n        }\n        proposals {\n          id\n          toolName\n          summary\n          status\n          error\n        }\n      }\n    }\n  }\n': typeof types.ChatHistoryPageDocument;
   '\n  mutation ConfirmChatAction($id: ID!) {\n    confirmChatAction(id: $id) {\n      id\n      toolName\n      summary\n      status\n      error\n    }\n  }\n': typeof types.ConfirmChatActionDocument;
   '\n  mutation DismissChatAction($id: ID!) {\n    dismissChatAction(id: $id) {\n      id\n      toolName\n      summary\n      status\n      error\n    }\n  }\n': typeof types.DismissChatActionDocument;
   '\n  mutation CreateConversation($provider: String, $model: String) {\n    createConversation(provider: $provider, model: $model) {\n      id\n      title\n      llmProvider\n      llmModel\n      createdAt\n      updatedAt\n    }\n  }\n': typeof types.CreateConversationDocument;
@@ -318,8 +318,8 @@ const documents: Documents = {
     types.RecentConversationsDocument,
   '\n  query SearchConversations($query: String!) {\n    searchConversations(query: $query) {\n      id\n      title\n      llmProvider\n      llmModel\n      createdAt\n      updatedAt\n    }\n  }\n':
     types.SearchConversationsDocument,
-  '\n  query ChatHistory($conversationId: ID!) {\n    chatHistory(conversationId: $conversationId) {\n      id\n      role\n      content\n      createdAt\n      myRating {\n        rating\n        reason\n      }\n      proposals {\n        id\n        toolName\n        summary\n        status\n        error\n      }\n    }\n  }\n':
-    types.ChatHistoryDocument,
+  '\n  query ChatHistoryPage($conversationId: ID!, $before: String) {\n    chatHistoryPage(conversationId: $conversationId, before: $before) {\n      hasMore\n      cursor\n      messages {\n        id\n        role\n        content\n        createdAt\n        myRating {\n          rating\n          reason\n        }\n        proposals {\n          id\n          toolName\n          summary\n          status\n          error\n        }\n      }\n    }\n  }\n':
+    types.ChatHistoryPageDocument,
   '\n  mutation ConfirmChatAction($id: ID!) {\n    confirmChatAction(id: $id) {\n      id\n      toolName\n      summary\n      status\n      error\n    }\n  }\n':
     types.ConfirmChatActionDocument,
   '\n  mutation DismissChatAction($id: ID!) {\n    dismissChatAction(id: $id) {\n      id\n      toolName\n      summary\n      status\n      error\n    }\n  }\n':
@@ -940,8 +940,8 @@ export function graphql(
  * The graphql function is used to parse GraphQL queries into a document that can be used by GraphQL clients.
  */
 export function graphql(
-  source: '\n  query ChatHistory($conversationId: ID!) {\n    chatHistory(conversationId: $conversationId) {\n      id\n      role\n      content\n      createdAt\n      myRating {\n        rating\n        reason\n      }\n      proposals {\n        id\n        toolName\n        summary\n        status\n        error\n      }\n    }\n  }\n',
-): (typeof documents)['\n  query ChatHistory($conversationId: ID!) {\n    chatHistory(conversationId: $conversationId) {\n      id\n      role\n      content\n      createdAt\n      myRating {\n        rating\n        reason\n      }\n      proposals {\n        id\n        toolName\n        summary\n        status\n        error\n      }\n    }\n  }\n'];
+  source: '\n  query ChatHistoryPage($conversationId: ID!, $before: String) {\n    chatHistoryPage(conversationId: $conversationId, before: $before) {\n      hasMore\n      cursor\n      messages {\n        id\n        role\n        content\n        createdAt\n        myRating {\n          rating\n          reason\n        }\n        proposals {\n          id\n          toolName\n          summary\n          status\n          error\n        }\n      }\n    }\n  }\n',
+): (typeof documents)['\n  query ChatHistoryPage($conversationId: ID!, $before: String) {\n    chatHistoryPage(conversationId: $conversationId, before: $before) {\n      hasMore\n      cursor\n      messages {\n        id\n        role\n        content\n        createdAt\n        myRating {\n          rating\n          reason\n        }\n        proposals {\n          id\n          toolName\n          summary\n          status\n          error\n        }\n      }\n    }\n  }\n'];
 /**
  * The graphql function is used to parse GraphQL queries into a document that can be used by GraphQL clients.
  */

@@ -1,6 +1,6 @@
 import { GraphQLError } from 'graphql';
 import { builder } from '#src/http/schema/builder.js';
-import { MessageRef } from '#src/http/schema/types/MessageType.js';
+import { ChatHistoryPageRef, MessageRef } from '#src/http/schema/types/MessageType.js';
 import { ConversationRef } from '#src/http/schema/types/ConversationType.js';
 import { ERROR_CODES } from '#src/use-cases/errors/errorCodes.js';
 
@@ -59,6 +59,36 @@ builder.queryField('chatHistory', (t) =>
       return messages.map(({ proposals, myRating, ...m }) =>
         messageMapper.toDTO(m, proposals, myRating),
       );
+    },
+  }),
+);
+
+builder.queryField('chatHistoryPage', (t) =>
+  t.field({
+    type: ChatHistoryPageRef,
+    args: {
+      conversationId: t.arg.id({ required: true }),
+      // The previous page's `cursor`. Omitted = the newest page.
+      before: t.arg.string({ required: false }),
+      limit: t.arg.int({ required: false }),
+    },
+    resolve: async (_root, args, ctx) => {
+      if (!ctx.user)
+        throw new GraphQLError('Unauthorized', { extensions: { code: ERROR_CODES.UNAUTHORIZED } });
+      const { getChatHistoryPageUseCase, messageMapper } = ctx.diScope.cradle;
+      const page = await getChatHistoryPageUseCase.execute({
+        userId: ctx.user.sub,
+        conversationId: String(args.conversationId),
+        before: args.before ?? undefined,
+        limit: args.limit ?? undefined,
+      });
+      return {
+        messages: page.messages.map(({ proposals, myRating, ...m }) =>
+          messageMapper.toDTO(m, proposals, myRating),
+        ),
+        hasMore: page.hasMore,
+        cursor: page.cursor,
+      };
     },
   }),
 );

@@ -1,7 +1,9 @@
 import type { Message } from '#src/domain/message/Message.js';
 import type {
   CreateMessageData,
+  FindMessagesPageOptions,
   IMessageRepository,
+  MessagesPage,
 } from '#src/use-cases/ports/IMessageRepository.js';
 
 interface Deps {
@@ -43,6 +45,13 @@ export class TrimmingMessageRepository implements IMessageRepository {
 
   findAllByConversationId(conversationId: string): Promise<Message[]> {
     return this.inner.findAllByConversationId(conversationId);
+  }
+
+  findPageByConversationId(
+    conversationId: string,
+    options: FindMessagesPageOptions,
+  ): Promise<MessagesPage> {
+    return this.inner.findPageByConversationId(conversationId, options);
   }
 
   trimToLatest(conversationId: string, keep: number): Promise<void> {

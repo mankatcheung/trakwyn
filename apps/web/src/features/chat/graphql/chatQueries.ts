@@ -1,8 +1,8 @@
-import { queryOptions } from '@tanstack/react-query';
+import { infiniteQueryOptions, queryOptions } from '@tanstack/react-query';
 import { gqlClient } from '#/graphql/client';
 import { graphql } from '#/graphql/generated';
 import type {
-  ChatHistoryResult,
+  ChatHistoryPageResult,
   ConversationsResult,
   SearchConversationsResult,
 } from '#/features/chat/lib/shared';
@@ -53,23 +53,32 @@ export const SEARCH_CONVERSATIONS_QUERY = graphql(`
   }
 `);
 
-export const CHAT_HISTORY_QUERY = graphql(`
-  query ChatHistory($conversationId: ID!) {
-    chatHistory(conversationId: $conversationId) {
-      id
-      role
-      content
-      createdAt
-      myRating {
-        rating
-        reason
-      }
-      proposals {
+/**
+ * One page of a conversation, newest first and then back in time (JEF-730).
+ * `messages` come oldest first within the page; `cursor` is the `before` of the
+ * next older page.
+ */
+export const CHAT_HISTORY_PAGE_QUERY = graphql(`
+  query ChatHistoryPage($conversationId: ID!, $before: String) {
+    chatHistoryPage(conversationId: $conversationId, before: $before) {
+      hasMore
+      cursor
+      messages {
         id
-        toolName
-        summary
-        status
-        error
+        role
+        content
+        createdAt
+        myRating {
+          rating
+          reason
+        }
+        proposals {
+          id
+          toolName
+          summary
+          status
+          error
+        }
       }
     }
   }
@@ -143,10 +152,20 @@ export function searchConversationsQueryOptions(query: string) {
   });
 }
 
+/**
+ * The conversation as pages, newest page first (JEF-730). Read it through
+ * `flattenChatHistory`, and edit the cache through `lib/chatHistoryCache.ts`.
+ */
 export function chatHistoryQueryOptions(conversationId: string) {
-  return queryOptions({
+  return infiniteQueryOptions({
     queryKey: ['chatHistory', conversationId],
-    queryFn: async () =>
-      (await gqlClient.request(CHAT_HISTORY_QUERY, { conversationId })) as ChatHistoryResult,
+    queryFn: async ({ pageParam }) =>
+      (await gqlClient.request(CHAT_HISTORY_PAGE_QUERY, {
+        conversationId,
+        before: pageParam,
+      })) as ChatHistoryPageResult,
+    initialPageParam: undefined as string | undefined,
+    getNextPageParam: (lastPage) =>
+      lastPage.chatHistoryPage.hasMore ? lastPage.chatHistoryPage.cursor : undefined,
   });
 }

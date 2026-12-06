@@ -41,6 +41,24 @@ export class DrizzleChatActionProposalRepository implements IChatActionProposalR
     return rows.map((r) => this.toEntity(r));
   }
 
+  async findAllByMessageIds(
+    conversationId: string,
+    messageIds: string[],
+  ): Promise<ChatActionProposal[]> {
+    if (messageIds.length === 0) return [];
+    const rows = await this.db
+      .select()
+      .from(chatActionProposal)
+      .where(
+        and(
+          eq(chatActionProposal.conversationId, conversationId),
+          inArray(chatActionProposal.messageId, messageIds),
+        ),
+      )
+      .orderBy(asc(chatActionProposal.createdAt));
+    return rows.map((r) => this.toEntity(r));
+  }
+
   async attachToMessage(ids: string[], messageId: string): Promise<void> {
     if (ids.length === 0) return;
     await this.db

@@ -222,6 +222,13 @@ export type ChatActionProposal = {
   toolName?: Maybe<Scalars['String']['output']>;
 };
 
+export type ChatHistoryPage = {
+  __typename?: 'ChatHistoryPage';
+  cursor?: Maybe<Scalars['String']['output']>;
+  hasMore?: Maybe<Scalars['Boolean']['output']>;
+  messages?: Maybe<Array<Message>>;
+};
+
 /** What can be bought. The server picks the price, including any founder price. */
 export type CheckoutPlan = 'monthly' | 'pass3Months' | 'pass6Months';
 
@@ -1879,6 +1886,7 @@ export type Query = {
   calendarEvents?: Maybe<Array<CalendarEvent>>;
   certifications?: Maybe<Array<Certification>>;
   chatHistory?: Maybe<Array<Message>>;
+  chatHistoryPage?: Maybe<ChatHistoryPage>;
   companyBriefing?: Maybe<CompanyBriefing>;
   contacts?: Maybe<Array<Contact>>;
   /** The limits on what the signed-in user can add, and how much of each per-user limit they have used (JEF-339). */
@@ -1957,6 +1965,12 @@ export type QueryApplicationsPageArgs = {
 
 export type QueryChatHistoryArgs = {
   conversationId: Scalars['ID']['input'];
+};
+
+export type QueryChatHistoryPageArgs = {
+  before?: InputMaybe<Scalars['String']['input']>;
+  conversationId: Scalars['ID']['input'];
+  limit?: InputMaybe<Scalars['Int']['input']>;
 };
 
 export type QueryCompanyBriefingArgs = {
@@ -3108,32 +3122,38 @@ export type SearchConversationsQuery = {
   }> | null;
 };
 
-export type ChatHistoryQueryVariables = Exact<{
+export type ChatHistoryPageQueryVariables = Exact<{
   conversationId: Scalars['ID']['input'];
+  before?: InputMaybe<Scalars['String']['input']>;
 }>;
 
-export type ChatHistoryQuery = {
+export type ChatHistoryPageQuery = {
   __typename?: 'Query';
-  chatHistory?: Array<{
-    __typename?: 'Message';
-    id?: string | null;
-    role?: string | null;
-    content?: string | null;
-    createdAt?: string | null;
-    myRating?: {
-      __typename?: 'AiRating';
-      rating?: AiFeedbackRating | null;
-      reason?: AiFeedbackReason | null;
-    } | null;
-    proposals?: Array<{
-      __typename?: 'ChatActionProposal';
+  chatHistoryPage?: {
+    __typename?: 'ChatHistoryPage';
+    hasMore?: boolean | null;
+    cursor?: string | null;
+    messages?: Array<{
+      __typename?: 'Message';
       id?: string | null;
-      toolName?: string | null;
-      summary?: string | null;
-      status?: string | null;
-      error?: string | null;
+      role?: string | null;
+      content?: string | null;
+      createdAt?: string | null;
+      myRating?: {
+        __typename?: 'AiRating';
+        rating?: AiFeedbackRating | null;
+        reason?: AiFeedbackReason | null;
+      } | null;
+      proposals?: Array<{
+        __typename?: 'ChatActionProposal';
+        id?: string | null;
+        toolName?: string | null;
+        summary?: string | null;
+        status?: string | null;
+        error?: string | null;
+      }> | null;
     }> | null;
-  }> | null;
+  } | null;
 };
 
 export type ConfirmChatActionMutationVariables = Exact<{
@@ -7839,13 +7859,13 @@ export const SearchConversationsDocument = {
     },
   ],
 } as unknown as DocumentNode<SearchConversationsQuery, SearchConversationsQueryVariables>;
-export const ChatHistoryDocument = {
+export const ChatHistoryPageDocument = {
   kind: 'Document',
   definitions: [
     {
       kind: 'OperationDefinition',
       operation: 'query',
-      name: { kind: 'Name', value: 'ChatHistory' },
+      name: { kind: 'Name', value: 'ChatHistoryPage' },
       variableDefinitions: [
         {
           kind: 'VariableDefinition',
@@ -7855,49 +7875,70 @@ export const ChatHistoryDocument = {
             type: { kind: 'NamedType', name: { kind: 'Name', value: 'ID' } },
           },
         },
+        {
+          kind: 'VariableDefinition',
+          variable: { kind: 'Variable', name: { kind: 'Name', value: 'before' } },
+          type: { kind: 'NamedType', name: { kind: 'Name', value: 'String' } },
+        },
       ],
       selectionSet: {
         kind: 'SelectionSet',
         selections: [
           {
             kind: 'Field',
-            name: { kind: 'Name', value: 'chatHistory' },
+            name: { kind: 'Name', value: 'chatHistoryPage' },
             arguments: [
               {
                 kind: 'Argument',
                 name: { kind: 'Name', value: 'conversationId' },
                 value: { kind: 'Variable', name: { kind: 'Name', value: 'conversationId' } },
               },
+              {
+                kind: 'Argument',
+                name: { kind: 'Name', value: 'before' },
+                value: { kind: 'Variable', name: { kind: 'Name', value: 'before' } },
+              },
             ],
             selectionSet: {
               kind: 'SelectionSet',
               selections: [
-                { kind: 'Field', name: { kind: 'Name', value: 'id' } },
-                { kind: 'Field', name: { kind: 'Name', value: 'role' } },
-                { kind: 'Field', name: { kind: 'Name', value: 'content' } },
-                { kind: 'Field', name: { kind: 'Name', value: 'createdAt' } },
+                { kind: 'Field', name: { kind: 'Name', value: 'hasMore' } },
+                { kind: 'Field', name: { kind: 'Name', value: 'cursor' } },
                 {
                   kind: 'Field',
-                  name: { kind: 'Name', value: 'myRating' },
-                  selectionSet: {
-                    kind: 'SelectionSet',
-                    selections: [
-                      { kind: 'Field', name: { kind: 'Name', value: 'rating' } },
-                      { kind: 'Field', name: { kind: 'Name', value: 'reason' } },
-                    ],
-                  },
-                },
-                {
-                  kind: 'Field',
-                  name: { kind: 'Name', value: 'proposals' },
+                  name: { kind: 'Name', value: 'messages' },
                   selectionSet: {
                     kind: 'SelectionSet',
                     selections: [
                       { kind: 'Field', name: { kind: 'Name', value: 'id' } },
-                      { kind: 'Field', name: { kind: 'Name', value: 'toolName' } },
-                      { kind: 'Field', name: { kind: 'Name', value: 'summary' } },
-                      { kind: 'Field', name: { kind: 'Name', value: 'status' } },
-                      { kind: 'Field', name: { kind: 'Name', value: 'error' } },
+                      { kind: 'Field', name: { kind: 'Name', value: 'role' } },
+                      { kind: 'Field', name: { kind: 'Name', value: 'content' } },
+                      { kind: 'Field', name: { kind: 'Name', value: 'createdAt' } },
+                      {
+                        kind: 'Field',
+                        name: { kind: 'Name', value: 'myRating' },
+                        selectionSet: {
+                          kind: 'SelectionSet',
+                          selections: [
+                            { kind: 'Field', name: { kind: 'Name', value: 'rating' } },
+                            { kind: 'Field', name: { kind: 'Name', value: 'reason' } },
+                          ],
+                        },
+                      },
+                      {
+                        kind: 'Field',
+                        name: { kind: 'Name', value: 'proposals' },
+                        selectionSet: {
+                          kind: 'SelectionSet',
+                          selections: [
+                            { kind: 'Field', name: { kind: 'Name', value: 'id' } },
+                            { kind: 'Field', name: { kind: 'Name', value: 'toolName' } },
+                            { kind: 'Field', name: { kind: 'Name', value: 'summary' } },
+                            { kind: 'Field', name: { kind: 'Name', value: 'status' } },
+                            { kind: 'Field', name: { kind: 'Name', value: 'error' } },
+                          ],
+                        },
+                      },
                     ],
                   },
                 },
@@ -7908,7 +7949,7 @@ export const ChatHistoryDocument = {
       },
     },
   ],
-} as unknown as DocumentNode<ChatHistoryQuery, ChatHistoryQueryVariables>;
+} as unknown as DocumentNode<ChatHistoryPageQuery, ChatHistoryPageQueryVariables>;
 export const ConfirmChatActionDocument = {
   kind: 'Document',
   definitions: [

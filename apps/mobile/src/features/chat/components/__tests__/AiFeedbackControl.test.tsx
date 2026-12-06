@@ -10,6 +10,7 @@ import { useTheme } from '../../../../theme/ThemeContext';
 import { lightColors } from '../../../../theme/colors';
 import { chatHistoryQueryKey } from '../../hooks/useChatHistory';
 import { AiFeedbackControl } from '../AiFeedbackControl';
+import { flattenChatHistory, type ChatHistoryData } from '../../lib/chatHistoryCache';
 import type { AiRating, ChatMessage } from '../../types';
 
 const mockedGqlRequest = jest.mocked(gqlRequest);
@@ -21,7 +22,11 @@ function renderControl(rating: AiRating | null = null) {
   const history: ChatMessage[] = [
     { id: 'm2', role: 'assistant', content: 'hello', createdAt: '', myRating: rating },
   ];
-  queryClient.setQueryData(chatHistoryQueryKey('c1'), history);
+  const cached: ChatHistoryData = {
+    pages: [{ chatHistoryPage: { messages: history, hasMore: false, cursor: null } }],
+    pageParams: [undefined],
+  };
+  queryClient.setQueryData(chatHistoryQueryKey('c1'), cached);
   return render(
     <QueryClientProvider client={queryClient}>
       <AiFeedbackControl messageId="m2" conversationId="c1" rating={rating} />
@@ -31,8 +36,10 @@ function renderControl(rating: AiRating | null = null) {
 
 const ratingCalls = () =>
   mockedGqlRequest.mock.calls.filter(([query]) => String(query).includes('rateAiOutput'));
-const cachedRating = () =>
-  queryClient.getQueryData<ChatMessage[]>(chatHistoryQueryKey('c1'))?.[0].myRating;
+const cachedRating = () => {
+  const cached = queryClient.getQueryData<ChatHistoryData>(chatHistoryQueryKey('c1'));
+  return cached && flattenChatHistory(cached)[0].myRating;
+};
 
 describe('AiFeedbackControl (JEF-547)', () => {
   beforeEach(() => {

@@ -21,6 +21,7 @@ export const makeMessageRepository = (
   create: vi.fn().mockImplementation(async (data) => makeMessage(data)),
   findById: vi.fn().mockResolvedValue(null),
   findAllByConversationId: vi.fn().mockResolvedValue([]),
+  findPageByConversationId: vi.fn().mockResolvedValue({ messages: [], hasMore: false }),
   trimToLatest: vi.fn().mockResolvedValue(undefined),
   ...overrides,
 });
@@ -68,6 +69,7 @@ export const makeChatActionProposalRepository = (
     .mockImplementation(async (data) => makeChatActionProposal({ ...data, status: 'pending' })),
   findByIdForUser: vi.fn().mockResolvedValue(null),
   findAllByConversationId: vi.fn().mockResolvedValue([]),
+  findAllByMessageIds: vi.fn().mockResolvedValue([]),
   attachToMessage: vi.fn(),
   claimPending: vi.fn().mockResolvedValue(null),
   resolvePending: vi.fn().mockResolvedValue(null),

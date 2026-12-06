@@ -39,6 +39,15 @@ export interface ChatMessage {
   myRating?: AiRating | null;
 }
 
+/** One page of a conversation (JEF-730): `messages` oldest first, `cursor` set while older ones remain. */
+export interface ChatHistoryPageResult {
+  chatHistoryPage: {
+    messages: ChatMessage[];
+    hasMore: boolean;
+    cursor: string | null;
+  };
+}
+
 export interface Conversation {
   id: string;
   title: string | null;
