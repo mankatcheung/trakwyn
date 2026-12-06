@@ -229,8 +229,15 @@
     {
       "idx": 32,
       "version": "7",
-      "when": 1796587836616,
-      "tag": "0032_grey_maginty",
+      "when": 1796573926366,
+      "tag": "0032_sticky_thundra",
+      "breakpoints": true
+    },
+    {
+      "idx": 33,
+      "version": "7",
+      "when": 1796591791345,
+      "tag": "0033_sharp_shaman",
       "breakpoints": true
     }
   ]

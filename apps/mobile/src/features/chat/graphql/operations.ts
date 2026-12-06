@@ -18,23 +18,28 @@ export const CONVERSATIONS_QUERY = `
   }
 `;
 
-export const CHAT_HISTORY_QUERY = `
-  query ChatHistory($conversationId: ID!) {
-    chatHistory(conversationId: $conversationId) {
-      id
-      role
-      content
-      createdAt
-      myRating {
-        rating
-        reason
-      }
-      proposals {
+/** One page of a conversation, newest first and then back in time (JEF-730). */
+export const CHAT_HISTORY_PAGE_QUERY = `
+  query ChatHistoryPage($conversationId: ID!, $before: String) {
+    chatHistoryPage(conversationId: $conversationId, before: $before) {
+      hasMore
+      cursor
+      messages {
         id
-        toolName
-        summary
-        status
-        error
+        role
+        content
+        createdAt
+        myRating {
+          rating
+          reason
+        }
+        proposals {
+          id
+          toolName
+          summary
+          status
+          error
+        }
       }
     }
   }

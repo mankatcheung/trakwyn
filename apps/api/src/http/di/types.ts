@@ -272,6 +272,7 @@ import type { GetActivityLogsPageUseCase } from '#src/use-cases/activityLogs/Get
 import type { GetLoginHistoryUseCase } from '#src/use-cases/loginEvents/GetLoginHistoryUseCase.js';
 import type { GetSecurityActivityUseCase } from '#src/use-cases/securityEvents/GetSecurityActivityUseCase.js';
 import type { GetChatHistoryUseCase } from '#src/use-cases/chat/GetChatHistoryUseCase.js';
+import type { GetChatHistoryPageUseCase } from '#src/use-cases/chat/GetChatHistoryPageUseCase.js';
 import type { CreateConversationUseCase } from '#src/use-cases/conversations/CreateConversationUseCase.js';
 import type { ListConversationsUseCase } from '#src/use-cases/conversations/ListConversationsUseCase.js';
 import type { SearchConversationsUseCase } from '#src/use-cases/conversations/SearchConversationsUseCase.js';
@@ -747,6 +748,7 @@ export interface Cradle {
   getLoginHistoryUseCase: GetLoginHistoryUseCase;
   getSecurityActivityUseCase: GetSecurityActivityUseCase;
   getChatHistoryUseCase: GetChatHistoryUseCase;
+  getChatHistoryPageUseCase: GetChatHistoryPageUseCase;
   createConversationUseCase: CreateConversationUseCase;
   listConversationsUseCase: ListConversationsUseCase;
   searchConversationsUseCase: SearchConversationsUseCase;

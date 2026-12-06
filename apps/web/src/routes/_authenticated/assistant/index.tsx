@@ -16,7 +16,8 @@ export const Route = createFileRoute('/_authenticated/assistant/')({
     // only ever renders ten threads (JEF-229).
     await queryClient.query({ ...recentConversationsQueryOptions(), staleTime: 'static' });
     if (deps.conversation) {
-      await queryClient.query({
+      // Only the newest page; older ones load as the user scrolls back (JEF-730).
+      await queryClient.infiniteQuery({
         ...chatHistoryQueryOptions(deps.conversation),
         staleTime: 'static',
       });

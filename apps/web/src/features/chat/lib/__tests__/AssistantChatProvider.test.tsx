@@ -53,7 +53,7 @@ vi.mock('#/features/ai/components/AiCreditsMeter', () => ({ AiCreditsMeter: () =
 import { AssistantPage } from '#/features/chat/pages/AssistantPage';
 import { gqlText } from '#/__tests__/helpers/gqlText';
 import { mockGql, respond } from '#/__tests__/helpers/gqlMock';
-import { CHAT_HISTORY_QUERY } from '#/features/chat/graphql/chatQueries';
+import { CHAT_HISTORY_PAGE_QUERY } from '#/features/chat/graphql/chatQueries';
 import { CONVERSATIONS_QUERY } from '#/features/chat/graphql/chatQueries';
 import { CREATE_CONVERSATION } from '#/features/chat/graphql/chatQueries';
 import { LLM_API_KEYS_QUERY } from '#/features/settings/graphql/aiQueries';
@@ -89,7 +89,9 @@ function setup({
     respond(CREATE_CONVERSATION, {
       createConversation: { id: 'new-conv', title: null, createdAt: '', updatedAt: '' },
     }),
-    respond(CHAT_HISTORY_QUERY, { chatHistory: [] }),
+    respond(CHAT_HISTORY_PAGE_QUERY, {
+      chatHistoryPage: { messages: [], hasMore: false, cursor: null },
+    }),
     respond(CONVERSATIONS_QUERY, { conversations }),
   ]);
 }

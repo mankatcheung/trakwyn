@@ -9,6 +9,16 @@ import { createDb, type DbHandle } from '#src/infrastructure/db/createDb.js';
 const REAL_MIGRATIONS = join(import.meta.dirname, '..', '..', '..', '..', 'drizzle');
 const EMAIL_MIGRATION = '0031_dazzling_shaman';
 
+/** How many real migrations come from the email one on, so a later migration does not break the count. */
+function migrationsFromEmailNormalisation(): number {
+  const journal = JSON.parse(
+    readFileSync(join(REAL_MIGRATIONS, 'meta', '_journal.json'), 'utf-8'),
+  ) as {
+    entries: { tag: string }[];
+  };
+  return journal.entries.length - journal.entries.findIndex((e) => e.tag === EMAIL_MIGRATION);
+}
+
 /** A copy of the real migrations directory, stopped just before the email migration (JEF-692). */
 function migrationsBeforeEmailNormalisation(): string {
   const dir = mkdtempSync(join(tmpdir(), 'trakwyn-email-migration-'));
@@ -24,16 +34,6 @@ function migrationsBeforeEmailNormalisation(): string {
     JSON.stringify({ ...journal, entries: journal.entries.slice(0, index) }),
   );
   return dir;
-}
-
-/** How many journal entries the real migrations hold from the email migration onward. */
-function migrationsFromEmailNormalisation(): number {
-  const journal = JSON.parse(
-    readFileSync(join(REAL_MIGRATIONS, 'meta', '_journal.json'), 'utf-8'),
-  ) as {
-    entries: { tag: string }[];
-  };
-  return journal.entries.length - journal.entries.findIndex((e) => e.tag === EMAIL_MIGRATION);
 }
 
 async function insertLegacyUser(
@@ -83,7 +83,6 @@ describe('email normalisation migration (JEF-692)', { timeout: 60_000 }, () => {
 
     const result = await applyMigrations(legacy.db);
 
-    // The email migration and every one after it: a later migration must not break this.
     expect(result.applied).toBe(migrationsFromEmailNormalisation());
     expect(await emails(legacy)).toEqual([
       { id: 'u1', email: 'jeff@example.com', backup: 'backup@example.com' },

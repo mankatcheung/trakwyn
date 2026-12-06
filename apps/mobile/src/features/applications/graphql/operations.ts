@@ -33,6 +33,35 @@ export const APPLICATIONS_QUERY = `
   }
 `;
 
+// The cursor-paged list (JEF-731). Mirrors `ApplicationsPage` in
+// apps/web/src/features/applications/graphql/applicationsPageQueries.ts, with the
+// same fields as `Applications` so both hand back an `Application`.
+export const APPLICATIONS_PAGE_QUERY = `
+  query ApplicationsPage(
+    $status: ApplicationStatus
+    $starred: Boolean
+    $search: String
+    $cursor: String
+    $limit: Int
+    $likelyGhosted: Boolean
+  ) {
+    applicationsPage(
+      status: $status
+      starred: $starred
+      search: $search
+      cursor: $cursor
+      limit: $limit
+      likelyGhosted: $likelyGhosted
+    ) {
+      hasNextPage
+      nextCursor
+      items {
+        ${APPLICATION_FIELDS}
+      }
+    }
+  }
+`;
+
 export const APPLICATION_QUERY = `
   query Application($id: ID!) {
     application(id: $id) {

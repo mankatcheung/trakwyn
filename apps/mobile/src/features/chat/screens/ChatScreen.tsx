@@ -54,7 +54,13 @@ export function ChatScreen() {
     initialMessage?: string;
   }>();
   const queryClient = useQueryClient();
-  const { data: history, isLoading } = useChatHistory(conversationId);
+  const {
+    data: history,
+    isLoading,
+    hasNextPage: hasOlderMessages,
+    isFetchingNextPage: isFetchingOlder,
+    fetchNextPage: fetchOlder,
+  } = useChatHistory(conversationId);
   const appendOptimistic = useAppendOptimisticMessage();
   const refreshAiCredits = useRefreshAiCredits();
 
@@ -69,10 +75,19 @@ export function ChatScreen() {
   const autoSentInitialMessage = useRef(false);
 
   const messages = history ?? [];
+  // The list is inverted (newest first, with the newest at the bottom): older
+  // pages are added at the far end, so what the user is reading does not move
+  // when they load (JEF-730).
+  const newestFirst = useMemo(() => [...(history ?? [])].reverse(), [history]);
+  const newestMessageId = messages[messages.length - 1]?.id;
 
   useEffect(() => {
-    listRef.current?.scrollToEnd({ animated: true });
-  }, [messages.length, streamingText]);
+    listRef.current?.scrollToOffset({ offset: 0, animated: true });
+  }, [newestMessageId, streamingText]);
+
+  const loadOlder = () => {
+    if (hasOlderMessages && !isFetchingOlder) void fetchOlder();
+  };
 
   const sendMessage = async (trimmed: string) => {
     if (!trimmed || isSending) return;
@@ -137,13 +152,29 @@ export function ChatScreen() {
           color={colors.primary}
           testID="chat-loading"
         />
+      ) : messages.length === 0 ? (
+        <View style={styles.list}>
+          <Text style={styles.emptyText}>{t('emptyPrompt')}</Text>
+        </View>
       ) : (
         <FlatList
           ref={listRef}
-          data={messages}
+          testID="chat-message-list"
+          inverted
+          data={newestFirst}
           keyExtractor={(item) => item.id}
           contentContainerStyle={styles.list}
-          ListEmptyComponent={<Text style={styles.emptyText}>{t('emptyPrompt')}</Text>}
+          onEndReached={loadOlder}
+          onEndReachedThreshold={0.5}
+          ListFooterComponent={
+            isFetchingOlder ? (
+              <ActivityIndicator
+                size="small"
+                color={colors.textSubtle}
+                testID="chat-loading-older"
+              />
+            ) : undefined
+          }
           renderItem={({ item }) => (
             <View>
               <View style={[styles.bubbleRow, item.role === 'user' && styles.bubbleRowUser]}>

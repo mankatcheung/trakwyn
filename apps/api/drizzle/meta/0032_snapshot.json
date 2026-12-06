@@ -1,5 +1,5 @@
 {
-  "id": "abbd26d2-4d76-492f-977f-517fcd384ff5",
+  "id": "33307bf8-45b2-4b92-8b1e-211a7cd8656b",
   "prevId": "7c3c1782-8461-4048-87f9-f37af7739925",
   "version": "7",
   "dialect": "postgresql",
@@ -2139,33 +2139,6 @@
           "concurrently": false,
           "method": "btree",
           "with": {}
-        },
-        "ActivityLog_applicationId_createdAt_id_idx": {
-          "name": "ActivityLog_applicationId_createdAt_id_idx",
-          "columns": [
-            {
-              "expression": "applicationId",
-              "isExpression": false,
-              "asc": true,
-              "nulls": "last"
-            },
-            {
-              "expression": "createdAt",
-              "isExpression": false,
-              "asc": true,
-              "nulls": "last"
-            },
-            {
-              "expression": "id",
-              "isExpression": false,
-              "asc": true,
-              "nulls": "last"
-            }
-          ],
-          "isUnique": false,
-          "concurrently": false,
-          "method": "btree",
-          "with": {}
         }
       },
       "foreignKeys": {
@@ -4201,6 +4174,33 @@
           "columns": [
             {
               "expression": "conversationId",
+              "isExpression": false,
+              "asc": true,
+              "nulls": "last"
+            }
+          ],
+          "isUnique": false,
+          "concurrently": false,
+          "method": "btree",
+          "with": {}
+        },
+        "Message_conversationId_createdAt_id_idx": {
+          "name": "Message_conversationId_createdAt_id_idx",
+          "columns": [
+            {
+              "expression": "conversationId",
+              "isExpression": false,
+              "asc": true,
+              "nulls": "last"
+            },
+            {
+              "expression": "createdAt",
+              "isExpression": false,
+              "asc": true,
+              "nulls": "last"
+            },
+            {
+              "expression": "id",
               "isExpression": false,
               "asc": true,
               "nulls": "last"

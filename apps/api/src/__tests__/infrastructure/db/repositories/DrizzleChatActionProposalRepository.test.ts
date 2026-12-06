@@ -67,6 +67,20 @@ describe('DrizzleChatActionProposalRepository', () => {
     ]);
   });
 
+  it('lists only the proposals attached to the given messages (JEF-730)', async () => {
+    await make('p1');
+    await make('p2');
+    await make('p3');
+    await repo.attachToMessage(['p1'], 'msg-1');
+    await repo.attachToMessage(['p2'], 'msg-2');
+
+    const some = await repo.findAllByMessageIds('conv-1', ['msg-1', 'msg-3']);
+
+    expect(some.map((p) => p.id)).toEqual(['p1']);
+    expect(await repo.findAllByMessageIds('conv-1', [])).toEqual([]);
+    expect(await repo.findAllByMessageIds('conv-2', ['msg-1', 'msg-2'])).toEqual([]);
+  });
+
   describe('claimPending', () => {
     it('claims once: the second claim gets nothing', async () => {
       await make('p1');

@@ -49,4 +49,20 @@ describe('TrimmingMessageRepository', () => {
 
     expect(inner.findAllByConversationId).toHaveBeenCalledWith('conv-1');
   });
+
+  it('reads a page through to the inner repository (JEF-730)', async () => {
+    const page = { messages: [], hasMore: true };
+    const inner = makeMessageRepository({
+      findPageByConversationId: vi.fn().mockResolvedValue(page),
+    });
+    const repo = new TrimmingMessageRepository({ inner, keepLatest: 500 });
+
+    const result = await repo.findPageByConversationId('conv-1', { before: 'msg-9', limit: 20 });
+
+    expect(result).toBe(page);
+    expect(inner.findPageByConversationId).toHaveBeenCalledWith('conv-1', {
+      before: 'msg-9',
+      limit: 20,
+    });
+  });
 });
