@@ -1,5 +1,13 @@
 # Changelog
 
+## [0.24.0](https://github.com/mankatcheung/trakwyn/compare/web-v0.23.0...web-v0.24.0) (2026-12-06)
+
+
+### Features
+
+* page the assistant chat history, loading older messages on scroll-up (JEF-730) ([#1741](https://github.com/mankatcheung/trakwyn/issues/1741)) ([ae83b64](https://github.com/mankatcheung/trakwyn/commit/ae83b6482ddf6f741b6ba0f92f3501eba47daa7a))
+* paginate an application's activity log on the API, web and mobile (JEF-732) ([#1747](https://github.com/mankatcheung/trakwyn/issues/1747)) ([e6a1f88](https://github.com/mankatcheung/trakwyn/commit/e6a1f88db6b555a879232e7762059ec3674aa971))
+
 ## [0.23.0](https://github.com/mankatcheung/trakwyn/compare/web-v0.22.0...web-v0.23.0) (2026-12-04)
 
 
