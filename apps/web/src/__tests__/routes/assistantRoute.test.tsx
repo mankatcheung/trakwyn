@@ -15,7 +15,12 @@ type Options = {
   validateSearch: { parse: (input: unknown) => { conversation?: string } };
   loaderDeps: (opts: { search: { conversation?: string } }) => { conversation?: string };
   loader: (opts: {
-    context: { queryClient: { query: (o: unknown) => Promise<void> } };
+    context: {
+      queryClient: {
+        query: (o: unknown) => Promise<void>;
+        infiniteQuery: (o: unknown) => Promise<void>;
+      };
+    };
     deps: { conversation?: string };
   }) => Promise<void>;
 };
@@ -27,10 +32,12 @@ async function loadOptions(): Promise<Options> {
 
 describe('/assistant route (JEF-229)', () => {
   const query = vi.fn();
+  const infiniteQuery = vi.fn();
 
   beforeEach(() => {
     vi.clearAllMocks();
     query.mockResolvedValue(undefined);
+    infiniteQuery.mockResolvedValue(undefined);
     mockRecent.mockReturnValue({ queryKey: ['recent'] });
     mockHistory.mockImplementation((id: string) => ({ queryKey: ['history', id] }));
   });
@@ -52,20 +59,29 @@ describe('/assistant route (JEF-229)', () => {
   it('loads only the recent conversations without a conversation', async () => {
     const { loader } = await loadOptions();
 
-    await loader({ context: { queryClient: { query } }, deps: {} });
+    await loader({ context: { queryClient: { query, infiniteQuery } }, deps: {} });
 
     expect(query).toHaveBeenCalledTimes(1);
     expect(query).toHaveBeenCalledWith({ queryKey: ['recent'], staleTime: 'static' });
+    expect(infiniteQuery).not.toHaveBeenCalled();
     expect(mockHistory).not.toHaveBeenCalled();
   });
 
   it('also loads the chat history when a conversation is set', async () => {
     const { loader } = await loadOptions();
 
-    await loader({ context: { queryClient: { query } }, deps: { conversation: 'c1' } });
+    await loader({
+      context: { queryClient: { query, infiniteQuery } },
+      deps: { conversation: 'c1' },
+    });
 
-    expect(query).toHaveBeenCalledTimes(2);
+    expect(query).toHaveBeenCalledTimes(1);
     expect(query).toHaveBeenCalledWith({ queryKey: ['recent'], staleTime: 'static' });
-    expect(query).toHaveBeenCalledWith({ queryKey: ['history', 'c1'], staleTime: 'static' });
+    // The history is paged, so it is read through the infinite query (JEF-730).
+    expect(infiniteQuery).toHaveBeenCalledTimes(1);
+    expect(infiniteQuery).toHaveBeenCalledWith({
+      queryKey: ['history', 'c1'],
+      staleTime: 'static',
+    });
   });
 });

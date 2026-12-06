@@ -225,6 +225,13 @@
       "when": 1795617771840,
       "tag": "0031_dazzling_shaman",
       "breakpoints": true
+    },
+    {
+      "idx": 32,
+      "version": "7",
+      "when": 1796573926366,
+      "tag": "0032_sticky_thundra",
+      "breakpoints": true
     }
   ]
 }

@@ -1,5 +1,5 @@
-import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query';
-import { useEffect, useMemo, useRef, useState } from 'react';
+import { useMutation, useQueryClient } from '@tanstack/react-query';
+import { useEffect, useRef, useState } from 'react';
 import { gqlClient } from '#/graphql/client';
 import { streamChatMessage, ChatStreamError } from '#/features/chat/lib/chatStream';
 import { CHAT_MESSAGE_MAX_CHARS } from '#/constants';
@@ -19,7 +19,6 @@ import { ChatProposalCard } from '#/features/chat/components/ChatProposalCard';
 import { AiFeedbackControl } from '#/features/ai/components/AiFeedbackControl';
 import type { AiRating } from '#/features/ai/lib/aiFeedback';
 import {
-  type ChatHistoryResult,
   type ChatMessage,
   type Conversation,
   type ConversationsResult,
@@ -29,6 +28,8 @@ import {
   chatHistoryQueryOptions,
   conversationsQueryOptions,
 } from '#/features/chat/graphql/chatQueries';
+import { appendChatMessage, updateChatMessage } from '#/features/chat/lib/chatHistoryCache';
+import { useChatHistoryView } from '#/features/chat/hooks/useChatHistoryView';
 
 const LOADING_MESSAGE_INTERVAL_MS = 3000;
 const LOADING_MESSAGE_COUNT = 4;
@@ -84,17 +85,6 @@ export function ChatConversationView({
    */
   const [fallbackNotice, setFallbackNotice] = useState<{ from: string; to: string } | null>(null);
   const [wasCancelled, setWasCancelled] = useState(false);
-  const bottomRef = useRef<HTMLDivElement>(null);
-
-  const { data: historyData, isLoading: isHistoryLoading } = useQuery({
-    ...chatHistoryQueryOptions(conversationId ?? ''),
-    enabled: !!conversationId,
-  });
-  const messages = useMemo(
-    () => (conversationId ? (historyData?.chatHistory ?? []) : []),
-    [conversationId, historyData],
-  );
-
   const { onTrakwynAi, refresh: refreshAiCredits } = useAiCredits();
 
   const abortControllerRef = useRef<AbortController | null>(null);
@@ -115,6 +105,16 @@ export function ChatConversationView({
     },
   });
 
+  const {
+    messages,
+    isHistoryLoading,
+    hasOlderMessages,
+    isFetchingOlder,
+    listRef,
+    bottomRef,
+    olderSentinelRef,
+  } = useChatHistoryView(conversationId, send.isPending);
+
   const handleCancel = () => {
     setWasCancelled(true);
     abortControllerRef.current?.abort();
@@ -124,10 +124,6 @@ export function ChatConversationView({
     // Which AI answers is the user's provider order, not something a chat is created with (JEF-503).
     mutationFn: () => gqlClient.request<{ createConversation: Conversation }>(CREATE_CONVERSATION),
   });
-
-  useEffect(() => {
-    bottomRef.current?.scrollIntoView({ behavior: 'smooth' });
-  }, [messages, send.isPending]);
 
   useEffect(() => {
     if (!send.isPending) {
@@ -141,10 +137,7 @@ export function ChatConversationView({
   }, [send.isPending]);
 
   const appendOptimistic = (targetConversationId: string, message: ChatMessage) => {
-    qc.setQueryData<ChatHistoryResult>(
-      chatHistoryQueryOptions(targetConversationId).queryKey,
-      (prev) => ({ chatHistory: [...(prev?.chatHistory ?? []), message] }),
-    );
+    appendChatMessage(qc, targetConversationId, message);
   };
 
   // Keeps a rating in the cached history, so it is still there when the list re-renders (JEF-547).
@@ -153,15 +146,7 @@ export function ChatConversationView({
     messageId: string,
     next: AiRating | null,
   ) => {
-    qc.setQueryData<ChatHistoryResult>(
-      chatHistoryQueryOptions(targetConversationId).queryKey,
-      (prev) =>
-        prev && {
-          chatHistory: prev.chatHistory.map((m) =>
-            m.id === messageId ? { ...m, myRating: next } : m,
-          ),
-        },
-    );
+    updateChatMessage(qc, targetConversationId, messageId, (m) => ({ ...m, myRating: next }));
   };
 
   // Starting a conversation is what the cap blocks; writing in one that exists is not.
@@ -234,6 +219,7 @@ export function ChatConversationView({
   return (
     <div className="flex min-h-0 flex-1 flex-col">
       <div
+        ref={listRef}
         className={`min-h-0 flex-1 space-y-3 overflow-y-auto ${compact ? 'p-3' : 'mb-4 space-y-4'}`}
       >
         {conversationId && isHistoryLoading ? (
@@ -244,6 +230,11 @@ export function ChatConversationView({
           </div>
         ) : (
           <>
+            {hasOlderMessages && (
+              <div ref={olderSentinelRef} className="flex justify-center py-1" aria-live="polite">
+                {isFetchingOlder && <Spinner />}
+              </div>
+            )}
             {messages.length === 0 && (
               <div className="space-y-3" data-screenshot="assistant-suggestions">
                 <p className="text-sm text-stone-500 dark:text-stone-400">

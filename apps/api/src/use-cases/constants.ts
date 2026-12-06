@@ -597,10 +597,10 @@ export const CHAT = {
    * conversation gets longer. 40 messages is 20 user/assistant turns; a hard
    * cutoff rather than summarization — simpler, no extra LLM call, at the
    * cost of the assistant losing anything before the cutoff. Only what's
-   * sent to the *model* is capped: `GetChatHistoryUseCase` (what the UI
-   * displays) still reads the complete, uncapped history from the
-   * repository — this constant is consulted only inside
-   * `StreamChatWithAssistantUseCase`.
+   * sent to the *model* is capped: `GetChatHistoryUseCase` and
+   * `GetChatHistoryPageUseCase` (what the UI displays) still reach the
+   * complete, uncapped history in the repository — this constant is
+   * consulted only inside `StreamChatWithAssistantUseCase`.
    */
   MAX_HISTORY_MESSAGES: 40,
   /**
@@ -610,6 +610,14 @@ export const CHAT = {
    * 6k tokens — a long conversation still fits comfortably under it.
    */
   MAX_HISTORY_CHARS: 24_000,
+  /**
+   * Messages per page of the history a client shows (JEF-730). Above
+   * `MAX_HISTORY_MESSAGES`, so a conversation the model still sees in full
+   * opens in one page; older ones load as the user scrolls back.
+   */
+  HISTORY_PAGE_SIZE: 50,
+  /** The most a client may ask for in one history page. */
+  HISTORY_PAGE_MAX: 100,
   /**
    * Tighter limits for a Free user's chat on the platform's key (JEF-448):
    * chat is the most expensive feature per credit. A Pro user and an own key

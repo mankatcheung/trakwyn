@@ -62,7 +62,16 @@ export const message = pgTable(
       .notNull()
       .$defaultFn(() => new Date()),
   },
-  (table) => [index('Message_conversationId_idx').on(table.conversationId)],
+  (table) => [
+    index('Message_conversationId_idx').on(table.conversationId),
+    // Serves the paged history (JEF-730): walk back from the newest message.
+    // The single-column index stays until a later release, so a rollback finds it.
+    index('Message_conversationId_createdAt_id_idx').on(
+      table.conversationId,
+      table.createdAt,
+      table.id,
+    ),
+  ],
 );
 
 export const chatActionProposal = pgTable(

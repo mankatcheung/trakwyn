@@ -22,6 +22,12 @@ builder.objectType(ChatActionProposalRef, {
   }),
 });
 
+export type ChatHistoryPageDTO = {
+  messages: MessageDTO[];
+  hasMore: boolean;
+  cursor: string | null;
+};
+
 export const MessageRef = builder.objectRef<MessageDTO>('Message');
 
 builder.objectType(MessageRef, {
@@ -32,5 +38,20 @@ builder.objectType(MessageRef, {
     createdAt: t.exposeString('createdAt'),
     proposals: t.field({ type: [ChatActionProposalRef], resolve: (m) => m.proposals }),
     myRating: t.field({ type: AiRatingRef, nullable: true, resolve: (m) => m.myRating }),
+  }),
+});
+
+export const ChatHistoryPageRef = builder.objectRef<ChatHistoryPageDTO>('ChatHistoryPage');
+
+/**
+ * One page of a conversation (JEF-730): `messages` oldest first, so a client
+ * prepends it to what it shows. `cursor` is the `before` for the next older
+ * page, and null once `hasMore` is false.
+ */
+builder.objectType(ChatHistoryPageRef, {
+  fields: (t) => ({
+    messages: t.field({ type: [MessageRef], resolve: (p) => p.messages }),
+    hasMore: t.exposeBoolean('hasMore'),
+    cursor: t.exposeString('cursor', { nullable: true }),
   }),
 });

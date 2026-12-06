@@ -64,7 +64,7 @@ vi.mock('#/lib/undoToast', () => ({
 import { AssistantPage } from '#/features/chat/pages/AssistantPage';
 import { gqlContaining } from '#/__tests__/helpers/gqlText';
 import { mockGql, respond, overrideGql } from '#/__tests__/helpers/gqlMock';
-import { CHAT_HISTORY_QUERY } from '#/features/chat/graphql/chatQueries';
+import { CHAT_HISTORY_PAGE_QUERY } from '#/features/chat/graphql/chatQueries';
 import { CONVERSATIONS_QUERY } from '#/features/chat/graphql/chatQueries';
 import { CREATE_CONVERSATION } from '#/features/chat/graphql/chatQueries';
 import { DELETE_CONVERSATION } from '#/features/chat/graphql/chatQueries';
@@ -134,7 +134,11 @@ describe('AssistantPage (chat)', () => {
 
   it('only shows the delete-conversation button when a conversation is active', async () => {
     mockSearch.mockReturnValue({ conversation: 'conv-1' });
-    mockGql(mockGqlRequest, [respond(CHAT_HISTORY_QUERY, { chatHistory: [] })]);
+    mockGql(mockGqlRequest, [
+      respond(CHAT_HISTORY_PAGE_QUERY, {
+        chatHistoryPage: { messages: [], hasMore: false, cursor: null },
+      }),
+    ]);
     render(<AssistantPage />, { wrapper: Wrapper });
 
     await waitFor(() => expect(screen.getByLabelText('Delete conversation')).toBeInTheDocument());
@@ -146,7 +150,9 @@ describe('AssistantPage (chat)', () => {
       respond(CONVERSATIONS_QUERY, {
         conversations: [{ id: 'conv-1', title: 'Interview prep for Stripe' }],
       }),
-      respond(CHAT_HISTORY_QUERY, { chatHistory: [] }),
+      respond(CHAT_HISTORY_PAGE_QUERY, {
+        chatHistoryPage: { messages: [], hasMore: false, cursor: null },
+      }),
     ]);
     render(<AssistantPage />, { wrapper: Wrapper });
 
@@ -157,7 +163,9 @@ describe('AssistantPage (chat)', () => {
     mockSearch.mockReturnValue({ conversation: 'conv-1' });
     mockGql(mockGqlRequest, [
       respond(CONVERSATIONS_QUERY, { conversations: [{ id: 'conv-1', title: null }] }),
-      respond(CHAT_HISTORY_QUERY, { chatHistory: [] }),
+      respond(CHAT_HISTORY_PAGE_QUERY, {
+        chatHistoryPage: { messages: [], hasMore: false, cursor: null },
+      }),
     ]);
     render(<AssistantPage />, { wrapper: Wrapper });
 
@@ -183,21 +191,25 @@ describe('AssistantPage (chat)', () => {
   it('renders the active conversation’s history from the loader-populated query', async () => {
     mockSearch.mockReturnValue({ conversation: 'conv-1' });
     mockGql(mockGqlRequest, [
-      respond(CHAT_HISTORY_QUERY, {
-        chatHistory: [
-          {
-            id: 'm1',
-            role: 'user',
-            content: 'earlier question',
-            createdAt: '2024-01-01T00:00:00.000Z',
-          },
-          {
-            id: 'm2',
-            role: 'assistant',
-            content: 'earlier answer',
-            createdAt: '2024-01-01T00:00:01.000Z',
-          },
-        ],
+      respond(CHAT_HISTORY_PAGE_QUERY, {
+        chatHistoryPage: {
+          hasMore: false,
+          cursor: null,
+          messages: [
+            {
+              id: 'm1',
+              role: 'user',
+              content: 'earlier question',
+              createdAt: '2024-01-01T00:00:00.000Z',
+            },
+            {
+              id: 'm2',
+              role: 'assistant',
+              content: 'earlier answer',
+              createdAt: '2024-01-01T00:00:01.000Z',
+            },
+          ],
+        },
       }),
     ]);
 
@@ -215,25 +227,29 @@ describe('AssistantPage (chat)', () => {
     let chatHistoryCallCount = 0;
     mockGql(mockGqlRequest, [
       respond(CONVERSATIONS_QUERY, { conversations: [] }),
-      respond(CHAT_HISTORY_QUERY, () => {
+      respond(CHAT_HISTORY_PAGE_QUERY, () => {
         chatHistoryCallCount++;
         return chatHistoryCallCount === 1
-          ? { chatHistory: [] }
+          ? { chatHistoryPage: { messages: [], hasMore: false, cursor: null } }
           : {
-              chatHistory: [
-                {
-                  id: 'm1',
-                  role: 'user',
-                  content: 'how many active applications do I have?',
-                  createdAt: '',
-                },
-                {
-                  id: 'm2',
-                  role: 'assistant',
-                  content: 'You have 2 active applications.',
-                  createdAt: '',
-                },
-              ],
+              chatHistoryPage: {
+                hasMore: false,
+                cursor: null,
+                messages: [
+                  {
+                    id: 'm1',
+                    role: 'user',
+                    content: 'how many active applications do I have?',
+                    createdAt: '',
+                  },
+                  {
+                    id: 'm2',
+                    role: 'assistant',
+                    content: 'You have 2 active applications.',
+                    createdAt: '',
+                  },
+                ],
+              },
             };
       }),
     ]);
@@ -273,7 +289,9 @@ describe('AssistantPage (chat)', () => {
       respond(CREATE_CONVERSATION, {
         createConversation: { id: 'new-conv', title: null, createdAt: '', updatedAt: '' },
       }),
-      respond(CHAT_HISTORY_QUERY, { chatHistory: [] }),
+      respond(CHAT_HISTORY_PAGE_QUERY, {
+        chatHistoryPage: { messages: [], hasMore: false, cursor: null },
+      }),
     ]);
     mockStreamChatMessage.mockResolvedValue(undefined);
 

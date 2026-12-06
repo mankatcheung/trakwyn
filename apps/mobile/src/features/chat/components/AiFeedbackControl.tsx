@@ -8,12 +8,8 @@ import { useTheme } from '../../../theme/ThemeContext';
 import type { ThemeColors } from '../../../theme/colors';
 import { CLEAR_AI_OUTPUT_RATING_MUTATION, RATE_AI_OUTPUT_MUTATION } from '../graphql/operations';
 import { chatHistoryQueryKey } from '../hooks/useChatHistory';
-import {
-  AI_FEEDBACK_REASONS,
-  type AiFeedbackReason,
-  type AiRating,
-  type ChatMessage,
-} from '../types';
+import { withUpdatedMessage, type ChatHistoryData } from '../lib/chatHistoryCache';
+import { AI_FEEDBACK_REASONS, type AiFeedbackReason, type AiRating } from '../types';
 import { ThumbIcon } from './ThumbIcon';
 
 interface AiFeedbackControlProps {
@@ -52,8 +48,9 @@ export function AiFeedbackControl({
 
   // Keeps the rating in the cached history so it is there when the list re-renders.
   const remember = (next: AiRating | null) =>
-    queryClient.setQueryData<ChatMessage[]>(chatHistoryQueryKey(conversationId), (prev) =>
-      prev?.map((m) => (m.id === messageId ? { ...m, myRating: next } : m)),
+    queryClient.setQueryData<ChatHistoryData>(
+      chatHistoryQueryKey(conversationId),
+      (prev) => prev && withUpdatedMessage(prev, messageId, (m) => ({ ...m, myRating: next })),
     );
 
   const apply = async (next: AiRating | null) => {
