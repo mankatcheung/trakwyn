@@ -33,6 +33,21 @@ export interface Application {
   likelyGhosted: boolean;
 }
 
+/** The filters `applicationsPage` applies on the server. An absent one applies nothing. */
+export interface ApplicationsPageFilters {
+  status?: ApplicationStatus;
+  starred?: boolean;
+  search?: string;
+  likelyGhosted?: boolean;
+}
+
+/** One page of the `applicationsPage` query; `nextCursor` is the cursor for the page after it. */
+export interface ApplicationsPage {
+  items: Application[];
+  hasNextPage: boolean;
+  nextCursor: string | null;
+}
+
 export interface CreateApplicationInput {
   company: string;
   role: string;

@@ -12,13 +12,14 @@ import {
 import { useRouter } from 'expo-router';
 import { useTranslation } from 'react-i18next';
 import { FloatingActionButton } from '../../../components/FloatingActionButton';
-import { useApplications } from '../hooks/useApplicationQueries';
+import { useDebouncedValue } from '../../../hooks/useDebouncedValue';
+import { useApplicationsPage, useRefreshApplicationsPage } from '../hooks/useApplicationQueries';
 import { ApplicationListItem } from '../components/ApplicationListItem';
 import { ApplicationDisplayFieldsPicker } from '../components/ApplicationDisplayFieldsPicker';
 import { StatusFilterButton } from '../components/StatusFilterButton';
 import { GhostIcon, SearchIcon, StarIcon, TrashIcon } from '../components/ApplicationIcons';
 import { BoardScreen } from './BoardScreen';
-import type { Application, ApplicationStatus } from '../types';
+import type { ApplicationStatus, ApplicationsPageFilters } from '../types';
 import { getErrorMessage } from '../../../lib/errors';
 import { useTheme } from '../../../theme/ThemeContext';
 import type { ThemeColors } from '../../../theme/colors';
@@ -35,14 +36,10 @@ const STAR_COLOR = fixedColors.star;
 const GHOST_COLOR = fixedColors.ghost;
 const ON_FILTER_PILL_COLOR = fixedColors.onFilterPill;
 
-function matchesSearch(application: Application, search: string): boolean {
-  if (!search) return true;
-  const needle = search.toLowerCase();
-  return (
-    application.company.toLowerCase().includes(needle) ||
-    application.role.toLowerCase().includes(needle)
-  );
-}
+/** How long the search box must sit still before the server is asked, so a request is not sent per keystroke. */
+const SEARCH_DEBOUNCE_MS = 300;
+/** Start loading the next page when the list is this many screen-heights from its end. */
+const LOAD_MORE_THRESHOLD = 0.5;
 
 export function ApplicationsListScreen() {
   const { t } = useTranslation('applications');
@@ -56,20 +53,36 @@ export function ApplicationsListScreen() {
   const [ghostedOnly, setGhostedOnly] = useState(false);
   const { fields: displayFields, toggleField: toggleDisplayField } = useApplicationDisplayFields();
 
-  const { data, isLoading, isError, error, refetch, isRefetching } = useApplications(
-    statusFilter === 'all' ? undefined : statusFilter,
-  );
+  // The server filters and pages (JEF-731): an off filter is simply absent, so
+  // the request and its cache key are the same as for "no filter".
+  const debouncedSearch = useDebouncedValue(search.trim(), SEARCH_DEBOUNCE_MS);
+  const filters: ApplicationsPageFilters = {
+    ...(statusFilter !== 'all' && { status: statusFilter }),
+    ...(starredOnly && { starred: true }),
+    ...(ghostedOnly && { likelyGhosted: true }),
+    ...(debouncedSearch && { search: debouncedSearch }),
+  };
+
+  const {
+    data,
+    isLoading,
+    isError,
+    error,
+    isRefetching,
+    fetchNextPage,
+    hasNextPage,
+    isFetchingNextPage,
+  } = useApplicationsPage(filters);
+  const refreshFromStart = useRefreshApplicationsPage(filters);
 
   const applications = useMemo(
-    () =>
-      (data ?? []).filter(
-        (application) =>
-          matchesSearch(application, search) &&
-          (!starredOnly || application.starred) &&
-          (!ghostedOnly || application.likelyGhosted),
-      ),
-    [data, search, starredOnly, ghostedOnly],
+    () => data?.pages.flatMap((page) => page.applicationsPage.items) ?? [],
+    [data],
   );
+
+  const loadMore = () => {
+    if (hasNextPage && !isFetchingNextPage) void fetchNextPage();
+  };
 
   return (
     <View style={styles.container}>
@@ -166,11 +179,26 @@ export function ApplicationsListScreen() {
             </View>
           ) : (
             <FlatList
+              testID="applications-list"
               data={applications}
               keyExtractor={(item) => item.id}
               contentContainerStyle={styles.list}
               refreshControl={
-                <RefreshControl refreshing={isRefetching} onRefresh={() => void refetch()} />
+                <RefreshControl
+                  refreshing={isRefetching && !isFetchingNextPage}
+                  onRefresh={() => void refreshFromStart()}
+                />
+              }
+              onEndReached={loadMore}
+              onEndReachedThreshold={LOAD_MORE_THRESHOLD}
+              ListFooterComponent={
+                isFetchingNextPage ? (
+                  <ActivityIndicator
+                    style={styles.loadingMore}
+                    color={colors.primary}
+                    testID="applications-load-more-spinner"
+                  />
+                ) : undefined
               }
               renderItem={({ item }) => (
                 <ApplicationListItem
@@ -266,6 +294,7 @@ function createStyles(colors: ThemeColors) {
     list: { paddingHorizontal: 16, paddingBottom: 96 },
     separator: { height: 12 },
     loading: { marginTop: 40 },
+    loadingMore: { paddingVertical: 16 },
     centered: { flex: 1, alignItems: 'center', justifyContent: 'center', padding: 24 },
     emptyText: { fontSize: 14, color: colors.textSubtle },
     error: { fontSize: 14, color: colors.danger, textAlign: 'center' },
