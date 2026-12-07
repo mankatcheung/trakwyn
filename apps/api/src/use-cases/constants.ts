@@ -790,6 +790,13 @@ export const DRAFT_HISTORY = {
   AUTOSAVE_INTERVAL_MS: 5 * 60 * 1000,
 } as const;
 
+/**
+ * How many more times a resume is asked for when the reply is JSON of the
+ * wrong shape (JEF-734). One: the next reply is usually whole, and a second
+ * failure is shown to the user rather than paid for again.
+ */
+export const RESUME_PARSE_RETRIES = 1;
+
 export const POLISH_DRAFT_PROMPT_TASK = 'polish a resume or cover letter the user wrote';
 
 /**

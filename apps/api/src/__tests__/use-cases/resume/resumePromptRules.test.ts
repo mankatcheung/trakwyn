@@ -78,6 +78,34 @@ describe('resume prompt rules', () => {
     expect(text).not.toContain('Open with the role the candidate is applying for');
   });
 
+  it('builds the summary from the background, never from what the posting asks for (JEF-734)', () => {
+    const text = system();
+
+    expect(text).toContain(
+      'Summary: two or three sentences, built only from the candidate background',
+    );
+    expect(text).toContain('say what the employer wants, never what the candidate has');
+    expect(text).toContain(
+      'never say the candidate has a skill or a kind of experience that the background does not name in those words',
+    );
+  });
+
+  it('treats a requirement the background only resembles as unsupported (JEF-734)', () => {
+    const text = system();
+
+    expect(text).toContain('A requirement the background only resembles');
+    expect(text).toContain("never in the requirement's");
+    // Renaming stays limited to the same skill spelled another way.
+    expect(text).not.toContain("use the posting's own term for a skill or duty");
+    expect(text).toContain('Only for the same skill, never a related one');
+  });
+
+  it('ties a tool to a role only when that role names it (JEF-734)', () => {
+    expect(system()).toContain(
+      "Name a tool in a role's bullet only when that role's description names it",
+    );
+  });
+
   it('gives recent roles more room than old ones, and asks for about a page', () => {
     const text = system();
 

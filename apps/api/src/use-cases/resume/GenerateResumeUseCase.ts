@@ -1,5 +1,6 @@
 import {
   AiNotConfiguredError,
+  AiResponseInvalidError,
   ForbiddenError,
   NotFoundError,
   RateLimitedError,
@@ -28,8 +29,13 @@ import { applyProfileFacts, assertGrounded } from '#src/use-cases/resume/resumeG
 import type { ILogger } from '#src/use-cases/ports/ILogger.js';
 import type { IExtractPostingRequirementsUseCase } from '#src/use-cases/postingRequirements/ExtractPostingRequirementsUseCase.js';
 import type { ResumePromptRequirements } from '#src/use-cases/prompts/resume.js';
-import { AI_PROMPT_INPUT, AI_FEATURE, AI_REASONING_DEFAULTS } from '#src/use-cases/constants.js';
-import type { LLMAnsweredBy } from '#src/use-cases/ports/ILLMProvider.js';
+import {
+  AI_PROMPT_INPUT,
+  AI_FEATURE,
+  AI_REASONING_DEFAULTS,
+  RESUME_PARSE_RETRIES,
+} from '#src/use-cases/constants.js';
+import type { ILLMProvider, LLMAnsweredBy, LLMMessage } from '#src/use-cases/ports/ILLMProvider.js';
 
 export interface GenerateResumeInput {
   applicationId: string;
@@ -128,13 +134,7 @@ export class GenerateResumeUseCase {
       requirements,
     });
 
-    const result = await llmProvider.complete(messages, 2048, undefined, {
-      json: true,
-      reasoning: AI_REASONING_DEFAULTS.RESUME,
-    });
-    input.onAnswered?.(result.answeredBy);
-    assertNotTruncated(result);
-    const resume = parseAiJson<ResumeContent>(result.content, resumeResponseSchema);
+    const resume = await this.completeAndParse(llmProvider, messages, input);
     assertGrounded(resume, profile);
 
     // The stored dates, titles and skills, in place of the model's (JEF-597).
@@ -152,6 +152,38 @@ export class GenerateResumeUseCase {
       });
     }
     return grounded.resume;
+  }
+
+  /**
+   * Asks for the resume, and asks once more when the reply is JSON of the
+   * wrong shape, such as one with no `education` or `skills` (JEF-734). A
+   * model leaves a section out now and then, and the next reply is usually
+   * whole; filling the gap with an empty list would silently drop the user's
+   * education. A cut-off reply is not retried: the same input runs out of room
+   * again (`assertNotTruncated`).
+   */
+  private async completeAndParse(
+    llmProvider: ILLMProvider,
+    messages: LLMMessage[],
+    input: GenerateResumeInput,
+  ): Promise<ResumeContent> {
+    for (let attempt = 1; ; attempt++) {
+      const result = await llmProvider.complete(messages, 2048, undefined, {
+        json: true,
+        reasoning: AI_REASONING_DEFAULTS.RESUME,
+      });
+      input.onAnswered?.(result.answeredBy);
+      assertNotTruncated(result);
+      try {
+        return parseAiJson<ResumeContent>(result.content, resumeResponseSchema);
+      } catch (err) {
+        if (!(err instanceof AiResponseInvalidError) || attempt > RESUME_PARSE_RETRIES) throw err;
+        this.deps.logger?.info('A generated resume could not be read, so it was asked for again', {
+          event: 'resume.reply.retried',
+          prompt_version: resumePrompt.version,
+        });
+      }
+    }
   }
 
   /**
