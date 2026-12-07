@@ -1,5 +1,8 @@
 import { describe, expect, it } from 'vitest';
-import { resumePrompt } from '#src/use-cases/prompts/resume.js';
+import {
+  POSTING_IS_NOT_THE_CANDIDATE_REMINDER,
+  resumePrompt,
+} from '#src/use-cases/prompts/resume.js';
 
 const system = (): string => {
   const [message] = resumePrompt.build({
@@ -76,6 +79,65 @@ describe('resume prompt rules', () => {
     // A candidate who already holds the target title may still lead with it.
     expect(text).not.toContain('never the title of the role they are applying for');
     expect(text).not.toContain('Open with the role the candidate is applying for');
+  });
+
+  it('builds the summary from the background, never from what the posting asks for (JEF-734)', () => {
+    const text = system();
+
+    expect(text).toContain(
+      'Summary: two or three sentences, built only from the candidate background',
+    );
+    expect(text).toContain('say what the employer wants, never what the candidate has');
+    expect(text).toContain(
+      'never say the candidate has a skill or a kind of experience that the background does not name in those words',
+    );
+  });
+
+  it('treats a requirement the background only resembles as unsupported (JEF-734)', () => {
+    const text = system();
+
+    expect(text).toContain('A requirement the background only resembles');
+    expect(text).toContain("never in the requirement's");
+    // Renaming stays limited to the same skill spelled another way.
+    expect(text).not.toContain("use the posting's own term for a skill or duty");
+    expect(text).toContain('Only for the same skill, never a related one');
+  });
+
+  it('ties a tool to a role only when that role names it (JEF-734)', () => {
+    expect(system()).toContain(
+      "Name a tool in a role's bullet only when that role's description names it",
+    );
+  });
+
+  it('ends the user message, after the posting, by saying the posting is not the candidate (JEF-734)', () => {
+    const messages = resumePrompt.build({
+      app: { company: 'Acme', role: 'Engineer', description: 'Must have: customer onboarding.' },
+      profileText: 'Engineer at Acme',
+      applicationContext: '',
+      crossApplicationContext: '',
+      customAiPrompt: null,
+      instructions: 'Keep it short',
+    });
+    const user = messages[messages.length - 1]!.content as string;
+
+    expect(user.endsWith(POSTING_IS_NOT_THE_CANDIDATE_REMINDER)).toBe(true);
+    expect(user.indexOf('customer onboarding')).toBeLessThan(
+      user.indexOf(POSTING_IS_NOT_THE_CANDIDATE_REMINDER),
+    );
+  });
+
+  it('leaves the reminder out when there is neither a posting nor requirements', () => {
+    const messages = resumePrompt.build({
+      app: { company: 'Acme', role: 'Engineer' },
+      profileText: 'Engineer at Acme',
+      applicationContext: '',
+      crossApplicationContext: '',
+      customAiPrompt: null,
+    });
+
+    expect(messages.map((m) => m.content).join('\n')).not.toContain(
+      POSTING_IS_NOT_THE_CANDIDATE_REMINDER,
+    );
   });
 
   it('gives recent roles more room than old ones, and asks for about a page', () => {

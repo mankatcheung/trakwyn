@@ -157,7 +157,14 @@ export async function generateResume(
   provider: ILLMProvider,
   fixture: GenerationFixture,
 ): Promise<ResumeContent> {
-  const deps = generationDeps(provider, fixture) as unknown as ResumeDeps;
+  const requirements = fixture.requirements;
+  const deps = {
+    ...generationDeps(provider, fixture),
+    // Stands in for the call that reads a posting; only the resume asks for it.
+    ...(requirements
+      ? { extractPostingRequirementsUseCase: { execute: async () => requirements } }
+      : {}),
+  } as unknown as ResumeDeps;
   return new GenerateResumeUseCase(deps).execute({
     applicationId: EVAL_APPLICATION_ID,
     userId: EVAL_USER_ID,

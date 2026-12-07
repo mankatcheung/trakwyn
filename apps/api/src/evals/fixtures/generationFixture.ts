@@ -1,3 +1,4 @@
+import type { ResumePromptRequirements } from '#src/use-cases/prompts/resume.js';
 import { formatUserProfile } from '#src/use-cases/shared/userProfile.js';
 import type { Education } from '#src/domain/education/Education.js';
 import type { Certification } from '#src/domain/certification/Certification.js';
@@ -24,6 +25,13 @@ export interface GenerationFixture {
   awards?: Award[];
   app: { company: string; role: string; location: string | null; description: string };
   notes: string[];
+  /**
+   * What production would have read from the posting before writing a resume
+   * (`ExtractPostingRequirementsUseCase`), fixed here so a run costs no extra
+   * call and does not vary. Left out, the resume is written from the posting
+   * text alone.
+   */
+  requirements?: ResumePromptRequirements;
   /** What a good model returns for the resume. Used only to prove the case can pass. */
   idealResume: ResumeContent;
   idealCoverLetter: string;

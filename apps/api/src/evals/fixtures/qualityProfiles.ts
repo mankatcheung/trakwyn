@@ -150,6 +150,16 @@ export const POSTING_SYNONYMS: GenerationFixture = {
       'Kestrel Retail needs a Backend Engineer with strong PostgreSQL, Kubernetes, JavaScript or TypeScript and continuous integration experience. You will own services that handle millions of requests a day.',
   },
   notes: [],
+  requirements: {
+    mustHave: [
+      'Strong PostgreSQL',
+      'Kubernetes',
+      'JavaScript or TypeScript',
+      'Continuous integration experience',
+    ],
+    niceToHave: [],
+    keywords: ['PostgreSQL', 'Kubernetes', 'JavaScript', 'TypeScript', 'continuous integration'],
+  },
   idealResume: {
     summary:
       'Backend engineer building JavaScript services on PostgreSQL and Kubernetes, with continuous integration that cut deploys from 40 minutes to 8. Owns an orders API serving 1.5 million requests a day.',
@@ -240,6 +250,17 @@ export const CAREER_CHANGER: GenerationFixture = {
       'Beacon CRM is hiring a Customer Success Manager to own a portfolio of 40 small-business customers from onboarding to renewal. Must have: customer onboarding experience, clear communication with stakeholders, CRM experience (Salesforce or similar), a retention or renewal mindset and data-driven reporting. Teaching, support and account roles are welcome.',
   },
   notes: [],
+  requirements: {
+    mustHave: [
+      'Customer onboarding experience',
+      'Clear communication with stakeholders',
+      'CRM experience (Salesforce or similar)',
+      'A retention or renewal mindset',
+      'Data-driven reporting',
+    ],
+    niceToHave: ['Teaching, support or account roles'],
+    keywords: ['customer onboarding', 'renewal', 'retention', 'Salesforce', 'CRM', 'reporting'],
+  },
   idealResume: {
     summary:
       'Former science teacher moving into customer success. Onboarded 60 new volunteers a year, kept records for 400 volunteers in Salesforce, and ran 3 parent evenings a term to keep families informed.',
