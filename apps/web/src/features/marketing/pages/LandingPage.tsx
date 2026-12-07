@@ -7,6 +7,7 @@ import { MarketingHeader } from '#/features/marketing/components/MarketingHeader
 import { MarketingFooter } from '#/features/marketing/components/MarketingFooter';
 import { AiDemoSection } from '#/features/marketing/components/AiDemoSection';
 import { ClipperSection } from '#/features/marketing/components/ClipperSection';
+import { McpSection } from '#/features/marketing/components/McpSection';
 import { FeatureRow, type FeatureRowProps } from '#/features/marketing/components/FeatureRow';
 import { ThemedScreenshot } from '#/features/marketing/components/ThemedScreenshot';
 import { FaqSection, type FaqItem } from '#/features/marketing/components/FaqSection';
@@ -188,6 +189,9 @@ export function LandingPage() {
 
         {/* Browser extension (JEF-424) */}
         <ClipperSection />
+
+        {/* Your own AI agent over MCP, and skills to download (JEF-733) */}
+        <McpSection />
 
         {/* Questions visitors ask before signing up (JEF-519) */}
         <FaqSection

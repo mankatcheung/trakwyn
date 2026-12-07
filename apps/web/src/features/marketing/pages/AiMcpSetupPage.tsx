@@ -4,30 +4,15 @@ import { MarketingHeader } from '#/features/marketing/components/MarketingHeader
 import { MarketingFooter } from '#/features/marketing/components/MarketingFooter';
 import { MarketingClosingCta } from '#/features/marketing/components/MarketingClosingCta';
 import { ProviderKeyTabs } from '#/features/marketing/components/ProviderKeyTabs';
+import { CodeBlock } from '#/features/marketing/components/CodeBlock';
+import { SkillCards } from '#/features/marketing/components/SkillCards';
+import {
+  CLAUDE_CODE_OAUTH_COMMAND,
+  CLAUDE_DESKTOP_CURSOR_CONFIG,
+  MCP_ENDPOINT,
+  TOKEN_CURL_EXAMPLE,
+} from '#/features/marketing/lib/mcpSnippets';
 import { useLocale } from '#/lib/i18n';
-
-const MCP_ENDPOINT = 'https://api.trakwyn.com/mcp';
-
-const CLAUDE_DESKTOP_CURSOR_CONFIG = `{
-  "mcpServers": {
-    "trakwyn": { "url": "${MCP_ENDPOINT}" }
-  }
-}`;
-
-const CLAUDE_CODE_OAUTH_COMMAND = `claude mcp add --transport http trakwyn ${MCP_ENDPOINT}`;
-
-const TOKEN_CURL_EXAMPLE = `curl -s ${MCP_ENDPOINT} \\
-  -H "Authorization: Bearer trakwyn_your_token_here" \\
-  -H "Content-Type: application/json" \\
-  -d '{"jsonrpc":"2.0","id":1,"method":"tools/list"}'`;
-
-function CodeBlock({ children }: { children: string }) {
-  return (
-    <pre className="overflow-x-auto rounded-xl bg-stone-900 p-4 text-[12.5px] leading-relaxed text-stone-100">
-      {children}
-    </pre>
-  );
-}
 
 function SectionHeading({
   id,
@@ -107,6 +92,7 @@ export function AiMcpSetupPage() {
             <TocLink href="#manage-clients">{t('guides.aiMcpSetup.tocMcpManage')}</TocLink>
             <TocLink href="#client-configs">{t('guides.aiMcpSetup.tocMcpConfigs')}</TocLink>
             <TocLink href="#api-token">{t('guides.aiMcpSetup.tocMcpToken')}</TocLink>
+            <TocLink href="#skills">{t('guides.aiMcpSetup.tocMcpSkills')}</TocLink>
           </nav>
 
           <article className="max-w-2xl min-w-0 flex-1">
@@ -296,6 +282,16 @@ export function AiMcpSetupPage() {
                 <div className="mt-2">
                   <CodeBlock>{TOKEN_CURL_EXAMPLE}</CodeBlock>
                 </div>
+              </div>
+
+              <div id="skills" className="scroll-mt-24">
+                <h3 className="text-base font-medium text-stone-900 dark:text-stone-100">
+                  {t('guides.aiMcpSetup.skillsTitle')}
+                </h3>
+                <p className="mt-2 mb-4 text-sm/relaxed text-stone-700 dark:text-stone-300">
+                  {t('guides.aiMcpSetup.skillsBody')}
+                </p>
+                <SkillCards />
               </div>
             </section>
 

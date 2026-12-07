@@ -24,6 +24,10 @@ vi.mock('#/lib/i18n', () => ({
 }));
 
 import { AiMcpSetupPage } from '#/features/marketing/pages/AiMcpSetupPage';
+import {
+  CLAUDE_CODE_OAUTH_COMMAND,
+  TOKEN_CURL_EXAMPLE,
+} from '#/features/marketing/lib/mcpSnippets';
 
 describe('AiMcpSetupPage', () => {
   it('renders the headline and both part headings', () => {
@@ -66,6 +70,32 @@ describe('AiMcpSetupPage', () => {
     expect(screen.getByText(/openrouter\.ai\/keys/)).toBeInTheDocument();
     fireEvent.click(screen.getByRole('tab', { name: 'Anthropic' }));
     expect(screen.getByText(/console\.anthropic\.com/)).toBeInTheDocument();
+  });
+
+  it('has a #skills section that the contents list links to, with a zip for every skill (JEF-733)', () => {
+    const { container } = render(<AiMcpSetupPage />);
+
+    const section = container.querySelector('#skills');
+    expect(section).not.toBeNull();
+    expect(screen.getByRole('link', { name: 'Skills to download' })).toHaveAttribute(
+      'href',
+      '#skills',
+    );
+    const downloads = within(section as HTMLElement).getAllByRole('link', { name: /^Download / });
+    expect(downloads.map((link) => link.getAttribute('href'))).toEqual([
+      '/skills/weekly-job-search-review.zip',
+      '/skills/interview-prep-brief.zip',
+      '/skills/log-job-from-posting.zip',
+    ]);
+  });
+
+  it('shows the same connection snippets as the landing page', () => {
+    render(<AiMcpSetupPage />);
+
+    // Exact text: the default matcher collapses the line breaks in the curl example.
+    const exact = { normalizer: (text: string) => text };
+    expect(screen.getByText(CLAUDE_CODE_OAUTH_COMMAND, exact)).toBeInTheDocument();
+    expect(screen.getByText(TOKEN_CURL_EXAMPLE, exact)).toBeInTheDocument();
   });
 
   it('links back to Settings for existing users', () => {

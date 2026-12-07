@@ -79,6 +79,7 @@ const EXCEPTIONS: Record<string, string> = {
   'cancel-account-deletion.tsx': 'token query param (JEF-463)',
   'account-deletion-scheduled.tsx': 'signed-in page for a scheduled account, ssr: false (JEF-463)',
   'share.tsx': 'per-token shared summary',
+  'skills/$file.ts': 'a zip download built per request, not a page (JEF-733)',
 };
 
 /**

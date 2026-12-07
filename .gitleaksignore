@@ -1,2 +1,4 @@
 # JEF-484: placeholder key in the first revision of maskApiKey.test.ts; replaced by a low-entropy one in the next commit.
 145e08a64ac0fd00e821849ba84f3bf5a893498d:apps/cli/src/__tests__/lib/maskApiKey.test.ts:generic-api-key:6
+# JEF-733: the literal placeholder bearer token (`trakwyn_your_token_here`) in the MCP curl example, which moved here from AiMcpSetupPage.tsx.
+157cfde65d6bcd996e90e89f01565d5b74d73b82:apps/web/src/features/marketing/lib/mcpSnippets.ts:curl-auth-header:16

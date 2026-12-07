@@ -76,11 +76,34 @@ The Mac must be awake and signed in to `gh` when a task runs. Both tasks depend 
 
 `backlogEntrySchema` (`src/index.ts`) checks it in `guideBacklog.test.ts`, including that no slug repeats or already has a guide. The prompts' limits (one draft, two open at most, never `main`, never merge) are held by `guidePrompts.test.ts`, which also checks that no CI workflow calls Claude.
 
+## Agent skills (JEF-733)
+
+`content/skills/<slug>/SKILL.md` is an Agent Skill a visitor downloads from the landing page's MCP section and from `/ai-mcp-setup#skills`. The file is what the agent reads, so it stays in English and is not translated; the card text on the pages is.
+
+```md
+---
+name: weekly-job-search-review # must equal the folder name
+description: What it does and when an agent should use it.
+metadata:
+  scope: read # read: either token works. full: needs a full-access token
+  tools: list_applications get_analytics # every MCP tool it calls, space-separated
+---
+
+Instructions for the agent. Name each tool in `code font`.
+```
+
+- `/skills/<slug>.zip` is built per request from this file (`apps/web/src/lib/agentSkills.ts`), so a download cannot differ from the source. There is no zip in git.
+- A skill that calls only read tools declares `scope: read`. One that calls any write tool declares `full`, and asks the user before it writes. A skill never calls a destructive tool.
+- `apps/api/src/__tests__/interface-adapters/mcp/agentSkills.test.ts` fails when a skill names a tool the MCP server does not expose, names one it did not declare, or declares a scope that does not match its tools.
+- A new skill also needs a card: add it to `SKILL_CARDS` (`apps/web/src/features/marketing/lib/skillCards.ts`) and its title and description to all five bundles in `apps/web/src/i18n/` (`skillContent.test.ts` and the parity test check both).
+
 ## Where it is read
 
 - `content/src/index.ts`: schema and `parseGuide`, safe in the browser.
-- `content/src/node.ts`: Node-only `listGuides()`, used by `apps/web/vite.config.ts` and the tests.
+- `content/src/skills.ts`: the skill schema and `parseSkill` (re-exported from `index.ts`).
+- `content/src/node.ts`: Node-only `listGuides()` and `listSkills()`, used by `apps/web/vite.config.ts` and the tests.
 - `apps/web/src/lib/guides.ts`: the build-time loader (`import.meta.glob`). It fails the build on invalid frontmatter, a duplicate slug or an image with no file.
+- `apps/web/src/lib/agentSkills.ts`: the same for skills, and the zip route's handler.
 
 ## Writing a guide script
 

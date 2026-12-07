@@ -5,8 +5,11 @@ import {
   GUIDE_SLUG_PATTERN,
   parseBacklog,
   parseGuide,
+  parseSkill,
+  SKILL_SLUG_PATTERN,
   type BacklogEntry,
   type Guide,
+  type Skill,
 } from './index.ts';
 
 /** Node-only: the repo's `content/` folder. Browser code uses import.meta.glob. */
@@ -45,6 +48,36 @@ export function listGuides({ includeDrafts = false } = {}): Guide[] {
   return guides.sort(
     (a, b) => b.frontmatter.date.localeCompare(a.frontmatter.date) || a.slug.localeCompare(b.slug),
   );
+}
+
+export const SKILLS_DIR = join(CONTENT_ROOT, 'skills');
+
+/**
+ * Every skill under `skills/<slug>/SKILL.md` (JEF-733), sorted by slug. Throws
+ * on a bad slug, bad frontmatter or a `name` that is not the folder name.
+ */
+export function listSkills(): Skill[] {
+  if (!existsSync(SKILLS_DIR)) return [];
+  const skills: Skill[] = [];
+  for (const entry of readdirSync(SKILLS_DIR, { withFileTypes: true })) {
+    if (!entry.isDirectory()) continue;
+    const slug = entry.name;
+    if (!SKILL_SLUG_PATTERN.test(slug)) throw new Error(`Invalid skill slug "${slug}"`);
+    const raw = readFileSync(join(SKILLS_DIR, slug, 'SKILL.md'), 'utf8');
+    let parsed;
+    try {
+      parsed = parseSkill(raw);
+    } catch (error) {
+      throw new Error(`skills/${slug}/SKILL.md: ${(error as Error).message}`, { cause: error });
+    }
+    if (parsed.frontmatter.name !== slug) {
+      throw new Error(
+        `skills/${slug}/SKILL.md: name "${parsed.frontmatter.name}" is not "${slug}"`,
+      );
+    }
+    skills.push({ slug, raw, ...parsed });
+  }
+  return skills.sort((a, b) => a.slug.localeCompare(b.slug));
 }
 
 /** nitro `routeRules` for every published guide page: `/guides/<slug>` prerendered. */

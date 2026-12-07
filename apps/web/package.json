@@ -52,6 +52,7 @@
     "@trakwyn/content": "workspace:*",
     "@trakwyn/ui": "workspace:*",
     "@vercel/blob": "^2.8.0",
+    "fflate": "0.8.3",
     "graphql": "^16.14.2",
     "graphql-request": "^7.4.0",
     "i18next": "^26.4.2",
