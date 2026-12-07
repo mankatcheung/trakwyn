@@ -130,7 +130,7 @@ const hashOf = ({ messages }: Rendered) =>
 /** `id@version` to the first 16 hex characters of the sha256 of the rendered messages. */
 const RECORDED: Record<string, string> = {
   'coverLetter@6': '7ec3a1343dc9d904',
-  'resume@10': '2a908091ee41d36a',
+  'resume@10': 'e57269302ede1fc8',
   'postingRequirements@1': '88084bacb942232f',
   'polishDraft@2': '67def16a4e8e7f66',
   'resumeMatch@2': 'e26dd139ad360cb0',

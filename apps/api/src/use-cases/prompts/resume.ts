@@ -58,6 +58,10 @@ Writing for a recruiter's first skim. A recruiter decides in a few seconds, from
 Return ONLY minified JSON of this shape, with no markdown fence and no commentary:
 {"summary":string,"experience":[{"company":string,"title":string,"period":string,"bullets":[string]}],"education":[{"institution":string,"qualification":string,"period":string}],"skills":[{"category":string,"items":[string]}],"certifications":[{"name":string,"issuer":string,"date":string}],"languages":[{"name":string,"proficiency":string}],"projects":[{"name":string,"role":string,"period":string,"bullets":[string]}],"awards":[{"title":string,"issuer":string,"date":string}]}`;
 
+/** Closes the user message whenever a posting or its requirements were included. */
+export const POSTING_IS_NOT_THE_CANDIDATE_REMINDER =
+  'The job description and what it asks for are the employer\'s wants, not the candidate\'s experience. Write the summary and bullets only from "Candidate background"; a requirement it does not name in its own words stays out.';
+
 function requirementsBlock(requirements: ResumePromptRequirements | null | undefined): string[] {
   if (!requirements) return [];
   const bullets = (items: readonly string[]) => items.map((item) => `- ${item}`).join('\n');
@@ -97,6 +101,9 @@ function userPrompt({
     ...(crossApplicationContext ? [`\n${crossApplicationContext}`] : []),
     `\nCandidate background — the only facts you may use:\n${profileText}`,
     ...(instructions ? [`\nThe user's instructions:\n${fenceUserInstructions(instructions)}`] : []),
+    // Said last, after the posting (JEF-734): what a posting asks for was
+    // otherwise written into the summary as experience the candidate has.
+    ...(app.description || requirements ? [`\n${POSTING_IS_NOT_THE_CANDIDATE_REMINDER}`] : []),
   ].join('\n');
 }
 

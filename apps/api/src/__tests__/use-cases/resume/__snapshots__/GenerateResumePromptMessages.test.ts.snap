@@ -65,7 +65,9 @@ Education:
   Graduated with honors.
 
 Skills:
-- Languages: TypeScript (expert)",
+- Languages: TypeScript (expert)
+
+The job description and what it asks for are the employer's wants, not the candidate's experience. Write the summary and bullets only from "Candidate background"; a requirement it does not name in its own words stays out.",
       "role": "user",
     },
   ],
@@ -137,7 +139,9 @@ Education:
   Graduated with honors.
 
 Skills:
-- Languages: TypeScript (expert)",
+- Languages: TypeScript (expert)
+
+The job description and what it asks for are the employer's wants, not the candidate's experience. Write the summary and bullets only from "Candidate background"; a requirement it does not name in its own words stays out.",
       "role": "user",
     },
   ],

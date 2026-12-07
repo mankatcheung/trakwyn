@@ -1,5 +1,8 @@
 import { describe, expect, it } from 'vitest';
-import { resumePrompt } from '#src/use-cases/prompts/resume.js';
+import {
+  POSTING_IS_NOT_THE_CANDIDATE_REMINDER,
+  resumePrompt,
+} from '#src/use-cases/prompts/resume.js';
 
 const system = (): string => {
   const [message] = resumePrompt.build({
@@ -103,6 +106,37 @@ describe('resume prompt rules', () => {
   it('ties a tool to a role only when that role names it (JEF-734)', () => {
     expect(system()).toContain(
       "Name a tool in a role's bullet only when that role's description names it",
+    );
+  });
+
+  it('ends the user message, after the posting, by saying the posting is not the candidate (JEF-734)', () => {
+    const messages = resumePrompt.build({
+      app: { company: 'Acme', role: 'Engineer', description: 'Must have: customer onboarding.' },
+      profileText: 'Engineer at Acme',
+      applicationContext: '',
+      crossApplicationContext: '',
+      customAiPrompt: null,
+      instructions: 'Keep it short',
+    });
+    const user = messages[messages.length - 1]!.content as string;
+
+    expect(user.endsWith(POSTING_IS_NOT_THE_CANDIDATE_REMINDER)).toBe(true);
+    expect(user.indexOf('customer onboarding')).toBeLessThan(
+      user.indexOf(POSTING_IS_NOT_THE_CANDIDATE_REMINDER),
+    );
+  });
+
+  it('leaves the reminder out when there is neither a posting nor requirements', () => {
+    const messages = resumePrompt.build({
+      app: { company: 'Acme', role: 'Engineer' },
+      profileText: 'Engineer at Acme',
+      applicationContext: '',
+      crossApplicationContext: '',
+      customAiPrompt: null,
+    });
+
+    expect(messages.map((m) => m.content).join('\n')).not.toContain(
+      POSTING_IS_NOT_THE_CANDIDATE_REMINDER,
     );
   });
 
