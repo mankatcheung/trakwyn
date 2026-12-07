@@ -15,13 +15,3 @@ paths = [
   '''^apps/web/\.env\.e2e\.example$''',
 ]
 regexes = ['''e2e-only-[a-z-]+''']
-
-# The curl example on the marketing pages and in the README (JEF-733: it moved to
-# apps/web/src/features/marketing/lib/mcpSnippets.ts). The default
-# `curl-auth-header` rule reads the bearer token in it as a secret, but it is the
-# literal placeholder the visitor replaces with a token they create. Matched on the
-# captured secret, so only this exact placeholder is allowed, not a real token.
-[[allowlists]]
-description = "the placeholder bearer token in the MCP curl example"
-regexTarget = "secret"
-regexes = ['''^trakwyn_your_token_here$''']
