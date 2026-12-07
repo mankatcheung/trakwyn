@@ -79,6 +79,78 @@ describe('McpSection (JEF-733)', () => {
     expect(tab).toHaveAttribute('aria-controls', screen.getByRole('tabpanel').id);
   });
 
+  it('keeps only the selected tab in the tab order', async () => {
+    const user = userEvent.setup();
+    render(<McpSection />);
+
+    const tabIndexes = () => screen.getAllByRole('tab').map((tab) => tab.getAttribute('tabindex'));
+    expect(tabIndexes()).toEqual(['0', '-1', '-1']);
+
+    await user.click(screen.getByRole('tab', { name: 'Other' }));
+    expect(tabIndexes()).toEqual(['-1', '-1', '0']);
+  });
+
+  it('moves between tabs with the arrow, Home and End keys, and focuses the new tab', async () => {
+    const user = userEvent.setup();
+    render(<McpSection />);
+
+    const selected = () => screen.getByRole('tab', { selected: true }).textContent;
+    screen.getByRole('tab', { name: 'Claude Code' }).focus();
+
+    await user.keyboard('{ArrowRight}');
+    expect(selected()).toBe('Claude Desktop / Cursor');
+    expect(screen.getByRole('tab', { name: 'Claude Desktop / Cursor' })).toHaveFocus();
+
+    await user.keyboard('{End}');
+    expect(selected()).toBe('Other');
+
+    await user.keyboard('{ArrowRight}');
+    expect(selected()).toBe('Claude Code');
+
+    await user.keyboard('{ArrowLeft}');
+    expect(selected()).toBe('Other');
+
+    await user.keyboard('{Home}');
+    expect(selected()).toBe('Claude Code');
+    expect(screen.getByRole('tab', { name: 'Claude Code' })).toHaveFocus();
+  });
+
+  it('ignores keys that are not tab navigation', async () => {
+    const user = userEvent.setup();
+    render(<McpSection />);
+
+    screen.getByRole('tab', { name: 'Claude Code' }).focus();
+    await user.keyboard('a');
+
+    expect(screen.getByRole('tab', { selected: true }).textContent).toBe('Claude Code');
+  });
+
+  it('copies the snippet of the open tab and says so', async () => {
+    const user = userEvent.setup();
+    render(<McpSection />);
+
+    await user.click(screen.getByRole('button', { name: 'Copy' }));
+    expect(await navigator.clipboard.readText()).toBe(CLAUDE_CODE_OAUTH_COMMAND);
+    expect(screen.getByRole('button', { name: 'Copied' })).toBeInTheDocument();
+
+    // Switching tab copies that tab's snippet, and the label goes back.
+    await user.click(screen.getByRole('tab', { name: 'Claude Desktop / Cursor' }));
+    expect(screen.getByRole('button', { name: 'Copy' })).toBeInTheDocument();
+    await user.click(screen.getByRole('button', { name: 'Copy' }));
+    expect(await navigator.clipboard.readText()).toBe(CLAUDE_DESKTOP_CURSOR_CONFIG);
+  });
+
+  it('leaves the label alone when the browser refuses the clipboard', async () => {
+    const user = userEvent.setup();
+    render(<McpSection />);
+    vi.spyOn(navigator.clipboard, 'writeText').mockRejectedValueOnce(new Error('denied'));
+
+    await user.click(screen.getByRole('button', { name: 'Copy' }));
+
+    expect(screen.getByRole('button', { name: 'Copy' })).toBeInTheDocument();
+    expect(screen.queryByRole('button', { name: 'Copied' })).not.toBeInTheDocument();
+  });
+
   it('links to the full setup guide', () => {
     render(<McpSection />);
 

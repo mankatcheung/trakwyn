@@ -1,6 +1,6 @@
-import { useState } from 'react';
+import { useState, type KeyboardEvent } from 'react';
 import { Link } from '@tanstack/react-router';
-import { ArrowRight, Plug } from 'lucide-react';
+import { ArrowRight, Check, Copy, Plug } from 'lucide-react';
 import { CodeBlock } from '#/features/marketing/components/CodeBlock';
 import { SkillCards } from '#/features/marketing/components/SkillCards';
 import {
@@ -38,6 +38,21 @@ const CLIENTS: Array<{
   },
 ];
 
+const tabDomId = (id: ClientId): string => `mcp-tab-${id}`;
+
+/** The tab a key moves to (ARIA tabs pattern: arrows wrap, Home and End jump), if it moves. */
+function tabAfterKey(key: string, from: number): number | undefined {
+  const last = CLIENTS.length - 1;
+  if (key === 'ArrowRight') return from === last ? 0 : from + 1;
+  if (key === 'ArrowLeft') return from === 0 ? last : from - 1;
+  if (key === 'Home') return 0;
+  if (key === 'End') return last;
+  return undefined;
+}
+
+/** How long "Copied" stays on the button. */
+const COPIED_MS = 2000;
+
 /**
  * Landing-page section for people who use their own AI agent (JEF-733): how to
  * connect it over MCP, and agent skills to download. The details (OAuth, API
@@ -48,7 +63,34 @@ const CLIENTS: Array<{
 export function McpSection() {
   const { t } = useLocale();
   const [selected, setSelected] = useState<ClientId>('claudeCode');
+  const [copied, setCopied] = useState(false);
   const active = CLIENTS.find((client) => client.id === selected) ?? CLIENTS[0];
+
+  function select(id: ClientId) {
+    setSelected(id);
+    setCopied(false);
+  }
+
+  function onTabKeyDown(event: KeyboardEvent<HTMLDivElement>) {
+    const from = CLIENTS.findIndex((client) => client.id === selected);
+    const to = tabAfterKey(event.key, from);
+    if (to === undefined) return;
+    event.preventDefault();
+    select(CLIENTS[to].id);
+    document.getElementById(tabDomId(CLIENTS[to].id))?.focus();
+  }
+
+  async function copySnippet() {
+    try {
+      await navigator.clipboard.writeText(active.snippet);
+    } catch {
+      // Clipboard access can be refused (an insecure page, a denied permission).
+      // The snippet stays selectable, so the visitor can still copy it by hand.
+      return;
+    }
+    setCopied(true);
+    window.setTimeout(() => setCopied(false), COPIED_MS);
+  }
 
   return (
     <section
@@ -85,6 +127,7 @@ export function McpSection() {
             <div
               role="tablist"
               aria-label={t('landing.mcp.connectTitle')}
+              onKeyDown={onTabKeyDown}
               className="mt-4 flex flex-wrap gap-1 border-b border-stone-200 dark:border-stone-700"
             >
               {CLIENTS.map((client) => {
@@ -94,10 +137,11 @@ export function McpSection() {
                     key={client.id}
                     type="button"
                     role="tab"
-                    id={`mcp-tab-${client.id}`}
+                    id={tabDomId(client.id)}
                     aria-selected={isActive}
                     aria-controls="mcp-tabpanel"
-                    onClick={() => setSelected(client.id)}
+                    tabIndex={isActive ? 0 : -1}
+                    onClick={() => select(client.id)}
                     className={
                       isActive
                         ? 'border-b-2 border-blue-800 px-3.5 py-2.5 text-sm font-medium text-stone-900 dark:text-stone-100'
@@ -112,11 +156,27 @@ export function McpSection() {
             <div
               role="tabpanel"
               id="mcp-tabpanel"
-              aria-labelledby={`mcp-tab-${active.id}`}
+              aria-labelledby={tabDomId(active.id)}
               className="mt-4"
             >
               <CodeBlock>{active.snippet}</CodeBlock>
-              <p className="mt-3 text-sm text-stone-600 dark:text-stone-400">{t(active.noteKey)}</p>
+              <div className="mt-3 flex items-start justify-between gap-4">
+                <p className="text-sm text-stone-600 dark:text-stone-400">{t(active.noteKey)}</p>
+                <button
+                  type="button"
+                  onClick={copySnippet}
+                  className="inline-flex shrink-0 items-center gap-1.5 rounded-lg border border-stone-300 px-3 py-1.5 text-sm font-medium text-stone-700 hover:bg-stone-100 dark:border-stone-600 dark:text-stone-200 dark:hover:bg-stone-800"
+                >
+                  {copied ? (
+                    <Check className="size-4" aria-hidden="true" />
+                  ) : (
+                    <Copy className="size-4" aria-hidden="true" />
+                  )}
+                  <span aria-live="polite">
+                    {copied ? t('landing.mcp.copied') : t('common.copy')}
+                  </span>
+                </button>
+              </div>
             </div>
             <Link
               to="/ai-mcp-setup"

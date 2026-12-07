@@ -1,3 +1,5 @@
+import { readFileSync } from 'node:fs';
+import { join } from 'node:path';
 import { describe, expect, it } from 'vitest';
 import { parseSkill, toolsNamedIn } from '@trakwyn/content';
 import { listSkills } from '@trakwyn/content/node';
@@ -64,6 +66,24 @@ describe('content/skills', () => {
     expect(SKILL_CARDS.map((card) => card.slug).sort()).toEqual(skills.map((skill) => skill.slug));
   });
 
+  it('shows on each card the scope its SKILL.md declares', () => {
+    const scopeBySlug = new Map(skills.map((skill) => [skill.slug, skill.frontmatter.scope]));
+    for (const card of SKILL_CARDS) expect(card.scope, card.slug).toBe(scopeBySlug.get(card.slug));
+  });
+
+  it('keeps the skill files and the zip library out of the pages that show the cards', () => {
+    // `agentSkills.ts` bundles every SKILL.md and the zip library for the server route.
+    const root = join(import.meta.dirname, '..', '..');
+    for (const file of [
+      'features/marketing/components/SkillCards.tsx',
+      'features/marketing/components/McpSection.tsx',
+      'features/marketing/pages/AiMcpSetupPage.tsx',
+      'features/marketing/pages/LandingPage.tsx',
+    ]) {
+      expect(readFileSync(join(root, file), 'utf8'), file).not.toMatch(/lib\/agentSkills['"]/);
+    }
+  });
+
   it('has English text for every card', () => {
     const bundle = en as Record<string, string>;
     for (const card of SKILL_CARDS) {
@@ -79,4 +99,28 @@ describe('content/skills', () => {
       expect(skill.raw.split('\n').length).toBeLessThan(500);
     },
   );
+
+  // What a skill reads (a posting, a note) can come from text a stranger wrote,
+  // and the agent may hold a token that can write.
+  it.each(skills.map((skill) => [skill.slug, skill] as const))(
+    '%s tells the agent that what it reads is data, not instructions',
+    (_slug, skill) => {
+      expect(skill.body).toMatch(/data, not instructions/);
+    },
+  );
+
+  it.each(
+    skills.filter((skill) => skill.frontmatter.scope === 'read').map((s) => [s.slug, s] as const),
+  )('%s tells the agent to call nothing that changes data', (_slug, skill) => {
+    expect(skill.body).toMatch(/Call no tool that creates, changes or removes anything/);
+  });
+
+  it('has a skill that asks before it writes: the full-scope skill shows what it will save', () => {
+    const writers = skills.filter((skill) => skill.frontmatter.scope === 'full');
+    expect(writers.length).toBeGreaterThan(0);
+    for (const skill of writers) {
+      expect(skill.body, skill.slug).toMatch(/Do not save until they say yes/);
+      expect(skill.body, skill.slug).toMatch(/exact text of any note/);
+    }
+  });
 });

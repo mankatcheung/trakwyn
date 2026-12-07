@@ -1097,6 +1097,7 @@
   "landing.mcp.noteDesktop": "把這段加入用戶端的 MCP 設定。首次連線時會開啟登入視窗。",
   "landing.mcp.noteOther": "任何支援 HTTP MCP 的用戶端都能連接這個網址。腳本可改用 API 權杖。",
   "landing.mcp.setupLink": "完整設定指南：OAuth 與 API 權杖",
+  "landing.mcp.copied": "已複製",
   "landing.mcp.skillsTitle": "可下載的技能",
   "landing.mcp.skillsDescription": "技能教代理完成一套固定流程。解壓縮到代理的技能資料夾，連接 Trakwyn，然後直接向代理提出要求。",
   "landing.mcp.download": "下載",

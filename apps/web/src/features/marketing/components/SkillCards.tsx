@@ -1,6 +1,6 @@
 import { Download } from 'lucide-react';
 import { SKILL_CARDS } from '#/features/marketing/lib/skillCards';
-import { getSkill, skillZipPath } from '#/lib/agentSkills';
+import { skillZipPath } from '#/lib/agentSkillPaths';
 import { useLocale } from '#/lib/i18n';
 
 const SCOPE_BADGE = {
@@ -19,9 +19,8 @@ export function SkillCards() {
   const { t } = useLocale();
   return (
     <ul className="flex flex-col gap-3">
-      {SKILL_CARDS.map(({ slug, titleKey, descriptionKey }) => {
-        const scope = getSkill(slug)?.frontmatter.scope;
-        const badge = scope ? SCOPE_BADGE[scope] : undefined;
+      {SKILL_CARDS.map(({ slug, scope, titleKey, descriptionKey }) => {
+        const badge = SCOPE_BADGE[scope];
         const title = t(titleKey);
         return (
           <li
@@ -33,13 +32,11 @@ export function SkillCards() {
               <p className="mt-1 text-sm/relaxed text-stone-600 dark:text-stone-400">
                 {t(descriptionKey)}
               </p>
-              {badge && (
-                <span
-                  className={`mt-2 inline-block rounded-full px-2.5 py-0.5 text-xs font-medium ${badge.className}`}
-                >
-                  {t(badge.labelKey)}
-                </span>
-              )}
+              <span
+                className={`mt-2 inline-block rounded-full px-2.5 py-0.5 text-xs font-medium ${badge.className}`}
+              >
+                {t(badge.labelKey)}
+              </span>
             </div>
             <a
               href={skillZipPath(slug)}

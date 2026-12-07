@@ -1,13 +1,7 @@
 import { describe, expect, it } from 'vitest';
 import { strFromU8, unzipSync } from 'fflate';
-import {
-  buildSkillZip,
-  getSkill,
-  loadSkills,
-  skillZipPath,
-  skillZipResponse,
-  SKILLS,
-} from '#/lib/agentSkills';
+import { buildSkillZip, getSkill, loadSkills, skillZipResponse, SKILLS } from '#/lib/agentSkills';
+import { skillZipPath } from '#/lib/agentSkillPaths';
 
 const VALID = `---
 name: sample-skill
@@ -102,6 +96,16 @@ describe('skillZipResponse', () => {
     expect(response.headers.get('Content-Disposition')).toBe(`attachment; filename="${slug}.zip"`);
     const files = unzipSync(new Uint8Array(await response.arrayBuffer()));
     expect(Object.keys(files)).toEqual([`${slug}/SKILL.md`]);
+  });
+
+  it('serves a zip for every skill, holding exactly its SKILL.md', async () => {
+    for (const skill of SKILLS) {
+      const response = skillZipResponse(skillZipPath(skill.slug).replace('/skills/', ''));
+      expect(response.status, skill.slug).toBe(200);
+      const files = unzipSync(new Uint8Array(await response.arrayBuffer()));
+      expect(Object.keys(files), skill.slug).toEqual([`${skill.slug}/SKILL.md`]);
+      expect(strFromU8(files[`${skill.slug}/SKILL.md`]), skill.slug).toBe(skill.raw);
+    }
   });
 
   it.each([

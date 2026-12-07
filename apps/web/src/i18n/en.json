@@ -1122,6 +1122,7 @@
   "landing.mcp.noteDesktop": "Add this to the client's MCP config. The first connection opens a sign-in window.",
   "landing.mcp.noteOther": "Any client that speaks MCP over HTTP can connect to this URL. Scripts can use an API token instead.",
   "landing.mcp.setupLink": "Full setup guide: OAuth and API tokens",
+  "landing.mcp.copied": "Copied",
   "landing.mcp.skillsTitle": "Skills to download",
   "landing.mcp.skillsDescription": "A skill teaches your agent a routine. Unzip it into your agent's skills folder, connect Trakwyn, then ask for it.",
   "landing.mcp.download": "Download",

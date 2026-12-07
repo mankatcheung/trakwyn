@@ -1097,6 +1097,7 @@
   "landing.mcp.noteDesktop": "把这段加入客户端的 MCP 配置。首次连接时会打开登录窗口。",
   "landing.mcp.noteOther": "任何支持 HTTP MCP 的客户端都能连接这个地址。脚本可改用 API 令牌。",
   "landing.mcp.setupLink": "完整设置指南：OAuth 与 API 令牌",
+  "landing.mcp.copied": "已复制",
   "landing.mcp.skillsTitle": "可下载的技能",
   "landing.mcp.skillsDescription": "技能教代理完成一套固定流程。解压到代理的技能文件夹，连接 Trakwyn，然后直接向代理提出要求。",
   "landing.mcp.download": "下载",
