@@ -35,23 +35,24 @@ describe('AiDemoSection (JEF-517)', () => {
     vi.clearAllMocks();
   });
 
-  it('shows the posting and the tailored letter without any interaction', () => {
+  it('shows the posting and the tailored resume without any interaction', () => {
     render(<AiDemoSection />);
 
     const section = screen.getByRole('region', { name: en['landing.aiDemo.title'] });
     expect(within(section).getByText(en['landing.aiDemo.postingRole'])).toBeVisible();
     expect(within(section).getByText(en['landing.aiDemo.postingReq1'])).toBeVisible();
     expect(
-      within(section).getAllByAltText(en['screenshots.coverLetter.alt']).length,
+      within(section).getAllByAltText(en['screenshots.cropResumeEditor.alt']).length,
     ).toBeGreaterThan(0);
     expect(within(section).getByText(new RegExp(en['landing.aiDemo.groundedBadge']))).toBeVisible();
   });
 
-  it('shows the letter as a real screenshot in both themes, not hand-built markup', () => {
+  it('shows the resume as a real screenshot in both themes, not hand-built markup', () => {
     render(<AiDemoSection />);
 
-    expect(screen.getAllByAltText(en['screenshots.coverLetter.alt'])).toHaveLength(2);
-    expect(screen.queryByText(/Dear Northwind Labs/)).not.toBeInTheDocument();
+    expect(screen.getAllByAltText(en['screenshots.cropResumeEditor.alt'])).toHaveLength(2);
+    // JEF-735: the demo shows the resume, not the cover letter it showed before.
+    expect(screen.queryByAltText(en['screenshots.coverLetter.alt'])).not.toBeInTheDocument();
   });
 
   it('uses fictional names only', () => {
@@ -64,7 +65,7 @@ describe('AiDemoSection (JEF-517)', () => {
   it('links to the resume and cover letter feature page', () => {
     render(<AiDemoSection />);
 
-    expect(screen.getByRole('link', { name: /See how cover letters are drafted/ })).toHaveAttribute(
+    expect(screen.getByRole('link', { name: en['landing.aiDemo.learnMore'] })).toHaveAttribute(
       'href',
       '/features/resume-cover-letter',
     );
