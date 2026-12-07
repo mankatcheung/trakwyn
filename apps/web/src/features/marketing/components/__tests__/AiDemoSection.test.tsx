@@ -51,7 +51,8 @@ describe('AiDemoSection (JEF-517)', () => {
     render(<AiDemoSection />);
 
     expect(screen.getAllByAltText(en['screenshots.cropResumeEditor.alt'])).toHaveLength(2);
-    expect(screen.queryByText(/Northwind Labs, I am writing/)).not.toBeInTheDocument();
+    // JEF-735: the demo shows the resume, not the cover letter it showed before.
+    expect(screen.queryByAltText(en['screenshots.coverLetter.alt'])).not.toBeInTheDocument();
   });
 
   it('uses fictional names only', () => {
