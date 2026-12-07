@@ -20,8 +20,8 @@ regexes = ['''e2e-only-[a-z-]+''']
 # apps/web/src/features/marketing/lib/mcpSnippets.ts). The default
 # `curl-auth-header` rule reads the bearer token in it as a secret, but it is the
 # literal placeholder the visitor replaces with a token they create. Matched on the
-# whole text, so only this exact placeholder is allowed, not a real token.
+# captured secret, so only this exact placeholder is allowed, not a real token.
 [[allowlists]]
 description = "the placeholder bearer token in the MCP curl example"
-regexTarget = "match"
-regexes = ['''Authorization: Bearer trakwyn_your_token_here"''']
+regexTarget = "secret"
+regexes = ['''^trakwyn_your_token_here$''']
