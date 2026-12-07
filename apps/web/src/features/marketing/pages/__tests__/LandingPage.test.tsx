@@ -45,9 +45,9 @@ vi.mock('#/lib/i18n', () => ({
         'landing.passesNote':
           "Need Pro only for your search? A 3- or 6-month pass ends on its own, so there is nothing to cancel once you're hired.",
         'landing.heroTitleLine1': 'Track every application.',
-        'landing.heroTitleLine2': 'Tailor every cover letter.',
+        'landing.heroTitleLine2': 'Tailor every resume.',
         'landing.heroDescription':
-          'Save jobs from any posting with one click, keep every application on one board, and get cover letters and resumes drafted from your own experience. Free to start.',
+          'Save jobs from any posting with one click, keep every application on one board, and get a resume tailored to each role from your own experience, plus a cover letter when they ask for one. Free to start.',
         'landing.heroTrustLine': 'Free plan · No credit card',
         'landing.features': 'Features',
         'landing.tracking': 'Application tracking',
@@ -98,7 +98,7 @@ describe('LandingPage', () => {
     ]);
   });
 
-  it('shows the posting → cover letter sample after the board and before the feature cards (JEF-517)', () => {
+  it('shows the posting → resume sample after the board and before the feature cards (JEF-517)', () => {
     mockHasSessionCookie.mockReturnValue(false);
 
     render(<LandingPage />);
@@ -177,7 +177,7 @@ describe('LandingPage', () => {
 
     const heading = screen.getByRole('heading', { level: 1 });
     expect(heading).toHaveTextContent('Track every application.');
-    expect(heading).toHaveTextContent('Tailor every cover letter.');
+    expect(heading).toHaveTextContent('Tailor every resume.');
     expect(screen.getByText(/Save jobs from any posting with one click/)).toBeInTheDocument();
     expect(screen.getByText('Free plan · No credit card')).toBeInTheDocument();
   });

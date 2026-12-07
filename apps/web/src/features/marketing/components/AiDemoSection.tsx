@@ -58,12 +58,12 @@ function PostingPanel() {
   );
 }
 
-function LetterPanel() {
+function ResumePanel() {
   const { t } = useLocale();
   return (
     <div className="flex flex-col gap-3">
-      <PanelLabel>{t('landing.aiDemo.letterLabel')}</PanelLabel>
-      <ThemedScreenshot name="crop-cover-letter" />
+      <PanelLabel>{t('landing.aiDemo.resumeLabel')}</PanelLabel>
+      <ThemedScreenshot name="crop-resume-editor" />
       <div className="flex items-start gap-2 text-xs/relaxed text-green-800 dark:text-green-500">
         <Shield className="mt-0.5 size-3.5 shrink-0" aria-hidden="true" />
         <p>
@@ -76,10 +76,11 @@ function LetterPanel() {
 }
 
 /**
- * Static, illustrative "job posting → tailored cover letter" section for the
- * landing page (JEF-517): a mock posting beside a real screenshot of the letter
- * editor (JEF-530). No API call, so it server-renders, and an anonymous visitor
- * can never run up AI cost.
+ * Static, illustrative "job posting → tailored resume" section for the landing
+ * page (JEF-517): a mock posting beside a real screenshot of the resume editor
+ * (JEF-530). It led with the cover letter until JEF-735: every application needs
+ * a resume, and many never ask for a letter. No API call, so it server-renders,
+ * and an anonymous visitor can never run up AI cost.
  *
  * @category Marketing
  */
@@ -113,7 +114,7 @@ export function AiDemoSection() {
             <ArrowDown className="size-5 md:hidden" aria-hidden="true" />
             <ArrowRight className="hidden size-5 md:block" aria-hidden="true" />
           </span>
-          <LetterPanel />
+          <ResumePanel />
         </div>
 
         <div className="mt-12 flex flex-col items-center gap-4 sm:flex-row sm:justify-center">
