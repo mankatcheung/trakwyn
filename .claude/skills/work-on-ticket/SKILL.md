@@ -81,8 +81,11 @@ conventions and PR rules; this skill sequences them. Where they differ, follow
      `MAESTRO_PHASE=before pnpm e2e:local ios --flow <absolute path> --device <ID>`.
      The PNGs are copied next to the flow file. Do not edit app code until the
      run has finished, or the "before" build may include the edit.
-   - Use iOS unless the ticket is specific to Android
-     (`pnpm e2e:local android --flow <path>`, on the emulator the script picks).
+   - Use iOS unless the ticket is specific to Android. For Android, run
+     `adb devices` first: the script uses an emulator that is already running,
+     which may be another worktree's, so if one is, stop and ask. Otherwise it
+     boots one and shuts it down afterwards:
+     `MAESTRO_PHASE=before pnpm e2e:local android --flow <absolute path>`.
    - A failing step in your own flow is yours to fix and rerun. If the script
      cannot run it (Xcode, Maestro or a JDK missing, a build error), delete the
      simulator, **stop, and report the error**. Do not carry on without the
@@ -195,6 +198,9 @@ conventions and PR rules; this skill sequences them. Where they differ, follow
       `MAESTRO_PHASE=after`, without `--skip-build`, so the app is rebuilt from
       the changed code. Open each PNG, then delete the simulator with
       `xcrun simctl delete <ID>`.
+    - **Android:** the same `adb devices` check, then
+      `MAESTRO_PHASE=after pnpm e2e:local android --flow <absolute path>`. There
+      is no device to delete.
 
 12. **Build a Before / After PDF**, the last deliverable (mandatory whenever
     step 4 captured any surface):

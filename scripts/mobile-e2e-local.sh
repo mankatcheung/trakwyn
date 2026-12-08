@@ -35,7 +35,7 @@ Options:
   --smoke           run only the flows tagged `smoke` (what a pull request runs)
   --flow PATH       run only this Maestro flow file, which may be outside the
                     repository; its takeScreenshot files are saved next to it
-                    (not with NN or --smoke)
+                    (not with NN, --smoke or all; needs Maestro 2)
   --skip-build      reuse the app already installed on the device
   --device ID       iOS simulator UDID or Android adb serial (default: picked;
                     not with all)
@@ -184,6 +184,7 @@ run_both() {
 
 if [ "$PLATFORM" = all ]; then
   [ -z "$DEVICE" ] || die "--device names one platform's device, so it cannot be used with all"
+  [ -z "$FLOW_FILE" ] || die "--flow cannot be used with all: Android would overwrite the iOS screenshots"
   run_both
 fi
 
@@ -452,6 +453,9 @@ show_ios_simulator() {
 
 build_ios() {
   step "Building the iOS app (Release). The first build takes 10 to 20 minutes; log: $RUN_DIR/ios-build.log"
+  # So that the check below proves this build installed it: an older app left on
+  # the device would otherwise hide a failed build, and the flows would run it.
+  xcrun simctl uninstall "$DEVICE" "$APP_ID" >/dev/null 2>&1 || true
   (cd "$MOBILE" && EXPO_PUBLIC_API_URL="http://localhost:$API_PORT/graphql" \
     pnpm exec expo run:ios --configuration Release --no-bundler --device "$DEVICE") \
     > "$RUN_DIR/ios-build.log" 2>&1
@@ -611,8 +615,9 @@ run_flows() {
   local tag_args=()
   [ "$SMOKE" -eq 1 ] && tag_args=(--include-tags smoke)
 
-  # Some Maestro versions write takeScreenshot files to the working directory.
-  # For a --flow file that is its own directory, never the repository.
+  # A --flow run reads its screenshots from --debug-output, where Maestro 2 puts
+  # them. Running from the flow's directory keeps anything a Maestro writes to
+  # the working directory out of the repository.
   local work_dir="$PWD"
   [ -z "$FLOW_FILE" ] || work_dir="$(dirname "$FLOW_FILE")"
 

@@ -90,7 +90,8 @@ while the API log recorded no request at all.
 `--flow PATH` runs one Maestro file in place of the committed flows, with the
 same API, device, build and clean-up. It is how the Before / After screenshots
 of a ticket are taken (`.claude/skills/work-on-ticket`). It cannot be combined
-with flow numbers or `--smoke`.
+with flow numbers, `--smoke` or `all`, and needs Maestro 2 (tried on 2.12.1),
+which keeps `takeScreenshot` files in its debug output.
 
 - **Keep the file outside the repository.** These flows are throwaway and are
   not committed. `takeScreenshot` files are copied next to the file when the run
