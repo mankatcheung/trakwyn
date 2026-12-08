@@ -1,5 +1,5 @@
 import React from 'react';
-import { fireEvent, render, waitFor } from '@testing-library/react-native';
+import { fireEvent, render, waitFor, within } from '@testing-library/react-native';
 import '../../../../i18n';
 
 jest.mock('../../hooks/useApplicationQueries', () => ({ useApplications: jest.fn() }));
@@ -117,6 +117,50 @@ describe('BoardScreen', () => {
 
     expect(queryByText('Backend Engineer')).toBeNull();
     expect(queryByText('Frontend Engineer')).toBeNull();
+  });
+
+  it('shows no status badge on a card, whose column already names the status (JEF-739)', async () => {
+    mockedUseMoveApplicationOnBoard.mockReturnValue({
+      mutateAsync: jest.fn(),
+      isPending: false,
+    } as never);
+
+    const { getByTestId } = await renderScreen(jest.fn(), {
+      ...defaultApplicationDisplayFields(),
+      status: true,
+    });
+
+    expect(within(getByTestId('board-card-app-1')).queryByText('Applied')).toBeNull();
+    expect(within(getByTestId('board-card-app-2')).queryByText('Interviewing')).toBeNull();
+  });
+
+  it('renders no empty meta row when status is the only field on (JEF-739)', async () => {
+    mockedUseMoveApplicationOnBoard.mockReturnValue({
+      mutateAsync: jest.fn(),
+      isPending: false,
+    } as never);
+
+    const { queryByTestId } = await renderScreen(jest.fn(), {
+      ...defaultApplicationDisplayFields(),
+      date: false,
+      starred: false,
+      ghosted: false,
+      status: true,
+    });
+
+    expect(queryByTestId('board-card-meta-app-1')).toBeNull();
+    expect(queryByTestId('board-card-meta-app-2')).toBeNull();
+  });
+
+  it('keeps the meta row for the fields a card still shows', async () => {
+    mockedUseMoveApplicationOnBoard.mockReturnValue({
+      mutateAsync: jest.fn(),
+      isPending: false,
+    } as never);
+
+    const { getByTestId } = await renderScreen();
+
+    expect(getByTestId('board-card-meta-app-1')).toBeTruthy();
   });
 
   it('navigates to the application on tap', async () => {

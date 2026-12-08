@@ -14,7 +14,7 @@ import { FloatingActionButton } from '../../../components/FloatingActionButton';
 import { useApplications } from '../hooks/useApplicationQueries';
 import { useMoveApplicationOnBoard } from '../hooks/useApplicationMutations';
 import { groupByStatus } from '../lib/boardOrder';
-import { StatusBadge, statusLabel } from '../components/StatusBadge';
+import { statusLabel } from '../components/StatusBadge';
 import { statusDotColor } from '../lib/statusColors';
 import { StarIcon } from '../components/ApplicationIcons';
 import type { ApplicationDisplayFields } from '../lib/applicationDisplayFields';
@@ -105,7 +105,6 @@ export function BoardScreen({ displayFields }: Props) {
                 const showMetaRow =
                   (displayFields.starred && app.starred) ||
                   displayFields.date ||
-                  displayFields.status ||
                   (displayFields.ghosted && app.likelyGhosted);
                 return (
                   <Pressable
@@ -141,7 +140,7 @@ export function BoardScreen({ displayFields }: Props) {
                       </View>
                     ) : null}
                     {showMetaRow ? (
-                      <View style={styles.cardMetaRow}>
+                      <View style={styles.cardMetaRow} testID={`board-card-meta-${id}`}>
                         <View style={styles.cardMetaLeading}>
                           {displayFields.starred && app.starred ? (
                             <StarIcon color={STAR_COLOR} size={11} filled />
@@ -153,7 +152,6 @@ export function BoardScreen({ displayFields }: Props) {
                           ) : null}
                         </View>
                         <View style={styles.cardMetaTrailing}>
-                          {displayFields.status ? <StatusBadge status={app.status} /> : null}
                           {displayFields.ghosted && app.likelyGhosted ? (
                             <Text style={styles.cardGhostedBadge}>{t('list.likelyGhosted')}</Text>
                           ) : null}
