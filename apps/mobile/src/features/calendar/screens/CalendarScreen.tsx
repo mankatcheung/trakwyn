@@ -11,8 +11,10 @@ import type { ThemeColors } from '../../../theme/colors';
 import { fixedColors } from '../../../theme/colors';
 import { useLanguage } from '../../../i18n/LanguageContext';
 
-/** How far the period title may shrink to fit on one line, for narrow screens and large text. */
+/** How far the period title may shrink to fit on one line, for narrow screens and long locales. */
 const TITLE_MIN_FONT_SCALE = 0.7;
+/** The most system text size may enlarge the title: past this even the shrunk date is cut off. */
+const TITLE_MAX_FONT_SIZE_MULTIPLIER = 1.3;
 
 function eventDotColor(colors: ThemeColors): Record<CalendarEventKind, string> {
   return {
@@ -135,6 +137,7 @@ export function CalendarScreen() {
           numberOfLines={1}
           adjustsFontSizeToFit
           minimumFontScale={TITLE_MIN_FONT_SCALE}
+          maxFontSizeMultiplier={TITLE_MAX_FONT_SIZE_MULTIPLIER}
           testID="calendar-period-title"
         >
           {periodLabel(viewMode, anchorDate, grid, resolvedLanguage)}

@@ -138,6 +138,8 @@ describe('CalendarScreen', () => {
         numberOfLines: 1,
         adjustsFontSizeToFit: true,
         minimumFontScale: 0.7,
+        // Caps large system text, which the shrink alone cannot absorb.
+        maxFontSizeMultiplier: 1.3,
       });
     });
   });
