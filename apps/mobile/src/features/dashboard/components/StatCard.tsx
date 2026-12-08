@@ -1,7 +1,9 @@
 import { useMemo } from 'react';
-import { ActivityIndicator, StyleSheet, Text, View } from 'react-native';
+import { ActivityIndicator, StyleSheet, Text, useWindowDimensions, View } from 'react-native';
 import { useTheme } from '../../../theme/ThemeContext';
 import type { ThemeColors } from '../../../theme/colors';
+
+const LABEL_LINE_HEIGHT = 16;
 
 interface StatCardProps {
   label: string;
@@ -11,6 +13,7 @@ interface StatCardProps {
 
 export function StatCard({ label, value, loading }: StatCardProps) {
   const { colors } = useTheme();
+  const { fontScale } = useWindowDimensions();
   const styles = useMemo(() => createStyles(colors), [colors]);
   return (
     <View style={styles.card} testID={`stat-card-${label}`}>
@@ -19,7 +22,9 @@ export function StatCard({ label, value, loading }: StatCardProps) {
       ) : (
         <Text style={styles.value}>{value}</Text>
       )}
-      <Text style={styles.label}>{label}</Text>
+      {/* Room for two lines, so a card whose label wraps is no taller than the rest.
+          React Native scales lineHeight with the text size, but not minHeight. */}
+      <Text style={[styles.label, { minHeight: 2 * LABEL_LINE_HEIGHT * fontScale }]}>{label}</Text>
     </View>
   );
 }
@@ -37,8 +42,7 @@ function createStyles(colors: ThemeColors) {
       gap: 6,
     },
     value: { fontSize: 22, fontWeight: '500', color: colors.text },
-    // Room for two lines, so a card whose label wraps is no taller than the rest.
-    label: { fontSize: 12, lineHeight: 16, minHeight: 32, color: colors.textSubtle },
+    label: { fontSize: 12, lineHeight: LABEL_LINE_HEIGHT, color: colors.textSubtle },
     loading: { alignSelf: 'flex-start' },
   });
 }

@@ -372,6 +372,7 @@ describe('DashboardScreen', () => {
     ['a very narrow phone', 320, 1, '50%'],
     ['a phone with large text', 390, 1.4, '50%'],
     ['a tablet', 768, 1, '20%'],
+    ['a phone at an accessibility text size', 375, 2.2, '100%'],
   ])('gives every stat card the same width on %s', async (_name, width, fontScale, expected) => {
     windowOf(width, fontScale);
     mockedUseApplications.mockReturnValue({
@@ -389,5 +390,20 @@ describe('DashboardScreen', () => {
         width: expected,
       });
     }
+  });
+
+  it('reserves two label lines at the current text size, so rows stay one height', async () => {
+    windowOf(390, 1.5);
+    mockedUseApplications.mockReturnValue({
+      data: [],
+      isLoading: false,
+      isError: false,
+      error: null,
+      refetch: jest.fn(),
+    } as never);
+
+    const { getByText } = await renderScreen();
+
+    expect(StyleSheet.flatten(getByText('Total').props.style)).toMatchObject({ minHeight: 48 });
   });
 });
