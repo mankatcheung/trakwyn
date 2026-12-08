@@ -118,6 +118,25 @@ describe('DashboardScreen', () => {
     expect(queryByText('Welcome back')).toBeNull();
   });
 
+  it('holds the account row open while the profile loads, so nothing jumps down', async () => {
+    mockedUseProfile.mockReturnValue({ data: undefined, isPending: true } as never);
+    mockedUseApplications.mockReturnValue({
+      data: [],
+      isLoading: false,
+      isError: false,
+      error: null,
+      refetch: jest.fn(),
+    } as never);
+
+    const { findByTestId, queryByTestId } = await renderScreen();
+
+    const row = await findByTestId('dashboard-account-row');
+    // As tall as the avatar it will hold.
+    expect(StyleSheet.flatten(row.props.style)).toMatchObject({ minHeight: 44 });
+    expect(queryByTestId('dashboard-greeting-name')).toBeNull();
+    expect(queryByTestId('dashboard-avatar')).toBeNull();
+  });
+
   it('omits the whole account row when the profile has neither name nor email', async () => {
     mockedUseProfile.mockReturnValue({ data: { name: null, email: null } } as never);
     mockedUseApplications.mockReturnValue({
@@ -132,6 +151,7 @@ describe('DashboardScreen', () => {
 
     await findByTestId('stat-card-Total');
     // An empty row would still take a gap above the first card.
+    expect(queryByTestId('dashboard-account-row')).toBeNull();
     expect(queryByTestId('dashboard-greeting')).toBeNull();
     expect(queryByTestId('dashboard-greeting-name')).toBeNull();
     expect(queryByTestId('dashboard-avatar')).toBeNull();

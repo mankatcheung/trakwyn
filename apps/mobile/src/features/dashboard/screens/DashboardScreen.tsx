@@ -20,6 +20,8 @@ import type { CalendarEvent, CalendarEventKind } from '../types';
 import { useTheme } from '../../../theme/ThemeContext';
 import type { ThemeColors } from '../../../theme/colors';
 
+const AVATAR_SIZE = 44;
+
 function formatEventDate(iso: string): string {
   return new Date(iso).toLocaleDateString(undefined, { month: 'short', day: 'numeric' });
 }
@@ -32,7 +34,7 @@ export function DashboardScreen() {
   const { data: applications, isLoading, isError, error } = useApplications();
   const { data: calendarEvents } = useDashboardCalendarEvents();
   const { data: goal } = useWeeklyApplicationGoal();
-  const { data: profile } = useProfile();
+  const { data: profile, isPending: isProfilePending } = useProfile();
   const { data: onboardingData } = useOnboardingChecklist();
 
   const EVENT_LABEL: Record<CalendarEventKind, string> = {
@@ -62,21 +64,25 @@ export function DashboardScreen() {
 
   return (
     <ScrollView style={styles.container} contentContainerStyle={styles.content}>
-      {displayName ? (
-        <View style={styles.header}>
-          <View style={styles.headerText} testID="dashboard-greeting">
-            <Text
-              style={styles.greeting}
-              numberOfLines={1}
-              ellipsizeMode="middle"
-              testID="dashboard-greeting-name"
-            >
-              {displayName}
-            </Text>
-          </View>
-          <View style={styles.avatar} testID="dashboard-avatar">
-            <Text style={styles.avatarText}>{initialsOf(displayName)}</Text>
-          </View>
+      {displayName || isProfilePending ? (
+        <View style={styles.header} testID="dashboard-account-row">
+          {displayName ? (
+            <>
+              <View style={styles.headerText} testID="dashboard-greeting">
+                <Text
+                  style={styles.greeting}
+                  numberOfLines={1}
+                  ellipsizeMode="middle"
+                  testID="dashboard-greeting-name"
+                >
+                  {displayName}
+                </Text>
+              </View>
+              <View style={styles.avatar} testID="dashboard-avatar">
+                <Text style={styles.avatarText}>{initialsOf(displayName)}</Text>
+              </View>
+            </>
+          ) : null}
         </View>
       ) : null}
 
@@ -224,15 +230,21 @@ function createStyles(colors: ThemeColors) {
   return StyleSheet.create({
     container: { flex: 1, backgroundColor: colors.background },
     content: { padding: 16, gap: 24, paddingBottom: 40 },
-    header: { flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between' },
+    // minHeight is the avatar's, so the row keeps its place while the profile loads.
+    header: {
+      flexDirection: 'row',
+      alignItems: 'center',
+      justifyContent: 'space-between',
+      minHeight: AVATAR_SIZE,
+    },
     // flex: 1 with minWidth: 0 lets a long email shrink instead of pushing the avatar off-screen (JEF-669).
     headerText: { flex: 1, minWidth: 0, marginRight: 12 },
     greeting: { fontSize: 13, color: colors.textSubtle },
     avatar: {
-      width: 44,
-      height: 44,
+      width: AVATAR_SIZE,
+      height: AVATAR_SIZE,
       flexShrink: 0,
-      borderRadius: 22,
+      borderRadius: AVATAR_SIZE / 2,
       alignItems: 'center',
       justifyContent: 'center',
       backgroundColor: colors.primary,
