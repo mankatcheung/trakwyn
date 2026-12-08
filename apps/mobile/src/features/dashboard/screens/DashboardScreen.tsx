@@ -8,7 +8,6 @@ import {
   useOnboardingChecklist,
   useWeeklyApplicationGoal,
 } from '../hooks/useDashboardQueries';
-import { useProfile } from '../../settings/hooks/useProfile';
 import { computeSummaryStats } from '../../analytics/lib/analyticsSummary';
 import { StatCard } from '../components/StatCard';
 import { OnboardingChecklistCard } from '../components/OnboardingChecklistCard';
@@ -19,8 +18,6 @@ import { initialsOf } from '../../../lib/initials';
 import type { CalendarEvent, CalendarEventKind } from '../types';
 import { useTheme } from '../../../theme/ThemeContext';
 import type { ThemeColors } from '../../../theme/colors';
-
-const AVATAR_SIZE = 44;
 
 function formatEventDate(iso: string): string {
   return new Date(iso).toLocaleDateString(undefined, { month: 'short', day: 'numeric' });
@@ -34,7 +31,6 @@ export function DashboardScreen() {
   const { data: applications, isLoading, isError, error } = useApplications();
   const { data: calendarEvents } = useDashboardCalendarEvents();
   const { data: goal } = useWeeklyApplicationGoal();
-  const { data: profile, isPending: isProfilePending } = useProfile();
   const { data: onboardingData } = useOnboardingChecklist();
 
   const EVENT_LABEL: Record<CalendarEventKind, string> = {
@@ -60,32 +56,8 @@ export function DashboardScreen() {
   const recentApps = apps.slice(0, 8);
   const summaryStats = computeSummaryStats(apps);
 
-  const displayName = profile?.name || profile?.email || '';
-
   return (
     <ScrollView style={styles.container} contentContainerStyle={styles.content}>
-      {displayName || isProfilePending ? (
-        <View style={styles.header} testID="dashboard-account-row">
-          {displayName ? (
-            <>
-              <View style={styles.headerText} testID="dashboard-greeting">
-                <Text
-                  style={styles.greeting}
-                  numberOfLines={1}
-                  ellipsizeMode="middle"
-                  testID="dashboard-greeting-name"
-                >
-                  {displayName}
-                </Text>
-              </View>
-              <View style={styles.avatar} testID="dashboard-avatar">
-                <Text style={styles.avatarText}>{initialsOf(displayName)}</Text>
-              </View>
-            </>
-          ) : null}
-        </View>
-      ) : null}
-
       {onboardingData && (
         <OnboardingChecklistCard data={onboardingData} hasApplications={apps.length > 0} />
       )}
@@ -230,26 +202,6 @@ function createStyles(colors: ThemeColors) {
   return StyleSheet.create({
     container: { flex: 1, backgroundColor: colors.background },
     content: { padding: 16, gap: 24, paddingBottom: 40 },
-    // minHeight is the avatar's, so the row keeps its place while the profile loads.
-    header: {
-      flexDirection: 'row',
-      alignItems: 'center',
-      justifyContent: 'space-between',
-      minHeight: AVATAR_SIZE,
-    },
-    // flex: 1 with minWidth: 0 lets a long email shrink instead of pushing the avatar off-screen (JEF-669).
-    headerText: { flex: 1, minWidth: 0, marginRight: 12 },
-    greeting: { fontSize: 13, color: colors.textSubtle },
-    avatar: {
-      width: AVATAR_SIZE,
-      height: AVATAR_SIZE,
-      flexShrink: 0,
-      borderRadius: AVATAR_SIZE / 2,
-      alignItems: 'center',
-      justifyContent: 'center',
-      backgroundColor: colors.primary,
-    },
-    avatarText: { fontSize: 16, fontWeight: '500', color: colors.onPrimary },
     statsRow: { gap: 10 },
     goalCard: {
       borderRadius: 14,

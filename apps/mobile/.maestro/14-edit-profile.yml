@@ -1,9 +1,8 @@
 # F-14 — Change the profile name and find it after a cold start.
 #
 # The name round-trips through the update-profile mutation and is read back by
-# the dashboard's greeting, which has its own query. The relaunch is what keeps
-# this honest: without it, React Query would answer from the cache the save
-# just wrote.
+# the Profile screen. The relaunch is what keeps this honest: without it, React
+# Query would answer from the cache the save just wrote.
 appId: com.trakwyn.app
 ---
 - runFlow: subflows/launch-signed-out.yml
@@ -35,5 +34,9 @@ appId: com.trakwyn.app
 - assertVisible:
     id: 'tab-applications'
 - tapOn:
-    id: 'tab-home'
-- assertVisible: '.*${output.name}.*'
+    id: 'tab-settings'
+- tapOn:
+    id: 'settings-profile-row'
+- extendedWaitUntil:
+    visible: '.*${output.name}.*'
+    timeout: 15000

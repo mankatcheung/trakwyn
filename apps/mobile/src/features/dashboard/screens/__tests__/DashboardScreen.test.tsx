@@ -1,5 +1,4 @@
 import React from 'react';
-import { StyleSheet } from 'react-native';
 import { fireEvent, render, waitFor } from '@testing-library/react-native';
 import '../../../../i18n';
 
@@ -12,7 +11,6 @@ jest.mock('../../hooks/useDashboardQueries', () => ({
   useOnboardingChecklist: jest.fn(),
   useDismissOnboardingChecklist: jest.fn(),
 }));
-jest.mock('../../../settings/hooks/useProfile', () => ({ useProfile: jest.fn() }));
 jest.mock('expo-router', () => ({ useRouter: jest.fn() }));
 jest.mock('../../components/CvProfileSummaryCard', () => {
   const { createElement } = jest.requireActual('react');
@@ -29,7 +27,6 @@ import {
   useOnboardingChecklist,
   useWeeklyApplicationGoal,
 } from '../../hooks/useDashboardQueries';
-import { useProfile } from '../../../settings/hooks/useProfile';
 import { DashboardScreen } from '../DashboardScreen';
 import type { Application } from '../../../applications/types';
 import { useTheme } from '../../../../theme/ThemeContext';
@@ -38,7 +35,6 @@ import { lightColors } from '../../../../theme/colors';
 const mockedUseApplications = jest.mocked(useApplications);
 const mockedUseCalendarEvents = jest.mocked(useDashboardCalendarEvents);
 const mockedUseGoal = jest.mocked(useWeeklyApplicationGoal);
-const mockedUseProfile = jest.mocked(useProfile);
 const mockedUseOnboardingChecklist = jest.mocked(useOnboardingChecklist);
 const mockedUseDismissOnboardingChecklist = jest.mocked(useDismissOnboardingChecklist);
 const mockedUseRouter = jest.mocked(useRouter);
@@ -82,7 +78,6 @@ describe('DashboardScreen', () => {
     jest.clearAllMocks();
     mockedUseCalendarEvents.mockReturnValue({ data: [] } as never);
     mockedUseGoal.mockReturnValue({ data: undefined } as never);
-    mockedUseProfile.mockReturnValue({ data: { name: 'Alex Morgan' } } as never);
     mockedUseOnboardingChecklist.mockReturnValue({ data: undefined } as never);
     mockedUseDismissOnboardingChecklist.mockReturnValue({ mutate: jest.fn() } as never);
   });
@@ -102,7 +97,7 @@ describe('DashboardScreen', () => {
     expect(getByTestId('stat-card-Total')).toBeTruthy();
   });
 
-  it('leaves the title to the app bar, with no in-page heading or greeting (JEF-737)', async () => {
+  it('leaves the title to the app bar, with no heading, name or avatar above the cards (JEF-737)', async () => {
     mockedUseApplications.mockReturnValue({
       data: [],
       isLoading: false,
@@ -111,94 +106,15 @@ describe('DashboardScreen', () => {
       refetch: jest.fn(),
     } as never);
 
-    const { findByTestId, queryByText } = await renderScreen();
-
-    await findByTestId('dashboard-greeting-name');
-    expect(queryByText('Dashboard')).toBeNull();
-    expect(queryByText('Welcome back')).toBeNull();
-  });
-
-  it('holds the account row open while the profile loads, so nothing jumps down', async () => {
-    mockedUseProfile.mockReturnValue({ data: undefined, isPending: true } as never);
-    mockedUseApplications.mockReturnValue({
-      data: [],
-      isLoading: false,
-      isError: false,
-      error: null,
-      refetch: jest.fn(),
-    } as never);
-
-    const { findByTestId, queryByTestId } = await renderScreen();
-
-    const row = await findByTestId('dashboard-account-row');
-    // As tall as the avatar it will hold.
-    expect(StyleSheet.flatten(row.props.style)).toMatchObject({ minHeight: 44 });
-    expect(queryByTestId('dashboard-greeting-name')).toBeNull();
-    expect(queryByTestId('dashboard-avatar')).toBeNull();
-  });
-
-  it('omits the whole account row when the profile has neither name nor email', async () => {
-    mockedUseProfile.mockReturnValue({ data: { name: null, email: null } } as never);
-    mockedUseApplications.mockReturnValue({
-      data: [],
-      isLoading: false,
-      isError: false,
-      error: null,
-      refetch: jest.fn(),
-    } as never);
-
-    const { findByTestId, queryByTestId } = await renderScreen();
+    const { findByTestId, queryByTestId, queryByText } = await renderScreen();
 
     await findByTestId('stat-card-Total');
-    // An empty row would still take a gap above the first card.
+    expect(queryByText('Dashboard')).toBeNull();
+    expect(queryByText('Welcome back')).toBeNull();
+    expect(queryByText('Alex Morgan')).toBeNull();
+    expect(queryByText('AM')).toBeNull();
     expect(queryByTestId('dashboard-account-row')).toBeNull();
-    expect(queryByTestId('dashboard-greeting')).toBeNull();
-    expect(queryByTestId('dashboard-greeting-name')).toBeNull();
     expect(queryByTestId('dashboard-avatar')).toBeNull();
-  });
-
-  it('shows the user name and avatar initials', async () => {
-    mockedUseApplications.mockReturnValue({
-      data: [],
-      isLoading: false,
-      isError: false,
-      error: null,
-      refetch: jest.fn(),
-    } as never);
-
-    const { findByText, getByTestId } = await renderScreen();
-
-    await findByText('Alex Morgan');
-    expect(getByTestId('dashboard-avatar')).toBeTruthy();
-    await findByText('AM');
-  });
-
-  it('keeps the avatar on screen when a long email stands in for the name (JEF-669)', async () => {
-    const longEmail = 'e2e-1795197076024-51776-with-a-very-long-address@example.com';
-    mockedUseProfile.mockReturnValue({ data: { name: null, email: longEmail } } as never);
-    mockedUseApplications.mockReturnValue({
-      data: [],
-      isLoading: false,
-      isError: false,
-      error: null,
-      refetch: jest.fn(),
-    } as never);
-
-    const { findByTestId, getByTestId } = await renderScreen();
-
-    const title = await findByTestId('dashboard-greeting-name');
-    expect(title.props.children).toBe(longEmail);
-    // One line, shortened in the middle so the domain stays readable.
-    expect(title.props.numberOfLines).toBe(1);
-    expect(title.props.ellipsizeMode).toBe('middle');
-    // The text column shrinks to leave room for the avatar, and the avatar never shrinks.
-    expect(StyleSheet.flatten(getByTestId('dashboard-greeting').props.style)).toMatchObject({
-      flex: 1,
-      minWidth: 0,
-    });
-    expect(StyleSheet.flatten(getByTestId('dashboard-avatar').props.style)).toMatchObject({
-      flexShrink: 0,
-    });
   });
 
   it('shows the CV profile summary card on the dashboard', async () => {
