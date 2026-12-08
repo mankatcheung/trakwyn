@@ -134,25 +134,7 @@ describe('BoardScreen', () => {
     expect(within(getByTestId('board-card-app-2')).queryByText('Interviewing')).toBeNull();
   });
 
-  it('renders no empty meta row when status is the only field on (JEF-739)', async () => {
-    mockedUseMoveApplicationOnBoard.mockReturnValue({
-      mutateAsync: jest.fn(),
-      isPending: false,
-    } as never);
-
-    const { queryByTestId } = await renderScreen(jest.fn(), {
-      ...defaultApplicationDisplayFields(),
-      date: false,
-      starred: false,
-      ghosted: false,
-      status: true,
-    });
-
-    expect(queryByTestId('board-card-meta-app-1')).toBeNull();
-    expect(queryByTestId('board-card-meta-app-2')).toBeNull();
-  });
-
-  it('keeps the meta row for the fields a card still shows', async () => {
+  it('puts Move on the same row as the date (JEF-739)', async () => {
     mockedUseMoveApplicationOnBoard.mockReturnValue({
       mutateAsync: jest.fn(),
       isPending: false,
@@ -160,7 +142,31 @@ describe('BoardScreen', () => {
 
     const { getByTestId } = await renderScreen();
 
-    expect(getByTestId('board-card-meta-app-1')).toBeTruthy();
+    const footer = within(getByTestId('board-card-footer-app-1'));
+    expect(
+      footer.getByText(new Date(applications[0]!.createdAt).toLocaleDateString()),
+    ).toBeTruthy();
+    expect(footer.getByTestId('move-card-app-1')).toBeTruthy();
+  });
+
+  it('keeps Move, with no empty details beside it, when the card has none to show', async () => {
+    mockedUseMoveApplicationOnBoard.mockReturnValue({
+      mutateAsync: jest.fn(),
+      isPending: false,
+    } as never);
+
+    const { getByTestId, queryByTestId } = await renderScreen(jest.fn(), {
+      ...defaultApplicationDisplayFields(),
+      date: false,
+      starred: false,
+      ghosted: false,
+      status: true,
+    });
+
+    expect(queryByTestId('board-card-details-app-1')).toBeNull();
+    expect(
+      within(getByTestId('board-card-footer-app-1')).getByTestId('move-card-app-1'),
+    ).toBeTruthy();
   });
 
   it('navigates to the application on tap', async () => {

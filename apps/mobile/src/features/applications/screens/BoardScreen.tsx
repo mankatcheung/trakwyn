@@ -102,7 +102,7 @@ export function BoardScreen({ displayFields }: Props) {
               {(columns[status] ?? []).map((id) => {
                 const app = appsById.get(id);
                 if (!app) return null;
-                const showMetaRow =
+                const showDetails =
                   (displayFields.starred && app.starred) ||
                   displayFields.date ||
                   (displayFields.ghosted && app.likelyGhosted);
@@ -139,9 +139,9 @@ export function BoardScreen({ displayFields }: Props) {
                         ) : null}
                       </View>
                     ) : null}
-                    {showMetaRow ? (
-                      <View style={styles.cardMetaRow} testID={`board-card-meta-${id}`}>
-                        <View style={styles.cardMetaLeading}>
+                    <View style={styles.cardFooterRow} testID={`board-card-footer-${id}`}>
+                      {showDetails ? (
+                        <View style={styles.cardDetails} testID={`board-card-details-${id}`}>
                           {displayFields.starred && app.starred ? (
                             <StarIcon color={STAR_COLOR} size={11} filled />
                           ) : null}
@@ -150,21 +150,19 @@ export function BoardScreen({ displayFields }: Props) {
                               {new Date(app.appliedAt ?? app.createdAt).toLocaleDateString()}
                             </Text>
                           ) : null}
-                        </View>
-                        <View style={styles.cardMetaTrailing}>
                           {displayFields.ghosted && app.likelyGhosted ? (
                             <Text style={styles.cardGhostedBadge}>{t('list.likelyGhosted')}</Text>
                           ) : null}
                         </View>
-                      </View>
-                    ) : null}
-                    <Pressable
-                      style={styles.moveButton}
-                      onPress={() => setMovingApp(app)}
-                      testID={`move-card-${id}`}
-                    >
-                      <Text style={styles.moveButtonText}>{t('board.move')}</Text>
-                    </Pressable>
+                      ) : null}
+                      <Pressable
+                        style={styles.moveButton}
+                        onPress={() => setMovingApp(app)}
+                        testID={`move-card-${id}`}
+                      >
+                        <Text style={styles.moveButtonText}>{t('board.move')}</Text>
+                      </Pressable>
+                    </View>
                   </Pressable>
                 );
               })}
@@ -272,18 +270,19 @@ function createStyles(colors: ThemeColors) {
       maxWidth: COLUMN_WIDTH - 40,
     },
     cardTagsMore: { fontSize: 12, color: colors.textFaint, alignSelf: 'center' },
-    cardMetaRow: {
+    cardFooterRow: { flexDirection: 'row', alignItems: 'center', gap: 8, marginTop: 8 },
+    // Wraps, so a "likely ghosted" label moves under the date instead of pushing Move off the card.
+    cardDetails: {
+      flex: 1,
       flexDirection: 'row',
+      flexWrap: 'wrap',
       alignItems: 'center',
-      justifyContent: 'space-between',
       gap: 4,
-      marginTop: 8,
     },
-    cardMetaLeading: { flexDirection: 'row', alignItems: 'center', gap: 4, flexShrink: 1 },
-    cardMetaTrailing: { flexDirection: 'row', alignItems: 'center', gap: 4, flexShrink: 0 },
     cardDate: { fontSize: 12, color: colors.textFaint },
     cardGhostedBadge: { fontSize: 12, fontWeight: '500', color: colors.warning },
-    moveButton: { alignSelf: 'flex-end', marginTop: 6 },
+    // marginLeft keeps it on the right when there are no details beside it.
+    moveButton: { marginLeft: 'auto', flexShrink: 0 },
     moveButtonText: { fontSize: 12, color: colors.primary, fontWeight: '500' },
     modalBackdrop: {
       flex: 1,
