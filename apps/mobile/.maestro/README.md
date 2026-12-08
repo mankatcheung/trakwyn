@@ -20,6 +20,7 @@ pnpm e2e:local all             # iOS, then Android
 pnpm e2e:local ios 04 06       # only the flows numbered 04 and 06
 pnpm e2e:local ios --smoke     # only the flows tagged smoke
 pnpm e2e:local ios --skip-build   # reuse the app already on the device
+pnpm e2e:local ios --flow /tmp/x/screens.yaml   # one flow from outside the repo
 pnpm e2e:local --help
 ```
 
@@ -83,6 +84,28 @@ manifest whenever `EXPO_PUBLIC_API_URL` starts with `http://`, and leaves an
 both talks to the wrong URL and cannot use cleartext to reach it, which the
 first two device runs showed as every flow timing out on the register form
 while the API log recorded no request at all.
+
+## Screenshot flows
+
+`--flow PATH` runs one Maestro file in place of the committed flows, with the
+same API, device, build and clean-up. It is how the Before / After screenshots
+of a ticket are taken (`.claude/skills/work-on-ticket`). It cannot be combined
+with flow numbers, `--smoke` or `all`, and needs Maestro 2 (tried on 2.12.1),
+which keeps `takeScreenshot` files in its debug output.
+
+- **Keep the file outside the repository.** These flows are throwaway and are
+  not committed. `takeScreenshot` files are copied next to the file when the run
+  ends, and a run that took none fails.
+- **Reach the sub-flows by absolute path,** such as
+  `runFlow: /abs/path/apps/mobile/.maestro/subflows/register-new-account.yml`.
+- **`MAESTRO_*` shell variables are visible to the flow,** so
+  `takeScreenshot: home-${MAESTRO_PHASE}` with `MAESTRO_PHASE=before` or `after`
+  lets one file take both sets.
+- **Pass `--device` with a simulator of your own** when other worktrees may be
+  running: by default the script picks one that is already booted. A shut-down
+  one is booted and shut down again afterwards.
+- **`--skip-build` reuses whatever is installed,** which only works with the API
+  port it was built for (`E2E_API_PORT`) and does not pick up code changes.
 
 ## Conventions
 
