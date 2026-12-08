@@ -29,7 +29,7 @@ describe('resume prompt rules', () => {
       'Never invent an employer, job title, institution, qualification, date, skill or achievement',
     );
     expect(text).toContain('Every company and institution you name must be one that appears');
-    expect(text).toContain('Never inflate seniority or exaggerate scope');
+    expect(text).toContain("Never inflate seniority, scope or a skill's level");
     expect(text).toContain('If the background is thin, produce a short resume');
     expect(text).toContain('If a role has no description, write no bullets for it');
     expect(text).toContain(
@@ -123,6 +123,21 @@ describe('resume prompt rules', () => {
     expect(user.endsWith(POSTING_IS_NOT_THE_CANDIDATE_REMINDER)).toBe(true);
     expect(user.indexOf('customer onboarding')).toBeLessThan(
       user.indexOf(POSTING_IS_NOT_THE_CANDIDATE_REMINDER),
+    );
+  });
+
+  it('ends with a check gpt-oss can apply line by line (JEF-736)', () => {
+    expect(POSTING_IS_NOT_THE_CANDIDATE_REMINDER).toContain(
+      "each bullet restates a sentence of that role's own description",
+    );
+    expect(POSTING_IS_NOT_THE_CANDIDATE_REMINDER).toContain(
+      'the skills list is never the source of a bullet or of what a role used',
+    );
+    expect(POSTING_IS_NOT_THE_CANDIDATE_REMINDER).toContain(
+      'a role with no description gets no bullets',
+    );
+    expect(POSTING_IS_NOT_THE_CANDIDATE_REMINDER).toContain(
+      'a skill keeps the level written there',
     );
   });
 
