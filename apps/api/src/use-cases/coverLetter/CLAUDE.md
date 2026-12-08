@@ -2,6 +2,10 @@
 
 Loaded when working under `apps/api/src/use-cases/coverLetter`. Paths are relative to `apps/api/src/`.
 
+## How the user message ends (JEF-734, JEF-736)
+
+Two fixed paragraphs close it, in this order. `CANDIDATE_FACTS_CHECK`, added only when there is a background or resume, asks the model to check every sentence about the candidate against them: a listed skill is not one a particular job used, a skill keeps its level, and nothing a job "taught, gave or developed" or an adjective on a skill. `POSTING_IS_DATA_REMINDER`, added only when there is a posting, stays last, so an order planted at the end of a long posting is never the last thing the model reads. They are separate because each has its own condition. gpt-oss ignored the same rules in the system prompt alone; the check took its letters from 1/7 to 5 and 7 out of 7 (two runs).
+
 ## The grounding guard (JEF-558)
 
 A letter is sent to an employer, so a name, number or link the user never gave is harmful, not a worse draft. `GenerateCoverLetterUseCase` runs `assertCoverLetterGrounded` on the reply and throws `AiResponseInvalidError` ("The AI produced a letter containing details you have not recorded (…) — nothing was saved. Please try again."), the counterpart of `assertGrounded` in `GenerateResumeUseCase`. It **refuses**, it does not strip the sentence: a trimmed letter would look fine with no sign anything went wrong. A prompt rule (JEF-552) lowers how often this happens; only the check promises it.

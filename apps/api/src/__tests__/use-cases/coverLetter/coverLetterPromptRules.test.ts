@@ -1,5 +1,9 @@
 import { describe, expect, it } from 'vitest';
-import { coverLetterPrompt, POSTING_IS_DATA_REMINDER } from '#src/use-cases/prompts/coverLetter.js';
+import {
+  CANDIDATE_FACTS_CHECK,
+  coverLetterPrompt,
+  POSTING_IS_DATA_REMINDER,
+} from '#src/use-cases/prompts/coverLetter.js';
 
 const build = (profile: string, description: string | null = null): string =>
   coverLetterPrompt
@@ -89,5 +93,33 @@ describe('cover letter prompt rules', () => {
     expect(build('Engineer at Acme')).toContain(
       "say a job used a tool or skill only when that job's description says so",
     );
+  });
+
+  it('checks every sentence about the candidate against their background, just before the posting reminder (JEF-736)', () => {
+    const messages = coverLetterPrompt.build({
+      app: { company: 'Acme', role: 'Engineer', description: 'A posting.' },
+      profile: 'Engineer at Acme',
+      resumeText: null,
+      applicationContext: '',
+      crossApplicationContext: '',
+      customAiPrompt: null,
+    });
+    const user = messages[messages.length - 1]!.content as string;
+
+    expect(user.indexOf('Engineer at Acme')).toBeLessThan(user.indexOf(CANDIDATE_FACTS_CHECK));
+    expect(user.indexOf(CANDIDATE_FACTS_CHECK)).toBeLessThan(
+      user.indexOf(POSTING_IS_DATA_REMINDER),
+    );
+    expect(CANDIDATE_FACTS_CHECK).toContain(
+      'A skill in my skills list is not something a particular job used',
+    );
+    expect(CANDIDATE_FACTS_CHECK).toContain('a skill keeps the level written there');
+    expect(CANDIDATE_FACTS_CHECK).toContain(
+      'Never say what a job or course taught, gave or developed in me',
+    );
+  });
+
+  it('has no background to check against when there is none', () => {
+    expect(build('')).not.toContain(CANDIDATE_FACTS_CHECK);
   });
 });
