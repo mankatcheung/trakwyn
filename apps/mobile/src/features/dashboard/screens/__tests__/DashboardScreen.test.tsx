@@ -368,29 +368,34 @@ describe('DashboardScreen', () => {
   });
 
   it.each([
-    ['a small phone', 375, 1, '33.3333%'],
-    ['a very narrow phone', 320, 1, '50%'],
-    ['a phone with large text', 390, 1.4, '50%'],
-    ['a tablet', 768, 1, '20%'],
-    ['a phone at an accessibility text size', 375, 2.2, '100%'],
-  ])('gives every stat card the same width on %s', async (_name, width, fontScale, expected) => {
-    windowOf(width, fontScale);
-    mockedUseApplications.mockReturnValue({
-      data: [],
-      isLoading: false,
-      isError: false,
-      error: null,
-      refetch: jest.fn(),
-    } as never);
+    ['a small phone', 375, 1, '50%', '100%'],
+    ['a large phone', 430, 1, '50%', '100%'],
+    ['a very narrow phone', 320, 1, '50%', '100%'],
+    ['a phone with large text', 390, 1.4, '50%', '100%'],
+    ['a tablet', 768, 1, '20%', '20%'],
+    ['a phone at an accessibility text size', 375, 2.2, '100%', '100%'],
+  ])(
+    'lays out the stat cards to fill the width on %s',
+    async (_name, width, fontScale, expected, expectedLast) => {
+      windowOf(width, fontScale);
+      mockedUseApplications.mockReturnValue({
+        data: [],
+        isLoading: false,
+        isError: false,
+        error: null,
+        refetch: jest.fn(),
+      } as never);
 
-    const { getByTestId } = await renderScreen();
+      const { getByTestId } = await renderScreen();
 
-    for (const label of STAT_LABELS) {
-      expect(StyleSheet.flatten(getByTestId(`stat-slot-${label}`).props.style)).toMatchObject({
-        width: expected,
-      });
-    }
-  });
+      for (const [index, label] of STAT_LABELS.entries()) {
+        const isLast = index === STAT_LABELS.length - 1;
+        expect(StyleSheet.flatten(getByTestId(`stat-slot-${label}`).props.style)).toMatchObject({
+          width: isLast ? expectedLast : expected,
+        });
+      }
+    },
+  );
 
   it('reserves two label lines at the current text size, so rows stay one height', async () => {
     windowOf(390, 1.5);
