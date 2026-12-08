@@ -137,6 +137,9 @@ describe('resume prompt rules', () => {
       'a role with no description gets no bullets',
     );
     expect(POSTING_IS_NOT_THE_CANDIDATE_REMINDER).toContain(
+      'the summary says nothing about it beyond its title',
+    );
+    expect(POSTING_IS_NOT_THE_CANDIDATE_REMINDER).toContain(
       'a skill keeps the level written there',
     );
   });
