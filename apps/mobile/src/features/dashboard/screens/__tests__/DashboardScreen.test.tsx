@@ -102,7 +102,7 @@ describe('DashboardScreen', () => {
     expect(getByTestId('stat-card-Total')).toBeTruthy();
   });
 
-  it('heads the screen with its title, not a greeting, and keeps the name as a quiet line (JEF-687)', async () => {
+  it('leaves the title to the app bar, with no in-page heading or greeting (JEF-737)', async () => {
     mockedUseApplications.mockReturnValue({
       data: [],
       isLoading: false,
@@ -111,13 +111,14 @@ describe('DashboardScreen', () => {
       refetch: jest.fn(),
     } as never);
 
-    const { findByText, queryByText } = await renderScreen();
+    const { findByTestId, queryByText } = await renderScreen();
 
-    await findByText('Dashboard');
+    await findByTestId('dashboard-greeting-name');
+    expect(queryByText('Dashboard')).toBeNull();
     expect(queryByText('Welcome back')).toBeNull();
   });
 
-  it('omits the name line when the profile has neither name nor email', async () => {
+  it('omits the whole account row when the profile has neither name nor email', async () => {
     mockedUseProfile.mockReturnValue({ data: { name: null, email: null } } as never);
     mockedUseApplications.mockReturnValue({
       data: [],
@@ -127,10 +128,13 @@ describe('DashboardScreen', () => {
       refetch: jest.fn(),
     } as never);
 
-    const { findByText, queryByTestId } = await renderScreen();
+    const { findByTestId, queryByTestId } = await renderScreen();
 
-    await findByText('Dashboard');
+    await findByTestId('stat-card-Total');
+    // An empty row would still take a gap above the first card.
+    expect(queryByTestId('dashboard-greeting')).toBeNull();
     expect(queryByTestId('dashboard-greeting-name')).toBeNull();
+    expect(queryByTestId('dashboard-avatar')).toBeNull();
   });
 
   it('shows the user name and avatar initials', async () => {

@@ -62,12 +62,9 @@ export function DashboardScreen() {
 
   return (
     <ScrollView style={styles.container} contentContainerStyle={styles.content}>
-      <View style={styles.header}>
-        <View style={styles.headerText} testID="dashboard-greeting">
-          <Text style={styles.title} accessibilityRole="header">
-            {t('title')}
-          </Text>
-          {displayName ? (
+      {displayName ? (
+        <View style={styles.header}>
+          <View style={styles.headerText} testID="dashboard-greeting">
             <Text
               style={styles.greeting}
               numberOfLines={1}
@@ -76,14 +73,12 @@ export function DashboardScreen() {
             >
               {displayName}
             </Text>
-          ) : null}
-        </View>
-        {displayName ? (
+          </View>
           <View style={styles.avatar} testID="dashboard-avatar">
             <Text style={styles.avatarText}>{initialsOf(displayName)}</Text>
           </View>
-        ) : null}
-      </View>
+        </View>
+      ) : null}
 
       {onboardingData && (
         <OnboardingChecklistCard data={onboardingData} hasApplications={apps.length > 0} />
@@ -232,8 +227,7 @@ function createStyles(colors: ThemeColors) {
     header: { flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between' },
     // flex: 1 with minWidth: 0 lets a long email shrink instead of pushing the avatar off-screen (JEF-669).
     headerText: { flex: 1, minWidth: 0, marginRight: 12 },
-    greeting: { fontSize: 13, color: colors.textSubtle, marginTop: 2 },
-    title: { fontSize: 26, fontWeight: '500', color: colors.text },
+    greeting: { fontSize: 13, color: colors.textSubtle },
     avatar: {
       width: 44,
       height: 44,
