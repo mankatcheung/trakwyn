@@ -37,8 +37,18 @@ ds-bundle/
 # regenerate with /graphify. Findings live in Linear, not here.
 graphify-out/
 
-# agent scratch
-.agents/
+# agent scratch. .agents/skills/ is where Codex and Gemini CLI look for repo
+# skills: the repo's own (symlinks into .claude/skills/) are tracked, skills
+# installed locally (lavish) are not.
+.agents/*
+!.agents/skills/
+.agents/skills/*
+!.agents/skills/create-ticket
+!.agents/skills/work-on-ticket
+
+# Sibling worktrees: out of every tool's view (Gemini CLI's context scan
+# included), not only through each machine's .git/info/exclude.
+.claude/worktrees/
 
 # Terraform (infra/*) — state lives in GCS; tfvars hold per-install config
 .terraform/
