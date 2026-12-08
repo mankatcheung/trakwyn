@@ -117,50 +117,6 @@ describe('DashboardScreen', () => {
     expect(getByTestId('stat-card-Total')).toBeTruthy();
   });
 
-  it('lays all five stat cards out in a wrapping grid, not a sideways scroller (JEF-738)', async () => {
-    mockedUseApplications.mockReturnValue({
-      data: applications,
-      isLoading: false,
-      isError: false,
-      error: null,
-      refetch: jest.fn(),
-    } as never);
-
-    const { getByTestId } = await renderScreen();
-
-    for (const label of STAT_LABELS) {
-      expect(getByTestId(`stat-card-${label}`)).toBeTruthy();
-    }
-    expect(StyleSheet.flatten(getByTestId('stat-grid').props.style)).toMatchObject({
-      flexDirection: 'row',
-      flexWrap: 'wrap',
-    });
-  });
-
-  it.each([
-    ['a small phone', 375, 1, '33.3333%'],
-    ['a very narrow phone', 320, 1, '50%'],
-    ['a phone with large text', 390, 1.4, '50%'],
-    ['a tablet', 768, 1, '20%'],
-  ])('gives every stat card the same width on %s', async (_name, width, fontScale, expected) => {
-    windowOf(width, fontScale);
-    mockedUseApplications.mockReturnValue({
-      data: [],
-      isLoading: false,
-      isError: false,
-      error: null,
-      refetch: jest.fn(),
-    } as never);
-
-    const { getByTestId } = await renderScreen();
-
-    for (const label of STAT_LABELS) {
-      expect(StyleSheet.flatten(getByTestId(`stat-slot-${label}`).props.style)).toMatchObject({
-        width: expected,
-      });
-    }
-  });
-
   it('heads the screen with its title, not a greeting, and keeps the name as a quiet line (JEF-687)', async () => {
     mockedUseApplications.mockReturnValue({
       data: [],
@@ -389,5 +345,49 @@ describe('DashboardScreen', () => {
     const { findByText } = await renderScreen();
 
     await findByText('No applications yet. Add your first one.');
+  });
+
+  it('lays all five stat cards out in a wrapping grid, not a sideways scroller (JEF-738)', async () => {
+    mockedUseApplications.mockReturnValue({
+      data: applications,
+      isLoading: false,
+      isError: false,
+      error: null,
+      refetch: jest.fn(),
+    } as never);
+
+    const { getByTestId } = await renderScreen();
+
+    for (const label of STAT_LABELS) {
+      expect(getByTestId(`stat-card-${label}`)).toBeTruthy();
+    }
+    expect(StyleSheet.flatten(getByTestId('stat-grid').props.style)).toMatchObject({
+      flexDirection: 'row',
+      flexWrap: 'wrap',
+    });
+  });
+
+  it.each([
+    ['a small phone', 375, 1, '33.3333%'],
+    ['a very narrow phone', 320, 1, '50%'],
+    ['a phone with large text', 390, 1.4, '50%'],
+    ['a tablet', 768, 1, '20%'],
+  ])('gives every stat card the same width on %s', async (_name, width, fontScale, expected) => {
+    windowOf(width, fontScale);
+    mockedUseApplications.mockReturnValue({
+      data: [],
+      isLoading: false,
+      isError: false,
+      error: null,
+      refetch: jest.fn(),
+    } as never);
+
+    const { getByTestId } = await renderScreen();
+
+    for (const label of STAT_LABELS) {
+      expect(StyleSheet.flatten(getByTestId(`stat-slot-${label}`).props.style)).toMatchObject({
+        width: expected,
+      });
+    }
   });
 });
