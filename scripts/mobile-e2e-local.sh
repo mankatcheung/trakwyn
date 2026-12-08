@@ -10,6 +10,7 @@
 #   pnpm e2e:local ios 04 06            # only the flows numbered 04 and 06
 #   pnpm e2e:local ios --smoke          # only the flows tagged `smoke`
 #   pnpm e2e:local ios --skip-build     # reuse the app already on the device
+#   pnpm e2e:local ios --flow x.yaml    # one flow file from outside the repo
 #   pnpm e2e:local --help
 #
 # What it does, in order: starts the API with the fake providers on a throwaway
@@ -32,6 +33,9 @@ Usage: pnpm e2e:local [ios|android|all] [NN ...] [options]
 
 Options:
   --smoke           run only the flows tagged `smoke` (what a pull request runs)
+  --flow PATH       run only this Maestro flow file, which may be outside the
+                    repository; its takeScreenshot files are saved next to it
+                    (not with NN or --smoke)
   --skip-build      reuse the app already installed on the device
   --device ID       iOS simulator UDID or Android adb serial (default: picked;
                     not with all)
@@ -109,6 +113,7 @@ SMOKE=0
 KEEP_DEVICE=0
 SHOW_WINDOW=0
 DEVICE=""
+FLOW_FILE=""
 FLOW_PREFIXES=()
 ARGS=("$@")
 
@@ -124,6 +129,11 @@ while [ $# -gt 0 ]; do
       DEVICE="$2"
       shift
       ;;
+    --flow)
+      [ -n "${2:-}" ] || die "--flow needs a value"
+      FLOW_FILE="$2"
+      shift
+      ;;
     -h | --help)
       usage
       exit 0
@@ -133,6 +143,14 @@ while [ $# -gt 0 ]; do
   esac
   shift
 done
+
+if [ -n "$FLOW_FILE" ]; then
+  [ "${#FLOW_PREFIXES[@]}" -eq 0 ] && [ "$SMOKE" -eq 0 ] ||
+    die "--flow cannot be combined with flow numbers or --smoke"
+  [ -f "$FLOW_FILE" ] || die "no flow file at $FLOW_FILE"
+  # Absolute, because Maestro runs from the file's own directory.
+  FLOW_FILE="$(cd "$(dirname "$FLOW_FILE")" && pwd)/$(basename "$FLOW_FILE")"
+fi
 
 # --- both platforms --------------------------------------------------------
 
@@ -561,6 +579,10 @@ build_android() {
 
 flow_targets() {
   local prefix matches
+  if [ -n "$FLOW_FILE" ]; then
+    echo "$FLOW_FILE"
+    return
+  fi
   if [ "${#FLOW_PREFIXES[@]}" -eq 0 ]; then
     echo "$MAESTRO_DIR"
     return
@@ -589,8 +611,14 @@ run_flows() {
   local tag_args=()
   [ "$SMOKE" -eq 1 ] && tag_args=(--include-tags smoke)
 
+  # Some Maestro versions write takeScreenshot files to the working directory.
+  # For a --flow file that is its own directory, never the repository.
+  local work_dir="$PWD"
+  [ -z "$FLOW_FILE" ] || work_dir="$(dirname "$FLOW_FILE")"
+
   step "Running the flows"
-  "$MAESTRO" --device "$DEVICE" test "${targets[@]}" "${tag_args[@]+"${tag_args[@]}"}" --debug-output "$RUN_DIR/maestro"
+  (cd "$work_dir" &&
+    "$MAESTRO" --device "$DEVICE" test "${targets[@]}" "${tag_args[@]+"${tag_args[@]}"}" --debug-output "$RUN_DIR/maestro")
 }
 
 # --- main ------------------------------------------------------------------
@@ -616,6 +644,11 @@ echo "Time per flow ($PLATFORM):"
 node "$ROOT/scripts/mobile-e2e-flow-times.mjs" "$RUN_DIR/maestro"
 
 echo
+if [ -n "$FLOW_FILE" ]; then
+  # A run that captured nothing is a failed screenshot run, even if it passed.
+  node "$ROOT/scripts/mobile-e2e-screenshots.mjs" "$RUN_DIR/maestro" "$(dirname "$FLOW_FILE")" ||
+    { [ "$STATUS" != 0 ] || STATUS=1; }
+fi
 if [ "$STATUS" = 0 ]; then
   echo "All flows passed."
 else

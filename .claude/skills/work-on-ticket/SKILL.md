@@ -50,11 +50,43 @@ conventions and PR rules; this skill sequences them. Where they differ, follow
    done or explicitly skipped.
    - **Web:** Playwright against the dev servers, at **wide (1440px)** and
      **narrow (390px)**.
-   - **Mobile:** real app screens on a simulator or emulator
-     (`xcrun simctl io booted screenshot`, or Maestro `takeScreenshot` per
-     `apps/mobile/.maestro/README.md`). Same screens before and after.
+   - **Mobile:** real app screens, taken as described under "Mobile
+     screenshots" below. Same screens before and after.
    - Name files `<key>-<surface>-<viewport-or-screen>-before.png`, for example
      `jef-208-web-wide-before.png`.
+   - **Check before step 5:** list the `-before.png` files and open each one. A
+     missed "before" cannot be taken once the code has changed.
+
+   **Mobile screenshots.** `pnpm e2e:local` starts the API, boots the
+   simulator, builds the app, installs it and cleans up, so nothing has to be
+   running beforehand.
+   - **The only reason to skip mobile** is that the ticket changes nothing any
+     mobile screen shows; say which change that is. No booted simulator, no
+     build of the app and a slow build are **not** reasons.
+   - **Use a simulator of this ticket's own,** never one that is already booted:
+     another worktree may be installing its app on it. Create an iPhone 17 on
+     the newest iOS 26 or later runtime
+     (`xcrun simctl list runtimes`, then
+     `xcrun simctl create trakwyn-tmp-<KEY> "iPhone 17" <runtime id>`) and save
+     the printed ID in the job tmp dir. If `trakwyn-tmp-<KEY>` already exists,
+     reuse it only when no other session is using it; if you cannot tell, ask.
+   - **Write one throwaway flow** in the job tmp dir, never the repo. Start with
+     the sub-flows in `apps/mobile/.maestro/subflows/`, by absolute path
+     (`launch-signed-out.yml`, then `register-new-account.yml`), create the data
+     the screens need, go to each changed screen and
+     `takeScreenshot: <key>-mobile-<screen>-${MAESTRO_PHASE}`. For a screen that
+     does not exist yet, capture the one it will be reached from.
+   - **Run it** in the worktree, with `run_in_background` (a first build takes
+     10 to 20 minutes), after stopping any `pnpm dev` on the API port:
+     `MAESTRO_PHASE=before pnpm e2e:local ios --flow <absolute path> --device <ID>`.
+     The PNGs are copied next to the flow file. Do not edit app code until the
+     run has finished, or the "before" build may include the edit.
+   - Use iOS unless the ticket is specific to Android
+     (`pnpm e2e:local android --flow <path>`, on the emulator the script picks).
+   - A failing step in your own flow is yours to fix and rerun. If the script
+     cannot run it (Xcode, Maestro or a JDK missing, a build error), delete the
+     simulator, **stop, and report the error**. Do not carry on without the
+     screenshots unless the user says to.
 
 5. **Implement only what the ticket describes.**
    - Follow the new-feature order and layering rules in `CLAUDE.md`, and read
@@ -159,9 +191,13 @@ conventions and PR rules; this skill sequences them. Where they differ, follow
     of exactly the same screens, viewports and states as step 4, named
     `...-after.png`. Skip when step 4 was skipped. Check no real user data or
     secrets are on screen.
+    - **Mobile:** run the same flow file on the same simulator with
+      `MAESTRO_PHASE=after`, without `--skip-build`, so the app is rebuilt from
+      the changed code. Open each PNG, then delete the simulator with
+      `xcrun simctl delete <ID>`.
 
-12. **Build a Before / After PDF**, the last deliverable (mandatory when
-    step 4 was not skipped):
+12. **Build a Before / After PDF**, the last deliverable (mandatory whenever
+    step 4 captured any surface):
     - Write a throwaway HTML page in the job tmp dir (never the repo): ticket
       key and a one-line summary, then a section per surface (Web wide, Web
       narrow, Mobile screens) with each before/after pair side by side and
@@ -181,4 +217,5 @@ conventions and PR rules; this skill sequences them. Where they differ, follow
     From the worktree run `pnpm stop:worktree` and confirm it lists nothing
     left (`pnpm stop:worktree --dry-run`). Start servers with
     `run_in_background` so they can be stopped, and never with `nohup`,
-    `disown` or a trailing `&`.
+    `disown` or a trailing `&`. `pnpm stop:worktree` does not touch simulators:
+    if the one created in step 4 still exists, delete that ID, and no other.
