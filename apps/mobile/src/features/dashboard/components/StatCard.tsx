@@ -27,16 +27,18 @@ export function StatCard({ label, value, loading }: StatCardProps) {
 function createStyles(colors: ThemeColors) {
   return StyleSheet.create({
     card: {
-      width: 112,
+      // Fills its slot, so cards that share a row share a height.
+      flex: 1,
       borderRadius: 14,
       borderWidth: 1,
       borderColor: colors.border,
       backgroundColor: colors.surface,
-      padding: 14,
+      padding: 12,
       gap: 6,
     },
     value: { fontSize: 22, fontWeight: '500', color: colors.text },
-    label: { fontSize: 12, color: colors.textSubtle },
+    // Room for two lines, so a card whose label wraps is no taller than the rest.
+    label: { fontSize: 12, lineHeight: 16, minHeight: 32, color: colors.textSubtle },
     loading: { alignSelf: 'flex-start' },
   });
 }

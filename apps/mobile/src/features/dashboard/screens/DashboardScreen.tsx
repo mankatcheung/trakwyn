@@ -10,7 +10,7 @@ import {
 } from '../hooks/useDashboardQueries';
 import { useProfile } from '../../settings/hooks/useProfile';
 import { computeSummaryStats } from '../../analytics/lib/analyticsSummary';
-import { StatCard } from '../components/StatCard';
+import { StatGrid } from '../components/StatGrid';
 import { OnboardingChecklistCard } from '../components/OnboardingChecklistCard';
 import { CvProfileSummaryCard } from '../components/CvProfileSummaryCard';
 import { StatusBadge } from '../../applications/components/StatusBadge';
@@ -89,17 +89,16 @@ export function DashboardScreen() {
         <OnboardingChecklistCard data={onboardingData} hasApplications={apps.length > 0} />
       )}
 
-      <ScrollView
-        horizontal
-        showsHorizontalScrollIndicator={false}
-        contentContainerStyle={styles.statsRow}
-      >
-        <StatCard label={t('stats.total')} value={counts.total} loading={isLoading} />
-        <StatCard label={t('stats.applied')} value={counts.applied} loading={isLoading} />
-        <StatCard label={t('stats.interviewing')} value={counts.interviewing} loading={isLoading} />
-        <StatCard label={t('stats.offered')} value={counts.offered} loading={isLoading} />
-        <StatCard label={t('stats.followUpDue')} value={counts.overdue} loading={isLoading} />
-      </ScrollView>
+      <StatGrid
+        loading={isLoading}
+        stats={[
+          { label: t('stats.total'), value: counts.total },
+          { label: t('stats.applied'), value: counts.applied },
+          { label: t('stats.interviewing'), value: counts.interviewing },
+          { label: t('stats.offered'), value: counts.offered },
+          { label: t('stats.followUpDue'), value: counts.overdue },
+        ]}
+      />
 
       {goal && (
         <View style={styles.goalCard} testID="weekly-goal-card">
@@ -244,7 +243,6 @@ function createStyles(colors: ThemeColors) {
       backgroundColor: colors.primary,
     },
     avatarText: { fontSize: 16, fontWeight: '500', color: colors.onPrimary },
-    statsRow: { gap: 10 },
     goalCard: {
       borderRadius: 14,
       backgroundColor: colors.primarySurface,
