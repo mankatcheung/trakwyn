@@ -3,6 +3,7 @@ import {
   ChevronRight,
   ChevronUp,
   Check,
+  CircleQuestionMark,
   EllipsisVertical,
   File,
   Funnel,
@@ -58,6 +59,9 @@ export const ChevronUpIcon = ({ color, size = ICON_SIZE_SMALL }: IconProps) => (
 );
 export const ChevronRightIcon = ({ color, size = ICON_SIZE_SMALL }: IconProps) => (
   <Icon icon={ChevronRight} color={color} size={size} />
+);
+export const QuestionIcon = ({ color, size = ICON_SIZE_SMALL }: IconProps) => (
+  <Icon icon={CircleQuestionMark} color={color} size={size} />
 );
 export const MessageIcon = ({ color, size = ICON_SIZE_SMALL }: IconProps) => (
   <Icon icon={MessageCircle} color={color} size={size} />

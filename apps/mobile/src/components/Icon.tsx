@@ -8,7 +8,11 @@ export const ICON_SIZE_SMALL = 16;
 export const ICON_STROKE_WIDTH = 1.5;
 
 export interface IconProps {
-  /** Always a text role from the theme (`colors.text`, `colors.textMuted`, ...), never an icon-only colour. */
+  /**
+   * A text role from the theme: the neutral ones (`colors.text`, `textMuted`, `textFaint`) or the
+   * semantic ones a label already uses (`success`, `danger`, `primary`, `onPrimary`), so an icon
+   * always takes the colour of the text it sits with. Never a colour of its own.
+   */
   color: string;
   size?: number;
 }
