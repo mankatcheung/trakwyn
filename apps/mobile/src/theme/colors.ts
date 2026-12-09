@@ -104,8 +104,8 @@ export function getColorsForScheme(scheme: ColorScheme): ThemeColors {
 }
 
 /**
- * Fixed colours that are not part of the light/dark ramp: the drop shadow, the
- * label on the filter pill and the logo mark. Kept here so no screen carries a
+ * Fixed colours that are not part of the light/dark ramp: the drop shadow and the
+ * logo mark. Kept here so no screen carries a
  * hex literal. Brand marks in `OAuthProviderLogo` are the one documented
  * exception, because those colours belong to the providers.
  *

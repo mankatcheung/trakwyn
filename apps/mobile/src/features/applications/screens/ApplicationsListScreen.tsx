@@ -28,10 +28,6 @@ import { useApplicationDisplayFields } from '../lib/applicationDisplayFields';
 type StatusFilter = 'all' | ApplicationStatus;
 type ViewMode = 'list' | 'board';
 
-// The starred/ghosted filter pills keep the same fill in both themes, so the
-// icon sitting on them needs a fixed dark tone — it was `colors.surface`, i.e.
-// white on gold (1.9:1) in light mode and dark-slate on amber (2.6:1) in dark.
-
 /** How long the search box must sit still before the server is asked, so a request is not sent per keystroke. */
 const SEARCH_DEBOUNCE_MS = 300;
 /** Start loading the next page when the list is this many screen-heights from its end. */
