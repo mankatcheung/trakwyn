@@ -23,18 +23,10 @@ import type { ApplicationStatus, ApplicationsPageFilters } from '../types';
 import { getErrorMessage } from '../../../lib/errors';
 import { useTheme } from '../../../theme/ThemeContext';
 import type { ThemeColors } from '../../../theme/colors';
-import { fixedColors } from '../../../theme/colors';
 import { useApplicationDisplayFields } from '../lib/applicationDisplayFields';
 
 type StatusFilter = 'all' | ApplicationStatus;
 type ViewMode = 'list' | 'board';
-
-// The starred/ghosted filter pills keep the same fill in both themes, so the
-// icon sitting on them needs a fixed dark tone — it was `colors.surface`, i.e.
-// white on gold (1.9:1) in light mode and dark-slate on amber (2.6:1) in dark.
-const STAR_COLOR = fixedColors.star;
-const GHOST_COLOR = fixedColors.ghost;
-const ON_FILTER_PILL_COLOR = fixedColors.onFilterPill;
 
 /** How long the search box must sit still before the server is asked, so a request is not sent per keystroke. */
 const SEARCH_DEBOUNCE_MS = 300;
@@ -152,11 +144,7 @@ export function ApplicationsListScreen() {
               accessibilityLabel={t('list.starredAria')}
               testID="applications-filter-starred"
             >
-              <StarIcon
-                color={starredOnly ? ON_FILTER_PILL_COLOR : STAR_COLOR}
-                filled={starredOnly}
-                size={15}
-              />
+              <StarIcon color={colors.warning} filled={starredOnly} size={15} />
             </Pressable>
             <Pressable
               style={[styles.toggleFilter, ghostedOnly && styles.toggleFilterGhostedActive]}
@@ -164,7 +152,7 @@ export function ApplicationsListScreen() {
               accessibilityLabel={t('list.ghostedAria')}
               testID="applications-filter-ghosted"
             >
-              <GhostIcon color={ghostedOnly ? ON_FILTER_PILL_COLOR : GHOST_COLOR} size={15} />
+              <GhostIcon color={colors.warning} size={15} />
             </Pressable>
             <View style={styles.toggleFiltersSpacer} />
             <StatusFilterButton value={statusFilter} onChange={setStatusFilter} />
@@ -287,8 +275,16 @@ function createStyles(colors: ThemeColors) {
       justifyContent: 'center',
       backgroundColor: colors.surface,
     },
-    toggleFilterStarredActive: { backgroundColor: STAR_COLOR, borderColor: STAR_COLOR },
-    toggleFilterGhostedActive: { backgroundColor: GHOST_COLOR, borderColor: GHOST_COLOR },
+    // An active marker filter is the marker's own tone on its tinted surface, so the
+    // icon keeps the contrast it has when inactive.
+    toggleFilterStarredActive: {
+      backgroundColor: colors.warningSurface,
+      borderColor: colors.warning,
+    },
+    toggleFilterGhostedActive: {
+      backgroundColor: colors.warningSurface,
+      borderColor: colors.warning,
+    },
     toggleFiltersSpacer: { flex: 1 },
     searchWrapper: {
       flexDirection: 'row',
