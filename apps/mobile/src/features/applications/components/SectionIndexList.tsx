@@ -121,7 +121,7 @@ function createStyles(colors: ThemeColors) {
     },
     badgeText: { fontSize: 12, fontWeight: '500', color: colors.primary },
     check: { fontSize: 15, fontWeight: '500', color: colors.success },
-    dot: { width: 7, height: 7, borderRadius: radius.chip, backgroundColor: colors.borderStrong },
+    dot: { width: 8, height: 8, borderRadius: radius.pill, backgroundColor: colors.borderStrong },
     chevron: { fontSize: 18, color: colors.textFaint },
   });
 }

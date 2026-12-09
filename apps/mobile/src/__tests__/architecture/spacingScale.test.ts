@@ -17,7 +17,7 @@ const PACKAGE_ROOT = resolve(__dirname, '../../..');
 const SOURCE_ROOTS = ['src', 'app'];
 
 const SPACING =
-  /\b((?:padding|margin)(?:Horizontal|Vertical|Top|Bottom|Left|Right|Start|End)?|gap|rowGap|columnGap): (-?\d+(?:\.\d+)?)\b/g;
+  /\b((?:padding|margin)(?:Horizontal|Vertical|Block|Inline|Top|Bottom|Left|Right|Start|End)?|gap|rowGap|columnGap): (-?\d+(?:\.\d+)?)\b/g;
 const RADIUS = /\b(border(?:Top|Bottom)?(?:Left|Right|Start|End)?Radius): (-?\d+(?:\.\d+)?)\b/g;
 
 /** `file:property:value` => why this off-grid value is right. */
