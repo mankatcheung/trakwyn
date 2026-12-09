@@ -117,6 +117,17 @@ describe('cronAuth', () => {
       );
     });
 
+    it.each([
+      ['a prefix of it', 'Bearer the-cron'],
+      ['one that extends it', 'Bearer the-cron-secret-and-more'],
+      ['one of the same length', 'Bearer the-cron-secreX'],
+      ['an empty token', 'Bearer '],
+    ])('refuses %s (JEF-749)', async (_label, header) => {
+      vi.stubEnv(ENV.CRON_SECRET, 'the-cron-secret');
+
+      await expect(authorize(header)).resolves.toBeNull();
+    });
+
     it('refuses a wrong secret', async () => {
       vi.stubEnv(ENV.CRON_SECRET, 'the-cron-secret');
 

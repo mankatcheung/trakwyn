@@ -24,6 +24,22 @@ describe('ConfirmAvatarUseCase', () => {
     expect(userRepository.findById).not.toHaveBeenCalled();
   });
 
+  it.each([
+    ['another user', 'users/user-2/avatar/x.png'],
+    ['a document key', 'users/user-1/applications/app-1/x.png'],
+    ['a traversal', 'users/user-1/avatar/../../user-2/avatar/x.png'],
+  ])('refuses a storage key from %s and stores nothing (JEF-749)', async (_label, storageKey) => {
+    const userRepository = makeUserRepository();
+    const storageProvider = makeStorageProvider();
+    const useCase = new ConfirmAvatarUseCase({ userRepository, storageProvider });
+
+    const err = await useCase.execute({ ...input, storageKey }).catch((e) => e);
+
+    expect((err as { code: string }).code).toBe('VALIDATION');
+    expect(userRepository.update).not.toHaveBeenCalled();
+    expect(storageProvider.delete).not.toHaveBeenCalled();
+  });
+
   it('throws VALIDATION when sizeBytes is not positive', async () => {
     const userRepository = makeUserRepository();
     const useCase = new ConfirmAvatarUseCase({

@@ -1,4 +1,4 @@
-import { NotFoundError } from '#src/use-cases/errors/DomainError.js';
+import { NotFoundError, ValidationError } from '#src/use-cases/errors/DomainError.js';
 import type { IUserRepository } from '#src/use-cases/ports/IUserRepository.js';
 import type { IStorageProvider } from '#src/use-cases/ports/IStorageProvider.js';
 import {
@@ -15,12 +15,23 @@ interface Deps {
   storageProvider: IStorageProvider;
 }
 
+/** Keys `RequestAvatarUploadUrlUseCase` issues: `users/<id>/avatar/…`. */
+function isOwnedAvatarKey(storageKey: string, userId: string): boolean {
+  return storageKey.startsWith(`users/${userId}/avatar/`) && !storageKey.includes('..');
+}
+
 export class ConfirmAvatarUseCase implements IConfirmAvatarUseCase {
   constructor(private readonly deps: Deps) {}
 
   async execute(input: ConfirmAvatarInput): Promise<void> {
     assertAllowedAvatarMimeType(input.mimeType);
     assertValidAvatarSizeBytes(input.sizeBytes);
+
+    // The key comes from the client, and it is later deleted as the "previous"
+    // avatar, so it must be one of this user's own (JEF-749).
+    if (!isOwnedAvatarKey(input.storageKey, input.userId)) {
+      throw new ValidationError('Invalid storage key');
+    }
 
     const user = await this.deps.userRepository.findById(input.userId);
     if (!user) throw new NotFoundError('User not found');

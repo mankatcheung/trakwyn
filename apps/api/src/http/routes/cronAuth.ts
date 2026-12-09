@@ -1,3 +1,4 @@
+import { createHash, timingSafeEqual } from 'node:crypto';
 import type { IHttpRequest } from '#src/http/ports/IHttpRequest.js';
 import type { IOidcTokenVerifier } from '#src/use-cases/ports/IOidcTokenVerifier.js';
 import type { ILogger } from '#src/use-cases/ports/ILogger.js';
@@ -84,7 +85,17 @@ export function isCronTriggerConfigured(ownSecretEnvKey: string): boolean {
 
 function matchesSecret(token: string, envKey: string): boolean {
   const secret = process.env[envKey];
-  return Boolean(secret) && token === secret;
+  return Boolean(secret) && safeEqual(token, secret as string);
+}
+
+/**
+ * Constant-time compare (JEF-749). `timingSafeEqual` needs equal lengths, so
+ * both sides are compared as SHA-256 digests, which also keeps the secret's
+ * length out of the timing.
+ */
+function safeEqual(a: string, b: string): boolean {
+  const digest = (value: string) => createHash('sha256').update(value).digest();
+  return timingSafeEqual(digest(a), digest(b));
 }
 
 function oidcInvokerConfig(): { invoker: string; audience: string } | null {

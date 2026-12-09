@@ -17,6 +17,7 @@ export const makePushSubscriptionRepository = (
   findByEndpoint: vi.fn().mockResolvedValue(null),
   upsert: vi.fn(),
   deleteByEndpoint: vi.fn().mockResolvedValue(undefined),
+  deleteByUserIdAndEndpoint: vi.fn().mockResolvedValue(undefined),
   deleteByUserId: vi.fn().mockResolvedValue(undefined),
   ...overrides,
 });

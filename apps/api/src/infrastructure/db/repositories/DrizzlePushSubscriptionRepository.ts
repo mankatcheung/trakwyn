@@ -1,6 +1,6 @@
 import type { DrizzleDb, DrizzleClient } from '#src/infrastructure/db/client.js';
 import { getClient } from '#src/infrastructure/db/transactionContext.js';
-import { eq } from 'drizzle-orm';
+import { and, eq } from 'drizzle-orm';
 import { pushSubscription } from '#src/infrastructure/db/schema.js';
 import type { IPushSubscriptionRepository } from '#src/use-cases/ports/IPushSubscriptionRepository.js';
 import type { PushSubscription } from '#src/domain/pushSubscription/PushSubscription.js';
@@ -63,6 +63,12 @@ export class DrizzlePushSubscriptionRepository implements IPushSubscriptionRepos
 
   async deleteByEndpoint(endpoint: string): Promise<void> {
     await this.db.delete(pushSubscription).where(eq(pushSubscription.endpoint, endpoint));
+  }
+
+  async deleteByUserIdAndEndpoint(userId: string, endpoint: string): Promise<void> {
+    await this.db
+      .delete(pushSubscription)
+      .where(and(eq(pushSubscription.userId, userId), eq(pushSubscription.endpoint, endpoint)));
   }
 
   async deleteByUserId(userId: string): Promise<void> {

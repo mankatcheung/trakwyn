@@ -17,6 +17,12 @@ describe('redactDocumentToken', () => {
     );
   });
 
+  it('blanks the code and state of an OAuth callback (JEF-749)', () => {
+    expect(
+      redactDocumentToken('/auth/oauth/google/callback?code=4%2F0AbC&state=signed.value'),
+    ).toBe(`/auth/oauth/google/callback?code=${REDACTED}&state=${REDACTED}`);
+  });
+
   it('blanks every occurrence', () => {
     expect(redactDocumentToken('/x?token=one&token=two')).toBe(
       `/x?token=${REDACTED}&token=${REDACTED}`,
@@ -28,6 +34,7 @@ describe('redactDocumentToken', () => {
     ['another parameter', '/auth/oauth/google/start?platform=extension'],
     ['a parameter that only ends in token', '/x?csrftoken=abc'],
     ['a path that only mentions token', '/token=abc'],
+    ['parameters that only start with code or state', '/x?codec=1&statement=2'],
   ])('leaves a URL with %s alone', (_label, url) => {
     expect(redactDocumentToken(url)).toBe(url);
   });

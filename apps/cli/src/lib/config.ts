@@ -1,4 +1,4 @@
-import { readFileSync, writeFileSync, mkdirSync, existsSync, rmSync } from 'fs';
+import { readFileSync, writeFileSync, mkdirSync, existsSync, rmSync, chmodSync } from 'fs';
 import { homedir } from 'os';
 import { join } from 'path';
 import { CONFIG, DEFAULT_API_URL } from '../constants.js';
@@ -23,6 +23,9 @@ function readConfig(): Config {
 function writeConfig(config: Config): void {
   mkdirSync(CONFIG_DIR, { recursive: true });
   writeFileSync(CONFIG_FILE, JSON.stringify(config, null, 2), { mode: CONFIG.FILE_MODE });
+  // `mode` applies only when the file is created, so a config an older version
+  // wrote as 0644 would keep holding the API key world-readable (JEF-749).
+  chmodSync(CONFIG_FILE, CONFIG.FILE_MODE);
 }
 
 export function getApiKey(): string | null {

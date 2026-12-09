@@ -823,6 +823,13 @@ export const DOCUMENT_FILE_ROUTE = {
 } as const;
 
 /**
+ * Query parameters kept out of logs and HTTP spans: a document file link's
+ * token (JEF-51) and an OAuth callback's `code` and `state` (JEF-749), which
+ * are single-use credentials until they are spent.
+ */
+export const REDACTED_QUERY_PARAMS = [DOCUMENT_FILE_ROUTE.TOKEN_PARAM, 'code', 'state'] as const;
+
+/**
  * gpt-oss on Workers AI sometimes returns its reasoning and tool call as plain
  * `message.content` with the model's raw channel markers and no `tool_calls`
  * (JEF-541). `MARKER` finds those markers; `TEXT_PREFIX` is how the leaked

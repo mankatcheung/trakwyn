@@ -1,6 +1,7 @@
 import type { FastifyInstance } from 'fastify';
 import { fastifyAwilixPlugin } from '@fastify/awilix';
 import mercurius from 'mercurius';
+import { graphqlValidationRules } from '#src/http/graphqlValidationRules.js';
 import cookie from '@fastify/cookie';
 import { asValue } from 'awilix';
 
@@ -298,6 +299,7 @@ export async function buildApp(fastify: FastifyInstance): Promise<FastifyInstanc
   await fastify.register(mercurius, {
     schema,
     graphiql: process.env[ENV.NODE_ENV] !== NODE_ENV.PRODUCTION,
+    validationRules: graphqlValidationRules(),
     errorFormatter: (result, ctx) => {
       // Not `result.errors?.map(formatError)` — formatError now takes a
       // second (logger) argument, and Array.prototype.map passes (value,
