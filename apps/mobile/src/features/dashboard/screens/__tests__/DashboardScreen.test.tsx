@@ -19,6 +19,10 @@ jest.mock('../../components/CvProfileSummaryCard', () => {
 });
 
 jest.mock('../../../../theme/ThemeContext', () => ({ useTheme: jest.fn() }));
+jest.mock('react-native/Libraries/Utilities/useWindowDimensions', () => ({
+  __esModule: true,
+  default: jest.fn(),
+}));
 import { useRouter } from 'expo-router';
 import { useApplications } from '../../../applications/hooks/useApplicationQueries';
 import {
@@ -31,6 +35,7 @@ import { DashboardScreen } from '../DashboardScreen';
 import type { Application } from '../../../applications/types';
 import { useTheme } from '../../../../theme/ThemeContext';
 import { lightColors } from '../../../../theme/colors';
+import { StyleSheet } from 'react-native';
 
 const mockedUseApplications = jest.mocked(useApplications);
 const mockedUseCalendarEvents = jest.mocked(useDashboardCalendarEvents);
@@ -39,6 +44,16 @@ const mockedUseOnboardingChecklist = jest.mocked(useOnboardingChecklist);
 const mockedUseDismissOnboardingChecklist = jest.mocked(useDismissOnboardingChecklist);
 const mockedUseRouter = jest.mocked(useRouter);
 const mockedUseTheme = jest.mocked(useTheme);
+// A deep module with no types of its own, so it is not imported.
+const mockedUseWindowDimensions = jest.requireMock<{ default: jest.Mock }>(
+  'react-native/Libraries/Utilities/useWindowDimensions',
+).default;
+
+const STAT_LABELS = ['Total', 'Applied', 'Interviewing', 'Offered', 'Follow-up due'];
+
+function windowOf(width: number, fontScale = 1) {
+  mockedUseWindowDimensions.mockReturnValue({ width, height: 800, scale: 2, fontScale });
+}
 
 const applications: Application[] = [
   {
@@ -76,6 +91,7 @@ describe('DashboardScreen', () => {
       setMode: jest.fn(),
     } as never);
     jest.clearAllMocks();
+    windowOf(375);
     mockedUseCalendarEvents.mockReturnValue({ data: [] } as never);
     mockedUseGoal.mockReturnValue({ data: undefined } as never);
     mockedUseOnboardingChecklist.mockReturnValue({ data: undefined } as never);
@@ -270,5 +286,70 @@ describe('DashboardScreen', () => {
     const { findByText } = await renderScreen();
 
     await findByText('No applications yet. Add your first one.');
+  });
+
+  it('lays all five stat cards out in a wrapping grid, not a sideways scroller (JEF-738)', async () => {
+    mockedUseApplications.mockReturnValue({
+      data: applications,
+      isLoading: false,
+      isError: false,
+      error: null,
+      refetch: jest.fn(),
+    } as never);
+
+    const { getByTestId } = await renderScreen();
+
+    for (const label of STAT_LABELS) {
+      expect(getByTestId(`stat-card-${label}`)).toBeTruthy();
+    }
+    expect(StyleSheet.flatten(getByTestId('stat-grid').props.style)).toMatchObject({
+      flexDirection: 'row',
+      flexWrap: 'wrap',
+    });
+  });
+
+  it.each([
+    ['a small phone', 375, 1, '50%', '100%'],
+    ['a large phone', 430, 1, '50%', '100%'],
+    ['a very narrow phone', 320, 1, '50%', '100%'],
+    ['a phone with large text', 390, 1.4, '50%', '100%'],
+    ['a tablet', 768, 1, '20%', '20%'],
+    ['a phone at an accessibility text size', 375, 2.2, '100%', '100%'],
+  ])(
+    'lays out the stat cards to fill the width on %s',
+    async (_name, width, fontScale, expected, expectedLast) => {
+      windowOf(width, fontScale);
+      mockedUseApplications.mockReturnValue({
+        data: [],
+        isLoading: false,
+        isError: false,
+        error: null,
+        refetch: jest.fn(),
+      } as never);
+
+      const { getByTestId } = await renderScreen();
+
+      for (const [index, label] of STAT_LABELS.entries()) {
+        const isLast = index === STAT_LABELS.length - 1;
+        expect(StyleSheet.flatten(getByTestId(`stat-slot-${label}`).props.style)).toMatchObject({
+          width: isLast ? expectedLast : expected,
+        });
+      }
+    },
+  );
+
+  it('reserves two label lines at the current text size, so rows stay one height', async () => {
+    windowOf(390, 1.5);
+    mockedUseApplications.mockReturnValue({
+      data: [],
+      isLoading: false,
+      isError: false,
+      error: null,
+      refetch: jest.fn(),
+    } as never);
+
+    const { getByText } = await renderScreen();
+
+    expect(StyleSheet.flatten(getByText('Total').props.style)).toMatchObject({ minHeight: 48 });
   });
 });
