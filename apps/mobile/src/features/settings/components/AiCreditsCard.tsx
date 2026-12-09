@@ -7,7 +7,7 @@ import { AiCreditsExhaustedNotice } from './AiCreditsExhaustedNotice';
 import { useTheme } from '../../../theme/ThemeContext';
 import type { ThemeColors } from '../../../theme/colors';
 import { radius } from '../../../theme/spacing';
-import { fontSizes } from '../../../theme/typography';
+import { fontSizes, tabularNums } from '../../../theme/typography';
 
 interface AiCreditsCardProps {
   aiCredits: AiCredits;
@@ -67,7 +67,7 @@ function createStyles(colors: ThemeColors) {
       gap: 8,
     },
     title: { fontSize: fontSizes.body, fontWeight: '500', color: colors.text },
-    left: { fontSize: fontSizes.body, color: colors.text },
+    left: { fontVariant: tabularNums, fontSize: fontSizes.body, color: colors.text },
     help: { fontSize: fontSizes.meta, color: colors.textSubtle },
     track: {
       height: 6,

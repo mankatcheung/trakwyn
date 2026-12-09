@@ -3,9 +3,7 @@ import { ActivityIndicator, StyleSheet, Text, useWindowDimensions, View } from '
 import { useTheme } from '../../../theme/ThemeContext';
 import type { ThemeColors } from '../../../theme/colors';
 import { radius } from '../../../theme/spacing';
-import { fontSizes, tabularNums } from '../../../theme/typography';
-
-const LABEL_LINE_HEIGHT = 16;
+import { fontSizes, lineHeights, tabularNums } from '../../../theme/typography';
 
 interface StatCardProps {
   label: string;
@@ -26,7 +24,7 @@ export function StatCard({ label, value, loading }: StatCardProps) {
       )}
       {/* Room for two lines, so a card whose label wraps is no taller than the rest.
           React Native scales lineHeight with the text size, but not minHeight. */}
-      <Text style={[styles.label, { minHeight: 2 * LABEL_LINE_HEIGHT * fontScale }]}>{label}</Text>
+      <Text style={[styles.label, { minHeight: 2 * lineHeights.meta * fontScale }]}>{label}</Text>
     </View>
   );
 }
@@ -49,7 +47,7 @@ function createStyles(colors: ThemeColors) {
       fontWeight: '500',
       color: colors.text,
     },
-    label: { fontSize: fontSizes.meta, lineHeight: LABEL_LINE_HEIGHT, color: colors.textSubtle },
+    label: { fontSize: fontSizes.meta, lineHeight: lineHeights.meta, color: colors.textSubtle },
     loading: { alignSelf: 'flex-start' },
   });
 }

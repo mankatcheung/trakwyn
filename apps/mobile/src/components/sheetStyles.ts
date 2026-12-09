@@ -51,6 +51,6 @@ export function createSheetStyles(colors: ThemeColors) {
       backgroundColor: colors.surfaceAlt,
       alignItems: 'center',
     },
-    sheetCancelText: { fontSize: fontSizes.title, fontWeight: '500', color: colors.text },
+    sheetCancelText: { fontSize: fontSizes.body, fontWeight: '500', color: colors.text },
   });
 }

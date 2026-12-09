@@ -7,7 +7,7 @@ import { latestRole, profileCompleteness } from '../../profile/lib/profileComple
 import { useTheme } from '../../../theme/ThemeContext';
 import type { ThemeColors } from '../../../theme/colors';
 import { radius } from '../../../theme/spacing';
-import { fontSizes } from '../../../theme/typography';
+import { fontSizes, tabularNums } from '../../../theme/typography';
 
 /** Where the card leads: the profile editor, inside the Home stack. */
 const PROFILE_ROUTE = './profile';
@@ -128,7 +128,12 @@ function createStyles(colors: ThemeColors) {
     roleText: { fontSize: fontSizes.title, fontWeight: '500', color: colors.text },
     countsRow: { flexDirection: 'row', flexWrap: 'wrap', columnGap: 16, rowGap: 4 },
     completenessGroup: { gap: 4 },
-    completenessLabel: { fontSize: fontSizes.body, fontWeight: '500', color: colors.text },
+    completenessLabel: {
+      fontVariant: tabularNums,
+      fontSize: fontSizes.body,
+      fontWeight: '500',
+      color: colors.text,
+    },
     progressTrack: {
       height: 8,
       borderRadius: radius.chip,

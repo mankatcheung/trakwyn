@@ -27,7 +27,7 @@ import type { ApiTokenScope, CreateApiTokenPayload, CreateShareLinkPayload } fro
 import { useTheme } from '../../../theme/ThemeContext';
 import type { ThemeColors } from '../../../theme/colors';
 import { radius } from '../../../theme/spacing';
-import { fontSizes, lineHeights } from '../../../theme/typography';
+import { fontSizes, lineHeights, tabularNums } from '../../../theme/typography';
 
 function formatDate(iso: string): string {
   return new Date(iso).toLocaleDateString();
@@ -454,6 +454,6 @@ function createStyles(colors: ThemeColors) {
     rowText: { flex: 1, gap: 4 },
     rowTitleLine: { flexDirection: 'row', alignItems: 'center', gap: 8, flexWrap: 'wrap' },
     rowTitle: { fontSize: fontSizes.body, fontWeight: '500', color: colors.text },
-    rowMeta: { fontSize: fontSizes.meta, color: colors.textFaint },
+    rowMeta: { fontVariant: tabularNums, fontSize: fontSizes.meta, color: colors.textFaint },
   });
 }

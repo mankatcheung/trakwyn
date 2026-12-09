@@ -72,7 +72,7 @@ function createSafeRules(colors: ThemeColors): Record<string, RenderRule> {
 
 function createMarkdownStyles(colors: ThemeColors) {
   return {
-    body: { color: colors.text, fontSize: fontSizes.title, lineHeight: lineHeights.title },
+    body: { color: colors.text, fontSize: fontSizes.body, lineHeight: lineHeights.body },
     paragraph: { marginTop: 0, marginBottom: 8 },
     heading1: {
       color: colors.text,
@@ -82,13 +82,13 @@ function createMarkdownStyles(colors: ThemeColors) {
     },
     heading2: {
       color: colors.text,
-      fontSize: fontSizes.heading,
+      fontSize: fontSizes.title,
       fontWeight: '500' as const,
       marginBottom: 8,
     },
     heading3: {
       color: colors.text,
-      fontSize: fontSizes.title,
+      fontSize: fontSizes.body,
       fontWeight: '500' as const,
       marginBottom: 8,
     },

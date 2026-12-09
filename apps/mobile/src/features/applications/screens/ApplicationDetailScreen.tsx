@@ -28,7 +28,7 @@ import type { ThemeColors } from '../../../theme/colors';
 import { fixedColors } from '../../../theme/colors';
 import { IconButton } from '../../../components/IconButton';
 import { radius } from '../../../theme/spacing';
-import { fontSizes, lineHeights } from '../../../theme/typography';
+import { fontSizes, lineHeights, tabularNums } from '../../../theme/typography';
 
 const STAR_COLOR = fixedColors.star;
 
@@ -244,7 +244,12 @@ function createStyles(colors: ThemeColors) {
       borderBottomColor: colors.border,
     },
     infoLabel: { fontSize: fontSizes.body, color: colors.textSubtle },
-    infoValue: { fontSize: fontSizes.body, fontWeight: '500', color: colors.text },
+    infoValue: {
+      fontVariant: tabularNums,
+      fontSize: fontSizes.body,
+      fontWeight: '500',
+      color: colors.text,
+    },
     field: { gap: 4 },
     fieldLabel: {
       fontSize: fontSizes.meta,

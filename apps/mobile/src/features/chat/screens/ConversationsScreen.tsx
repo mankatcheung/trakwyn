@@ -27,7 +27,7 @@ import { FloatingActionButton } from '../../../components/FloatingActionButton';
 import { QuotaHint } from '../../quota/components/QuotaHint';
 import { useQuotaFull } from '../../quota/hooks/useQuotaState';
 import { radius } from '../../../theme/spacing';
-import { fontSizes } from '../../../theme/typography';
+import { fontSizes, tabularNums } from '../../../theme/typography';
 
 export function ConversationsScreen() {
   const { t } = useTranslation('chat');
@@ -190,6 +190,6 @@ function createStyles(colors: ThemeColors) {
     },
     textColumn: { flex: 1, gap: 2 },
     title: { fontSize: fontSizes.body, fontWeight: '500', color: colors.text },
-    meta: { fontSize: fontSizes.meta, color: colors.textSubtle },
+    meta: { fontVariant: tabularNums, fontSize: fontSizes.meta, color: colors.textSubtle },
   });
 }

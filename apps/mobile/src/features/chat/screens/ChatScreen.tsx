@@ -40,7 +40,6 @@ import type { ThemeColors } from '../../../theme/colors';
 import { radius } from '../../../theme/spacing';
 import { fontSizes, lineHeights } from '../../../theme/typography';
 
-const INPUT_LINE_HEIGHT = 20;
 const INPUT_VERTICAL_PADDING = 11;
 
 function tempMessageId(): string {
@@ -340,12 +339,12 @@ function createStyles(colors: ThemeColors) {
     input: {
       flex: 1,
       minHeight: 44,
-      maxHeight: INPUT_LINE_HEIGHT * CHAT_INPUT_MAX_LINES + INPUT_VERTICAL_PADDING * 2,
+      maxHeight: lineHeights.title * CHAT_INPUT_MAX_LINES + INPUT_VERTICAL_PADDING * 2,
       borderRadius: radius.pill,
       paddingHorizontal: 16,
       paddingVertical: INPUT_VERTICAL_PADDING,
       fontSize: fontSizes.title,
-      lineHeight: INPUT_LINE_HEIGHT,
+      lineHeight: lineHeights.title,
       backgroundColor: colors.surfaceAlt,
       color: colors.text,
     },

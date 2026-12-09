@@ -53,6 +53,13 @@ const FIGURE_STYLES: Readonly<Record<string, readonly string[]>> = {
   'src/features/notifications/components/NotificationListItem.tsx': ['time'],
   'src/features/notes/screens/NotesScreen.tsx': ['timestamp'],
   'src/features/documents/components/DraftStatusBar.tsx': ['count'],
+  'src/features/quota/components/QuotaHint.tsx': ['text'],
+  'src/features/chat/screens/ConversationsScreen.tsx': ['meta'],
+  'src/features/settings/components/AiCreditsCard.tsx': ['left'],
+  'src/features/settings/screens/IntegrationsScreen.tsx': ['rowMeta'],
+  'src/features/applications/components/ApplicationInfoChips.tsx': ['chipText'],
+  'src/features/applications/screens/ApplicationDetailScreen.tsx': ['infoValue'],
+  'src/features/dashboard/components/CvProfileSummaryCard.tsx': ['completenessLabel'],
 };
 
 function walk(dir: string): string[] {
@@ -75,18 +82,22 @@ const files = SOURCE_ROOTS.flatMap((root) => walk(join(PACKAGE_ROOT, root))).map
   source: readFileSync(path, 'utf8'),
 }));
 
-/** The text of the `key: { ... }` style block, or null when there is none. */
-function styleBlock(source: string, key: string): string | null {
-  const start = source.search(new RegExp(`^\\s+${key}: \\{`, 'm'));
-  if (start < 0) return null;
-  const open = source.indexOf('{', start);
-  let depth = 0;
-  for (let i = open; i < source.length; i += 1) {
-    if (source[i] === '{') depth += 1;
-    if (source[i] === '}') depth -= 1;
-    if (depth === 0) return source.slice(open, i + 1);
+/** Every `key: { ... }` style block with this name in the file (a name can repeat). */
+function styleBlocks(source: string, key: string): string[] {
+  const blocks: string[] = [];
+  for (const match of source.matchAll(new RegExp(`^\\s+${key}: \\{`, 'gm'))) {
+    const open = source.indexOf('{', match.index);
+    let depth = 0;
+    for (let i = open; i < source.length; i += 1) {
+      if (source[i] === '{') depth += 1;
+      if (source[i] === '}') depth -= 1;
+      if (depth === 0) {
+        blocks.push(source.slice(open, i + 1));
+        break;
+      }
+    }
   }
-  return null;
+  return blocks;
 }
 
 describe('type scale (JEF-745)', () => {
@@ -113,6 +124,17 @@ describe('type scale (JEF-745)', () => {
     expect(hits).toEqual([]);
   });
 
+  it('takes fontSize and lineHeight from the scale, not from a local constant', () => {
+    const hits = files
+      .filter(({ rel }) => rel !== 'src/theme/typography.ts')
+      .flatMap(({ rel, source }) =>
+        [...source.matchAll(/\b(fontSize|lineHeight): ([A-Z][A-Z_0-9]+)\b/g)].map(
+          (m) => `${rel}:${m[1]}:${m[2]}`,
+        ),
+      );
+    expect(hits).toEqual([]);
+  });
+
   it('keeps italic for real formatting only', () => {
     const hits = files
       .filter(({ rel }) => !ITALIC_ALLOWED.includes(rel))
@@ -132,8 +154,9 @@ describe('type scale (JEF-745)', () => {
     const file = files.find((f) => f.rel === rel);
     expect(file).toBeDefined();
     for (const key of keys) {
-      const block = styleBlock(file!.source, key);
-      expect(`${key}: ${block}`).toMatch(/fontVariant: tabularNums/);
+      const blocks = styleBlocks(file!.source, key);
+      expect(blocks.length).toBeGreaterThan(0);
+      for (const block of blocks) expect(`${key}: ${block}`).toMatch(/fontVariant: tabularNums/);
     }
   });
 });

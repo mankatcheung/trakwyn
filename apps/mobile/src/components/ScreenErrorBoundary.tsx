@@ -85,5 +85,5 @@ const styles = StyleSheet.create({
   container: { flex: 1, alignItems: 'center', justifyContent: 'center', gap: 16, padding: 24 },
   message: { fontSize: fontSizes.title, textAlign: 'center' },
   retry: { borderRadius: radius.control, paddingHorizontal: 20, paddingVertical: 12 },
-  retryLabel: { fontSize: fontSizes.title, fontWeight: '500' },
+  retryLabel: { fontSize: fontSizes.body, fontWeight: '500' },
 });
