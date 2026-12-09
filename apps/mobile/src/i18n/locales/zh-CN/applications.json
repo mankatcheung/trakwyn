@@ -156,6 +156,7 @@
     "starredAria": "仅显示已加星标",
     "ghostedAria": "仅显示疑似已读不回",
     "likelyGhosted": "疑似已读不回",
+    "moreTagsAria_other": "另有 {{count}} 个标签",
     "trashAria": "回收站",
     "statusFilterAria": "按状态筛选",
     "statusFilterLabel": "状态：{{status}}",
