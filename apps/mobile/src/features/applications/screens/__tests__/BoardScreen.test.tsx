@@ -1,5 +1,5 @@
 import React from 'react';
-import { fireEvent, render, waitFor } from '@testing-library/react-native';
+import { fireEvent, render, waitFor, within } from '@testing-library/react-native';
 import '../../../../i18n';
 
 jest.mock('../../hooks/useApplicationQueries', () => ({ useApplications: jest.fn() }));
@@ -117,6 +117,56 @@ describe('BoardScreen', () => {
 
     expect(queryByText('Backend Engineer')).toBeNull();
     expect(queryByText('Frontend Engineer')).toBeNull();
+  });
+
+  it('shows no status badge on a card, whose column already names the status (JEF-739)', async () => {
+    mockedUseMoveApplicationOnBoard.mockReturnValue({
+      mutateAsync: jest.fn(),
+      isPending: false,
+    } as never);
+
+    const { getByTestId } = await renderScreen(jest.fn(), {
+      ...defaultApplicationDisplayFields(),
+      status: true,
+    });
+
+    expect(within(getByTestId('board-card-app-1')).queryByText('Applied')).toBeNull();
+    expect(within(getByTestId('board-card-app-2')).queryByText('Interviewing')).toBeNull();
+  });
+
+  it('puts Move on the same row as the date (JEF-739)', async () => {
+    mockedUseMoveApplicationOnBoard.mockReturnValue({
+      mutateAsync: jest.fn(),
+      isPending: false,
+    } as never);
+
+    const { getByTestId } = await renderScreen();
+
+    const footer = within(getByTestId('board-card-footer-app-1'));
+    expect(
+      footer.getByText(new Date(applications[0]!.createdAt).toLocaleDateString()),
+    ).toBeTruthy();
+    expect(footer.getByTestId('move-card-app-1')).toBeTruthy();
+  });
+
+  it('keeps Move, with no empty details beside it, when the card has none to show', async () => {
+    mockedUseMoveApplicationOnBoard.mockReturnValue({
+      mutateAsync: jest.fn(),
+      isPending: false,
+    } as never);
+
+    const { getByTestId, queryByTestId } = await renderScreen(jest.fn(), {
+      ...defaultApplicationDisplayFields(),
+      date: false,
+      starred: false,
+      ghosted: false,
+      status: true,
+    });
+
+    expect(queryByTestId('board-card-details-app-1')).toBeNull();
+    expect(
+      within(getByTestId('board-card-footer-app-1')).getByTestId('move-card-app-1'),
+    ).toBeTruthy();
   });
 
   it('navigates to the application on tap', async () => {
