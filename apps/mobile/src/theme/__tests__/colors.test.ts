@@ -1,4 +1,10 @@
-import { darkColors, getColorsForScheme, lightColors, type ThemeColors } from '../colors';
+import {
+  darkColors,
+  fixedColors,
+  getColorsForScheme,
+  lightColors,
+  type ThemeColors,
+} from '../colors';
 
 /** WCAG 2.1 relative luminance of an `#rrggbb` colour. */
 function relativeLuminance(hex: string): number {
@@ -64,10 +70,30 @@ describe.each([
     });
   });
 
-  it('defines every token as a six-digit hex value', () => {
-    Object.entries(colors).forEach(([token, value]) => {
-      expect(`${token}=${value}`).toMatch(/=#[0-9a-f]{6}$/);
-    });
+  it('defines every token as a six-digit hex value, but the backdrop (an rgba dim)', () => {
+    Object.entries(colors)
+      .filter(([token]) => token !== 'backdrop')
+      .forEach(([token, value]) => {
+        expect(`${token}=${value}`).toMatch(/=#[0-9a-f]{6}$/);
+      });
+  });
+
+  it('dims modals with one warm, half-opaque backdrop (JEF-743)', () => {
+    const match = colors.backdrop.match(/^rgba\((\d+), (\d+), (\d+), (0?\.\d+)\)$/);
+    expect(match).not.toBeNull();
+    const [r, g, b, alpha] = match!.slice(1).map(Number);
+    // Never the cool grey (17, 24, 39) the step-up prompts used: blue runs well above red.
+    expect(b - r).toBeLessThan(8);
+    // Dark enough to separate the sheet, light enough to see the screen behind it.
+    expect(alpha).toBeGreaterThanOrEqual(0.4);
+    expect(alpha).toBeLessThanOrEqual(0.6);
+    expect(g).toBeLessThan(64);
+  });
+});
+
+describe('fixedColors', () => {
+  it('holds no status, chart or marker hue: those come from the theme (JEF-743)', () => {
+    expect(Object.keys(fixedColors).sort()).toEqual(['logoDark', 'logoLight', 'shadow']);
   });
 });
 

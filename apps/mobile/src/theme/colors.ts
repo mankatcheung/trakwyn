@@ -28,6 +28,8 @@ export interface ThemeColors {
   warning: string;
   warningBorder: string;
   warningSurface: string;
+  /** The dim layer behind every modal and sheet. One colour, so no sheet dims differently. */
+  backdrop: string;
 }
 
 // Neutrals and the accent mirror the web tokens (JEF-670/671: warm stone ramp,
@@ -63,6 +65,8 @@ export const lightColors: ThemeColors = {
   warning: '#92400e',
   warningBorder: '#fde68a',
   warningSurface: '#fef3c7',
+  // Warm ink, not black or cool grey, so the dim matches the stone ramp.
+  backdrop: 'rgba(28, 25, 23, 0.5)',
 };
 
 export const darkColors: ThemeColors = {
@@ -91,6 +95,8 @@ export const darkColors: ThemeColors = {
   warning: '#fbbf24',
   warningBorder: '#78350f',
   warningSurface: '#3a2a0a',
+  // Darker than the light one: a 50% dim barely shows on a dark surface.
+  backdrop: 'rgba(0, 0, 0, 0.6)',
 };
 
 export function getColorsForScheme(scheme: ColorScheme): ThemeColors {
@@ -98,20 +104,16 @@ export function getColorsForScheme(scheme: ColorScheme): ThemeColors {
 }
 
 /**
- * Fixed hues that are not part of the light/dark ramp: chart series, the star
- * and ghosted markers, and the drop-shadow colour. Kept here so no screen
- * carries a hex literal. Brand marks in `OAuthProviderLogo` are the one
- * documented exception, because those colours belong to the providers.
+ * Fixed colours that are not part of the light/dark ramp: the drop shadow, the
+ * label on the filter pill and the logo mark. Kept here so no screen carries a
+ * hex literal. Brand marks in `OAuthProviderLogo` are the one documented
+ * exception, because those colours belong to the providers.
+ *
+ * It holds no status or chart hue (JEF-743): a status takes its colour from
+ * `statusColors.ts`, a marker (star, ghosted, follow-up) from `warning`.
  */
 export const fixedColors = {
   shadow: '#000000',
-  star: '#eab308',
-  ghost: '#d97706',
-  onFilterPill: '#1c1917',
-  followUp: '#f59e0b',
-  interview: '#a855f7',
-  offered: '#f97316',
-  accepted: '#22c55e',
   logoLight: '#1e40af',
   logoDark: '#8bbcfb',
 } as const;

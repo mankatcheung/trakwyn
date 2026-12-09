@@ -8,7 +8,7 @@ import { getErrorMessage } from '../../../lib/errors';
 import type { CalendarEvent, CalendarEventKind, CalendarViewMode } from '../types';
 import { useTheme } from '../../../theme/ThemeContext';
 import type { ThemeColors } from '../../../theme/colors';
-import { fixedColors } from '../../../theme/colors';
+import { statusDotColor } from '../../applications/lib/statusColors';
 import { useLanguage } from '../../../i18n/LanguageContext';
 
 /** How far the period title may shrink to fit on one line, for narrow screens and long locales. */
@@ -19,8 +19,10 @@ const TITLE_MAX_FONT_SIZE_MULTIPLIER = 1.3;
 function eventDotColor(colors: ThemeColors): Record<CalendarEventKind, string> {
   return {
     applied: colors.primary,
-    followUp: fixedColors.followUp,
-    interview: fixedColors.interview,
+    // The interview is the interviewing status colour. `warning` is that colour, so the
+    // follow-up reminder takes a neutral one to stay distinguishable.
+    followUp: colors.textMuted,
+    interview: statusDotColor('interviewing', colors),
   };
 }
 
@@ -231,6 +233,7 @@ export function CalendarScreen() {
                           {eventTypes.map((type) => (
                             <View
                               key={type}
+                              testID={`calendar-dot-${type}`}
                               style={[styles.dot, { backgroundColor: eventDotColorMap[type] }]}
                             />
                           ))}
