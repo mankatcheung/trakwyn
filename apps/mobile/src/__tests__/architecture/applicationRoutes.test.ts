@@ -15,9 +15,19 @@ import { join, relative, resolve } from 'node:path';
 const SRC = resolve(__dirname, '../..');
 const APP = resolve(SRC, '../app');
 
-// router.push('/applications/…'), replace(`/applications/…`), href="/applications/…" and the like.
+// router.push('/applications/…'), replace(`/applications/…`), href="/applications/…",
+// { pathname: '/applications/[id]' } and the like. Matched against a whole file, so `\s`
+// also spans the line break Prettier puts after a long call's opening parenthesis.
 const BARE_APPLICATIONS_PATH =
-  /\b(?:push|replace|navigate|href)\s*[(=:]\s*\{?\s*['"`]\/applications\b/;
+  /\b(?:push|replace|navigate|href|pathname)\s*[(=:]\s*\{?\s*['"`]\/applications\b/;
+
+function offendingLines(file: string): string[] {
+  const text = readFileSync(file, 'utf8');
+  const all = new RegExp(BARE_APPLICATIONS_PATH.source, 'g');
+  return [...text.matchAll(all)].map(
+    (match) => `${relative(SRC, file)}:${text.slice(0, match.index).split('\n').length}`,
+  );
+}
 
 function sourceFiles(dir: string): string[] {
   return readdirSync(dir, { withFileTypes: true }).flatMap((entry) => {
@@ -29,13 +39,7 @@ function sourceFiles(dir: string): string[] {
 
 describe('links into the application screens', () => {
   it('never navigate to a bare /applications path', () => {
-    const offenders = [...sourceFiles(SRC), ...sourceFiles(APP)].flatMap((file) =>
-      readFileSync(file, 'utf8')
-        .split('\n')
-        .map((line, i) => ({ line, at: `${relative(SRC, file)}:${i + 1}` }))
-        .filter(({ line }) => BARE_APPLICATIONS_PATH.test(line))
-        .map(({ at }) => at),
-    );
+    const offenders = [...sourceFiles(SRC), ...sourceFiles(APP)].flatMap(offendingLines);
     expect(offenders).toEqual([]);
   });
 
@@ -45,6 +49,9 @@ describe('links into the application screens', () => {
     'router.replace(`/applications/${id}/offers/new`)',
     '<Link href="/applications/trash">',
     "{ href: '/applications/1' }",
+    'router.push(\n  `/applications/${applicationId}/offers/${offer.id}/edit`,\n)',
+    "router.push({ pathname: '/applications/[id]', params: { id } })",
+    "<Link href={{ pathname: '/applications/[id]', params: { id } }}>",
   ])('the pattern catches %s', (line) => {
     expect(BARE_APPLICATIONS_PATH.test(line)).toBe(true);
   });
@@ -52,6 +59,7 @@ describe('links into the application screens', () => {
   it.each([
     "router.push('./applications/new')",
     "router.push('/(tabs)/applications/new')",
+    "router.push({ pathname: '/(tabs)/applications/[id]', params: { id } })",
     "import { X } from '../../applications/components/X';",
   ])('the pattern ignores %s', (line) => {
     expect(BARE_APPLICATIONS_PATH.test(line)).toBe(false);
