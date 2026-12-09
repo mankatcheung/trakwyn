@@ -25,9 +25,12 @@ appId: com.trakwyn.app
 - inputText: ${ROLE}
 - pressKey: Enter
 # The form is longer than a small phone's screen and tapOn does not scroll.
+# The submit button is "visible" to Maestro as soon as it is inside the screen, even
+# while the tab bar covers it, so scroll it to the middle before the tap (JEF-744).
 - scrollUntilVisible:
     element:
       id: 'form-submit-button'
+    centerElement: true
 # Let the scroll settle: on iOS a tap on a list that is still decelerating
 # only stops it and never reaches the row.
 - waitForAnimationToEnd

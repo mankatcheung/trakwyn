@@ -46,6 +46,7 @@ appId: com.trakwyn.app
 - scrollUntilVisible:
     element:
       id: 'form-submit-button'
+    centerElement: true
 - waitForAnimationToEnd
 - tapOn:
     id: 'form-submit-button'
