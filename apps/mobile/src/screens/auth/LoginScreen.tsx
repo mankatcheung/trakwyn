@@ -20,6 +20,7 @@ import { OAuthProviderLogo } from './OAuthProviderLogo';
 import { useTheme } from '../../theme/ThemeContext';
 import type { ThemeColors } from '../../theme/colors';
 import { fixedColors } from '../../theme/colors';
+import { radius } from '../../theme/spacing';
 
 export function LoginScreen() {
   const { t } = useTranslation(['auth', 'common']);
@@ -286,7 +287,7 @@ function createStyles(colors: ThemeColors) {
     brandText: { fontSize: 20, fontWeight: '500', color: colors.text },
     card: {
       backgroundColor: colors.surface,
-      borderRadius: 16,
+      borderRadius: radius.panel,
       padding: 24,
       gap: 16,
       shadowColor: fixedColors.shadow,
@@ -306,15 +307,15 @@ function createStyles(colors: ThemeColors) {
     },
     subtitleText: { fontSize: 14, color: colors.textSubtle },
     link: { color: colors.primary, fontWeight: '500', textDecorationLine: 'underline' },
-    field: { gap: 6 },
+    field: { gap: 4 },
     fieldLabel: { fontSize: 14, fontWeight: '500', color: colors.text },
     labelRow: { flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between' },
     forgotLink: { color: colors.primary, fontSize: 13, fontWeight: '500' },
     input: {
       borderWidth: 1,
       borderColor: colors.borderStrong,
-      borderRadius: 10,
-      paddingHorizontal: 14,
+      borderRadius: radius.control,
+      paddingHorizontal: 16,
       paddingVertical: 12,
       fontSize: 16,
       backgroundColor: colors.surface,
@@ -322,7 +323,7 @@ function createStyles(colors: ThemeColors) {
     },
     button: {
       minHeight: 48,
-      borderRadius: 10,
+      borderRadius: radius.control,
       backgroundColor: colors.primary,
       alignItems: 'center',
       justifyContent: 'center',
@@ -333,8 +334,8 @@ function createStyles(colors: ThemeColors) {
     error: {
       color: colors.danger,
       backgroundColor: colors.dangerSurface,
-      borderRadius: 8,
-      padding: 10,
+      borderRadius: radius.control,
+      padding: 12,
       fontSize: 14,
     },
     dividerRow: { flexDirection: 'row', alignItems: 'center', gap: 8 },
@@ -348,7 +349,7 @@ function createStyles(colors: ThemeColors) {
       justifyContent: 'center',
       gap: 8,
       minHeight: 44,
-      borderRadius: 10,
+      borderRadius: radius.control,
       borderWidth: 1,
       borderColor: colors.borderStrong,
       backgroundColor: colors.surface,

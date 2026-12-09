@@ -41,6 +41,7 @@ import { AnswerDraftModal } from '../components/AnswerDraftModal';
 import { MockAnswerAction } from '../components/MockAnswerAction';
 import { GenerateQuestionsModal } from '../components/GenerateQuestionsModal';
 import { TalkingPointsSection } from '../components/TalkingPointsSection';
+import { radius } from '../../../theme/spacing';
 
 const EMPTY_FORM: InterviewQuestionFormData = { question: '', answer: '' };
 
@@ -418,7 +419,7 @@ function createStyles(colors: ThemeColors) {
       justifyContent: 'center',
       gap: 8,
       minHeight: 48,
-      borderRadius: 10,
+      borderRadius: radius.control,
       borderWidth: 1,
       borderColor: colors.primary,
       backgroundColor: colors.primarySurface,
@@ -430,9 +431,9 @@ function createStyles(colors: ThemeColors) {
     input: {
       borderWidth: 1,
       borderColor: colors.borderStrong,
-      borderRadius: 8,
+      borderRadius: radius.control,
       paddingHorizontal: 12,
-      paddingVertical: 10,
+      paddingVertical: 12,
       fontSize: 16,
       backgroundColor: colors.surface,
       color: colors.text,
@@ -446,16 +447,16 @@ function createStyles(colors: ThemeColors) {
     error: {
       color: colors.danger,
       backgroundColor: colors.dangerSurface,
-      borderRadius: 8,
-      padding: 10,
+      borderRadius: radius.control,
+      padding: 12,
       fontSize: 13,
     },
     card: {
       backgroundColor: colors.surface,
-      borderRadius: 12,
+      borderRadius: radius.card,
       borderWidth: 1,
       borderColor: colors.border,
-      padding: 14,
+      padding: 16,
       gap: 8,
     },
     question: { fontSize: 15, fontWeight: '500', color: colors.text, lineHeight: 21 },
@@ -466,8 +467,8 @@ function createStyles(colors: ThemeColors) {
     answerButton: {
       minHeight: 44,
       justifyContent: 'center',
-      paddingHorizontal: 14,
-      borderRadius: 10,
+      paddingHorizontal: 16,
+      borderRadius: radius.control,
       borderWidth: 1,
       borderColor: colors.borderStrong,
       backgroundColor: colors.surface,
@@ -481,7 +482,7 @@ function createStyles(colors: ThemeColors) {
       justifyContent: 'space-between',
       alignItems: 'center',
       paddingHorizontal: 16,
-      paddingVertical: 14,
+      paddingVertical: 16,
       borderBottomWidth: 1,
       borderBottomColor: colors.border,
     },

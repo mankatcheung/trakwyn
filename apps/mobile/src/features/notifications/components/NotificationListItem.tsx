@@ -4,6 +4,7 @@ import { timeAgo } from '../lib/timeAgo';
 import type { NotificationItem } from '../types';
 import { useTheme } from '../../../theme/ThemeContext';
 import type { ThemeColors } from '../../../theme/colors';
+import { radius } from '../../../theme/spacing';
 import { AlarmClock, CalendarDays, ShieldAlert, type LucideIcon } from 'lucide-react-native';
 import { Icon } from '../../../components/Icon';
 
@@ -49,13 +50,13 @@ function createStyles(colors: ThemeColors) {
     container: {
       flexDirection: 'row',
       alignItems: 'flex-start',
-      gap: 10,
+      gap: 8,
       paddingHorizontal: 16,
       paddingVertical: 12,
       backgroundColor: colors.surface,
     },
     unreadContainer: { backgroundColor: colors.primarySurface },
-    icon: { width: 18, marginTop: 1 },
+    icon: { width: 18, marginTop: 2 },
     body: { flex: 1, gap: 2 },
     title: { fontSize: 14, color: colors.textMuted },
     unreadTitle: { fontWeight: '500', color: colors.text },
@@ -64,9 +65,9 @@ function createStyles(colors: ThemeColors) {
     dot: {
       width: 8,
       height: 8,
-      borderRadius: 4,
+      borderRadius: radius.chip,
       backgroundColor: colors.primary,
-      marginTop: 6,
+      marginTop: 4,
     },
   });
 }

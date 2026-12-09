@@ -24,6 +24,7 @@ import { FloatingActionButton } from '../../../components/FloatingActionButton';
 import { QuotaHint } from '../../quota/components/QuotaHint';
 import { useQuotaFull } from '../../quota/hooks/useQuotaState';
 import type { Contact, ContactInput } from '../types';
+import { radius } from '../../../theme/spacing';
 
 function emptyForm(): ContactInput {
   return { name: '', role: '', email: '', phone: '', linkedinUrl: '', notes: '' };
@@ -301,9 +302,9 @@ function createStyles(colors: ThemeColors) {
     input: {
       borderWidth: 1,
       borderColor: colors.borderStrong,
-      borderRadius: 8,
+      borderRadius: radius.control,
       paddingHorizontal: 12,
-      paddingVertical: 10,
+      paddingVertical: 12,
       fontSize: 14,
       backgroundColor: colors.surface,
       color: colors.text,
@@ -311,24 +312,24 @@ function createStyles(colors: ThemeColors) {
     multiline: { minHeight: 70, textAlignVertical: 'top' },
     contactCard: {
       backgroundColor: colors.surface,
-      borderRadius: 12,
+      borderRadius: radius.card,
       borderWidth: 1,
       borderColor: colors.border,
-      padding: 14,
-      gap: 6,
+      padding: 16,
+      gap: 4,
     },
     contactHeader: { flexDirection: 'row', alignItems: 'center', gap: 8, flexWrap: 'wrap' },
     contactName: { fontSize: 15, fontWeight: '500', color: colors.text },
     roleBadge: {
       backgroundColor: colors.primarySurface,
-      borderRadius: 999,
+      borderRadius: radius.pill,
       paddingHorizontal: 8,
       paddingVertical: 2,
     },
     roleBadgeText: { fontSize: 12, fontWeight: '500', color: colors.primary },
     contactMeta: { fontSize: 13, color: colors.textSubtle },
     contactNotes: { fontSize: 13, color: colors.textMuted, marginTop: 4 },
-    contactActions: { flexDirection: 'row', gap: 4, marginTop: 6 },
+    contactActions: { flexDirection: 'row', gap: 4, marginTop: 4 },
     link: { color: colors.primary, fontSize: 15, fontWeight: '500' },
     linkDisabled: { color: colors.textFaint },
     linkMuted: { color: colors.textSubtle, fontSize: 15, fontWeight: '500' },
@@ -338,11 +339,11 @@ function createStyles(colors: ThemeColors) {
       justifyContent: 'space-between',
       alignItems: 'center',
       paddingHorizontal: 16,
-      paddingVertical: 14,
+      paddingVertical: 16,
       borderBottomWidth: 1,
       borderBottomColor: colors.border,
     },
     modalTitle: { fontSize: 16, fontWeight: '500', color: colors.text },
-    modalContent: { padding: 16, gap: 10 },
+    modalContent: { padding: 16, gap: 8 },
   });
 }

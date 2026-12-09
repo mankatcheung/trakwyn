@@ -22,6 +22,7 @@ import { APPLICATION_STATUSES, type Application, type ApplicationStatus } from '
 import { getErrorMessage } from '../../../lib/errors';
 import { useTheme } from '../../../theme/ThemeContext';
 import type { ThemeColors } from '../../../theme/colors';
+import { radius } from '../../../theme/spacing';
 
 const COLUMN_WIDTH = 220;
 
@@ -214,8 +215,8 @@ function createStyles(colors: ThemeColors) {
     error: {
       color: colors.danger,
       backgroundColor: colors.dangerSurface,
-      borderRadius: 8,
-      padding: 10,
+      borderRadius: radius.control,
+      padding: 12,
       fontSize: 13,
     },
     board: { flex: 1, paddingHorizontal: 12, marginTop: 16 },
@@ -223,7 +224,7 @@ function createStyles(colors: ThemeColors) {
       width: COLUMN_WIDTH,
       marginHorizontal: 4,
       backgroundColor: colors.surfaceAlt,
-      borderRadius: 12,
+      borderRadius: radius.card,
       padding: 8,
     },
     columnHeader: {
@@ -233,36 +234,36 @@ function createStyles(colors: ThemeColors) {
       paddingHorizontal: 4,
       paddingBottom: 8,
     },
-    columnTitleRow: { flexDirection: 'row', alignItems: 'center', gap: 6, flexShrink: 1 },
-    columnDot: { width: 8, height: 8, borderRadius: 9999, flexShrink: 0 },
+    columnTitleRow: { flexDirection: 'row', alignItems: 'center', gap: 4, flexShrink: 1 },
+    columnDot: { width: 8, height: 8, borderRadius: radius.pill, flexShrink: 0 },
     columnTitle: { fontSize: 12, fontWeight: '500', color: colors.textMuted },
     countBadge: {
       backgroundColor: colors.border,
-      borderRadius: 9999,
-      paddingHorizontal: 6,
-      paddingVertical: 1,
+      borderRadius: radius.pill,
+      paddingHorizontal: 8,
+      paddingVertical: 0,
     },
     countText: { fontSize: 12, color: colors.textSubtle },
     columnList: { gap: 8 },
     card: {
       backgroundColor: colors.surface,
-      borderRadius: 10,
+      borderRadius: radius.control,
       borderWidth: 1,
       borderColor: colors.border,
-      padding: 10,
+      padding: 12,
       marginBottom: 8,
     },
     cardCompany: { fontSize: 13, fontWeight: '500', color: colors.text },
     cardRole: { fontSize: 12, color: colors.textSubtle, marginTop: 2 },
     cardLocation: { fontSize: 12, color: colors.textFaint, marginTop: 2 },
-    cardTagsRow: { flexDirection: 'row', flexWrap: 'wrap', gap: 4, marginTop: 6 },
+    cardTagsRow: { flexDirection: 'row', flexWrap: 'wrap', gap: 4, marginTop: 4 },
     cardTag: {
       fontSize: 12,
       fontWeight: '500',
       color: colors.primary,
       backgroundColor: colors.primarySurface,
-      borderRadius: 4,
-      paddingHorizontal: 5,
+      borderRadius: radius.chip,
+      paddingHorizontal: 4,
       paddingVertical: 2,
       maxWidth: COLUMN_WIDTH - 40,
     },
@@ -292,12 +293,12 @@ function createStyles(colors: ThemeColors) {
       width: '100%',
       maxWidth: 320,
       backgroundColor: colors.surface,
-      borderRadius: 12,
+      borderRadius: radius.card,
       padding: 16,
       gap: 4,
     },
     modalTitle: { fontSize: 15, fontWeight: '500', color: colors.text, marginBottom: 8 },
-    modalOption: { paddingVertical: 10 },
+    modalOption: { paddingVertical: 12 },
     modalOptionText: { fontSize: 14, color: colors.text },
     modalCancel: { fontSize: 14, color: colors.textSubtle, fontWeight: '500', marginTop: 8 },
   });

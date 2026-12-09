@@ -3,6 +3,7 @@ import { StyleSheet, Text, TextInput, View } from 'react-native';
 import { useTranslation } from 'react-i18next';
 import { useTheme } from '../../../theme/ThemeContext';
 import type { ThemeColors } from '../../../theme/colors';
+import { radius } from '../../../theme/spacing';
 
 /** What the API accepts for an AI instruction (`AI_PROMPT_INPUT` on the API). */
 export const AI_PROMPT_MAX_LENGTH = 500;
@@ -55,16 +56,16 @@ export function AiPromptInput({
 
 function createStyles(colors: ThemeColors) {
   return StyleSheet.create({
-    wrap: { gap: 6 },
+    wrap: { gap: 4 },
     label: { fontSize: 13, fontWeight: '500', color: colors.text },
     optional: { fontWeight: '400', color: colors.textFaint },
     input: {
       minHeight: 84,
       borderWidth: 1,
       borderColor: colors.borderStrong,
-      borderRadius: 8,
+      borderRadius: radius.control,
       paddingHorizontal: 12,
-      paddingVertical: 10,
+      paddingVertical: 12,
       fontSize: 16,
       backgroundColor: colors.surface,
       color: colors.text,

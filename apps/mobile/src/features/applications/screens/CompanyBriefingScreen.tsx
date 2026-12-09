@@ -9,6 +9,7 @@ import { useGenerateCompanyBriefing } from '../hooks/useCompanyBriefingMutations
 import { getErrorMessage } from '../../../lib/errors';
 import { useTheme } from '../../../theme/ThemeContext';
 import type { ThemeColors } from '../../../theme/colors';
+import { radius } from '../../../theme/spacing';
 
 /** Only a web address is openable: a stored value is never trusted to be a safe link. */
 const isWebUrl = (url: string) => /^https?:\/\//i.test(url);
@@ -109,11 +110,11 @@ function createStyles(colors: ThemeColors) {
     content: { padding: 16, gap: 16, paddingBottom: 40 },
     card: {
       backgroundColor: colors.surface,
-      borderRadius: 12,
+      borderRadius: radius.card,
       borderWidth: 1,
       borderColor: colors.border,
-      padding: 14,
-      gap: 10,
+      padding: 16,
+      gap: 8,
     },
     description: { fontSize: 14, color: colors.textMuted },
     generatedAt: { fontSize: 12, color: colors.textFaint },

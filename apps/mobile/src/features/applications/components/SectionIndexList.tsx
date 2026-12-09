@@ -5,6 +5,7 @@ import { DETAIL_SECTION_GROUPS, type DetailSectionDef } from '../lib/detailSecti
 import type { SectionCounts } from '../lib/sectionCounts';
 import { useTheme } from '../../../theme/ThemeContext';
 import type { ThemeColors } from '../../../theme/colors';
+import { radius } from '../../../theme/spacing';
 import { Check, ChevronRight } from 'lucide-react-native';
 import { Icon } from '../../../components/Icon';
 
@@ -96,7 +97,7 @@ function createStyles(colors: ThemeColors) {
     },
     card: {
       backgroundColor: colors.surface,
-      borderRadius: 12,
+      borderRadius: radius.card,
       borderWidth: 1,
       borderColor: colors.border,
       overflow: 'hidden',
@@ -106,21 +107,21 @@ function createStyles(colors: ThemeColors) {
       alignItems: 'center',
       justifyContent: 'space-between',
       minHeight: 48,
-      paddingHorizontal: 14,
+      paddingHorizontal: 16,
       paddingVertical: 12,
     },
     rowBorder: { borderTopWidth: 1, borderTopColor: colors.border },
     rowLabel: { fontSize: 15, fontWeight: '500', color: colors.text },
-    trailing: { flexDirection: 'row', alignItems: 'center', gap: 10 },
+    trailing: { flexDirection: 'row', alignItems: 'center', gap: 8 },
     badge: {
       minWidth: 22,
-      paddingHorizontal: 7,
+      paddingHorizontal: 8,
       paddingVertical: 2,
-      borderRadius: 11,
+      borderRadius: radius.card,
       alignItems: 'center',
       backgroundColor: colors.primarySurface,
     },
     badgeText: { fontSize: 12, fontWeight: '500', color: colors.primary },
-    dot: { width: 7, height: 7, borderRadius: 4, backgroundColor: colors.borderStrong },
+    dot: { width: 8, height: 8, borderRadius: radius.pill, backgroundColor: colors.borderStrong },
   });
 }

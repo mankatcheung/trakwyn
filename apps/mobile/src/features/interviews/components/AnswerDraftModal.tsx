@@ -7,6 +7,7 @@ import { useTheme } from '../../../theme/ThemeContext';
 import type { ThemeColors } from '../../../theme/colors';
 import { AiGeneratedBadge } from './AiGeneratedBadge';
 import { AiCreditCost } from '../../ai/components/AiCreditCost';
+import { radius } from '../../../theme/spacing';
 
 interface AnswerDraftModalProps {
   question: string;
@@ -109,7 +110,7 @@ function createStyles(colors: ThemeColors) {
       justifyContent: 'space-between',
       alignItems: 'center',
       paddingHorizontal: 16,
-      paddingVertical: 14,
+      paddingVertical: 16,
       borderBottomWidth: 1,
       borderBottomColor: colors.border,
     },
@@ -118,14 +119,14 @@ function createStyles(colors: ThemeColors) {
     link: { color: colors.primary, fontSize: 15, fontWeight: '500' },
     linkDisabled: { color: colors.textFaint },
     body: { flex: 1 },
-    bodyContent: { padding: 16, gap: 10 },
+    bodyContent: { padding: 16, gap: 8 },
     question: { fontSize: 17, fontWeight: '500', color: colors.text, lineHeight: 24 },
     input: {
       borderWidth: 1,
       borderColor: colors.borderStrong,
-      borderRadius: 8,
+      borderRadius: radius.control,
       paddingHorizontal: 12,
-      paddingVertical: 10,
+      paddingVertical: 12,
       fontSize: 16,
       backgroundColor: colors.surface,
       color: colors.text,
@@ -138,7 +139,7 @@ function createStyles(colors: ThemeColors) {
       minHeight: 44,
       alignItems: 'center',
       justifyContent: 'center',
-      borderRadius: 10,
+      borderRadius: radius.control,
       borderWidth: 1,
       borderColor: colors.primary,
       backgroundColor: colors.primarySurface,

@@ -3,6 +3,7 @@ import { Pressable, StyleSheet, Text, View } from 'react-native';
 import { useTranslation } from 'react-i18next';
 import { useTheme } from '../theme/ThemeContext';
 import { captureException } from '../lib/analytics';
+import { radius } from '../theme/spacing';
 
 interface ScreenErrorBoundaryProps {
   children: ReactNode;
@@ -82,6 +83,6 @@ function ScreenErrorFallback({ onRetry }: { onRetry: () => void }) {
 const styles = StyleSheet.create({
   container: { flex: 1, alignItems: 'center', justifyContent: 'center', gap: 16, padding: 24 },
   message: { fontSize: 16, textAlign: 'center' },
-  retry: { borderRadius: 8, paddingHorizontal: 20, paddingVertical: 10 },
+  retry: { borderRadius: radius.control, paddingHorizontal: 20, paddingVertical: 12 },
   retryLabel: { fontSize: 15, fontWeight: '500' },
 });

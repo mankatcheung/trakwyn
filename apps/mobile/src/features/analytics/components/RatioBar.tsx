@@ -3,6 +3,7 @@ import { StyleSheet, Text, View } from 'react-native';
 import { useTranslation } from 'react-i18next';
 import { useTheme } from '../../../theme/ThemeContext';
 import type { ThemeColors } from '../../../theme/colors';
+import { radius } from '../../../theme/spacing';
 
 // Below this count, a rate is more noise than signal — flagged rather than
 // hidden, mirroring apps/web's small-sample threshold across every
@@ -58,17 +59,17 @@ export function RatioBar({
 
 function createStyles(colors: ThemeColors) {
   return StyleSheet.create({
-    row: { flexDirection: 'row', alignItems: 'center', gap: 8, paddingVertical: 6 },
+    row: { flexDirection: 'row', alignItems: 'center', gap: 8, paddingVertical: 8 },
     label: { width: 84, fontSize: 12, color: colors.text },
     meta: { width: 56, fontSize: 12, color: colors.textSubtle },
     track: {
       flex: 1,
       height: 6,
-      borderRadius: 3,
+      borderRadius: radius.chip,
       backgroundColor: colors.surfaceAlt,
       overflow: 'hidden',
     },
-    fill: { height: '100%', borderRadius: 3 },
+    fill: { height: '100%', borderRadius: radius.chip },
     percent: {
       width: 40,
       textAlign: 'right',

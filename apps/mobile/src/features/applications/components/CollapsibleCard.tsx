@@ -3,6 +3,7 @@ import { Pressable, StyleSheet, Text, View } from 'react-native';
 import { useTheme } from '../../../theme/ThemeContext';
 import type { ThemeColors } from '../../../theme/colors';
 import { ChevronDownIcon, ChevronUpIcon } from './ApplicationIcons';
+import { radius } from '../../../theme/spacing';
 
 interface CollapsibleCardProps {
   title: string;
@@ -55,7 +56,7 @@ function createStyles(colors: ThemeColors) {
   return StyleSheet.create({
     card: {
       backgroundColor: colors.surface,
-      borderRadius: 12,
+      borderRadius: radius.card,
       borderWidth: 1,
       borderColor: colors.border,
       padding: 16,
@@ -66,7 +67,7 @@ function createStyles(colors: ThemeColors) {
     title: { fontSize: 15, fontWeight: '500', color: colors.text },
     badge: {
       backgroundColor: colors.surfaceAlt,
-      borderRadius: 9999,
+      borderRadius: radius.pill,
       paddingHorizontal: 8,
       paddingVertical: 2,
     },

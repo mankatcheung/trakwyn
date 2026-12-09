@@ -4,6 +4,7 @@ import { useTranslation } from 'react-i18next';
 import type { Application } from '../types';
 import { useTheme } from '../../../theme/ThemeContext';
 import type { ThemeColors } from '../../../theme/colors';
+import { radius } from '../../../theme/spacing';
 
 /**
  * Tags plus a follow-up reminder chip, matching web's `ApplicationInfoChips`
@@ -44,14 +45,14 @@ export function ApplicationInfoChips({ application }: { application: Application
 
 function createStyles(colors: ThemeColors) {
   return StyleSheet.create({
-    row: { flexDirection: 'row', flexWrap: 'wrap', gap: 6 },
-    chip: { borderRadius: 6, paddingHorizontal: 8, paddingVertical: 4 },
+    row: { flexDirection: 'row', flexWrap: 'wrap', gap: 4 },
+    chip: { borderRadius: radius.control, paddingHorizontal: 8, paddingVertical: 4 },
     chipNeutral: { backgroundColor: colors.surfaceAlt },
     chipWarning: { backgroundColor: colors.warningSurface },
     chipText: { fontSize: 12, color: colors.textMuted, fontWeight: '500' },
     chipTextWarning: { color: colors.warning },
     tagChip: {
-      borderRadius: 6,
+      borderRadius: radius.control,
       paddingHorizontal: 8,
       paddingVertical: 4,
       backgroundColor: colors.primarySurface,

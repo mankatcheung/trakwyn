@@ -14,6 +14,7 @@ import { ResponseTimeAnalyticsSection } from '../components/ResponseTimeAnalytic
 import { getErrorMessage } from '../../../lib/errors';
 import { useTheme } from '../../../theme/ThemeContext';
 import type { ThemeColors } from '../../../theme/colors';
+import { radius } from '../../../theme/spacing';
 
 export function AnalyticsScreen() {
   const { t } = useTranslation('analytics');
@@ -98,15 +99,15 @@ function createStyles(colors: ThemeColors) {
     error: {
       color: colors.danger,
       backgroundColor: colors.dangerSurface,
-      borderRadius: 8,
-      padding: 10,
+      borderRadius: radius.control,
+      padding: 12,
       fontSize: 13,
     },
-    statsRow: { gap: 10 },
+    statsRow: { gap: 8 },
     statCard: {
       width: 100,
       backgroundColor: colors.surface,
-      borderRadius: 12,
+      borderRadius: radius.card,
       borderWidth: 1,
       borderColor: colors.border,
       padding: 12,

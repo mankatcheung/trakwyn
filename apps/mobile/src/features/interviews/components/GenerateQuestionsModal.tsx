@@ -13,6 +13,7 @@ import { getRememberedUseProfile } from '../lib/mockBackgroundChoice';
 import { getErrorMessage } from '../../../lib/errors';
 import { useTheme } from '../../../theme/ThemeContext';
 import type { ThemeColors } from '../../../theme/colors';
+import { radius } from '../../../theme/spacing';
 import { Check } from 'lucide-react-native';
 import { Icon, ICON_SIZE_SMALL } from '../../../components/Icon';
 
@@ -203,7 +204,7 @@ function createStyles(colors: ThemeColors) {
       justifyContent: 'space-between',
       alignItems: 'center',
       paddingHorizontal: 16,
-      paddingVertical: 14,
+      paddingVertical: 16,
       borderBottomWidth: 1,
       borderBottomColor: colors.border,
     },
@@ -211,16 +212,16 @@ function createStyles(colors: ThemeColors) {
     title: { fontSize: 16, fontWeight: '500', color: colors.text },
     linkMuted: { color: colors.textSubtle, fontSize: 15, fontWeight: '500' },
     body: { flex: 1 },
-    bodyContent: { padding: 16, gap: 10 },
+    bodyContent: { padding: 16, gap: 8 },
     buttonDisabled: { opacity: 0.5 },
     error: {
       color: colors.danger,
       backgroundColor: colors.dangerSurface,
-      borderRadius: 8,
-      padding: 10,
+      borderRadius: radius.control,
+      padding: 12,
       fontSize: 13,
     },
-    suggestions: { gap: 8, marginTop: 6 },
+    suggestions: { gap: 8, marginTop: 4 },
     sectionLabel: { fontSize: 13, fontWeight: '500', color: colors.text },
     note: { fontSize: 12, color: colors.warning },
     suggestion: {
@@ -229,7 +230,7 @@ function createStyles(colors: ThemeColors) {
       gap: 12,
       minHeight: 48,
       padding: 12,
-      borderRadius: 10,
+      borderRadius: radius.control,
       borderWidth: 1,
       borderColor: colors.border,
       backgroundColor: colors.surface,
@@ -239,7 +240,7 @@ function createStyles(colors: ThemeColors) {
     checkbox: {
       width: 22,
       height: 22,
-      borderRadius: 5,
+      borderRadius: radius.chip,
       borderWidth: 2,
       borderColor: colors.borderStrong,
       alignItems: 'center',
@@ -258,7 +259,7 @@ function createStyles(colors: ThemeColors) {
       minHeight: 52,
       alignItems: 'center',
       justifyContent: 'center',
-      borderRadius: 12,
+      borderRadius: radius.card,
       backgroundColor: colors.primary,
     },
     addButtonText: { color: colors.onPrimary, fontSize: 15, fontWeight: '500' },

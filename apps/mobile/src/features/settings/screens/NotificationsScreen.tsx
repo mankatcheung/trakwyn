@@ -20,6 +20,7 @@ import type { DigestFrequency } from '../types';
 import { getErrorMessage } from '../../../lib/errors';
 import { useTheme } from '../../../theme/ThemeContext';
 import type { ThemeColors } from '../../../theme/colors';
+import { radius } from '../../../theme/spacing';
 
 export function NotificationsScreen() {
   const { t } = useTranslation('settings');
@@ -188,19 +189,19 @@ function createStyles(colors: ThemeColors) {
     content: { padding: 20, gap: 16 },
     card: {
       backgroundColor: colors.surface,
-      borderRadius: 14,
+      borderRadius: radius.card,
       borderWidth: 1,
       borderColor: colors.border,
       padding: 16,
-      gap: 10,
+      gap: 8,
     },
     sectionTitle: { fontSize: 16, fontWeight: '500', color: colors.text },
     divider: { height: 1, backgroundColor: colors.border },
     error: {
       color: colors.danger,
       backgroundColor: colors.dangerSurface,
-      borderRadius: 8,
-      padding: 10,
+      borderRadius: radius.control,
+      padding: 12,
       fontSize: 14,
     },
     fieldRow: {
@@ -214,11 +215,11 @@ function createStyles(colors: ThemeColors) {
     hint: { fontSize: 12, color: colors.textSubtle },
     chipRow: { flexDirection: 'row', gap: 8 },
     chip: {
-      borderRadius: 9999,
+      borderRadius: radius.pill,
       borderWidth: 1,
       borderColor: colors.borderStrong,
-      paddingHorizontal: 14,
-      paddingVertical: 6,
+      paddingHorizontal: 16,
+      paddingVertical: 8,
       backgroundColor: colors.surface,
     },
     chipActive: { backgroundColor: colors.primary, borderColor: colors.primary },
@@ -228,8 +229,8 @@ function createStyles(colors: ThemeColors) {
       width: 64,
       borderWidth: 1,
       borderColor: colors.borderStrong,
-      borderRadius: 8,
-      paddingHorizontal: 10,
+      borderRadius: radius.control,
+      paddingHorizontal: 12,
       paddingVertical: 8,
       fontSize: 15,
       textAlign: 'center',

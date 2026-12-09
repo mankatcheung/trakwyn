@@ -3,6 +3,7 @@ import { StyleSheet, Text, View } from 'react-native';
 import type { WeeklyPoint } from '../lib/analyticsSummary';
 import { useTheme } from '../../../theme/ThemeContext';
 import type { ThemeColors } from '../../../theme/colors';
+import { radius } from '../../../theme/spacing';
 
 const CHART_HEIGHT = 100;
 
@@ -40,12 +41,12 @@ function createStyles(colors: ThemeColors) {
     chart: {
       flexDirection: 'row',
       alignItems: 'flex-end',
-      gap: 6,
+      gap: 4,
       height: CHART_HEIGHT + 36,
     },
     barColumn: { alignItems: 'center', width: 24, justifyContent: 'flex-end', flex: 1 },
     barCount: { fontSize: 12, color: colors.textSubtle, marginBottom: 2 },
-    bar: { width: 14, borderRadius: 3 },
+    bar: { width: 14, borderRadius: radius.chip },
     barLabel: { fontSize: 12, color: colors.textFaint, marginTop: 4 },
   });
 }

@@ -38,6 +38,7 @@ import { useTheme } from '../../../theme/ThemeContext';
 import type { ThemeColors } from '../../../theme/colors';
 import type { DocumentDraftType } from '../types';
 import { PlusIcon, UploadIcon } from '../../applications/components/ApplicationIcons';
+import { radius } from '../../../theme/spacing';
 
 /**
  * Cover letters and Resumes have a Create new button that opens the editor
@@ -303,8 +304,8 @@ function createStyles(colors: ThemeColors) {
     error: {
       color: colors.danger,
       backgroundColor: colors.dangerSurface,
-      borderRadius: 8,
-      padding: 10,
+      borderRadius: radius.control,
+      padding: 12,
       margin: 16,
       marginBottom: 0,
       fontSize: 14,
@@ -315,8 +316,8 @@ function createStyles(colors: ThemeColors) {
     filterRow: {
       flexDirection: 'row',
       backgroundColor: colors.surfaceAlt,
-      borderRadius: 10,
-      padding: 3,
+      borderRadius: radius.control,
+      padding: 4,
       marginBottom: 12,
     },
     filterTab: {
@@ -324,17 +325,17 @@ function createStyles(colors: ThemeColors) {
       minWidth: 0,
       paddingHorizontal: 4,
       minHeight: 36,
-      borderRadius: 8,
+      borderRadius: radius.control,
       alignItems: 'center',
       justifyContent: 'center',
     },
     filterTabActive: { backgroundColor: colors.surface },
     filterText: { fontSize: 13, color: colors.textMuted },
     filterTextActive: { fontWeight: '500', color: colors.text },
-    fabs: { position: 'absolute', right: 16, bottom: 24, alignItems: 'flex-end', gap: 10 },
+    fabs: { position: 'absolute', right: 16, bottom: 24, alignItems: 'flex-end', gap: 8 },
     uploadFab: {
       minHeight: 44,
-      borderRadius: 9999,
+      borderRadius: radius.pill,
       paddingHorizontal: 16,
       flexDirection: 'row',
       alignItems: 'center',
@@ -347,7 +348,7 @@ function createStyles(colors: ThemeColors) {
     uploadFabText: { fontSize: 14, fontWeight: '500', color: colors.text },
     newDraftFab: {
       minHeight: 52,
-      borderRadius: 9999,
+      borderRadius: radius.pill,
       paddingHorizontal: 20,
       flexDirection: 'row',
       alignItems: 'center',
@@ -358,20 +359,20 @@ function createStyles(colors: ThemeColors) {
     newDraftFabText: { fontSize: 15, fontWeight: '500', color: colors.onPrimary },
     pendingCard: {
       marginVertical: 16,
-      borderRadius: 12,
+      borderRadius: radius.card,
       borderWidth: 1,
       borderColor: colors.primarySurface,
       backgroundColor: colors.surface,
-      padding: 14,
-      gap: 10,
+      padding: 16,
+      gap: 8,
     },
     typeRow: { flexGrow: 0 },
     typeChip: {
-      borderRadius: 9999,
+      borderRadius: radius.pill,
       borderWidth: 1,
       borderColor: colors.borderStrong,
       paddingHorizontal: 12,
-      paddingVertical: 5,
+      paddingVertical: 4,
       marginRight: 8,
       backgroundColor: colors.surface,
     },
@@ -381,7 +382,7 @@ function createStyles(colors: ThemeColors) {
     input: {
       borderWidth: 1,
       borderColor: colors.borderStrong,
-      borderRadius: 8,
+      borderRadius: radius.control,
       paddingHorizontal: 12,
       paddingVertical: 8,
       fontSize: 14,
@@ -392,7 +393,7 @@ function createStyles(colors: ThemeColors) {
     confirmButton: {
       minHeight: 40,
       paddingHorizontal: 16,
-      borderRadius: 8,
+      borderRadius: radius.control,
       backgroundColor: colors.primary,
       alignItems: 'center',
       justifyContent: 'center',

@@ -2,6 +2,7 @@ import { useMemo } from 'react';
 import { ActivityIndicator, StyleSheet, Text, useWindowDimensions, View } from 'react-native';
 import { useTheme } from '../../../theme/ThemeContext';
 import type { ThemeColors } from '../../../theme/colors';
+import { radius } from '../../../theme/spacing';
 
 const LABEL_LINE_HEIGHT = 16;
 
@@ -34,12 +35,12 @@ function createStyles(colors: ThemeColors) {
     card: {
       // Fills its slot, so cards that share a row share a height.
       flex: 1,
-      borderRadius: 14,
+      borderRadius: radius.card,
       borderWidth: 1,
       borderColor: colors.border,
       backgroundColor: colors.surface,
       padding: 12,
-      gap: 6,
+      gap: 4,
     },
     value: { fontSize: 22, fontWeight: '500', color: colors.text },
     label: { fontSize: 12, lineHeight: LABEL_LINE_HEIGHT, color: colors.textSubtle },

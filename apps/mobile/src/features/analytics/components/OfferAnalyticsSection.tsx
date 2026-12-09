@@ -99,7 +99,7 @@ function createStyles(colors: ThemeColors) {
       gap: 8,
       borderTopWidth: 1,
       borderTopColor: colors.surfaceAlt,
-      paddingTop: 6,
+      paddingTop: 8,
     },
     trendDate: { width: 52, fontSize: 12, color: colors.textFaint },
     trendCompany: { flex: 1, fontSize: 12, color: colors.text },

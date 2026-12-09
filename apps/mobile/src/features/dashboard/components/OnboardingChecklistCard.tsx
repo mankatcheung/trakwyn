@@ -7,6 +7,7 @@ import { CheckCircleIcon, ChevronDownIcon, CloseIcon, OutlineCircleIcon } from '
 import { useTheme } from '../../../theme/ThemeContext';
 import type { ThemeColors } from '../../../theme/colors';
 import type { OnboardingChecklistData } from '../types';
+import { radius } from '../../../theme/spacing';
 
 interface ChecklistItem {
   key: string;
@@ -113,7 +114,7 @@ export function OnboardingChecklistCard({ data, hasApplications }: Props) {
 function createStyles(colors: ThemeColors) {
   return StyleSheet.create({
     card: {
-      borderRadius: 14,
+      borderRadius: radius.card,
       borderWidth: 1,
       borderColor: colors.border,
       backgroundColor: colors.surface,
@@ -127,7 +128,7 @@ function createStyles(colors: ThemeColors) {
     headerActions: { flexDirection: 'row', alignItems: 'center', gap: 12 },
     chevronExpanded: { transform: [{ rotate: '180deg' }] },
     items: { gap: 8 },
-    item: { flexDirection: 'row', alignItems: 'center', gap: 10, paddingVertical: 4 },
+    item: { flexDirection: 'row', alignItems: 'center', gap: 8, paddingVertical: 4 },
     itemLabel: { flex: 1, fontSize: 14, color: colors.text },
     itemLabelDone: { color: colors.textSubtle, textDecorationLine: 'line-through' },
   });

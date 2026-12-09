@@ -84,7 +84,7 @@ function createStyles(colors: ThemeColors) {
       gap: 16,
       borderTopWidth: 1,
       borderTopColor: colors.surfaceAlt,
-      paddingTop: 10,
+      paddingTop: 12,
       marginTop: 4,
     },
     summaryCol: { flex: 1, gap: 2 },

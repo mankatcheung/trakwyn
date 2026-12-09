@@ -9,6 +9,7 @@ import type { ThemeColors } from '../../../theme/colors';
 import { AiCreditCost } from './AiCreditCost';
 import { AiCreditsInline } from './AiCreditsInline';
 import { AiPromptInput } from './AiPromptInput';
+import { radius } from '../../../theme/spacing';
 
 interface AiActionBarInstructions {
   value: string;
@@ -142,7 +143,7 @@ function createStyles(colors: ThemeColors) {
       minHeight: 48,
       alignItems: 'center',
       justifyContent: 'center',
-      borderRadius: 10,
+      borderRadius: radius.control,
       backgroundColor: colors.primary,
     },
     primaryText: { color: colors.onPrimary, fontSize: 15, fontWeight: '500' },
@@ -150,7 +151,7 @@ function createStyles(colors: ThemeColors) {
       minHeight: 44,
       alignItems: 'center',
       justifyContent: 'center',
-      borderRadius: 8,
+      borderRadius: radius.control,
       borderWidth: 1,
       borderColor: colors.primary,
       backgroundColor: colors.primarySurface,

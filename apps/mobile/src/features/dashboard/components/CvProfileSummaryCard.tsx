@@ -6,6 +6,7 @@ import { useEducations, useSkills, useWorkExperiences } from '../../settings/hoo
 import { latestRole, profileCompleteness } from '../../profile/lib/profileCompleteness';
 import { useTheme } from '../../../theme/ThemeContext';
 import type { ThemeColors } from '../../../theme/colors';
+import { radius } from '../../../theme/spacing';
 
 /** Where the card leads: the profile editor, inside the Home stack. */
 const PROFILE_ROUTE = './profile';
@@ -100,7 +101,7 @@ export function CvProfileSummaryCard() {
 function createStyles(colors: ThemeColors) {
   return StyleSheet.create({
     card: {
-      borderRadius: 14,
+      borderRadius: radius.card,
       borderWidth: 1,
       borderColor: colors.border,
       backgroundColor: colors.surface,
@@ -114,10 +115,10 @@ function createStyles(colors: ThemeColors) {
     emptyGroup: { gap: 12 },
     fillInButton: {
       alignSelf: 'flex-start',
-      borderRadius: 10,
+      borderRadius: radius.control,
       backgroundColor: colors.primary,
       paddingHorizontal: 16,
-      paddingVertical: 10,
+      paddingVertical: 12,
     },
     fillInText: { fontSize: 14, fontWeight: '500', color: colors.onPrimary },
     summaryGroup: { gap: 12 },
@@ -125,14 +126,14 @@ function createStyles(colors: ThemeColors) {
     caption: { fontSize: 12, color: colors.textSubtle },
     roleText: { fontSize: 15, fontWeight: '500', color: colors.text },
     countsRow: { flexDirection: 'row', flexWrap: 'wrap', columnGap: 16, rowGap: 4 },
-    completenessGroup: { gap: 6 },
+    completenessGroup: { gap: 4 },
     completenessLabel: { fontSize: 13, fontWeight: '500', color: colors.text },
     progressTrack: {
       height: 8,
-      borderRadius: 4,
+      borderRadius: radius.chip,
       backgroundColor: colors.primarySurface,
       overflow: 'hidden',
     },
-    progressFill: { height: '100%', backgroundColor: colors.primary, borderRadius: 4 },
+    progressFill: { height: '100%', backgroundColor: colors.primary, borderRadius: radius.chip },
   });
 }

@@ -35,6 +35,7 @@ import { IconButton } from '../../../components/IconButton';
 import { FloatingActionButton } from '../../../components/FloatingActionButton';
 import { QuotaHint } from '../../quota/components/QuotaHint';
 import { useQuotaFull } from '../../quota/hooks/useQuotaState';
+import { radius } from '../../../theme/spacing';
 
 function emptyForm(): InterviewRoundFormData {
   return {
@@ -379,11 +380,11 @@ function createStyles(colors: ThemeColors) {
     fieldLabel: { fontSize: 12, fontWeight: '500', color: colors.textSubtle, marginTop: 4 },
     optionRow: { flexDirection: 'row', flexWrap: 'wrap', gap: 8 },
     optionChip: {
-      borderRadius: 9999,
+      borderRadius: radius.pill,
       borderWidth: 1,
       borderColor: colors.border,
       paddingHorizontal: 12,
-      paddingVertical: 6,
+      paddingVertical: 8,
       backgroundColor: colors.surface,
     },
     optionChipActive: { backgroundColor: colors.primary, borderColor: colors.primary },
@@ -392,9 +393,9 @@ function createStyles(colors: ThemeColors) {
     input: {
       borderWidth: 1,
       borderColor: colors.borderStrong,
-      borderRadius: 8,
+      borderRadius: radius.control,
       paddingHorizontal: 12,
-      paddingVertical: 10,
+      paddingVertical: 12,
       fontSize: 14,
       backgroundColor: colors.surface,
       color: colors.text,
@@ -408,21 +409,21 @@ function createStyles(colors: ThemeColors) {
     error: {
       color: colors.danger,
       backgroundColor: colors.dangerSurface,
-      borderRadius: 8,
-      padding: 10,
+      borderRadius: radius.control,
+      padding: 12,
       fontSize: 13,
     },
     card: {
       backgroundColor: colors.surface,
-      borderRadius: 12,
+      borderRadius: radius.card,
       borderWidth: 1,
       borderColor: colors.border,
-      padding: 14,
-      gap: 6,
+      padding: 16,
+      gap: 4,
     },
     cardHeaderRow: { flexDirection: 'row', alignItems: 'center', gap: 8 },
     roundType: { fontSize: 15, fontWeight: '500', color: colors.text, textTransform: 'capitalize' },
-    outcomeBadge: { borderRadius: 9999, paddingHorizontal: 10, paddingVertical: 3 },
+    outcomeBadge: { borderRadius: radius.pill, paddingHorizontal: 12, paddingVertical: 4 },
     outcomeText: { fontSize: 12, fontWeight: '500', textTransform: 'capitalize' },
     meta: { fontSize: 13, color: colors.textSubtle },
     notes: { fontSize: 14, color: colors.textMuted, marginTop: 2, lineHeight: 20 },
@@ -431,9 +432,9 @@ function createStyles(colors: ThemeColors) {
       alignItems: 'center',
       justifyContent: 'space-between',
       minHeight: 48,
-      marginTop: 6,
-      paddingHorizontal: 14,
-      borderRadius: 10,
+      marginTop: 4,
+      paddingHorizontal: 16,
+      borderRadius: radius.control,
       borderWidth: 1,
       borderColor: colors.border,
       backgroundColor: colors.surface,
@@ -449,7 +450,7 @@ function createStyles(colors: ThemeColors) {
       justifyContent: 'space-between',
       alignItems: 'center',
       paddingHorizontal: 16,
-      paddingVertical: 14,
+      paddingVertical: 16,
       borderBottomWidth: 1,
       borderBottomColor: colors.border,
     },

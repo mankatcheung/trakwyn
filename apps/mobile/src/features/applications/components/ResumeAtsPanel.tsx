@@ -8,6 +8,7 @@ import { getErrorMessage } from '../../../lib/errors';
 import { useTheme } from '../../../theme/ThemeContext';
 import type { ThemeColors } from '../../../theme/colors';
 import { ChevronDownIcon, ChevronUpIcon } from './ApplicationIcons';
+import { radius } from '../../../theme/spacing';
 import { Check, X } from 'lucide-react-native';
 import { Icon, ICON_SIZE_SMALL } from '../../../components/Icon';
 
@@ -191,11 +192,11 @@ function CheckGroup({
 
 function createStyles(colors: ThemeColors) {
   return StyleSheet.create({
-    container: { gap: 10, marginTop: 8 },
+    container: { gap: 8, marginTop: 8 },
     bar: {
       minHeight: 44,
-      borderRadius: 10,
-      paddingHorizontal: 14,
+      borderRadius: radius.control,
+      paddingHorizontal: 16,
       flexDirection: 'row',
       alignItems: 'center',
       justifyContent: 'space-between',
@@ -209,20 +210,20 @@ function createStyles(colors: ThemeColors) {
     checkBarText: { color: colors.primary, fontSize: 14, fontWeight: '500' },
     barScore: { fontSize: 14, fontWeight: '500' },
     disabled: { opacity: 0.6 },
-    details: { gap: 10 },
+    details: { gap: 8 },
     description: { fontSize: 13, color: colors.textMuted, lineHeight: 19 },
     checkedAt: { fontSize: 12, color: colors.textFaint },
     stale: {
-      borderRadius: 8,
+      borderRadius: radius.control,
       borderWidth: 1,
       borderColor: colors.warningBorder,
       backgroundColor: colors.warningSurface,
-      padding: 10,
+      padding: 12,
     },
     staleText: { fontSize: 13, color: colors.warning },
-    group: { gap: 6 },
+    group: { gap: 4 },
     groupTitle: { fontSize: 12, fontWeight: '500', color: colors.textFaint },
-    check: { borderRadius: 8, paddingHorizontal: 10, paddingVertical: 8, gap: 4 },
+    check: { borderRadius: radius.control, paddingHorizontal: 12, paddingVertical: 8, gap: 4 },
     checkFailed: { backgroundColor: colors.dangerSurface },
     checkHeader: { flexDirection: 'row', alignItems: 'center', gap: 8 },
     checkMark: { width: 16 },
@@ -232,8 +233,8 @@ function createStyles(colors: ThemeColors) {
     button: {
       alignSelf: 'flex-start',
       backgroundColor: colors.primary,
-      borderRadius: 8,
-      paddingHorizontal: 14,
+      borderRadius: radius.control,
+      paddingHorizontal: 16,
       paddingVertical: 8,
       minWidth: 100,
       alignItems: 'center',

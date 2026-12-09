@@ -20,6 +20,7 @@ import { initialsOf } from '../../../lib/initials';
 import { DeleteForeverIcon, RestoreIcon } from '../components/ApplicationIcons';
 import { useTheme } from '../../../theme/ThemeContext';
 import type { ThemeColors } from '../../../theme/colors';
+import { radius } from '../../../theme/spacing';
 
 const URGENT_DAYS_REMAINING = 3;
 
@@ -162,9 +163,9 @@ function createStyles(colors: ThemeColors) {
     emptyText: { fontSize: 14, color: colors.textSubtle },
     error: { fontSize: 14, color: colors.danger, textAlign: 'center' },
     row: {
-      gap: 14,
+      gap: 12,
       backgroundColor: colors.surface,
-      borderRadius: 16,
+      borderRadius: radius.panel,
       borderWidth: 1,
       borderColor: colors.border,
       padding: 16,
@@ -173,7 +174,7 @@ function createStyles(colors: ThemeColors) {
     avatar: {
       width: 44,
       height: 44,
-      borderRadius: 10,
+      borderRadius: radius.control,
       alignItems: 'center',
       justifyContent: 'center',
       backgroundColor: colors.surfaceAlt,
@@ -185,15 +186,15 @@ function createStyles(colors: ThemeColors) {
     role: { fontSize: 13, color: colors.textSubtle },
     deletesIn: { fontSize: 12, color: colors.textSubtle, marginTop: 2 },
     deletesInUrgent: { color: colors.danger, fontWeight: '500' },
-    actions: { flexDirection: 'row', gap: 10 },
+    actions: { flexDirection: 'row', gap: 8 },
     restoreButton: {
       flex: 1,
       flexDirection: 'row',
       alignItems: 'center',
       justifyContent: 'center',
-      gap: 6,
+      gap: 4,
       minHeight: 40,
-      borderRadius: 10,
+      borderRadius: radius.control,
       borderWidth: 1,
       borderColor: colors.border,
       backgroundColor: colors.surface,
@@ -204,9 +205,9 @@ function createStyles(colors: ThemeColors) {
       flexDirection: 'row',
       alignItems: 'center',
       justifyContent: 'center',
-      gap: 6,
+      gap: 4,
       minHeight: 40,
-      borderRadius: 10,
+      borderRadius: radius.control,
       backgroundColor: colors.surface,
       borderWidth: 1,
       borderColor: colors.border,

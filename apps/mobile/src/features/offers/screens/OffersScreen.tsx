@@ -12,6 +12,7 @@ import { getErrorMessage } from '../../../lib/errors';
 import { useTheme } from '../../../theme/ThemeContext';
 import type { ThemeColors } from '../../../theme/colors';
 import { useLanguage } from '../../../i18n/LanguageContext';
+import { radius } from '../../../theme/spacing';
 
 export function OffersScreen() {
   const { t } = useTranslation('offers');
@@ -109,13 +110,13 @@ function createStyles(colors: ThemeColors) {
     error: {
       color: colors.danger,
       backgroundColor: colors.dangerSurface,
-      borderRadius: 8,
-      padding: 10,
+      borderRadius: radius.control,
+      padding: 12,
       fontSize: 13,
     },
     offerCard: {
       backgroundColor: colors.surface,
-      borderRadius: 16,
+      borderRadius: radius.panel,
       borderWidth: 1,
       borderColor: colors.border,
       padding: 20,
@@ -123,9 +124,9 @@ function createStyles(colors: ThemeColors) {
     offerCardHeader: { flexDirection: 'row', justifyContent: 'space-between', gap: 12 },
     offerCardBody: { flex: 1 },
     offerSalary: { fontSize: 24, fontWeight: '500', color: colors.text },
-    offerMeta: { fontSize: 15, color: colors.textSubtle, marginTop: 6, lineHeight: 20 },
-    offerNotes: { fontSize: 13, color: colors.textFaint, marginTop: 10 },
-    offerActions: { flexDirection: 'row', gap: 14, alignItems: 'flex-start' },
+    offerMeta: { fontSize: 15, color: colors.textSubtle, marginTop: 4, lineHeight: 20 },
+    offerNotes: { fontSize: 13, color: colors.textFaint, marginTop: 8 },
+    offerActions: { flexDirection: 'row', gap: 12, alignItems: 'flex-start' },
     iconButton: { padding: 2 },
   });
 }

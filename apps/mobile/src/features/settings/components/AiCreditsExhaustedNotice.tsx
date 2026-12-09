@@ -6,6 +6,7 @@ import { WEB_URL } from '../../../constants';
 import { ANALYTICS_EVENTS, captureEvent } from '../../../lib/analytics';
 import { useTheme } from '../../../theme/ThemeContext';
 import type { ThemeColors } from '../../../theme/colors';
+import { radius } from '../../../theme/spacing';
 
 interface AiCreditsExhaustedNoticeProps {
   /** What the API said; it names the reset date. Falls back to generic copy. */
@@ -66,9 +67,9 @@ export function AiCreditsExhaustedNotice({
 function createStyles(colors: ThemeColors) {
   return StyleSheet.create({
     container: {
-      gap: 10,
+      gap: 8,
       padding: 12,
-      borderRadius: 10,
+      borderRadius: radius.control,
       borderWidth: 1,
       borderColor: colors.border,
       backgroundColor: colors.surface,
@@ -77,17 +78,17 @@ function createStyles(colors: ThemeColors) {
     actions: { flexDirection: 'row', gap: 8, flexWrap: 'wrap' },
     primary: {
       backgroundColor: colors.primary,
-      borderRadius: 8,
+      borderRadius: radius.control,
       paddingVertical: 8,
-      paddingHorizontal: 14,
+      paddingHorizontal: 16,
     },
     primaryText: { color: colors.onPrimary, fontWeight: '500', fontSize: 14 },
     secondary: {
-      borderRadius: 8,
+      borderRadius: radius.control,
       borderWidth: 1,
       borderColor: colors.border,
       paddingVertical: 8,
-      paddingHorizontal: 14,
+      paddingHorizontal: 16,
     },
     secondaryText: { color: colors.text, fontWeight: '500', fontSize: 14 },
   });

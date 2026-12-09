@@ -6,6 +6,7 @@ import { documentCategory } from '../../documents/lib/documentCategory';
 import { rememberUseProfile } from '../lib/mockBackgroundChoice';
 import { useTheme } from '../../../theme/ThemeContext';
 import type { ThemeColors } from '../../../theme/colors';
+import { radius } from '../../../theme/spacing';
 
 export interface MockBackground {
   useProfile: boolean;
@@ -75,7 +76,7 @@ function createStyles(colors: ThemeColors) {
     box: {
       gap: 8,
       padding: 12,
-      borderRadius: 10,
+      borderRadius: radius.control,
       borderWidth: 1,
       borderColor: colors.border,
       backgroundColor: colors.surface,
@@ -89,13 +90,13 @@ function createStyles(colors: ThemeColors) {
       minHeight: 44,
     },
     rowText: { flex: 1, fontSize: 14, color: colors.text },
-    resumes: { gap: 6 },
+    resumes: { gap: 4 },
     label: { fontSize: 12, fontWeight: '500', color: colors.textSubtle },
     option: {
       minHeight: 44,
       justifyContent: 'center',
       paddingHorizontal: 12,
-      borderRadius: 8,
+      borderRadius: radius.control,
       borderWidth: 1,
       borderColor: colors.border,
     },

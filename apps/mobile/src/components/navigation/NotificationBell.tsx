@@ -5,6 +5,7 @@ import { useUnreadNotificationCount } from '../../features/notifications/hooks/u
 import { useTheme } from '../../theme/ThemeContext';
 import type { ThemeColors } from '../../theme/colors';
 import { NotificationsIcon } from './NavIcons';
+import { radius } from '../../theme/spacing';
 
 export function NotificationBell() {
   const { colors } = useTheme();
@@ -38,8 +39,8 @@ function createStyles(colors: ThemeColors) {
       right: -2,
       minWidth: 16,
       height: 16,
-      paddingHorizontal: 3,
-      borderRadius: 8,
+      paddingHorizontal: 4,
+      borderRadius: radius.control,
       backgroundColor: colors.danger,
       alignItems: 'center',
       justifyContent: 'center',

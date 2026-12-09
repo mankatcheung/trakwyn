@@ -16,6 +16,7 @@ import { ERROR_CODES } from '../constants';
 import { getErrorCode, getErrorMessage } from '../lib/errors';
 import { useTheme } from '../theme/ThemeContext';
 import type { ThemeColors } from '../theme/colors';
+import { radius } from '../theme/spacing';
 
 /** Thrown to the caller of `withStepUp` when the user dismisses the prompt instead of completing it — "nothing happened", not a failure to report. */
 export class StepUpCancelledError extends Error {
@@ -193,7 +194,7 @@ function createStyles(colors: ThemeColors) {
     },
     sheet: {
       backgroundColor: colors.surface,
-      borderRadius: 14,
+      borderRadius: radius.card,
       padding: 20,
       gap: 12,
     },
@@ -202,16 +203,16 @@ function createStyles(colors: ThemeColors) {
     error: {
       color: colors.danger,
       backgroundColor: colors.dangerSurface,
-      borderRadius: 8,
-      padding: 10,
+      borderRadius: radius.control,
+      padding: 12,
       fontSize: 14,
     },
     input: {
       borderWidth: 1,
       borderColor: colors.borderStrong,
-      borderRadius: 8,
-      paddingHorizontal: 14,
-      paddingVertical: 10,
+      borderRadius: radius.control,
+      paddingHorizontal: 16,
+      paddingVertical: 12,
       fontSize: 15,
       backgroundColor: colors.surface,
       color: colors.text,
@@ -220,8 +221,8 @@ function createStyles(colors: ThemeColors) {
     cancelText: { color: colors.textSubtle, fontSize: 14, fontWeight: '500' },
     confirmButton: {
       minHeight: 44,
-      paddingHorizontal: 18,
-      borderRadius: 8,
+      paddingHorizontal: 16,
+      borderRadius: radius.control,
       backgroundColor: colors.primary,
       alignItems: 'center',
       justifyContent: 'center',

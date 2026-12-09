@@ -26,6 +26,7 @@ import { getErrorMessage } from '../../../lib/errors';
 import { useTheme } from '../../../theme/ThemeContext';
 import type { ThemeColors } from '../../../theme/colors';
 import { IconButton } from '../../../components/IconButton';
+import { radius } from '../../../theme/spacing';
 
 function initialsFor(company: string): string {
   const words = company.trim().split(/\s+/).filter(Boolean);
@@ -212,7 +213,7 @@ function createStyles(colors: ThemeColors) {
     avatar: {
       width: 56,
       height: 56,
-      borderRadius: 14,
+      borderRadius: radius.card,
       backgroundColor: colors.text,
       alignItems: 'center',
       justifyContent: 'center',
@@ -225,7 +226,7 @@ function createStyles(colors: ThemeColors) {
     statusRow: { flexDirection: 'row' },
     card: {
       backgroundColor: colors.surface,
-      borderRadius: 12,
+      borderRadius: radius.card,
       borderWidth: 1,
       borderColor: colors.border,
       padding: 16,
@@ -234,7 +235,7 @@ function createStyles(colors: ThemeColors) {
     infoRow: {
       flexDirection: 'row',
       justifyContent: 'space-between',
-      paddingVertical: 10,
+      paddingVertical: 12,
       borderBottomWidth: 1,
       borderBottomColor: colors.border,
     },

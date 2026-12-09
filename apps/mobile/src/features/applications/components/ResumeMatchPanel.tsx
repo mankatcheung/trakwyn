@@ -10,6 +10,7 @@ import { getErrorMessage } from '../../../lib/errors';
 import { useTheme } from '../../../theme/ThemeContext';
 import type { ThemeColors } from '../../../theme/colors';
 import { ChevronDownIcon, ChevronUpIcon } from './ApplicationIcons';
+import { radius } from '../../../theme/spacing';
 
 interface ResumeMatchPanelProps {
   applicationId: string;
@@ -170,12 +171,12 @@ export function ResumeMatchPanel({ applicationId, resume, resumeId }: ResumeMatc
 
 function createStyles(colors: ThemeColors) {
   return StyleSheet.create({
-    container: { gap: 10, marginTop: 8 },
+    container: { gap: 8, marginTop: 8 },
     meter: { gap: 2 },
     bar: {
       minHeight: 44,
-      borderRadius: 10,
-      paddingHorizontal: 14,
+      borderRadius: radius.control,
+      paddingHorizontal: 16,
       flexDirection: 'row',
       alignItems: 'center',
       justifyContent: 'space-between',
@@ -188,12 +189,12 @@ function createStyles(colors: ThemeColors) {
     },
     generateBarText: { color: colors.primary, fontSize: 14, fontWeight: '500' },
     barScore: { fontSize: 14, fontWeight: '500' },
-    details: { gap: 10 },
+    details: { gap: 8 },
     button: {
       alignSelf: 'flex-start',
       backgroundColor: colors.primary,
-      borderRadius: 8,
-      paddingHorizontal: 14,
+      borderRadius: radius.control,
+      paddingHorizontal: 16,
       paddingVertical: 8,
       minWidth: 100,
       alignItems: 'center',
@@ -202,25 +203,25 @@ function createStyles(colors: ThemeColors) {
     buttonText: { color: colors.onPrimary, fontSize: 13, fontWeight: '500' },
     generatedAt: { fontSize: 12, color: colors.textFaint },
     stale: {
-      borderRadius: 8,
+      borderRadius: radius.control,
       borderWidth: 1,
       borderColor: colors.warningBorder,
       backgroundColor: colors.warningSurface,
-      padding: 10,
+      padding: 12,
     },
     staleText: { fontSize: 13, color: colors.warning },
     summary: { fontSize: 14, color: colors.textMuted, lineHeight: 20 },
-    keywordsHeading: { fontSize: 12, fontWeight: '500', color: colors.textFaint, marginBottom: 6 },
-    keywordsRow: { flexDirection: 'row', flexWrap: 'wrap', gap: 6 },
+    keywordsHeading: { fontSize: 12, fontWeight: '500', color: colors.textFaint, marginBottom: 4 },
+    keywordsRow: { flexDirection: 'row', flexWrap: 'wrap', gap: 4 },
     matchedChip: {
-      borderRadius: 999,
+      borderRadius: radius.pill,
       paddingHorizontal: 8,
       paddingVertical: 4,
       backgroundColor: colors.successSurface,
     },
     matchedChipText: { fontSize: 12, color: colors.success, fontWeight: '500' },
     missingChip: {
-      borderRadius: 999,
+      borderRadius: radius.pill,
       paddingHorizontal: 8,
       paddingVertical: 4,
       backgroundColor: colors.dangerSurface,

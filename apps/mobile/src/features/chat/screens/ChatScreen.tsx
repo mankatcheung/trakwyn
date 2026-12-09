@@ -37,6 +37,7 @@ import { AiCreditsExhaustedNotice } from '../../settings/components/AiCreditsExh
 import { KeyboardAvoidingScreen } from '../../../components/KeyboardAvoidingScreen';
 import { useTheme } from '../../../theme/ThemeContext';
 import type { ThemeColors } from '../../../theme/colors';
+import { radius } from '../../../theme/spacing';
 
 const INPUT_LINE_HEIGHT = 20;
 const INPUT_VERTICAL_PADDING = 11;
@@ -287,7 +288,12 @@ function createStyles(colors: ThemeColors) {
     bubbleRow: { flexDirection: 'row', marginBottom: 12 },
     bubbleRowUser: { justifyContent: 'flex-end' },
     sendingRow: { paddingHorizontal: 16 },
-    bubble: { maxWidth: '80%', borderRadius: 20, paddingHorizontal: 16, paddingVertical: 12 },
+    bubble: {
+      maxWidth: '80%',
+      borderRadius: radius.panel,
+      paddingHorizontal: 16,
+      paddingVertical: 12,
+    },
     bubbleUser: { backgroundColor: colors.primary, alignSelf: 'flex-end' },
     bubbleAssistant: {
       backgroundColor: colors.surface,
@@ -295,12 +301,12 @@ function createStyles(colors: ThemeColors) {
       borderColor: colors.border,
     },
     bubbleTextUser: { color: colors.onPrimary, fontSize: 15, lineHeight: 20 },
-    notice: { fontSize: 12, color: colors.textSubtle, paddingHorizontal: 16, paddingBottom: 6 },
+    notice: { fontSize: 12, color: colors.textSubtle, paddingHorizontal: 16, paddingBottom: 8 },
     error: {
       color: colors.danger,
       backgroundColor: colors.dangerSurface,
-      borderRadius: 8,
-      padding: 10,
+      borderRadius: radius.control,
+      padding: 12,
       marginHorizontal: 16,
       fontSize: 13,
     },
@@ -312,7 +318,7 @@ function createStyles(colors: ThemeColors) {
     credits: { paddingHorizontal: 16, paddingTop: 8 },
     composer: {
       flexDirection: 'row',
-      gap: 10,
+      gap: 8,
       padding: 12,
       alignItems: 'flex-end',
     },
@@ -320,7 +326,7 @@ function createStyles(colors: ThemeColors) {
       flex: 1,
       minHeight: 44,
       maxHeight: INPUT_LINE_HEIGHT * CHAT_INPUT_MAX_LINES + INPUT_VERTICAL_PADDING * 2,
-      borderRadius: 22,
+      borderRadius: radius.pill,
       paddingHorizontal: 16,
       paddingVertical: INPUT_VERTICAL_PADDING,
       fontSize: 15,
@@ -331,7 +337,7 @@ function createStyles(colors: ThemeColors) {
     sendButton: {
       width: 44,
       height: 44,
-      borderRadius: 22,
+      borderRadius: radius.pill,
       backgroundColor: colors.primary,
       alignItems: 'center',
       justifyContent: 'center',

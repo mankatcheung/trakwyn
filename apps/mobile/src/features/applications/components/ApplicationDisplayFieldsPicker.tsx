@@ -9,6 +9,7 @@ import {
 import { CheckIcon, SlidersIcon } from './ApplicationIcons';
 import { useTheme } from '../../../theme/ThemeContext';
 import type { ThemeColors } from '../../../theme/colors';
+import { radius } from '../../../theme/spacing';
 
 interface Props {
   fields: ApplicationDisplayFields;
@@ -78,7 +79,7 @@ function createStyles(colors: ThemeColors) {
     iconButton: {
       width: 36,
       height: 36,
-      borderRadius: 10,
+      borderRadius: radius.control,
       borderWidth: 1,
       borderColor: colors.border,
       alignItems: 'center',
@@ -93,8 +94,8 @@ function createStyles(colors: ThemeColors) {
     },
     sheet: {
       backgroundColor: colors.surface,
-      borderTopLeftRadius: 16,
-      borderTopRightRadius: 16,
+      borderTopLeftRadius: radius.panel,
+      borderTopRightRadius: radius.panel,
       paddingHorizontal: 20,
       paddingBottom: 24,
     },
@@ -102,10 +103,10 @@ function createStyles(colors: ThemeColors) {
       alignSelf: 'center',
       width: 36,
       height: 4,
-      borderRadius: 2,
+      borderRadius: radius.chip,
       backgroundColor: colors.border,
-      marginTop: 10,
-      marginBottom: 14,
+      marginTop: 8,
+      marginBottom: 12,
     },
     title: {
       fontSize: 12,
@@ -122,7 +123,7 @@ function createStyles(colors: ThemeColors) {
     checkbox: {
       width: 20,
       height: 20,
-      borderRadius: 5,
+      borderRadius: radius.chip,
       borderWidth: 2,
       borderColor: colors.borderStrong,
       alignItems: 'center',

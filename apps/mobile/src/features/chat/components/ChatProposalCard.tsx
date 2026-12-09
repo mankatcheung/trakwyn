@@ -10,6 +10,7 @@ import type { ThemeColors } from '../../../theme/colors';
 import { CONFIRM_CHAT_ACTION_MUTATION, DISMISS_CHAT_ACTION_MUTATION } from '../graphql/operations';
 import { chatHistoryQueryKey } from '../hooks/useChatHistory';
 import type { ChatProposal } from '../types';
+import { radius } from '../../../theme/spacing';
 
 interface ChatProposalCardProps {
   proposal: ChatProposal;
@@ -102,19 +103,19 @@ function createStyles(colors: ThemeColors) {
   return StyleSheet.create({
     card: {
       maxWidth: '80%',
-      borderRadius: 16,
+      borderRadius: radius.panel,
       borderWidth: 1,
       borderColor: colors.primary,
       backgroundColor: colors.surface,
-      paddingHorizontal: 14,
+      paddingHorizontal: 16,
       paddingVertical: 12,
-      gap: 6,
+      gap: 4,
       marginBottom: 12,
     },
     heading: { fontSize: 12, fontWeight: '500', color: colors.primary },
     summary: { fontSize: 15, lineHeight: 20, color: colors.text },
-    actions: { flexDirection: 'row', gap: 8, marginTop: 6 },
-    button: { borderRadius: 16, paddingHorizontal: 14, paddingVertical: 8 },
+    actions: { flexDirection: 'row', gap: 8, marginTop: 4 },
+    button: { borderRadius: radius.panel, paddingHorizontal: 16, paddingVertical: 8 },
     confirm: { backgroundColor: colors.primary },
     confirmText: { color: colors.onPrimary, fontSize: 14, fontWeight: '500' },
     dismiss: { backgroundColor: colors.surfaceAlt },

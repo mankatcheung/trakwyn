@@ -5,6 +5,7 @@ import { useTheme } from '../../../theme/ThemeContext';
 import type { ThemeColors } from '../../../theme/colors';
 import { useLanguage } from '../../../i18n/LanguageContext';
 import type { LanguageMode } from '../../../i18n/config';
+import { radius } from '../../../theme/spacing';
 import { Check } from 'lucide-react-native';
 import { Icon } from '../../../components/Icon';
 
@@ -49,19 +50,19 @@ export function LanguageScreen() {
 
 function createStyles(colors: ThemeColors) {
   return StyleSheet.create({
-    container: { flex: 1, backgroundColor: colors.background, padding: 20, gap: 10 },
+    container: { flex: 1, backgroundColor: colors.background, padding: 20, gap: 8 },
     label: { fontSize: 14, fontWeight: '500', color: colors.text },
-    optionList: { gap: 10 },
+    optionList: { gap: 8 },
     option: {
       flexDirection: 'row',
       alignItems: 'center',
       justifyContent: 'space-between',
       alignSelf: 'stretch',
-      borderRadius: 10,
+      borderRadius: radius.control,
       borderWidth: 1,
       borderColor: colors.borderStrong,
       paddingHorizontal: 16,
-      paddingVertical: 14,
+      paddingVertical: 16,
       backgroundColor: colors.surface,
     },
     optionSelected: { backgroundColor: colors.primarySurface, borderColor: colors.primary },

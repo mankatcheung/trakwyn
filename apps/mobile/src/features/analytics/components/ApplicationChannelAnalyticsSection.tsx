@@ -75,7 +75,7 @@ function createStyles(colors: ThemeColors) {
       gap: 2,
       borderTopWidth: 1,
       borderTopColor: colors.surfaceAlt,
-      paddingTop: 6,
+      paddingTop: 8,
       marginTop: 4,
     },
     groupLabel: { fontSize: 13, fontWeight: '500', color: colors.text },

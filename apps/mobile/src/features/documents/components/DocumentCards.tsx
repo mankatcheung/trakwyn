@@ -13,6 +13,7 @@ import {
 } from '../../applications/components/ApplicationIcons';
 import { ResumeMatchPanel } from '../../applications/components/ResumeMatchPanel';
 import { ResumeAtsPanel } from '../../applications/components/ResumeAtsPanel';
+import { radius } from '../../../theme/spacing';
 
 interface CardShellProps {
   kind: 'draft' | 'file';
@@ -235,7 +236,7 @@ function createStyles(colors: ThemeColors) {
   return StyleSheet.create({
     card: {
       backgroundColor: colors.surface,
-      borderRadius: 14,
+      borderRadius: radius.card,
       borderWidth: 1,
       borderColor: colors.border,
       padding: 12,
@@ -245,22 +246,22 @@ function createStyles(colors: ThemeColors) {
     tile: {
       width: 44,
       height: 44,
-      borderRadius: 10,
+      borderRadius: radius.control,
       alignItems: 'center',
       justifyContent: 'center',
     },
     tileDraft: { backgroundColor: colors.primarySurface },
     tileFile: { backgroundColor: colors.surfaceAlt },
-    textColumn: { flex: 1, gap: 3 },
+    textColumn: { flex: 1, gap: 4 },
     name: { fontSize: 15, fontWeight: '500', color: colors.text },
-    metaRow: { flexDirection: 'row', alignItems: 'center', gap: 6 },
+    metaRow: { flexDirection: 'row', alignItems: 'center', gap: 4 },
     meta: { flexShrink: 1, fontSize: 12, color: colors.textSubtle },
     menuButton: { width: 44, height: 44, alignItems: 'center', justifyContent: 'center' },
     badge: {
       fontSize: 12,
       fontWeight: '500',
-      borderRadius: 9999,
-      paddingHorizontal: 7,
+      borderRadius: radius.pill,
+      paddingHorizontal: 8,
       paddingVertical: 2,
       overflow: 'hidden',
     },
