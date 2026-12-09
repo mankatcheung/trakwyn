@@ -4,26 +4,27 @@ import { statusLabel } from '../../applications/components/StatusBadge';
 import type { FunnelPoint } from '../lib/analyticsSummary';
 import { useTheme } from '../../../theme/ThemeContext';
 import type { ThemeColors } from '../../../theme/colors';
-import { fixedColors } from '../../../theme/colors';
+import { statusDotColor } from '../../applications/lib/statusColors';
+import type { ApplicationStatus } from '../../applications/types';
 import { radius } from '../../../theme/spacing';
 import { fontSizes, tabularNums } from '../../../theme/typography';
 
-function statusColors(colors: ThemeColors): Record<string, string> {
-  return {
-    draft: colors.textFaint,
-    applied: colors.primary,
-    interviewing: fixedColors.interview,
-    offered: fixedColors.offered,
-    accepted: fixedColors.accepted,
-    rejected: colors.danger,
-    withdrawn: colors.textSubtle,
-  };
+/**
+ * The funnel leads with the outcome the user is working toward: offered and
+ * accepted share one colour, and every earlier or lost stage sits in a neutral
+ * step. The colour is the status colour, so it matches the list and the board.
+ */
+const LEAD_STATUSES: readonly string[] = ['offered', 'accepted'];
+
+export function funnelBarColor(status: string, colors: ThemeColors): string {
+  return LEAD_STATUSES.includes(status)
+    ? statusDotColor(status as ApplicationStatus, colors)
+    : colors.borderStrong;
 }
 
 export function StageFunnelChart({ data }: { data: FunnelPoint[] }) {
   const { colors } = useTheme();
   const styles = useMemo(() => createStyles(colors), [colors]);
-  const statusColorMap = useMemo(() => statusColors(colors), [colors]);
   const max = Math.max(1, ...data.map((d) => d.count));
   return (
     <View style={styles.chart} testID="stage-funnel-chart">
@@ -34,11 +35,12 @@ export function StageFunnelChart({ data }: { data: FunnelPoint[] }) {
           </Text>
           <View style={styles.track}>
             <View
+              testID={`funnel-bar-${point.status}`}
               style={[
                 styles.fill,
                 {
                   width: `${(point.count / max) * 100}%`,
-                  backgroundColor: statusColorMap[point.status] ?? colors.primary,
+                  backgroundColor: funnelBarColor(point.status, colors),
                 },
               ]}
             />

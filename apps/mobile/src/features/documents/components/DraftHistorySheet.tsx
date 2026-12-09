@@ -212,7 +212,7 @@ export function DraftHistorySheet({
 
 function createStyles(colors: ThemeColors) {
   return StyleSheet.create({
-    backdrop: { flex: 1, backgroundColor: 'rgba(0,0,0,0.4)' },
+    backdrop: { flex: 1, backgroundColor: colors.backdrop },
     sheet: {
       maxHeight: '80%',
       backgroundColor: colors.background,

@@ -31,7 +31,7 @@ import {
   ChevronDownIcon,
   ChevronUpIcon,
   PencilIcon,
-  SparklesIcon,
+  PlusIcon,
   TrashIcon,
 } from '../../applications/components/ApplicationIcons';
 import { IconButton } from '../../../components/IconButton';
@@ -282,7 +282,7 @@ export function MockInterviewQuestionsScreen() {
           accessibilityRole="button"
           testID="generate-questions-button"
         >
-          <SparklesIcon color={colors.primary} size={18} />
+          <PlusIcon color={colors.primary} size={18} />
           <Text style={styles.generateRowText}>{t('generateQuestions')}</Text>
         </Pressable>
 

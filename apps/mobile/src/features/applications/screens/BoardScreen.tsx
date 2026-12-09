@@ -22,11 +22,8 @@ import { APPLICATION_STATUSES, type Application, type ApplicationStatus } from '
 import { getErrorMessage } from '../../../lib/errors';
 import { useTheme } from '../../../theme/ThemeContext';
 import type { ThemeColors } from '../../../theme/colors';
-import { fixedColors } from '../../../theme/colors';
 import { radius } from '../../../theme/spacing';
 import { fontSizes, tabularNums } from '../../../theme/typography';
-
-const STAR_COLOR = fixedColors.star;
 
 const COLUMN_WIDTH = 220;
 
@@ -145,7 +142,7 @@ export function BoardScreen({ displayFields }: Props) {
                       {showDetails ? (
                         <View style={styles.cardDetails} testID={`board-card-details-${id}`}>
                           {displayFields.starred && app.starred ? (
-                            <StarIcon color={STAR_COLOR} size={11} filled />
+                            <StarIcon color={colors.warning} size={11} filled />
                           ) : null}
                           {displayFields.date ? (
                             <Text style={styles.cardDate} numberOfLines={1}>
@@ -288,7 +285,7 @@ function createStyles(colors: ThemeColors) {
     moveButtonText: { fontSize: fontSizes.meta, color: colors.primary, fontWeight: '500' },
     modalBackdrop: {
       flex: 1,
-      backgroundColor: 'rgba(0,0,0,0.5)',
+      backgroundColor: colors.backdrop,
       alignItems: 'center',
       justifyContent: 'center',
       padding: 24,

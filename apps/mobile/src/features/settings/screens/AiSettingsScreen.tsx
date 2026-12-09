@@ -15,7 +15,8 @@ import {
   View,
 } from 'react-native';
 import { KeyboardAvoidingScreen } from '../../../components/KeyboardAvoidingScreen';
-import Svg, { Circle } from 'react-native-svg';
+import { ChevronDown, EllipsisVertical } from 'lucide-react-native';
+import { Icon } from '../../../components/Icon';
 import { useTranslation } from 'react-i18next';
 import {
   useDeleteLlmApiKey,
@@ -62,13 +63,7 @@ function formatNumber(n: number): string {
 }
 
 function MoreIcon({ color }: { color: string }) {
-  return (
-    <Svg width={18} height={18} viewBox="0 0 24 24" fill="none">
-      <Circle cx={12} cy={5} r={2} fill={color} />
-      <Circle cx={12} cy={12} r={2} fill={color} />
-      <Circle cx={12} cy={19} r={2} fill={color} />
-    </Svg>
-  );
+  return <Icon icon={EllipsisVertical} color={color} />;
 }
 
 interface ProviderPickerProps {
@@ -93,7 +88,7 @@ function ProviderPicker({ value, onChange }: ProviderPickerProps) {
         testID="provider-picker-field"
       >
         <Text style={styles.pickerFieldText}>{LLM_PROVIDER_LABEL[value] ?? value}</Text>
-        <Text style={styles.pickerFieldChevron}>⌄</Text>
+        <Icon icon={ChevronDown} color={colors.textFaint} />
       </Pressable>
 
       {open && (
@@ -961,7 +956,6 @@ function createStyles(colors: ThemeColors) {
       backgroundColor: colors.surface,
     },
     pickerFieldText: { fontSize: fontSizes.body, color: colors.text },
-    pickerFieldChevron: { fontSize: fontSizes.body, color: colors.textFaint },
     addProviderButton: {
       borderRadius: radius.control,
       borderWidth: 1,

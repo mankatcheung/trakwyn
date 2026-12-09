@@ -8,10 +8,12 @@ import { getErrorMessage } from '../../../lib/errors';
 import type { CalendarEvent, CalendarEventKind, CalendarViewMode } from '../types';
 import { useTheme } from '../../../theme/ThemeContext';
 import type { ThemeColors } from '../../../theme/colors';
-import { fixedColors } from '../../../theme/colors';
+import { statusDotColor } from '../../applications/lib/statusColors';
 import { useLanguage } from '../../../i18n/LanguageContext';
 import { radius } from '../../../theme/spacing';
-import { fontSizes, lineHeights, tabularNums } from '../../../theme/typography';
+import { ChevronLeft, ChevronRight } from 'lucide-react-native';
+import { Icon } from '../../../components/Icon';
+import { fontSizes, tabularNums } from '../../../theme/typography';
 
 /** How far the period title may shrink to fit on one line, for narrow screens and long locales. */
 const TITLE_MIN_FONT_SCALE = 0.7;
@@ -21,8 +23,10 @@ const TITLE_MAX_FONT_SIZE_MULTIPLIER = 1.3;
 function eventDotColor(colors: ThemeColors): Record<CalendarEventKind, string> {
   return {
     applied: colors.primary,
-    followUp: fixedColors.followUp,
-    interview: fixedColors.interview,
+    // The interview is the interviewing status colour. `warning` is that colour, so the
+    // follow-up reminder takes a neutral one to stay distinguishable.
+    followUp: colors.textMuted,
+    interview: statusDotColor('interviewing', colors),
   };
 }
 
@@ -151,7 +155,7 @@ export function CalendarScreen() {
             testID="calendar-previous-period"
             hitSlop={8}
           >
-            <Text style={styles.periodArrow}>‹</Text>
+            <Icon icon={ChevronLeft} color={colors.textMuted} />
           </Pressable>
           <Pressable
             style={styles.periodArrowButton}
@@ -159,7 +163,7 @@ export function CalendarScreen() {
             testID="calendar-next-period"
             hitSlop={8}
           >
-            <Text style={styles.periodArrow}>›</Text>
+            <Icon icon={ChevronRight} color={colors.textMuted} />
           </Pressable>
         </View>
       </View>
@@ -233,6 +237,7 @@ export function CalendarScreen() {
                           {eventTypes.map((type) => (
                             <View
                               key={type}
+                              testID={`calendar-dot-${type}`}
                               style={[styles.dot, { backgroundColor: eventDotColorMap[type] }]}
                             />
                           ))}
@@ -322,11 +327,6 @@ function createStyles(colors: ThemeColors) {
       backgroundColor: colors.surface,
       borderWidth: 1,
       borderColor: colors.border,
-    },
-    periodArrow: {
-      fontSize: fontSizes.title,
-      color: colors.textMuted,
-      lineHeight: lineHeights.title,
     },
     periodLabel: {
       fontSize: fontSizes.body,

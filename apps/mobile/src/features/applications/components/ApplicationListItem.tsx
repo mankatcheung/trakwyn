@@ -7,13 +7,10 @@ import { StarIcon } from './ApplicationIcons';
 import { initialsOf } from '../../../lib/initials';
 import { useTheme } from '../../../theme/ThemeContext';
 import type { ThemeColors } from '../../../theme/colors';
-import { fixedColors } from '../../../theme/colors';
 import type { ApplicationDisplayFields } from '../lib/applicationDisplayFields';
 import { defaultApplicationDisplayFields } from '../lib/applicationDisplayFields';
 import { radius } from '../../../theme/spacing';
 import { fontSizes, tabularNums } from '../../../theme/typography';
-
-const STAR_COLOR = fixedColors.star;
 
 interface Props {
   application: Application;
@@ -50,7 +47,7 @@ export function ApplicationListItem({
             </Text>
           ) : null}
           {displayFields.starred && application.starred ? (
-            <StarIcon color={STAR_COLOR} size={13} filled />
+            <StarIcon color={colors.warning} size={13} filled />
           ) : null}
         </View>
         <Text style={styles.subtitle} numberOfLines={1}>

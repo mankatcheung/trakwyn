@@ -4,6 +4,8 @@ import { useTranslation } from 'react-i18next';
 import { useTheme } from '../../../theme/ThemeContext';
 import type { ThemeColors, ThemeMode } from '../../../theme/colors';
 import { radius } from '../../../theme/spacing';
+import { Check } from 'lucide-react-native';
+import { Icon } from '../../../components/Icon';
 import { fontSizes } from '../../../theme/typography';
 
 export function AppearanceScreen() {
@@ -33,7 +35,7 @@ export function AppearanceScreen() {
               <Text style={[styles.optionText, selected && styles.optionTextSelected]}>
                 {option.label}
               </Text>
-              {selected ? <Text style={styles.checkmark}>{'✓'}</Text> : null}
+              {selected ? <Icon icon={Check} color={colors.primary} /> : null}
             </Pressable>
           );
         })}
@@ -62,6 +64,5 @@ function createStyles(colors: ThemeColors) {
     optionSelected: { backgroundColor: colors.primarySurface, borderColor: colors.primary },
     optionText: { fontSize: fontSizes.title, color: colors.textMuted, fontWeight: '500' },
     optionTextSelected: { color: colors.primary, fontWeight: '500' },
-    checkmark: { fontSize: fontSizes.title, fontWeight: '500', color: colors.primary },
   });
 }

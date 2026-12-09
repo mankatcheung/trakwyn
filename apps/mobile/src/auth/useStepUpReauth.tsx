@@ -189,7 +189,7 @@ function createStyles(colors: ThemeColors) {
   return StyleSheet.create({
     backdrop: {
       flex: 1,
-      backgroundColor: 'rgba(17, 24, 39, 0.5)',
+      backgroundColor: colors.backdrop,
       justifyContent: 'center',
       padding: 24,
     },

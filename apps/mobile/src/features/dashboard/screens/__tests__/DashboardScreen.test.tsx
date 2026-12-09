@@ -107,10 +107,30 @@ describe('DashboardScreen', () => {
       refetch: jest.fn(),
     } as never);
 
-    const { findByText, getByTestId } = await renderScreen();
+    const { findByText, getByTestId, queryByTestId } = await renderScreen();
 
-    await findByText('★ Backend Engineer');
+    // The title is plain text; a starred application is marked by an icon, not a typed ★ (JEF-742).
+    await findByText('Backend Engineer');
+    expect(getByTestId('recent-application-starred-1')).toBeTruthy();
+    expect(queryByTestId('recent-application-overdue-1')).toBeNull();
     expect(getByTestId('stat-card-Total')).toBeTruthy();
+  });
+
+  it('marks a starred, overdue application with icons beside a plain title (JEF-742)', async () => {
+    mockedUseApplications.mockReturnValue({
+      data: [{ ...applications[0], followUpAt: '2020-01-01T00:00:00.000Z' }],
+      isLoading: false,
+      isError: false,
+      error: null,
+      refetch: jest.fn(),
+    } as never);
+
+    const { findByText, getByTestId, queryByText } = await renderScreen();
+
+    await findByText('Backend Engineer');
+    expect(getByTestId('recent-application-starred-1')).toBeTruthy();
+    expect(getByTestId('recent-application-overdue-1')).toBeTruthy();
+    expect(queryByText(/[★⚠]/)).toBeNull();
   });
 
   it('leaves the title to the app bar, with no heading, name or avatar above the cards (JEF-737)', async () => {

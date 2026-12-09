@@ -42,6 +42,19 @@ describe('DataScreen', () => {
     jest.spyOn(Share, 'share').mockResolvedValue({ action: 'sharedAction' } as never);
   });
 
+  it('labels the export and import buttons with an icon and plain text, not typed arrows (JEF-742)', async () => {
+    mockedUseExport.mockReturnValue({ mutateAsync: jest.fn(), isPending: false } as never);
+    mockedUseImport.mockReturnValue({ mutateAsync: jest.fn(), isPending: false } as never);
+
+    const { getByText, toJSON } = await render(<DataScreen />);
+
+    expect(getByText('Download export')).toBeTruthy();
+    expect(getByText('Choose file to import')).toBeTruthy();
+    const tree = JSON.stringify(toJSON());
+    expect(tree.match(/RNSVGSvgView/g)?.length).toBeGreaterThanOrEqual(2);
+    expect(tree).not.toMatch(/[↑↓]/);
+  });
+
   it('exports data and opens the share sheet', async () => {
     const mutateAsync = jest.fn().mockResolvedValue('{"applications":[]}');
     mockedUseExport.mockReturnValue({ mutateAsync, isPending: false } as never);

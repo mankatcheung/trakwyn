@@ -14,10 +14,20 @@ export function WeeklyBarChart({ data }: { data: WeeklyPoint[] }) {
   const max = Math.max(1, ...data.map((d) => d.count));
   return (
     <View style={styles.chart} testID="weekly-bar-chart">
-      {data.map((point) => (
+      {data.map((point, index) => (
         <View key={point.week} style={styles.barColumn}>
           <Text style={styles.barCount}>{point.count}</Text>
-          <View style={[styles.bar, { height: Math.max(2, (point.count / max) * CHART_HEIGHT) }]} />
+          <View
+            testID={index === data.length - 1 ? 'weekly-bar-current' : undefined}
+            style={[
+              styles.bar,
+              {
+                height: Math.max(2, (point.count / max) * CHART_HEIGHT),
+                // The latest week leads in the accent; earlier weeks are context.
+                backgroundColor: index === data.length - 1 ? colors.primary : colors.borderStrong,
+              },
+            ]}
+          />
           <Text style={styles.barLabel} numberOfLines={1}>
             {point.week}
           </Text>
@@ -42,7 +52,7 @@ function createStyles(colors: ThemeColors) {
       color: colors.textSubtle,
       marginBottom: 2,
     },
-    bar: { width: 14, borderRadius: radius.chip, backgroundColor: colors.primary },
+    bar: { width: 14, borderRadius: radius.chip },
     barLabel: {
       fontVariant: tabularNums,
       fontSize: fontSizes.meta,

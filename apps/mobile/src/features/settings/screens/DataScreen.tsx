@@ -20,6 +20,8 @@ import type { ImportSummary } from '../types';
 import { useTheme } from '../../../theme/ThemeContext';
 import type { ThemeColors } from '../../../theme/colors';
 import { radius } from '../../../theme/spacing';
+import { Download, Upload } from 'lucide-react-native';
+import { Icon } from '../../../components/Icon';
 import { fontSizes, tabularNums } from '../../../theme/typography';
 
 function summaryText(summary: ImportSummary): string {
@@ -126,10 +128,10 @@ export function DataScreen() {
           {exportUserData.isPending ? (
             <ActivityIndicator color={colors.text} />
           ) : (
-            <Text style={styles.buttonText}>
-              {'↓  '}
-              {t('data.downloadExport')}
-            </Text>
+            <View style={styles.buttonContent}>
+              <Icon icon={Download} color={colors.text} />
+              <Text style={styles.buttonText}>{t('data.downloadExport')}</Text>
+            </View>
           )}
         </Pressable>
       </View>
@@ -152,10 +154,10 @@ export function DataScreen() {
           {importUserData.isPending ? (
             <ActivityIndicator color={colors.text} />
           ) : (
-            <Text style={styles.buttonText}>
-              {'↑  '}
-              {t('data.chooseFileToImport')}
-            </Text>
+            <View style={styles.buttonContent}>
+              <Icon icon={Upload} color={colors.text} />
+              <Text style={styles.buttonText}>{t('data.chooseFileToImport')}</Text>
+            </View>
           )}
         </Pressable>
       </View>
@@ -186,6 +188,7 @@ function createStyles(colors: ThemeColors) {
       paddingHorizontal: 16,
       marginTop: 4,
     },
+    buttonContent: { flexDirection: 'row', alignItems: 'center', gap: 8 },
     buttonText: { color: colors.text, fontSize: fontSizes.body, fontWeight: '500' },
     error: {
       color: colors.danger,

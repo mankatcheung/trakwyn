@@ -5,12 +5,14 @@ import type { NotificationItem } from '../types';
 import { useTheme } from '../../../theme/ThemeContext';
 import type { ThemeColors } from '../../../theme/colors';
 import { radius } from '../../../theme/spacing';
+import { AlarmClock, CalendarDays, ShieldAlert, type LucideIcon } from 'lucide-react-native';
+import { Icon } from '../../../components/Icon';
 import { fontSizes, tabularNums } from '../../../theme/typography';
 
-const TYPE_LABEL: Record<NotificationItem['type'], string> = {
-  interview_reminder: '📅',
-  follow_up_reminder: '⏰',
-  security_alert: '🛡️',
+const TYPE_ICON: Record<NotificationItem['type'], LucideIcon> = {
+  interview_reminder: CalendarDays,
+  follow_up_reminder: AlarmClock,
+  security_alert: ShieldAlert,
 };
 
 interface NotificationListItemProps {
@@ -27,7 +29,9 @@ export function NotificationListItem({ notification, onPress }: NotificationList
       onPress={onPress}
       testID={`notification-row-${notification.id}`}
     >
-      <Text style={styles.icon}>{TYPE_LABEL[notification.type]}</Text>
+      <View style={styles.icon}>
+        <Icon icon={TYPE_ICON[notification.type]} color={colors.textMuted} />
+      </View>
       <View style={styles.body}>
         <Text style={[styles.title, !notification.read && styles.unreadTitle]}>
           {notification.title}
@@ -53,7 +57,7 @@ function createStyles(colors: ThemeColors) {
       backgroundColor: colors.surface,
     },
     unreadContainer: { backgroundColor: colors.primarySurface },
-    icon: { fontSize: fontSizes.title },
+    icon: { width: 18, marginTop: 2 },
     body: { flex: 1, gap: 2 },
     title: { fontSize: fontSizes.body, color: colors.textMuted },
     unreadTitle: { fontWeight: '500', color: colors.text },

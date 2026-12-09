@@ -9,6 +9,8 @@ import { useTheme } from '../../../theme/ThemeContext';
 import type { ThemeColors } from '../../../theme/colors';
 import { ChevronDownIcon, ChevronUpIcon } from './ApplicationIcons';
 import { radius } from '../../../theme/spacing';
+import { Check, X } from 'lucide-react-native';
+import { Icon, ICON_SIZE_SMALL } from '../../../components/Icon';
 import { fontSizes, lineHeights, tabularNums } from '../../../theme/typography';
 
 interface ResumeAtsPanelProps {
@@ -164,12 +166,17 @@ function CheckGroup({
           testID={`ats-check-${resumeId}-${check.id}`}
         >
           <View style={styles.checkHeader}>
-            <Text
+            <View
               style={styles.checkMark}
+              accessible
               accessibilityLabel={check.passed ? t('resumeAts.passed') : t('resumeAts.failed')}
             >
-              {check.passed ? '✓' : '✕'}
-            </Text>
+              <Icon
+                icon={check.passed ? Check : X}
+                color={check.passed ? colors.success : colors.danger}
+                size={ICON_SIZE_SMALL}
+              />
+            </View>
             <Text style={styles.checkLabel}>{check.label}</Text>
             {check.maxPoints > 0 ? (
               <Text style={styles.checkPoints}>
@@ -224,7 +231,7 @@ function createStyles(colors: ThemeColors) {
     check: { borderRadius: radius.control, paddingHorizontal: 12, paddingVertical: 8, gap: 4 },
     checkFailed: { backgroundColor: colors.dangerSurface },
     checkHeader: { flexDirection: 'row', alignItems: 'center', gap: 8 },
-    checkMark: { fontSize: fontSizes.body, fontWeight: '500', color: colors.textMuted, width: 16 },
+    checkMark: { width: 16 },
     checkLabel: { flex: 1, fontSize: fontSizes.body, fontWeight: '500', color: colors.text },
     checkPoints: { fontSize: fontSizes.meta, color: colors.textFaint },
     hint: {

@@ -13,6 +13,8 @@ import type { LlmApiKey } from '../types';
 import { useTheme } from '../../../theme/ThemeContext';
 import type { ThemeColors } from '../../../theme/colors';
 import { radius } from '../../../theme/spacing';
+import { ArrowDown, ArrowUp, X } from 'lucide-react-native';
+import { Icon } from '../../../components/Icon';
 import { fontSizes } from '../../../theme/typography';
 
 interface AiProviderOrderCardProps {
@@ -81,7 +83,7 @@ export function AiProviderOrderCard({
                     testID={`ai-order-up-${entry}`}
                     hitSlop={6}
                   >
-                    <Text style={styles.actionText}>↑</Text>
+                    <Icon icon={ArrowUp} color={colors.text} />
                   </Pressable>
                   <Pressable
                     style={[styles.action, (pending || last) && styles.actionDisabled]}
@@ -91,7 +93,7 @@ export function AiProviderOrderCard({
                     testID={`ai-order-down-${entry}`}
                     hitSlop={6}
                   >
-                    <Text style={styles.actionText}>↓</Text>
+                    <Icon icon={ArrowDown} color={colors.text} />
                   </Pressable>
                   <Pressable
                     style={[
@@ -104,7 +106,7 @@ export function AiProviderOrderCard({
                     testID={`ai-order-remove-${entry}`}
                     hitSlop={6}
                   >
-                    <Text style={[styles.actionText, styles.actionDanger]}>✕</Text>
+                    <Icon icon={X} color={colors.danger} />
                   </Pressable>
                 </View>
               </View>
@@ -187,8 +189,6 @@ function createStyles(colors: ThemeColors) {
       justifyContent: 'center',
     },
     actionDisabled: { opacity: 0.3 },
-    actionText: { fontSize: fontSizes.title, color: colors.text },
-    actionDanger: { color: colors.danger },
     unlisted: { gap: 4 },
     addRow: { flexDirection: 'row', flexWrap: 'wrap', gap: 8 },
     addButton: {

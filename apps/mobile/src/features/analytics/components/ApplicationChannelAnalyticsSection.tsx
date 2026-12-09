@@ -7,7 +7,7 @@ import { RatioBar } from './RatioBar';
 import type { ApplicationGroupStat } from '../types';
 import { useTheme } from '../../../theme/ThemeContext';
 import type { ThemeColors } from '../../../theme/colors';
-import { fixedColors } from '../../../theme/colors';
+import { statusDotColor } from '../../applications/lib/statusColors';
 import { fontSizes, tabularNums } from '../../../theme/typography';
 
 function GroupRow({ stat }: { stat: ApplicationGroupStat }) {
@@ -23,13 +23,13 @@ function GroupRow({ stat }: { stat: ApplicationGroupStat }) {
       <RatioBar
         label={t('responseLabel')}
         percent={stat.responseRate}
-        color={fixedColors.interview}
+        color={statusDotColor('interviewing', colors)}
         sampleSize={stat.applicationCount}
       />
       <RatioBar
         label={t('cards.offers')}
         percent={stat.offerRate}
-        color={fixedColors.accepted}
+        color={statusDotColor('offered', colors)}
         sampleSize={stat.applicationCount}
       />
     </View>

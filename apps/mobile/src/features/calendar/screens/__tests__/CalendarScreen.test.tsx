@@ -16,7 +16,8 @@ import { CalendarScreen } from '../CalendarScreen';
 import { dayKey } from '../../lib/calendarGrid';
 import type { CalendarEvent } from '../../types';
 import { useTheme } from '../../../../theme/ThemeContext';
-import { lightColors } from '../../../../theme/colors';
+import { darkColors, lightColors } from '../../../../theme/colors';
+import { statusDotColor } from '../../../applications/lib/statusColors';
 import { useLanguage } from '../../../../i18n/LanguageContext';
 
 const mockedUseCalendarEvents = jest.mocked(useCalendarEvents);
@@ -66,6 +67,42 @@ describe('CalendarScreen', () => {
       refetch: jest.fn(),
     } as never);
   });
+
+  it.each([
+    ['light', lightColors],
+    ['dark', darkColors],
+  ])(
+    'colours the interview dot as the interviewing status and the other kinds apart (%s, JEF-743)',
+    async (_scheme, colors) => {
+      mockedUseTheme.mockReturnValue({
+        mode: _scheme,
+        resolvedScheme: _scheme,
+        colors,
+        setMode: jest.fn(),
+      } as never);
+      mockedUseCalendarEvents.mockReturnValue({
+        data: [
+          events[0],
+          { ...events[0], id: 'evt-2', type: 'followUp' },
+          { ...events[0], id: 'evt-3', type: 'applied' },
+        ],
+        isLoading: false,
+        isError: false,
+        error: null,
+        refetch: jest.fn(),
+      } as never);
+
+      const { getByTestId } = await renderScreen();
+
+      const dot = (kind: string) =>
+        StyleSheet.flatten(getByTestId(`calendar-dot-${kind}`).props.style);
+      expect(dot('interview').backgroundColor).toBe(statusDotColor('interviewing', colors));
+      expect(dot('applied').backgroundColor).toBe(colors.primary);
+      // Distinct from the interview dot, and never a bright one-off hue.
+      expect(dot('followUp').backgroundColor).not.toBe(dot('interview').backgroundColor);
+      expect(dot('followUp').backgroundColor).toBe(colors.textMuted);
+    },
+  );
 
   it('shows a hint until a day is selected', async () => {
     const { findByText } = await renderScreen();
