@@ -3,7 +3,7 @@ import { applicationRoute, applicationTabFromSegments } from '../applicationRout
 // useApplicationRoute is covered through a rendered screen in OffersScreen.test.tsx.
 describe('applicationRoute', () => {
   it.each([
-    ['home', ['app-1'], '/(tabs)/(home)/applications/app-1'],
+    ['home', ['app-1'], '/(tabs)/(home)/dashboard/applications/app-1'],
     ['applications', ['app-1'], '/(tabs)/applications/app-1'],
     ['calendar', ['app-1'], '/(tabs)/calendar/applications/app-1'],
     ['applications', ['new'], '/(tabs)/applications/new'],

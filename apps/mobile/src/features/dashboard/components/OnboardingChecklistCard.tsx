@@ -35,7 +35,7 @@ export function OnboardingChecklistCard({ data, hasApplications }: Props) {
       key: 'application',
       label: t('onboardingChecklist.createApplication'),
       done: hasApplications,
-      to: './applications/new',
+      to: './dashboard/applications/new',
     },
     {
       key: 'mcp',

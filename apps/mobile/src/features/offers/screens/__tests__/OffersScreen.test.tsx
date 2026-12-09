@@ -130,7 +130,7 @@ describe('OffersScreen', () => {
     ],
     [
       ['(app)', '(tabs)', '(home)', 'applications', '[id]', 'offers'],
-      '/(tabs)/(home)/applications',
+      '/(tabs)/(home)/dashboard/applications',
     ],
   ])(
     'keeps New offer and Edit offer in the tab it was opened from (%j)',

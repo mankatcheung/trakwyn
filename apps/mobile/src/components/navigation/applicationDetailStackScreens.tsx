@@ -6,10 +6,12 @@ import type { TFunction } from 'i18next';
 // is intentionally duplicated as physical route files under each of
 // the Home, Applications, and Calendar tabs (JEF-291), so every tab keeps its
 // own independent stack. `prefix` locates that subtree relative to the
-// calling layout's own folder — empty for the Applications tab (where
-// `[id]/*` sits directly at its root) and `"applications/"` for Home and
-// Calendar (where the detail screens are nested under an `applications/`
-// subfolder next to that tab's own root screen).
+// calling layout's own folder: empty for the Applications tab (where
+// `[id]/*` sits directly at its root), `"applications/"` for Calendar and
+// `"dashboard/applications/"` for Home. Home needs the real
+// `dashboard` folder because `(home)` is a group, and a group alone left its
+// copy's URL equal to the Applications tab's (JEF-750; see
+// navigation/applicationRoute.ts).
 export function applicationDetailStackScreens(t: TFunction<'navigation'>, prefix: string) {
   return [
     <Stack.Screen

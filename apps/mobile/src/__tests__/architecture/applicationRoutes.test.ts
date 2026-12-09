@@ -5,10 +5,9 @@ import { join, relative, resolve } from 'node:path';
  * No navigation call names a bare `/applications/…` path (JEF-750).
  *
  * The application screens are duplicated under the Home, Applications and Calendar
- * tabs (JEF-291), and `(home)` is a route group that adds nothing to the URL, so
- * `/applications/{id}` matches both the Home tab's copy and the Applications tab's.
- * expo-router settles the tie on the Home tab: the screen opens there and Back lands
- * on the dashboard. Build the path with `applicationRoute` or `useApplicationRoute`
+ * tabs (JEF-291). A hard-coded path picks one tab's copy whatever tab the screen is
+ * in, so a link from inside the subtree jumps tabs and Back lands somewhere else.
+ * Build the path with `applicationRoute` or `useApplicationRoute`
  * (components/navigation/applicationRoute.ts), which name the tab.
  */
 
