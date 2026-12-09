@@ -4,6 +4,7 @@ import MarkdownDisplay, { type ASTNode, type RenderRule } from 'react-native-mar
 import { isSafeMarkdownUrl, linkHostToShow } from '../lib/safeMarkdownUrl';
 import { useTheme } from '../theme/ThemeContext';
 import type { ThemeColors } from '../theme/colors';
+import { radius } from '../theme/spacing';
 
 interface MarkdownProps {
   content: string;
@@ -86,7 +87,7 @@ function createMarkdownStyles(colors: ThemeColors) {
       fontSize: 13,
       lineHeight: 20,
       paddingHorizontal: 4,
-      borderRadius: 4,
+      borderRadius: radius.chip,
     },
     code_block: {
       backgroundColor: colors.surfaceAlt,
@@ -94,8 +95,8 @@ function createMarkdownStyles(colors: ThemeColors) {
       fontFamily: 'monospace',
       fontSize: 13,
       lineHeight: 18,
-      borderRadius: 8,
-      padding: 10,
+      borderRadius: radius.control,
+      padding: 12,
     },
     fence: {
       backgroundColor: colors.surfaceAlt,
@@ -103,14 +104,14 @@ function createMarkdownStyles(colors: ThemeColors) {
       fontFamily: 'monospace',
       fontSize: 13,
       lineHeight: 18,
-      borderRadius: 8,
-      padding: 10,
+      borderRadius: radius.control,
+      padding: 12,
     },
     blockquote: {
       backgroundColor: 'transparent',
       borderLeftColor: colors.border,
       borderLeftWidth: 3,
-      paddingLeft: 10,
+      paddingLeft: 12,
     },
   };
 }

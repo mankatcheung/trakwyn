@@ -34,6 +34,7 @@ import { getErrorMessage } from '../../../lib/errors';
 import { useTheme } from '../../../theme/ThemeContext';
 import type { ThemeColors } from '../../../theme/colors';
 import type { DocumentDraftType, RestoredDraft } from '../types';
+import { radius } from '../../../theme/spacing';
 
 const AUTOSAVE_DELAY_MS = 1000;
 
@@ -418,8 +419,8 @@ function createStyles(colors: ThemeColors) {
     error: {
       color: colors.danger,
       backgroundColor: colors.dangerSurface,
-      borderRadius: 8,
-      padding: 10,
+      borderRadius: radius.control,
+      padding: 12,
       margin: 16,
       marginBottom: 0,
       fontSize: 14,
@@ -431,13 +432,13 @@ function createStyles(colors: ThemeColors) {
       flexDirection: 'row',
       alignItems: 'center',
       justifyContent: 'space-between',
-      gap: 10,
+      gap: 8,
       paddingHorizontal: 16,
-      paddingTop: 14,
+      paddingTop: 16,
     },
-    metaRowStart: { flexDirection: 'row', alignItems: 'center', gap: 10, flexShrink: 1 },
-    metaRowActions: { flexDirection: 'row', alignItems: 'center', gap: 14, flexShrink: 0 },
-    typeBadge: { borderRadius: 9999, paddingHorizontal: 10, paddingVertical: 4 },
+    metaRowStart: { flexDirection: 'row', alignItems: 'center', gap: 8, flexShrink: 1 },
+    metaRowActions: { flexDirection: 'row', alignItems: 'center', gap: 12, flexShrink: 0 },
+    typeBadge: { borderRadius: radius.pill, paddingHorizontal: 12, paddingVertical: 4 },
     typeBadgeCoverLetter: { backgroundColor: colors.primarySurface },
     typeBadgeResume: { backgroundColor: colors.surfaceAlt },
     typeBadgeText: { fontSize: 12, fontWeight: '500' },
@@ -446,8 +447,8 @@ function createStyles(colors: ThemeColors) {
     editedText: { fontSize: 12, color: colors.textFaint },
     titleInput: {
       marginHorizontal: 16,
-      marginTop: 14,
-      paddingVertical: 6,
+      marginTop: 12,
+      paddingVertical: 8,
       fontSize: 20,
       fontWeight: '500',
       color: colors.text,
@@ -458,10 +459,10 @@ function createStyles(colors: ThemeColors) {
       flexDirection: 'row',
       alignItems: 'center',
       justifyContent: 'space-between',
-      gap: 10,
+      gap: 8,
       backgroundColor: colors.dangerSurface,
-      borderRadius: 8,
-      padding: 10,
+      borderRadius: radius.control,
+      padding: 12,
       margin: 16,
       marginBottom: 0,
     },
@@ -469,10 +470,10 @@ function createStyles(colors: ThemeColors) {
       flexDirection: 'row',
       alignItems: 'center',
       justifyContent: 'space-between',
-      gap: 10,
+      gap: 8,
       backgroundColor: colors.surfaceAlt,
-      borderRadius: 8,
-      padding: 10,
+      borderRadius: radius.control,
+      padding: 12,
       margin: 16,
       marginBottom: 0,
     },

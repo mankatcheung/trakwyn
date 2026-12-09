@@ -26,6 +26,7 @@ import { useQuotaFull } from '../../quota/hooks/useQuotaState';
 import type { ApiTokenScope, CreateApiTokenPayload, CreateShareLinkPayload } from '../types';
 import { useTheme } from '../../../theme/ThemeContext';
 import type { ThemeColors } from '../../../theme/colors';
+import { radius } from '../../../theme/spacing';
 
 function formatDate(iso: string): string {
   return new Date(iso).toLocaleDateString();
@@ -347,7 +348,7 @@ function createStyles(colors: ThemeColors) {
     content: { padding: 20, gap: 16 },
     card: {
       backgroundColor: colors.surface,
-      borderRadius: 14,
+      borderRadius: radius.card,
       borderWidth: 1,
       borderColor: colors.border,
       padding: 16,
@@ -368,7 +369,7 @@ function createStyles(colors: ThemeColors) {
     addButton: {
       width: 32,
       height: 32,
-      borderRadius: 8,
+      borderRadius: radius.control,
       backgroundColor: colors.surfaceAlt,
       alignItems: 'center',
       justifyContent: 'center',
@@ -376,7 +377,7 @@ function createStyles(colors: ThemeColors) {
     addButtonText: { fontSize: 18, fontWeight: '500', color: colors.text, lineHeight: 20 },
     badge: {
       backgroundColor: colors.surfaceAlt,
-      borderRadius: 9999,
+      borderRadius: radius.pill,
       paddingHorizontal: 8,
       paddingVertical: 2,
     },
@@ -391,20 +392,20 @@ function createStyles(colors: ThemeColors) {
     input: {
       borderWidth: 1,
       borderColor: colors.borderStrong,
-      borderRadius: 8,
-      paddingHorizontal: 14,
-      paddingVertical: 10,
+      borderRadius: radius.control,
+      paddingHorizontal: 16,
+      paddingVertical: 12,
       fontSize: 15,
       backgroundColor: colors.surface,
       color: colors.text,
     },
     scopeRow: { flexDirection: 'row', gap: 8 },
     scopeChip: {
-      borderRadius: 9999,
+      borderRadius: radius.pill,
       borderWidth: 1,
       borderColor: colors.borderStrong,
       paddingHorizontal: 12,
-      paddingVertical: 6,
+      paddingVertical: 8,
     },
     scopeChipActive: { backgroundColor: colors.primary, borderColor: colors.primary },
     scopeChipText: { fontSize: 12, color: colors.textMuted, fontWeight: '500' },
@@ -412,21 +413,26 @@ function createStyles(colors: ThemeColors) {
     button: {
       alignSelf: 'flex-start',
       minHeight: 40,
-      borderRadius: 8,
+      borderRadius: radius.control,
       backgroundColor: colors.surfaceAlt,
       alignItems: 'center',
       justifyContent: 'center',
-      paddingHorizontal: 14,
+      paddingHorizontal: 16,
     },
     buttonText: { color: colors.text, fontSize: 14, fontWeight: '500' },
     error: {
       color: colors.danger,
       backgroundColor: colors.dangerSurface,
-      borderRadius: 8,
-      padding: 10,
+      borderRadius: radius.control,
+      padding: 12,
       fontSize: 13,
     },
-    tokenBox: { gap: 8, backgroundColor: colors.background, borderRadius: 8, padding: 12 },
+    tokenBox: {
+      gap: 8,
+      backgroundColor: colors.background,
+      borderRadius: radius.control,
+      padding: 12,
+    },
     tokenValue: { fontFamily: 'monospace', fontSize: 12, color: colors.text },
     tokenActions: { flexDirection: 'row', gap: 16 },
     row: {
@@ -435,11 +441,11 @@ function createStyles(colors: ThemeColors) {
       justifyContent: 'space-between',
       borderWidth: 1,
       borderColor: colors.border,
-      borderRadius: 10,
+      borderRadius: radius.control,
       padding: 12,
       gap: 8,
     },
-    rowText: { flex: 1, gap: 3 },
+    rowText: { flex: 1, gap: 4 },
     rowTitleLine: { flexDirection: 'row', alignItems: 'center', gap: 8, flexWrap: 'wrap' },
     rowTitle: { fontSize: 14, fontWeight: '500', color: colors.text },
     rowMeta: { fontSize: 12, color: colors.textFaint },

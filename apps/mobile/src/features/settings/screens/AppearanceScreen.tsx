@@ -3,6 +3,7 @@ import { Pressable, StyleSheet, Text, View } from 'react-native';
 import { useTranslation } from 'react-i18next';
 import { useTheme } from '../../../theme/ThemeContext';
 import type { ThemeColors, ThemeMode } from '../../../theme/colors';
+import { radius } from '../../../theme/spacing';
 
 export function AppearanceScreen() {
   const { t } = useTranslation('appearance');
@@ -42,19 +43,19 @@ export function AppearanceScreen() {
 
 function createStyles(colors: ThemeColors) {
   return StyleSheet.create({
-    container: { flex: 1, backgroundColor: colors.background, padding: 20, gap: 10 },
+    container: { flex: 1, backgroundColor: colors.background, padding: 20, gap: 8 },
     label: { fontSize: 14, fontWeight: '500', color: colors.text },
-    optionList: { gap: 10 },
+    optionList: { gap: 8 },
     option: {
       flexDirection: 'row',
       alignItems: 'center',
       justifyContent: 'space-between',
       alignSelf: 'stretch',
-      borderRadius: 10,
+      borderRadius: radius.control,
       borderWidth: 1,
       borderColor: colors.borderStrong,
       paddingHorizontal: 16,
-      paddingVertical: 14,
+      paddingVertical: 16,
       backgroundColor: colors.surface,
     },
     optionSelected: { backgroundColor: colors.primarySurface, borderColor: colors.primary },

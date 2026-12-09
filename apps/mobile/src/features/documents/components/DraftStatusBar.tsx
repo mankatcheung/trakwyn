@@ -76,7 +76,7 @@ function createStyles(colors: ThemeColors) {
       flexDirection: 'row',
       alignItems: 'center',
       justifyContent: 'space-between',
-      gap: 10,
+      gap: 8,
       paddingHorizontal: 16,
       paddingVertical: 8,
       borderTopWidth: 1,
@@ -86,7 +86,7 @@ function createStyles(colors: ThemeColors) {
     count: { flexShrink: 1, fontSize: 12, color: colors.textMuted },
     saving: { fontSize: 12, fontWeight: '500', color: colors.primary },
     saved: { fontSize: 12, fontWeight: '500', color: colors.success },
-    failedRow: { flexDirection: 'row', alignItems: 'center', gap: 10 },
+    failedRow: { flexDirection: 'row', alignItems: 'center', gap: 8 },
     failed: { fontSize: 12, fontWeight: '500', color: colors.danger },
     retry: { fontSize: 12, fontWeight: '500', color: colors.primary },
   });

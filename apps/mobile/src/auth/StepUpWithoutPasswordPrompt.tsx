@@ -14,6 +14,7 @@ import { requestStepUpCode, type ReauthProvider } from './stepUp';
 import { getErrorMessage } from '../lib/errors';
 import { useTheme } from '../theme/ThemeContext';
 import type { ThemeColors } from '../theme/colors';
+import { radius } from '../theme/spacing';
 
 /**
  * The step-up prompt for an account with no password (JEF-463): sign in again
@@ -145,29 +146,29 @@ function createStyles(colors: ThemeColors) {
       justifyContent: 'center',
       padding: 24,
     },
-    sheet: { backgroundColor: colors.surface, borderRadius: 14, padding: 20, gap: 12 },
+    sheet: { backgroundColor: colors.surface, borderRadius: radius.card, padding: 20, gap: 12 },
     title: { fontSize: 18, fontWeight: '500', color: colors.text },
     subtitle: { fontSize: 14, color: colors.textSubtle },
     error: {
       color: colors.danger,
       backgroundColor: colors.dangerSurface,
-      borderRadius: 8,
-      padding: 10,
+      borderRadius: radius.control,
+      padding: 12,
       fontSize: 14,
     },
     input: {
       borderWidth: 1,
       borderColor: colors.borderStrong,
-      borderRadius: 8,
-      paddingHorizontal: 14,
-      paddingVertical: 10,
+      borderRadius: radius.control,
+      paddingHorizontal: 16,
+      paddingVertical: 12,
       fontSize: 15,
       backgroundColor: colors.surface,
       color: colors.text,
     },
     secondaryButton: {
       minHeight: 44,
-      borderRadius: 8,
+      borderRadius: radius.control,
       borderWidth: 1,
       borderColor: colors.borderStrong,
       alignItems: 'center',
@@ -179,8 +180,8 @@ function createStyles(colors: ThemeColors) {
     cancelText: { color: colors.textSubtle, fontSize: 14, fontWeight: '500' },
     confirmButton: {
       minHeight: 44,
-      paddingHorizontal: 18,
-      borderRadius: 8,
+      paddingHorizontal: 16,
+      borderRadius: radius.control,
       backgroundColor: colors.primary,
       alignItems: 'center',
       justifyContent: 'center',

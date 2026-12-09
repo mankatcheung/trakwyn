@@ -10,6 +10,7 @@ import type { ThemeColors } from '../../../theme/colors';
 import { fixedColors } from '../../../theme/colors';
 import type { ApplicationDisplayFields } from '../lib/applicationDisplayFields';
 import { defaultApplicationDisplayFields } from '../lib/applicationDisplayFields';
+import { radius } from '../../../theme/spacing';
 
 const STAR_COLOR = fixedColors.star;
 
@@ -86,16 +87,16 @@ function createStyles(colors: ThemeColors) {
       alignItems: 'center',
       gap: 12,
       backgroundColor: colors.surface,
-      borderRadius: 16,
+      borderRadius: radius.panel,
       borderWidth: 1,
       borderColor: colors.border,
-      padding: 14,
+      padding: 16,
     },
     pressed: { backgroundColor: colors.surfaceAlt },
     avatar: {
       width: 44,
       height: 44,
-      borderRadius: 10,
+      borderRadius: radius.control,
       alignItems: 'center',
       justifyContent: 'center',
       backgroundColor: colors.surfaceAlt,
@@ -103,21 +104,21 @@ function createStyles(colors: ThemeColors) {
     },
     avatarText: { fontSize: 13, fontWeight: '500', color: colors.textMuted },
     textColumn: { flex: 1, gap: 2 },
-    roleRow: { flexDirection: 'row', alignItems: 'center', gap: 6 },
+    roleRow: { flexDirection: 'row', alignItems: 'center', gap: 4 },
     role: { fontSize: 16, fontWeight: '500', color: colors.text },
     subtitle: { fontSize: 13, color: colors.textSubtle },
-    tagsRow: { flexDirection: 'row', gap: 6, marginTop: 4 },
+    tagsRow: { flexDirection: 'row', gap: 4, marginTop: 4 },
     tag: {
       fontSize: 12,
       fontWeight: '500',
       color: colors.primary,
       backgroundColor: colors.primarySurface,
-      borderRadius: 4,
-      paddingHorizontal: 6,
+      borderRadius: radius.chip,
+      paddingHorizontal: 8,
       paddingVertical: 2,
     },
     ghostedBadge: { fontSize: 12, fontWeight: '500', color: colors.warning, marginTop: 2 },
-    trailing: { alignItems: 'flex-end', gap: 6, flexShrink: 0 },
+    trailing: { alignItems: 'flex-end', gap: 4, flexShrink: 0 },
     date: { fontSize: 12, color: colors.textFaint },
   });
 }

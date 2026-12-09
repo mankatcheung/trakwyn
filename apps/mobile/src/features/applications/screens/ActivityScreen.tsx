@@ -6,6 +6,7 @@ import { useActivityLogsPage } from '../hooks/useApplicationQueries';
 import { getErrorMessage } from '../../../lib/errors';
 import { useTheme } from '../../../theme/ThemeContext';
 import type { ThemeColors } from '../../../theme/colors';
+import { radius } from '../../../theme/spacing';
 
 const EVENT_LABELS: Record<string, string> = {
   status_changed: 'Status changed',
@@ -144,7 +145,7 @@ function createStyles(colors: ThemeColors) {
     timelineDot: {
       width: 10,
       height: 10,
-      borderRadius: 5,
+      borderRadius: radius.chip,
       backgroundColor: colors.border,
       marginTop: 4,
     },
@@ -159,7 +160,7 @@ function createStyles(colors: ThemeColors) {
     retryButton: {
       borderWidth: 1,
       borderColor: colors.border,
-      borderRadius: 8,
+      borderRadius: radius.control,
       paddingHorizontal: 16,
       paddingVertical: 8,
     },

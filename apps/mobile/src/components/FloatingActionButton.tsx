@@ -4,6 +4,7 @@ import { useTheme } from '../theme/ThemeContext';
 import type { ThemeColors } from '../theme/colors';
 import { fixedColors } from '../theme/colors';
 import { PlusIcon } from '../features/applications/components/ApplicationIcons';
+import { radius } from '../theme/spacing';
 
 interface FloatingActionButtonProps {
   onPress: () => void;
@@ -44,7 +45,7 @@ function createStyles(colors: ThemeColors) {
       bottom: 28,
       width: 56,
       height: 56,
-      borderRadius: 28,
+      borderRadius: radius.pill,
       backgroundColor: colors.primary,
       alignItems: 'center',
       justifyContent: 'center',

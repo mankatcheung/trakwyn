@@ -15,6 +15,7 @@ import { useTheme } from '../../../theme/ThemeContext';
 import type { ThemeColors } from '../../../theme/colors';
 import type { PostingRequirements } from '../types';
 import { CollapsibleCard } from './CollapsibleCard';
+import { radius } from '../../../theme/spacing';
 
 interface PostingRequirementsCardProps {
   applicationId: string;
@@ -146,24 +147,24 @@ export function PostingRequirementsCard({ applicationId }: PostingRequirementsCa
 
 function createStyles(colors: ThemeColors) {
   return StyleSheet.create({
-    group: { gap: 6 },
+    group: { gap: 4 },
     groupTitle: { fontSize: 12, fontWeight: '500', color: colors.textSubtle },
     item: { fontSize: 14, color: colors.text, lineHeight: 20 },
     muted: { fontSize: 13, color: colors.textFaint },
     stale: { fontSize: 12, color: colors.warning },
-    chips: { flexDirection: 'row', flexWrap: 'wrap', gap: 6 },
+    chips: { flexDirection: 'row', flexWrap: 'wrap', gap: 4 },
     chip: {
       backgroundColor: colors.surfaceAlt,
-      borderRadius: 6,
+      borderRadius: radius.control,
       paddingHorizontal: 8,
-      paddingVertical: 3,
+      paddingVertical: 4,
     },
     chipText: { fontSize: 12, color: colors.text },
     actions: { flexDirection: 'row', alignItems: 'center', gap: 12 },
     button: {
       minHeight: 40,
-      paddingHorizontal: 14,
-      borderRadius: 8,
+      paddingHorizontal: 16,
+      borderRadius: radius.control,
       backgroundColor: colors.primary,
       alignItems: 'center',
       justifyContent: 'center',
@@ -173,8 +174,8 @@ function createStyles(colors: ThemeColors) {
     error: {
       color: colors.danger,
       backgroundColor: colors.dangerSurface,
-      borderRadius: 8,
-      padding: 10,
+      borderRadius: radius.control,
+      padding: 12,
       fontSize: 13,
     },
   });

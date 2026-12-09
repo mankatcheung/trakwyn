@@ -6,6 +6,7 @@ import type { AiCredits } from '../types';
 import { AiCreditsExhaustedNotice } from './AiCreditsExhaustedNotice';
 import { useTheme } from '../../../theme/ThemeContext';
 import type { ThemeColors } from '../../../theme/colors';
+import { radius } from '../../../theme/spacing';
 
 interface AiCreditsCardProps {
   aiCredits: AiCredits;
@@ -58,16 +59,21 @@ function createStyles(colors: ThemeColors) {
   return StyleSheet.create({
     card: {
       backgroundColor: colors.surface,
-      borderRadius: 12,
+      borderRadius: radius.card,
       borderWidth: 1,
       borderColor: colors.border,
-      padding: 14,
+      padding: 16,
       gap: 8,
     },
     title: { fontSize: 14, fontWeight: '500', color: colors.text },
     left: { fontSize: 14, color: colors.text },
     help: { fontSize: 13, color: colors.textSubtle },
-    track: { height: 6, borderRadius: 3, backgroundColor: colors.border, overflow: 'hidden' },
+    track: {
+      height: 6,
+      borderRadius: radius.chip,
+      backgroundColor: colors.border,
+      overflow: 'hidden',
+    },
     fill: { height: 6, backgroundColor: colors.primary },
     fillWarn: { backgroundColor: colors.danger },
     warn: { fontSize: 13, color: colors.danger },

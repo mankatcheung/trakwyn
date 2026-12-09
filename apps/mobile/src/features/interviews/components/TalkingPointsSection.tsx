@@ -10,6 +10,7 @@ import { AiGeneratedBadge } from './AiGeneratedBadge';
 import { getErrorMessage } from '../../../lib/errors';
 import { useTheme } from '../../../theme/ThemeContext';
 import type { ThemeColors } from '../../../theme/colors';
+import { radius } from '../../../theme/spacing';
 
 interface TalkingPointsSectionProps {
   applicationId: string;
@@ -169,8 +170,8 @@ function createStyles(colors: ThemeColors) {
     section: { gap: 8 },
     bullets: {
       gap: 4,
-      padding: 10,
-      borderRadius: 8,
+      padding: 12,
+      borderRadius: radius.control,
       backgroundColor: colors.primarySurface,
     },
     bulletsHeader: { flexDirection: 'row', alignItems: 'center', gap: 8, flexWrap: 'wrap' },
@@ -181,7 +182,7 @@ function createStyles(colors: ThemeColors) {
       minHeight: 44,
       alignItems: 'center',
       justifyContent: 'center',
-      borderRadius: 8,
+      borderRadius: radius.control,
       borderWidth: 1,
       borderColor: colors.primary,
     },
@@ -192,7 +193,7 @@ function createStyles(colors: ThemeColors) {
       justifyContent: 'space-between',
       alignItems: 'center',
       paddingHorizontal: 16,
-      paddingVertical: 14,
+      paddingVertical: 16,
       borderBottomWidth: 1,
       borderBottomColor: colors.border,
     },
@@ -205,8 +206,8 @@ function createStyles(colors: ThemeColors) {
     error: {
       color: colors.danger,
       backgroundColor: colors.dangerSurface,
-      borderRadius: 8,
-      padding: 10,
+      borderRadius: radius.control,
+      padding: 12,
       fontSize: 13,
     },
   });

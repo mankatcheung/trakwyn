@@ -12,6 +12,7 @@ import {
 import type { LlmApiKey } from '../types';
 import { useTheme } from '../../../theme/ThemeContext';
 import type { ThemeColors } from '../../../theme/colors';
+import { radius } from '../../../theme/spacing';
 
 interface AiProviderOrderCardProps {
   /** The providers that can answer, in the order they are tried. */
@@ -148,21 +149,26 @@ function createStyles(colors: ThemeColors) {
   return StyleSheet.create({
     card: {
       backgroundColor: colors.surface,
-      borderRadius: 12,
+      borderRadius: radius.card,
       borderWidth: 1,
       borderColor: colors.border,
-      padding: 14,
-      gap: 10,
+      padding: 16,
+      gap: 8,
     },
     title: { fontSize: 16, fontWeight: '500', color: colors.text },
     subtitle: { fontSize: 12, fontWeight: '500', color: colors.textSubtle },
     help: { fontSize: 13, color: colors.textSubtle },
-    list: { borderWidth: 1, borderColor: colors.border, borderRadius: 10, overflow: 'hidden' },
+    list: {
+      borderWidth: 1,
+      borderColor: colors.border,
+      borderRadius: radius.control,
+      overflow: 'hidden',
+    },
     row: {
       flexDirection: 'row',
       alignItems: 'center',
-      gap: 10,
-      paddingVertical: 10,
+      gap: 8,
+      paddingVertical: 12,
       paddingHorizontal: 12,
       borderBottomWidth: StyleSheet.hairlineWidth,
       borderBottomColor: colors.border,
@@ -175,20 +181,20 @@ function createStyles(colors: ThemeColors) {
     action: {
       width: 32,
       height: 32,
-      borderRadius: 8,
+      borderRadius: radius.control,
       alignItems: 'center',
       justifyContent: 'center',
     },
     actionDisabled: { opacity: 0.3 },
     actionText: { fontSize: 18, color: colors.text },
     actionDanger: { color: colors.danger },
-    unlisted: { gap: 6 },
+    unlisted: { gap: 4 },
     addRow: { flexDirection: 'row', flexWrap: 'wrap', gap: 8 },
     addButton: {
       borderWidth: 1,
       borderStyle: 'dashed',
       borderColor: colors.border,
-      borderRadius: 8,
+      borderRadius: radius.control,
       paddingVertical: 8,
       paddingHorizontal: 12,
     },

@@ -6,6 +6,7 @@ import { useDocuments } from '../hooks/useDocumentQueries';
 import { useExtractDocumentText } from '../hooks/useExtractDocumentText';
 import { useTheme } from '../../../theme/ThemeContext';
 import type { ThemeColors } from '../../../theme/colors';
+import { radius } from '../../../theme/spacing';
 
 interface ImportFromDocumentProps {
   applicationId: string;
@@ -84,17 +85,17 @@ export function ImportFromDocument({ applicationId, onImport, disabled }: Import
 
 function createStyles(colors: ThemeColors) {
   return StyleSheet.create({
-    container: { paddingHorizontal: 16, paddingTop: 10, gap: 8 },
+    container: { paddingHorizontal: 16, paddingTop: 12, gap: 8 },
     toggle: { fontSize: 13, fontWeight: '500', color: colors.primary },
     list: { gap: 8 },
     help: { fontSize: 12, color: colors.textSubtle },
     row: { flexDirection: 'row', alignItems: 'center', gap: 8 },
     option: {
-      borderRadius: 10,
+      borderRadius: radius.control,
       borderWidth: 1,
       borderColor: colors.borderStrong,
-      paddingHorizontal: 14,
-      paddingVertical: 10,
+      paddingHorizontal: 16,
+      paddingVertical: 12,
       backgroundColor: colors.surface,
     },
     optionText: { fontSize: 14, color: colors.textMuted, fontWeight: '500' },
@@ -102,8 +103,8 @@ function createStyles(colors: ThemeColors) {
     error: {
       color: colors.danger,
       backgroundColor: colors.dangerSurface,
-      borderRadius: 8,
-      padding: 10,
+      borderRadius: radius.control,
+      padding: 12,
       fontSize: 13,
     },
   });

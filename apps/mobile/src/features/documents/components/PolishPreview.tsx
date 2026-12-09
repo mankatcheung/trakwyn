@@ -4,6 +4,7 @@ import { useTranslation } from 'react-i18next';
 import { Markdown } from '../../../components/Markdown';
 import { useTheme } from '../../../theme/ThemeContext';
 import type { ThemeColors } from '../../../theme/colors';
+import { radius } from '../../../theme/spacing';
 
 interface PolishPreviewProps {
   markdown: string;
@@ -56,9 +57,9 @@ export function PolishPreview({
 function createStyles(colors: ThemeColors) {
   return StyleSheet.create({
     card: {
-      gap: 10,
+      gap: 8,
       padding: 12,
-      borderRadius: 10,
+      borderRadius: radius.control,
       borderWidth: 1,
       borderColor: colors.border,
       backgroundColor: colors.background,
@@ -69,13 +70,13 @@ function createStyles(colors: ThemeColors) {
     actions: { flexDirection: 'row', flexWrap: 'wrap', gap: 8 },
     primary: {
       backgroundColor: colors.primary,
-      borderRadius: 8,
+      borderRadius: radius.control,
       paddingVertical: 8,
       paddingHorizontal: 12,
     },
     primaryText: { color: colors.onPrimary, fontWeight: '500', fontSize: 14 },
     secondary: {
-      borderRadius: 8,
+      borderRadius: radius.control,
       borderWidth: 1,
       borderColor: colors.borderStrong,
       paddingVertical: 8,

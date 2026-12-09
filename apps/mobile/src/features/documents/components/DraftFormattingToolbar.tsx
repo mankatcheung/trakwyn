@@ -10,6 +10,7 @@ import {
 } from '../lib/markdownEditing';
 import { useTheme } from '../../../theme/ThemeContext';
 import type { ThemeColors } from '../../../theme/colors';
+import { radius } from '../../../theme/spacing';
 
 interface DraftFormattingToolbarProps {
   text: string;
@@ -200,16 +201,16 @@ function createStyles(colors: ThemeColors) {
       alignItems: 'center',
       gap: 4,
       paddingHorizontal: 12,
-      paddingVertical: 10,
+      paddingVertical: 12,
     },
     disabled: { opacity: 0.5 },
     button: {
       minWidth: 36,
       height: 36,
-      borderRadius: 6,
+      borderRadius: radius.control,
       alignItems: 'center',
       justifyContent: 'center',
-      paddingHorizontal: 6,
+      paddingHorizontal: 8,
     },
     buttonText: { fontSize: 13, fontWeight: '500', color: colors.textMuted },
     buttonBold: { fontSize: 14, fontWeight: '500', color: colors.textMuted },
@@ -231,7 +232,7 @@ function createStyles(colors: ThemeColors) {
       alignItems: 'center',
       gap: 12,
       paddingHorizontal: 12,
-      paddingBottom: 10,
+      paddingBottom: 12,
     },
     linkInput: {
       flex: 1,
@@ -239,13 +240,13 @@ function createStyles(colors: ThemeColors) {
       color: colors.text,
       borderWidth: 1,
       borderColor: colors.border,
-      borderRadius: 8,
-      paddingHorizontal: 10,
-      paddingVertical: 6,
+      borderRadius: radius.control,
+      paddingHorizontal: 12,
+      paddingVertical: 8,
       backgroundColor: colors.background,
     },
     linkAction: { fontSize: 14, fontWeight: '500', color: colors.primary },
     linkCancel: { fontSize: 14, color: colors.textMuted },
-    linkError: { paddingHorizontal: 12, paddingBottom: 10, fontSize: 13, color: colors.danger },
+    linkError: { paddingHorizontal: 12, paddingBottom: 12, fontSize: 13, color: colors.danger },
   });
 }

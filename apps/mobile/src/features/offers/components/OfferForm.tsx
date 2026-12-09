@@ -4,6 +4,7 @@ import { useTranslation } from 'react-i18next';
 import { CURRENCIES, PERIODS, type Offer, type OfferFormData, type OfferPeriod } from '../types';
 import { useTheme } from '../../../theme/ThemeContext';
 import type { ThemeColors } from '../../../theme/colors';
+import { radius } from '../../../theme/spacing';
 
 interface OfferFormProps {
   initialData?: Offer | null;
@@ -173,7 +174,7 @@ function createStyles(colors: ThemeColors) {
     input: {
       borderWidth: 1,
       borderColor: colors.borderStrong,
-      borderRadius: 8,
+      borderRadius: radius.control,
       paddingHorizontal: 12,
       paddingVertical: 8,
       fontSize: 14,
@@ -181,13 +182,13 @@ function createStyles(colors: ThemeColors) {
       color: colors.text,
     },
     multiline: { minHeight: 60, textAlignVertical: 'top' },
-    chipRow: { flexDirection: 'row', flexWrap: 'wrap', gap: 6 },
+    chipRow: { flexDirection: 'row', flexWrap: 'wrap', gap: 4 },
     chip: {
-      borderRadius: 9999,
+      borderRadius: radius.pill,
       borderWidth: 1,
       borderColor: colors.borderStrong,
-      paddingHorizontal: 10,
-      paddingVertical: 5,
+      paddingHorizontal: 12,
+      paddingVertical: 4,
     },
     chipActive: { backgroundColor: colors.primary, borderColor: colors.primary },
     chipText: { fontSize: 12, color: colors.textMuted },
@@ -203,11 +204,11 @@ function createStyles(colors: ThemeColors) {
     saveButton: {
       minWidth: 110,
       minHeight: 40,
-      borderRadius: 8,
+      borderRadius: radius.control,
       backgroundColor: colors.primary,
       alignItems: 'center',
       justifyContent: 'center',
-      paddingHorizontal: 14,
+      paddingHorizontal: 16,
     },
     saveButtonDisabled: { opacity: 0.6 },
     saveText: { color: colors.onPrimary, fontSize: 14, fontWeight: '500' },

@@ -24,6 +24,7 @@ import {
   EMPTY_APPLICATION_FORM_VALUES,
   type ApplicationFormValues,
 } from './applicationFormSchema';
+import { radius } from '../../../theme/spacing';
 
 export function ApplicationFormScreen() {
   const { t } = useTranslation('applications');
@@ -225,12 +226,12 @@ function createStyles(colors: ThemeColors) {
     container: { flex: 1, backgroundColor: colors.background },
     content: { padding: 20, gap: 8 },
     centered: { flex: 1, alignItems: 'center', justifyContent: 'center' },
-    label: { fontSize: 13, fontWeight: '500', color: colors.textMuted, marginTop: 14 },
+    label: { fontSize: 13, fontWeight: '500', color: colors.textMuted, marginTop: 12 },
     input: {
       borderWidth: 1,
       borderColor: colors.border,
-      borderRadius: 12,
-      paddingHorizontal: 14,
+      borderRadius: radius.card,
+      paddingHorizontal: 16,
       paddingVertical: 12,
       fontSize: 15,
       color: colors.text,
@@ -239,7 +240,7 @@ function createStyles(colors: ThemeColors) {
     multiline: { minHeight: 90, textAlignVertical: 'top' },
     statusRow: { marginBottom: 4 },
     chip: {
-      borderRadius: 9999,
+      borderRadius: radius.pill,
       borderWidth: 1,
       borderColor: colors.border,
       paddingHorizontal: 16,
@@ -254,7 +255,7 @@ function createStyles(colors: ThemeColors) {
     chipTextActive: { color: colors.background },
     submitButton: {
       minHeight: 48,
-      borderRadius: 12,
+      borderRadius: radius.card,
       backgroundColor: colors.primary,
       alignItems: 'center',
       justifyContent: 'center',
@@ -265,7 +266,7 @@ function createStyles(colors: ThemeColors) {
     error: {
       color: colors.danger,
       backgroundColor: colors.dangerSurface,
-      borderRadius: 10,
+      borderRadius: radius.control,
       padding: 12,
       fontSize: 14,
       marginBottom: 4,

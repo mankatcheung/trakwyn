@@ -24,6 +24,7 @@ import { StepUpCancelledError, useStepUpReauth } from '../../../auth/useStepUpRe
 import { OAuthProviderLogo } from '../../../screens/auth/OAuthProviderLogo';
 import { useTheme } from '../../../theme/ThemeContext';
 import type { ThemeColors } from '../../../theme/colors';
+import { radius } from '../../../theme/spacing';
 
 const OAUTH_PROVIDERS: OAuthProvider[] = ['google', 'github'];
 
@@ -282,11 +283,11 @@ function createStyles(colors: ThemeColors) {
     content: { padding: 20, gap: 16 },
     card: {
       backgroundColor: colors.surface,
-      borderRadius: 14,
+      borderRadius: radius.card,
       borderWidth: 1,
       borderColor: colors.border,
       padding: 16,
-      gap: 10,
+      gap: 8,
     },
     cardHeader: {
       flexDirection: 'row',
@@ -299,15 +300,15 @@ function createStyles(colors: ThemeColors) {
     error: {
       color: colors.danger,
       backgroundColor: colors.dangerSurface,
-      borderRadius: 8,
-      padding: 10,
+      borderRadius: radius.control,
+      padding: 12,
       fontSize: 14,
     },
     success: {
       color: colors.success,
       backgroundColor: colors.successSurface,
-      borderRadius: 8,
-      padding: 10,
+      borderRadius: radius.control,
+      padding: 12,
       fontSize: 14,
     },
     sessionRow: {
@@ -315,10 +316,10 @@ function createStyles(colors: ThemeColors) {
       justifyContent: 'space-between',
       alignItems: 'flex-start',
       backgroundColor: colors.surface,
-      borderRadius: 12,
+      borderRadius: radius.card,
       borderWidth: 1,
       borderColor: colors.border,
-      padding: 14,
+      padding: 16,
       gap: 8,
     },
     textColumn: { flex: 1, gap: 2 },
@@ -327,29 +328,29 @@ function createStyles(colors: ThemeColors) {
       justifyContent: 'space-between',
       alignItems: 'center',
       backgroundColor: colors.surface,
-      borderRadius: 12,
+      borderRadius: radius.card,
       borderWidth: 1,
       borderColor: colors.border,
-      padding: 14,
+      padding: 16,
       gap: 8,
     },
-    oauthRowMain: { flexDirection: 'row', alignItems: 'center', gap: 10, flex: 1 },
+    oauthRowMain: { flexDirection: 'row', alignItems: 'center', gap: 8, flex: 1 },
     sessionTitle: { fontSize: 14, fontWeight: '500', color: colors.text },
     sessionMeta: { fontSize: 12, color: colors.textSubtle },
     linkDanger: { color: colors.danger, fontSize: 13, fontWeight: '500' },
     input: {
       borderWidth: 1,
       borderColor: colors.borderStrong,
-      borderRadius: 8,
-      paddingHorizontal: 14,
-      paddingVertical: 10,
+      borderRadius: radius.control,
+      paddingHorizontal: 16,
+      paddingVertical: 12,
       fontSize: 15,
       backgroundColor: colors.surface,
       color: colors.text,
     },
     saveButton: {
       minHeight: 44,
-      borderRadius: 8,
+      borderRadius: radius.control,
       backgroundColor: colors.primary,
       alignItems: 'center',
       justifyContent: 'center',

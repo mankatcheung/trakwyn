@@ -18,6 +18,7 @@ import { initialsOf } from '../../../lib/initials';
 import type { CalendarEvent, CalendarEventKind } from '../types';
 import { useTheme } from '../../../theme/ThemeContext';
 import type { ThemeColors } from '../../../theme/colors';
+import { radius } from '../../../theme/spacing';
 
 function formatEventDate(iso: string): string {
   return new Date(iso).toLocaleDateString(undefined, { month: 'short', day: 'numeric' });
@@ -202,7 +203,7 @@ function createStyles(colors: ThemeColors) {
     container: { flex: 1, backgroundColor: colors.background },
     content: { padding: 16, gap: 24, paddingBottom: 40 },
     goalCard: {
-      borderRadius: 14,
+      borderRadius: radius.card,
       backgroundColor: colors.primarySurface,
       borderWidth: 1,
       borderColor: colors.primarySurface,
@@ -216,13 +217,13 @@ function createStyles(colors: ThemeColors) {
     goalStreak: { fontSize: 13, fontWeight: '500', color: colors.primary },
     progressTrack: {
       height: 8,
-      borderRadius: 4,
+      borderRadius: radius.chip,
       backgroundColor: colors.primarySurface,
       overflow: 'hidden',
     },
-    progressFill: { height: '100%', backgroundColor: colors.primary, borderRadius: 4 },
+    progressFill: { height: '100%', backgroundColor: colors.primary, borderRadius: radius.chip },
     offersLinkCard: {
-      borderRadius: 14,
+      borderRadius: radius.card,
       borderWidth: 1,
       borderColor: colors.border,
       backgroundColor: colors.surface,
@@ -234,7 +235,7 @@ function createStyles(colors: ThemeColors) {
       flexDirection: 'row',
       alignItems: 'center',
       justifyContent: 'space-between',
-      borderRadius: 14,
+      borderRadius: radius.card,
       borderWidth: 1,
       borderColor: colors.border,
       backgroundColor: colors.surface,
@@ -244,7 +245,7 @@ function createStyles(colors: ThemeColors) {
     analyticsLinkTextGroup: { flex: 1, gap: 2 },
     analyticsLinkTitle: { fontSize: 15, fontWeight: '500', color: colors.text },
     analyticsLinkSubtitle: { fontSize: 13, color: colors.textMuted },
-    section: { gap: 10 },
+    section: { gap: 8 },
     sectionHeaderRow: {
       flexDirection: 'row',
       justifyContent: 'space-between',
@@ -253,7 +254,7 @@ function createStyles(colors: ThemeColors) {
     sectionTitle: { fontSize: 18, fontWeight: '500', color: colors.text },
     link: { color: colors.primary, fontSize: 13, fontWeight: '500' },
     eventCard: {
-      borderRadius: 14,
+      borderRadius: radius.card,
       backgroundColor: colors.primarySurface,
       borderWidth: 1,
       borderColor: colors.primarySurface,
@@ -269,7 +270,7 @@ function createStyles(colors: ThemeColors) {
       flexDirection: 'row',
       alignItems: 'center',
       justifyContent: 'space-between',
-      borderRadius: 14,
+      borderRadius: radius.card,
       borderWidth: 1,
       borderColor: colors.border,
       backgroundColor: colors.surface,
@@ -279,7 +280,7 @@ function createStyles(colors: ThemeColors) {
     appLogo: {
       width: 40,
       height: 40,
-      borderRadius: 10,
+      borderRadius: radius.control,
       alignItems: 'center',
       justifyContent: 'center',
       backgroundColor: colors.surfaceAlt,

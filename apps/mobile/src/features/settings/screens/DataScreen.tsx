@@ -19,6 +19,7 @@ import { formatMegabytes, storageLevel, storagePercent } from '../lib/storageUsa
 import type { ImportSummary } from '../types';
 import { useTheme } from '../../../theme/ThemeContext';
 import type { ThemeColors } from '../../../theme/colors';
+import { radius } from '../../../theme/spacing';
 
 function summaryText(summary: ImportSummary): string {
   const parts = [
@@ -167,29 +168,29 @@ function createStyles(colors: ThemeColors) {
     content: { padding: 20, gap: 16 },
     card: {
       backgroundColor: colors.surface,
-      borderRadius: 14,
+      borderRadius: radius.card,
       borderWidth: 1,
       borderColor: colors.border,
       padding: 16,
-      gap: 10,
+      gap: 8,
     },
     title: { fontSize: 16, fontWeight: '500', color: colors.text },
     description: { fontSize: 13, color: colors.textSubtle },
     button: {
       minHeight: 44,
-      borderRadius: 8,
+      borderRadius: radius.control,
       backgroundColor: colors.surfaceAlt,
       alignItems: 'center',
       justifyContent: 'center',
-      paddingHorizontal: 14,
+      paddingHorizontal: 16,
       marginTop: 4,
     },
     buttonText: { color: colors.text, fontSize: 14, fontWeight: '500' },
     error: {
       color: colors.danger,
       backgroundColor: colors.dangerSurface,
-      borderRadius: 8,
-      padding: 10,
+      borderRadius: radius.control,
+      padding: 12,
       fontSize: 13,
     },
     success: { color: colors.success, fontSize: 13 },
@@ -197,11 +198,11 @@ function createStyles(colors: ThemeColors) {
     warning: { color: colors.warning, fontSize: 13 },
     track: {
       height: 8,
-      borderRadius: 4,
+      borderRadius: radius.chip,
       overflow: 'hidden',
       backgroundColor: colors.surfaceAlt,
     },
-    fill: { height: '100%', borderRadius: 4, backgroundColor: colors.primary },
+    fill: { height: '100%', borderRadius: radius.chip, backgroundColor: colors.primary },
     fillWarning: { backgroundColor: colors.warning },
     fillFull: { backgroundColor: colors.danger },
   });

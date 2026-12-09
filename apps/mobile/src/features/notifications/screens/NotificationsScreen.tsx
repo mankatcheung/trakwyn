@@ -109,7 +109,7 @@ function createStyles(colors: ThemeColors) {
       flexDirection: 'row',
       justifyContent: 'flex-end',
       paddingHorizontal: 16,
-      paddingVertical: 10,
+      paddingVertical: 12,
       backgroundColor: colors.surface,
       borderBottomWidth: 1,
       borderBottomColor: colors.border,
@@ -119,7 +119,7 @@ function createStyles(colors: ThemeColors) {
     centered: { flex: 1, alignItems: 'center', justifyContent: 'center', padding: 24 },
     emptyText: { fontSize: 14, color: colors.textSubtle },
     error: { fontSize: 14, color: colors.danger, textAlign: 'center' },
-    separator: { height: 1, backgroundColor: colors.border, marginLeft: 42 },
+    separator: { height: 1, backgroundColor: colors.border, marginLeft: 40 },
     footerLoading: { paddingVertical: 16 },
   });
 }

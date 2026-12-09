@@ -7,6 +7,7 @@ import { statusDotColor } from '../lib/statusColors';
 import { CheckIcon, ChevronDownIcon, FilterIcon } from './ApplicationIcons';
 import { useTheme } from '../../../theme/ThemeContext';
 import type { ThemeColors } from '../../../theme/colors';
+import { radius } from '../../../theme/spacing';
 
 type StatusFilterValue = 'all' | ApplicationStatus;
 
@@ -113,10 +114,10 @@ function createStyles(colors: ThemeColors) {
     button: {
       flexDirection: 'row',
       alignItems: 'center',
-      gap: 6,
+      gap: 4,
       height: 40,
-      paddingHorizontal: 14,
-      borderRadius: 10,
+      paddingHorizontal: 16,
+      borderRadius: radius.control,
       borderWidth: 1,
       borderColor: colors.border,
       backgroundColor: colors.surface,
@@ -132,8 +133,8 @@ function createStyles(colors: ThemeColors) {
     },
     sheet: {
       backgroundColor: colors.surface,
-      borderTopLeftRadius: 16,
-      borderTopRightRadius: 16,
+      borderTopLeftRadius: radius.panel,
+      borderTopRightRadius: radius.panel,
       paddingHorizontal: 20,
       paddingBottom: 24,
     },
@@ -141,10 +142,10 @@ function createStyles(colors: ThemeColors) {
       alignSelf: 'center',
       width: 36,
       height: 4,
-      borderRadius: 2,
+      borderRadius: radius.chip,
       backgroundColor: colors.border,
-      marginTop: 10,
-      marginBottom: 14,
+      marginTop: 8,
+      marginBottom: 12,
     },
     title: {
       fontSize: 12,
@@ -161,6 +162,6 @@ function createStyles(colors: ThemeColors) {
     rowLabel: { flexDirection: 'row', alignItems: 'center', gap: 8 },
     rowText: { fontSize: 15, color: colors.text },
     rowTextSelected: { color: colors.primary, fontWeight: '500' },
-    dot: { width: 8, height: 8, borderRadius: 9999 },
+    dot: { width: 8, height: 8, borderRadius: radius.pill },
   });
 }

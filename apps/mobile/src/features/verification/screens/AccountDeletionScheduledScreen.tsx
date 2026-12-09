@@ -6,6 +6,7 @@ import { getErrorMessage } from '../../../lib/errors';
 import { useTheme } from '../../../theme/ThemeContext';
 import type { ThemeColors } from '../../../theme/colors';
 import { useCancelAccountDeletion } from '../hooks/useEmailVerification';
+import { radius } from '../../../theme/spacing';
 
 /**
  * What a signed-in account scheduled for deletion gets in place of the app
@@ -80,19 +81,19 @@ function createStyles(colors: ThemeColors) {
       justifyContent: 'center',
       padding: 24,
     },
-    card: { backgroundColor: colors.surface, borderRadius: 14, padding: 20, gap: 14 },
+    card: { backgroundColor: colors.surface, borderRadius: radius.card, padding: 20, gap: 12 },
     title: { fontSize: 20, fontWeight: '500', color: colors.text },
     body: { fontSize: 15, color: colors.textSubtle, lineHeight: 21 },
     error: {
       color: colors.danger,
       backgroundColor: colors.dangerSurface,
-      borderRadius: 8,
-      padding: 10,
+      borderRadius: radius.control,
+      padding: 12,
       fontSize: 14,
     },
     primaryButton: {
       minHeight: 44,
-      borderRadius: 8,
+      borderRadius: radius.control,
       backgroundColor: colors.primary,
       alignItems: 'center',
       justifyContent: 'center',
@@ -100,7 +101,7 @@ function createStyles(colors: ThemeColors) {
     primaryText: { color: colors.onPrimary, fontSize: 15, fontWeight: '500' },
     secondaryButton: {
       minHeight: 44,
-      borderRadius: 8,
+      borderRadius: radius.control,
       borderWidth: 1,
       borderColor: colors.borderStrong,
       alignItems: 'center',

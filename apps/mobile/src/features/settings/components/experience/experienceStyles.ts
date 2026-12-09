@@ -1,5 +1,6 @@
 import { StyleSheet } from 'react-native';
 import type { ThemeColors } from '../../../../theme/colors';
+import { radius } from '../../../../theme/spacing';
 
 export function createExperienceStyles(colors: ThemeColors) {
   return StyleSheet.create({
@@ -7,7 +8,7 @@ export function createExperienceStyles(colors: ThemeColors) {
     content: { padding: 20, gap: 16 },
     card: {
       backgroundColor: colors.surface,
-      borderRadius: 12,
+      borderRadius: radius.card,
       borderWidth: 1,
       borderColor: colors.border,
       padding: 16,
@@ -24,7 +25,7 @@ export function createExperienceStyles(colors: ThemeColors) {
       justifyContent: 'space-between',
       borderTopWidth: 1,
       borderTopColor: colors.surfaceAlt,
-      paddingTop: 10,
+      paddingTop: 12,
       gap: 8,
     },
     rowText: { flex: 1, gap: 2 },
@@ -34,9 +35,9 @@ export function createExperienceStyles(colors: ThemeColors) {
     input: {
       borderWidth: 1,
       borderColor: colors.borderStrong,
-      borderRadius: 8,
-      paddingHorizontal: 14,
-      paddingVertical: 10,
+      borderRadius: radius.control,
+      paddingHorizontal: 16,
+      paddingVertical: 12,
       fontSize: 15,
       backgroundColor: colors.surface,
       color: colors.text,
@@ -45,8 +46,8 @@ export function createExperienceStyles(colors: ThemeColors) {
     error: {
       color: colors.danger,
       backgroundColor: colors.dangerSurface,
-      borderRadius: 8,
-      padding: 10,
+      borderRadius: radius.control,
+      padding: 12,
       fontSize: 13,
     },
     skillsWrap: { flexDirection: 'row', flexWrap: 'wrap', gap: 8 },
@@ -54,7 +55,7 @@ export function createExperienceStyles(colors: ThemeColors) {
       flexDirection: 'row',
       alignItems: 'center',
       gap: 2,
-      borderRadius: 9999,
+      borderRadius: radius.pill,
       borderWidth: 1,
       borderColor: colors.border,
       paddingHorizontal: 4,
@@ -68,12 +69,12 @@ export function createExperienceStyles(colors: ThemeColors) {
       justifyContent: 'space-between',
       alignItems: 'center',
       paddingHorizontal: 16,
-      paddingVertical: 14,
+      paddingVertical: 16,
       borderBottomWidth: 1,
       borderBottomColor: colors.border,
     },
     modalTitle: { fontSize: 16, fontWeight: '500', color: colors.text },
-    modalBody: { padding: 16, gap: 10 },
+    modalBody: { padding: 16, gap: 8 },
     linkMuted: { color: colors.textSubtle, fontSize: 15, fontWeight: '500' },
   });
 }

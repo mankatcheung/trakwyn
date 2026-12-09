@@ -4,6 +4,7 @@ import { useTranslation } from 'react-i18next';
 import type { ApplicationHealthScore } from '../types';
 import { useTheme } from '../../../theme/ThemeContext';
 import type { ThemeColors } from '../../../theme/colors';
+import { radius } from '../../../theme/spacing';
 
 function healthScoreTone(colors: ThemeColors, score: number): string {
   if (score >= 71) return colors.primary;
@@ -82,7 +83,7 @@ function createStyles(colors: ThemeColors) {
   return StyleSheet.create({
     card: {
       backgroundColor: colors.surface,
-      borderRadius: 12,
+      borderRadius: radius.card,
       borderWidth: 1,
       borderColor: colors.border,
       padding: 16,
@@ -95,15 +96,15 @@ function createStyles(colors: ThemeColors) {
     chevron: { fontSize: 13, color: colors.textFaint },
     progressTrack: {
       height: 8,
-      borderRadius: 4,
+      borderRadius: radius.chip,
       backgroundColor: colors.surfaceAlt,
       overflow: 'hidden',
     },
-    progressFill: { height: '100%', borderRadius: 4 },
+    progressFill: { height: '100%', borderRadius: radius.chip },
     criteriaList: { gap: 8, paddingTop: 4 },
     criterionRow: { flexDirection: 'row', justifyContent: 'space-between', alignItems: 'center' },
     criterionLeft: { flexDirection: 'row', alignItems: 'center', gap: 8, flexShrink: 1 },
-    criterionDot: { width: 8, height: 8, borderRadius: 4 },
+    criterionDot: { width: 8, height: 8, borderRadius: radius.chip },
     criterionDotUnmet: { backgroundColor: colors.borderStrong },
     criterionLabel: { fontSize: 13, color: colors.textMuted, flexShrink: 1 },
     criterionLabelUnmet: { color: colors.textFaint },

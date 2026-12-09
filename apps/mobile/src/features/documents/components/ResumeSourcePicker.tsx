@@ -6,6 +6,7 @@ import { useDocumentDrafts } from '../hooks/useDocumentDraftQueries';
 import { documentCategory } from '../lib/documentCategory';
 import { useTheme } from '../../../theme/ThemeContext';
 import type { ThemeColors } from '../../../theme/colors';
+import { radius } from '../../../theme/spacing';
 
 /** One of this application's resumes to base a cover letter on: an uploaded file or a resume draft. */
 export interface ResumeChoice {
@@ -80,11 +81,11 @@ function createStyles(colors: ThemeColors) {
     container: { gap: 8 },
     label: { fontSize: 13, fontWeight: '500', color: colors.text },
     option: {
-      borderRadius: 10,
+      borderRadius: radius.control,
       borderWidth: 1,
       borderColor: colors.borderStrong,
-      paddingHorizontal: 14,
-      paddingVertical: 10,
+      paddingHorizontal: 16,
+      paddingVertical: 12,
       backgroundColor: colors.surface,
     },
     optionSelected: { backgroundColor: colors.primarySurface, borderColor: colors.primary },

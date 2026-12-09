@@ -26,6 +26,7 @@ import { getErrorMessage } from '../../../lib/errors';
 import { StepUpCancelledError, useStepUpReauth } from '../../../auth/useStepUpReauth';
 import { useTheme } from '../../../theme/ThemeContext';
 import type { ThemeColors } from '../../../theme/colors';
+import { radius } from '../../../theme/spacing';
 
 export function ProfileScreen() {
   const { t } = useTranslation('settings');
@@ -414,34 +415,39 @@ function createStyles(colors: ThemeColors) {
     content: { padding: 20, gap: 16 },
     card: {
       backgroundColor: colors.surface,
-      borderRadius: 14,
+      borderRadius: radius.card,
       borderWidth: 1,
       borderColor: colors.border,
       padding: 16,
-      gap: 6,
+      gap: 4,
     },
     error: {
       color: colors.danger,
       backgroundColor: colors.dangerSurface,
-      borderRadius: 8,
-      padding: 10,
+      borderRadius: radius.control,
+      padding: 12,
       fontSize: 14,
       marginBottom: 8,
     },
     success: {
       color: colors.success,
       backgroundColor: colors.successSurface,
-      borderRadius: 8,
-      padding: 10,
+      borderRadius: radius.control,
+      padding: 12,
       fontSize: 14,
       marginBottom: 8,
     },
     avatarRow: { flexDirection: 'row', alignItems: 'center', gap: 16, marginBottom: 8 },
-    avatarImage: { width: 64, height: 64, borderRadius: 32, backgroundColor: colors.surfaceAlt },
+    avatarImage: {
+      width: 64,
+      height: 64,
+      borderRadius: radius.pill,
+      backgroundColor: colors.surfaceAlt,
+    },
     avatarPlaceholder: {
       width: 64,
       height: 64,
-      borderRadius: 32,
+      borderRadius: radius.pill,
       backgroundColor: colors.primarySurface,
       alignItems: 'center',
       justifyContent: 'center',
@@ -451,31 +457,31 @@ function createStyles(colors: ThemeColors) {
     avatarHint: { fontSize: 12, color: colors.textFaint },
     link: { color: colors.primary, fontSize: 14, fontWeight: '500' },
     linkDanger: { color: colors.danger, fontSize: 14, fontWeight: '500' },
-    label: { fontSize: 13, fontWeight: '500', color: colors.textMuted, marginTop: 10 },
+    label: { fontSize: 13, fontWeight: '500', color: colors.textMuted, marginTop: 8 },
     readOnly: { fontSize: 15, color: colors.textSubtle },
     readOnlyRow: {
       flexDirection: 'row',
       alignItems: 'center',
       justifyContent: 'space-between',
       backgroundColor: colors.surfaceAlt,
-      borderRadius: 8,
-      paddingHorizontal: 14,
+      borderRadius: radius.control,
+      paddingHorizontal: 16,
       paddingVertical: 12,
       marginBottom: 4,
     },
     input: {
       borderWidth: 1,
       borderColor: colors.borderStrong,
-      borderRadius: 8,
-      paddingHorizontal: 14,
-      paddingVertical: 10,
+      borderRadius: radius.control,
+      paddingHorizontal: 16,
+      paddingVertical: 12,
       fontSize: 15,
       backgroundColor: colors.surface,
       color: colors.text,
     },
     saveButton: {
       minHeight: 44,
-      borderRadius: 8,
+      borderRadius: radius.control,
       backgroundColor: colors.primary,
       alignItems: 'center',
       justifyContent: 'center',
@@ -485,7 +491,7 @@ function createStyles(colors: ThemeColors) {
     saveButtonText: { color: colors.onPrimary, fontSize: 16, fontWeight: '500' },
     dangerButton: {
       minHeight: 44,
-      borderRadius: 8,
+      borderRadius: radius.control,
       backgroundColor: colors.dangerSurface,
       borderWidth: 1,
       borderColor: colors.dangerBorder,

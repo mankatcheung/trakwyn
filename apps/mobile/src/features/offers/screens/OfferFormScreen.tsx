@@ -7,6 +7,7 @@ import { getErrorMessage } from '../../../lib/errors';
 import type { OfferFormData } from '../types';
 import { useTheme } from '../../../theme/ThemeContext';
 import type { ThemeColors } from '../../../theme/colors';
+import { radius } from '../../../theme/spacing';
 
 export function OfferFormScreen() {
   const { colors } = useTheme();
@@ -64,7 +65,7 @@ function createStyles(colors: ThemeColors) {
     error: {
       color: colors.danger,
       backgroundColor: colors.dangerSurface,
-      borderRadius: 10,
+      borderRadius: radius.control,
       padding: 12,
       fontSize: 14,
       marginBottom: 4,

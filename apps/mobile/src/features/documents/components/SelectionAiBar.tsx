@@ -20,6 +20,7 @@ import {
   type SelectionAiRequest,
 } from '../lib/aiActions';
 import type { SelectionAiState } from '../hooks/useSelectionAi';
+import { radius } from '../../../theme/spacing';
 
 interface SelectionAiBarProps {
   state: SelectionAiState;
@@ -227,16 +228,16 @@ function createStyles(colors: ThemeColors) {
     wrap: { paddingHorizontal: 16, paddingTop: 8, gap: 4 },
     chips: { flexDirection: 'row', gap: 8 },
     chip: {
-      borderRadius: 9999,
+      borderRadius: radius.pill,
       paddingHorizontal: 12,
-      paddingVertical: 7,
+      paddingVertical: 8,
       backgroundColor: colors.primarySurface,
     },
     chipText: { fontSize: 13, fontWeight: '500', color: colors.primary },
     bar: {
       flexDirection: 'row',
       alignItems: 'center',
-      gap: 10,
+      gap: 8,
       paddingHorizontal: 16,
       paddingTop: 8,
     },
@@ -245,7 +246,7 @@ function createStyles(colors: ThemeColors) {
       margin: 16,
       marginBottom: 0,
       padding: 12,
-      borderRadius: 10,
+      borderRadius: radius.control,
       backgroundColor: colors.surfaceAlt,
     },
     label: { fontSize: 12, fontWeight: '500', color: colors.textMuted },
@@ -256,22 +257,22 @@ function createStyles(colors: ThemeColors) {
       color: colors.text,
       borderWidth: 1,
       borderColor: colors.border,
-      borderRadius: 8,
-      paddingHorizontal: 10,
+      borderRadius: radius.control,
+      paddingHorizontal: 12,
       paddingVertical: 8,
     },
-    actions: { flexDirection: 'row', gap: 10 },
+    actions: { flexDirection: 'row', gap: 8 },
     primary: {
-      borderRadius: 8,
-      paddingHorizontal: 14,
-      paddingVertical: 9,
+      borderRadius: radius.control,
+      paddingHorizontal: 16,
+      paddingVertical: 8,
       backgroundColor: colors.primary,
     },
     primaryText: { color: colors.onPrimary, fontWeight: '500', fontSize: 14 },
     secondary: {
-      borderRadius: 8,
-      paddingHorizontal: 14,
-      paddingVertical: 9,
+      borderRadius: radius.control,
+      paddingHorizontal: 16,
+      paddingVertical: 8,
       backgroundColor: colors.surface,
       borderWidth: 1,
       borderColor: colors.border,

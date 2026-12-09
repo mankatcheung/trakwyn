@@ -26,6 +26,7 @@ import type { ThemeColors } from '../../../theme/colors';
 import { FloatingActionButton } from '../../../components/FloatingActionButton';
 import { QuotaHint } from '../../quota/components/QuotaHint';
 import { useQuotaFull } from '../../quota/hooks/useQuotaState';
+import { radius } from '../../../theme/spacing';
 
 export function ConversationsScreen() {
   const { t } = useTranslation('chat');
@@ -176,10 +177,10 @@ function createStyles(colors: ThemeColors) {
       justifyContent: 'space-between',
       gap: 12,
       backgroundColor: colors.surface,
-      borderRadius: 12,
+      borderRadius: radius.card,
       borderWidth: 1,
       borderColor: colors.border,
-      padding: 14,
+      padding: 16,
     },
     textColumn: { flex: 1, gap: 2 },
     title: { fontSize: 14, fontWeight: '500', color: colors.text },

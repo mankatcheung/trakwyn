@@ -34,6 +34,7 @@ import {
 } from '../../applications/components/ApplicationIcons';
 import { IconButton } from '../../../components/IconButton';
 import { FloatingActionButton } from '../../../components/FloatingActionButton';
+import { radius } from '../../../theme/spacing';
 
 const EMPTY_FORM: InterviewQuestionFormData = { question: '', answer: '' };
 
@@ -289,9 +290,9 @@ function createStyles(colors: ThemeColors) {
     input: {
       borderWidth: 1,
       borderColor: colors.borderStrong,
-      borderRadius: 8,
+      borderRadius: radius.control,
       paddingHorizontal: 12,
-      paddingVertical: 10,
+      paddingVertical: 12,
       fontSize: 16,
       backgroundColor: colors.surface,
       color: colors.text,
@@ -305,17 +306,17 @@ function createStyles(colors: ThemeColors) {
     error: {
       color: colors.danger,
       backgroundColor: colors.dangerSurface,
-      borderRadius: 8,
-      padding: 10,
+      borderRadius: radius.control,
+      padding: 12,
       fontSize: 13,
     },
     card: {
       backgroundColor: colors.surface,
-      borderRadius: 12,
+      borderRadius: radius.card,
       borderWidth: 1,
       borderColor: colors.border,
-      padding: 14,
-      gap: 6,
+      padding: 16,
+      gap: 4,
     },
     question: { fontSize: 15, fontWeight: '500', color: colors.text, lineHeight: 21 },
     answer: { fontSize: 14, color: colors.textMuted, lineHeight: 20 },
@@ -328,7 +329,7 @@ function createStyles(colors: ThemeColors) {
       justifyContent: 'space-between',
       alignItems: 'center',
       paddingHorizontal: 16,
-      paddingVertical: 14,
+      paddingVertical: 16,
       borderBottomWidth: 1,
       borderBottomColor: colors.border,
     },

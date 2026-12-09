@@ -21,6 +21,7 @@ import {
   WarningIcon,
   type SettingsIconProps,
 } from '../components/SettingsIcons';
+import { radius } from '../../../theme/spacing';
 
 interface MenuItem {
   label: string;
@@ -207,18 +208,23 @@ function createStyles(colors: ThemeColors) {
     profileCard: {
       flexDirection: 'row',
       alignItems: 'center',
-      gap: 14,
+      gap: 12,
       backgroundColor: colors.surface,
-      borderRadius: 14,
+      borderRadius: radius.card,
       borderWidth: 1,
       borderColor: colors.border,
       padding: 16,
     },
-    avatarImage: { width: 48, height: 48, borderRadius: 24, backgroundColor: colors.surfaceAlt },
+    avatarImage: {
+      width: 48,
+      height: 48,
+      borderRadius: radius.pill,
+      backgroundColor: colors.surfaceAlt,
+    },
     avatarPlaceholder: {
       width: 48,
       height: 48,
-      borderRadius: 24,
+      borderRadius: radius.pill,
       backgroundColor: colors.primary,
       alignItems: 'center',
       justifyContent: 'center',
@@ -229,7 +235,7 @@ function createStyles(colors: ThemeColors) {
     profileEmail: { fontSize: 13, color: colors.textSubtle },
     menuCard: {
       backgroundColor: colors.surface,
-      borderRadius: 14,
+      borderRadius: radius.card,
       borderWidth: 1,
       borderColor: colors.border,
       overflow: 'hidden',
@@ -239,13 +245,13 @@ function createStyles(colors: ThemeColors) {
       alignItems: 'center',
       gap: 12,
       paddingHorizontal: 16,
-      paddingVertical: 14,
+      paddingVertical: 16,
     },
     rowDivider: { borderTopWidth: 1, borderTopColor: colors.border },
     iconBadge: {
       width: 32,
       height: 32,
-      borderRadius: 9,
+      borderRadius: radius.control,
       alignItems: 'center',
       justifyContent: 'center',
     },
@@ -255,21 +261,21 @@ function createStyles(colors: ThemeColors) {
       alignItems: 'center',
       gap: 12,
       backgroundColor: colors.surface,
-      borderRadius: 14,
+      borderRadius: radius.card,
       borderWidth: 1,
       borderColor: colors.border,
       paddingHorizontal: 16,
-      paddingVertical: 14,
+      paddingVertical: 16,
     },
     dangerLabel: { flex: 1, fontSize: 15, fontWeight: '500', color: colors.danger },
     signOutRow: {
       alignItems: 'center',
       justifyContent: 'center',
-      borderRadius: 14,
+      borderRadius: radius.card,
       borderWidth: 1,
       borderColor: colors.dangerBorder,
       backgroundColor: colors.dangerSurface,
-      paddingVertical: 14,
+      paddingVertical: 16,
     },
     signOutLabel: { fontSize: 15, fontWeight: '500', color: colors.danger },
   });

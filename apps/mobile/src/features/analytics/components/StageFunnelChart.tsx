@@ -5,6 +5,7 @@ import type { FunnelPoint } from '../lib/analyticsSummary';
 import { useTheme } from '../../../theme/ThemeContext';
 import type { ThemeColors } from '../../../theme/colors';
 import { fixedColors } from '../../../theme/colors';
+import { radius } from '../../../theme/spacing';
 
 function statusColors(colors: ThemeColors): Record<string, string> {
   return {
@@ -50,17 +51,17 @@ export function StageFunnelChart({ data }: { data: FunnelPoint[] }) {
 
 function createStyles(colors: ThemeColors) {
   return StyleSheet.create({
-    chart: { gap: 6 },
+    chart: { gap: 4 },
     row: { flexDirection: 'row', alignItems: 'center', gap: 8 },
     label: { width: 84, fontSize: 12, color: colors.textMuted },
     track: {
       flex: 1,
       height: 14,
-      borderRadius: 4,
+      borderRadius: radius.chip,
       backgroundColor: colors.surfaceAlt,
       overflow: 'hidden',
     },
-    fill: { height: '100%', borderRadius: 4 },
+    fill: { height: '100%', borderRadius: radius.chip },
     count: {
       width: 24,
       textAlign: 'right',

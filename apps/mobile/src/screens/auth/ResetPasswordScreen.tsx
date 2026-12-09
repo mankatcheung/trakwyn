@@ -16,6 +16,7 @@ import { getErrorMessage } from '../../lib/errors';
 import { resetPasswordSchema } from './resetPasswordSchema';
 import { useTheme } from '../../theme/ThemeContext';
 import type { ThemeColors } from '../../theme/colors';
+import { radius } from '../../theme/spacing';
 
 const RESET_PASSWORD_MUTATION = `
   mutation ResetPassword($token: String!, $newPassword: String!) {
@@ -131,8 +132,8 @@ function createStyles(colors: ThemeColors) {
     input: {
       borderWidth: 1,
       borderColor: colors.borderStrong,
-      borderRadius: 8,
-      paddingHorizontal: 14,
+      borderRadius: radius.control,
+      paddingHorizontal: 16,
       paddingVertical: 12,
       fontSize: 16,
       backgroundColor: colors.surface,
@@ -140,7 +141,7 @@ function createStyles(colors: ThemeColors) {
     },
     button: {
       minHeight: 44,
-      borderRadius: 8,
+      borderRadius: radius.control,
       backgroundColor: colors.primary,
       alignItems: 'center',
       justifyContent: 'center',
@@ -152,15 +153,15 @@ function createStyles(colors: ThemeColors) {
     error: {
       color: colors.danger,
       backgroundColor: colors.dangerSurface,
-      borderRadius: 8,
-      padding: 10,
+      borderRadius: radius.control,
+      padding: 12,
       fontSize: 14,
     },
     success: {
       color: colors.success,
       backgroundColor: colors.successSurface,
-      borderRadius: 8,
-      padding: 10,
+      borderRadius: radius.control,
+      padding: 12,
       fontSize: 14,
     },
   });

@@ -25,6 +25,7 @@ import { useTheme } from '../../../theme/ThemeContext';
 import type { ThemeColors } from '../../../theme/colors';
 import { fixedColors } from '../../../theme/colors';
 import { useApplicationDisplayFields } from '../lib/applicationDisplayFields';
+import { radius } from '../../../theme/spacing';
 
 type StatusFilter = 'all' | ApplicationStatus;
 type ViewMode = 'list' | 'board';
@@ -251,11 +252,11 @@ function createStyles(colors: ThemeColors) {
     viewToggle: {
       flexDirection: 'row',
       backgroundColor: colors.surfaceAlt,
-      borderRadius: 8,
-      padding: 3,
+      borderRadius: radius.control,
+      padding: 4,
       alignSelf: 'flex-start',
     },
-    viewToggleOption: { paddingHorizontal: 16, paddingVertical: 6, borderRadius: 6 },
+    viewToggleOption: { paddingHorizontal: 16, paddingVertical: 8, borderRadius: radius.control },
     viewToggleOptionActive: { backgroundColor: colors.surface },
     viewToggleText: { fontSize: 13, color: colors.textSubtle, fontWeight: '500' },
     viewToggleTextActive: { color: colors.text, fontWeight: '500' },
@@ -263,7 +264,7 @@ function createStyles(colors: ThemeColors) {
     trashButton: {
       width: 36,
       height: 36,
-      borderRadius: 10,
+      borderRadius: radius.control,
       borderWidth: 1,
       borderColor: colors.border,
       alignItems: 'center',
@@ -280,7 +281,7 @@ function createStyles(colors: ThemeColors) {
     toggleFilter: {
       width: 40,
       height: 40,
-      borderRadius: 10,
+      borderRadius: radius.control,
       borderWidth: 1,
       borderColor: colors.border,
       alignItems: 'center',
@@ -293,13 +294,13 @@ function createStyles(colors: ThemeColors) {
     searchWrapper: {
       flexDirection: 'row',
       alignItems: 'center',
-      gap: 10,
+      gap: 8,
       margin: 16,
       marginBottom: 12,
       borderWidth: 1,
       borderColor: colors.border,
-      borderRadius: 12,
-      paddingHorizontal: 14,
+      borderRadius: radius.card,
+      paddingHorizontal: 16,
       backgroundColor: colors.surface,
     },
     search: {
@@ -316,7 +317,7 @@ function createStyles(colors: ThemeColors) {
     retryButton: {
       paddingHorizontal: 16,
       paddingVertical: 8,
-      borderRadius: 8,
+      borderRadius: radius.control,
       borderWidth: 1,
       borderColor: colors.border,
       backgroundColor: colors.surface,

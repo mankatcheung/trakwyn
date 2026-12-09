@@ -5,6 +5,7 @@ import { ANALYTICS_EVENTS, captureEvent } from '../../../lib/analytics';
 import { useTheme } from '../../../theme/ThemeContext';
 import type { ThemeColors } from '../../../theme/colors';
 import { openPlanPage } from './AiCreditsExhaustedNotice';
+import { radius } from '../../../theme/spacing';
 
 /**
  * What a Free user sees in place of the source picker and the credits meter
@@ -36,10 +37,10 @@ function createStyles(colors: ThemeColors) {
   return StyleSheet.create({
     card: {
       backgroundColor: colors.surface,
-      borderRadius: 12,
+      borderRadius: radius.card,
       borderWidth: 1,
       borderColor: colors.border,
-      padding: 14,
+      padding: 16,
       gap: 8,
     },
     title: { fontSize: 16, fontWeight: '500', color: colors.text },
@@ -47,9 +48,9 @@ function createStyles(colors: ThemeColors) {
     button: {
       alignSelf: 'flex-start',
       backgroundColor: colors.primary,
-      borderRadius: 8,
+      borderRadius: radius.control,
       paddingVertical: 8,
-      paddingHorizontal: 14,
+      paddingHorizontal: 16,
     },
     buttonText: { color: colors.onPrimary, fontWeight: '500', fontSize: 14 },
   });

@@ -21,6 +21,7 @@ import type { ThemeColors } from '../../../theme/colors';
 import type { DocumentDraftType } from '../types';
 import { PolishPreview } from './PolishPreview';
 import { ResumeSourcePicker, type ResumeChoice } from './ResumeSourcePicker';
+import { radius } from '../../../theme/spacing';
 
 const EXAMPLE_ROTATE_MS = 4000;
 
@@ -266,9 +267,9 @@ function createStyles(colors: ThemeColors) {
       minHeight: 84,
       borderWidth: 1,
       borderColor: colors.borderStrong,
-      borderRadius: 10,
+      borderRadius: radius.control,
       paddingHorizontal: 12,
-      paddingVertical: 10,
+      paddingVertical: 12,
       fontSize: 15,
       color: colors.text,
       backgroundColor: colors.surface,
@@ -277,19 +278,19 @@ function createStyles(colors: ThemeColors) {
     counter: { fontSize: 12, color: colors.textFaint, textAlign: 'right' },
     primary: {
       backgroundColor: colors.primary,
-      borderRadius: 10,
+      borderRadius: radius.control,
       paddingVertical: 12,
       alignItems: 'center',
     },
     primaryText: { color: colors.onPrimary, fontWeight: '500', fontSize: 15 },
     danger: {
       backgroundColor: colors.danger,
-      borderRadius: 8,
+      borderRadius: radius.control,
       paddingVertical: 8,
       paddingHorizontal: 12,
     },
     secondary: {
-      borderRadius: 8,
+      borderRadius: radius.control,
       borderWidth: 1,
       borderColor: colors.borderStrong,
       paddingVertical: 8,
@@ -304,8 +305,8 @@ function createStyles(colors: ThemeColors) {
     error: {
       color: colors.danger,
       backgroundColor: colors.dangerSurface,
-      borderRadius: 8,
-      padding: 10,
+      borderRadius: radius.control,
+      padding: 12,
       fontSize: 13,
     },
     regenerate: {

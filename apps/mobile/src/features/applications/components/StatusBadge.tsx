@@ -6,6 +6,7 @@ import { statusColors } from '../lib/statusColors';
 import { useTheme } from '../../../theme/ThemeContext';
 import type { ThemeColors } from '../../../theme/colors';
 import i18n from '../../../i18n';
+import { radius } from '../../../theme/spacing';
 
 export function statusLabel(status: ApplicationStatus): string {
   return i18n.t(`applications:status.${status}`);
@@ -31,9 +32,9 @@ function createStyles(_colors: ThemeColors) {
   return StyleSheet.create({
     badge: {
       alignSelf: 'flex-start',
-      borderRadius: 9999,
+      borderRadius: radius.pill,
       paddingHorizontal: 12,
-      paddingVertical: 5,
+      paddingVertical: 4,
     },
     text: { fontSize: 13, fontWeight: '500' },
   });

@@ -1,5 +1,6 @@
 import { StyleSheet } from 'react-native';
 import type { ThemeColors } from '../theme/colors';
+import { radius } from '../theme/spacing';
 
 /** Shared bottom-sheet chrome (backdrop, sheet card, list rows, cancel
  * button) used by every Modal-based picker/actions sheet across the app —
@@ -22,8 +23,8 @@ export function createSheetStyles(colors: ThemeColors) {
     },
     sheet: {
       backgroundColor: colors.surface,
-      borderTopLeftRadius: 16,
-      borderTopRightRadius: 16,
+      borderTopLeftRadius: radius.panel,
+      borderTopRightRadius: radius.panel,
       padding: 16,
       paddingBottom: 28,
       gap: 2,
@@ -35,7 +36,7 @@ export function createSheetStyles(colors: ThemeColors) {
       marginBottom: 8,
     },
     sheetRow: {
-      paddingVertical: 14,
+      paddingVertical: 16,
       borderTopWidth: 1,
       borderTopColor: colors.border,
     },
@@ -44,8 +45,8 @@ export function createSheetStyles(colors: ThemeColors) {
     sheetRowMeta: { fontSize: 13, color: colors.textSubtle, marginTop: 2 },
     sheetCancel: {
       marginTop: 12,
-      paddingVertical: 14,
-      borderRadius: 10,
+      paddingVertical: 16,
+      borderRadius: radius.control,
       backgroundColor: colors.surfaceAlt,
       alignItems: 'center',
     },

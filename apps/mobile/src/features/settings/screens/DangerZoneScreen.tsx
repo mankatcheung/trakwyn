@@ -15,6 +15,7 @@ import { useEmailVerification } from '../../verification/hooks/useEmailVerificat
 import { useRequestAccountDeletion } from '../hooks/useRequestAccountDeletion';
 import { useTheme } from '../../../theme/ThemeContext';
 import type { ThemeColors } from '../../../theme/colors';
+import { radius } from '../../../theme/spacing';
 
 /**
  * Account deletion, on its own screen rather than bundled with Export/Import
@@ -107,7 +108,7 @@ function createStyles(colors: ThemeColors) {
     content: { padding: 20 },
     card: {
       backgroundColor: colors.dangerSurface,
-      borderRadius: 14,
+      borderRadius: radius.card,
       borderWidth: 1,
       borderColor: colors.dangerBorder,
       padding: 16,
@@ -119,9 +120,9 @@ function createStyles(colors: ThemeColors) {
     input: {
       borderWidth: 1,
       borderColor: colors.borderStrong,
-      borderRadius: 8,
-      paddingHorizontal: 14,
-      paddingVertical: 10,
+      borderRadius: radius.control,
+      paddingHorizontal: 16,
+      paddingVertical: 12,
       fontSize: 15,
       backgroundColor: colors.surface,
       color: colors.text,
@@ -129,20 +130,20 @@ function createStyles(colors: ThemeColors) {
     error: {
       color: colors.danger,
       backgroundColor: colors.surface,
-      borderRadius: 8,
-      padding: 10,
+      borderRadius: radius.control,
+      padding: 12,
       fontSize: 13,
     },
     success: {
       color: colors.text,
       backgroundColor: colors.surface,
-      borderRadius: 8,
-      padding: 10,
+      borderRadius: radius.control,
+      padding: 12,
       fontSize: 14,
     },
     deleteButton: {
       minHeight: 44,
-      borderRadius: 8,
+      borderRadius: radius.control,
       backgroundColor: colors.danger,
       alignItems: 'center',
       justifyContent: 'center',

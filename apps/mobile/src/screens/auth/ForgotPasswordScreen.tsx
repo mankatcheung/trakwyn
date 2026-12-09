@@ -18,6 +18,7 @@ import { forgotPasswordSchema } from './forgotPasswordSchema';
 import { useTheme } from '../../theme/ThemeContext';
 import type { ThemeColors } from '../../theme/colors';
 import { fixedColors } from '../../theme/colors';
+import { radius } from '../../theme/spacing';
 
 const REQUEST_PASSWORD_RESET_MUTATION = `
   mutation RequestPasswordResetMobile($email: String!) {
@@ -174,7 +175,7 @@ function createStyles(colors: ThemeColors) {
     backChevron: { fontSize: 26, color: colors.text, fontWeight: '500' },
     card: {
       backgroundColor: colors.surface,
-      borderRadius: 16,
+      borderRadius: radius.panel,
       padding: 24,
       gap: 16,
       shadowColor: fixedColors.shadow,
@@ -185,13 +186,13 @@ function createStyles(colors: ThemeColors) {
     },
     title: { fontSize: 26, fontWeight: '500', color: colors.text },
     subtitle: { fontSize: 14, color: colors.textSubtle, marginTop: -8 },
-    field: { gap: 6 },
+    field: { gap: 4 },
     fieldLabel: { fontSize: 14, fontWeight: '500', color: colors.text },
     input: {
       borderWidth: 1,
       borderColor: colors.borderStrong,
-      borderRadius: 10,
-      paddingHorizontal: 14,
+      borderRadius: radius.control,
+      paddingHorizontal: 16,
       paddingVertical: 12,
       fontSize: 16,
       backgroundColor: colors.surface,
@@ -199,7 +200,7 @@ function createStyles(colors: ThemeColors) {
     },
     button: {
       minHeight: 48,
-      borderRadius: 10,
+      borderRadius: radius.control,
       backgroundColor: colors.primary,
       alignItems: 'center',
       justifyContent: 'center',
@@ -209,15 +210,15 @@ function createStyles(colors: ThemeColors) {
     error: {
       color: colors.danger,
       backgroundColor: colors.dangerSurface,
-      borderRadius: 8,
-      padding: 10,
+      borderRadius: radius.control,
+      padding: 12,
       fontSize: 14,
     },
     success: {
       color: colors.success,
       backgroundColor: colors.successSurface,
-      borderRadius: 8,
-      padding: 10,
+      borderRadius: radius.control,
+      padding: 12,
       fontSize: 14,
     },
     divider: { height: 1, backgroundColor: colors.border },

@@ -9,6 +9,7 @@ import type { OfferComparison } from '../types';
 import { useTheme } from '../../../theme/ThemeContext';
 import type { ThemeColors } from '../../../theme/colors';
 import { useLanguage } from '../../../i18n/LanguageContext';
+import { radius } from '../../../theme/spacing';
 
 export function AllOffersScreen() {
   const { t } = useTranslation('offers');
@@ -177,14 +178,14 @@ function createStyles(colors: ThemeColors) {
     hint: { fontSize: 14, color: colors.textSubtle },
     selectAllText: { fontSize: 13, fontWeight: '500', color: colors.primary },
     emptyText: { fontSize: 13, color: colors.textFaint, textAlign: 'center', paddingVertical: 24 },
-    optionsGrid: { gap: 10 },
+    optionsGrid: { gap: 8 },
     option: {
       flexDirection: 'row',
       alignItems: 'center',
       justifyContent: 'space-between',
       gap: 12,
       backgroundColor: colors.surface,
-      borderRadius: 16,
+      borderRadius: radius.panel,
       borderWidth: 1.5,
       borderColor: colors.border,
       padding: 16,
@@ -197,7 +198,7 @@ function createStyles(colors: ThemeColors) {
     radio: {
       width: 22,
       height: 22,
-      borderRadius: 11,
+      borderRadius: radius.card,
       borderWidth: 2,
       borderColor: colors.borderStrong,
       alignItems: 'center',
@@ -206,7 +207,7 @@ function createStyles(colors: ThemeColors) {
     radioSelected: { backgroundColor: colors.primary, borderColor: colors.primary },
     compareButton: {
       minHeight: 52,
-      borderRadius: 14,
+      borderRadius: radius.card,
       backgroundColor: colors.primary,
       alignItems: 'center',
       justifyContent: 'center',
@@ -216,13 +217,13 @@ function createStyles(colors: ThemeColors) {
     error: {
       color: colors.danger,
       backgroundColor: colors.dangerSurface,
-      borderRadius: 8,
-      padding: 10,
+      borderRadius: radius.control,
+      padding: 12,
       fontSize: 13,
     },
     resultCard: {
       backgroundColor: colors.surface,
-      borderRadius: 16,
+      borderRadius: radius.panel,
       borderWidth: 1,
       borderColor: colors.border,
       padding: 16,
@@ -234,7 +235,7 @@ function createStyles(colors: ThemeColors) {
     resultCompany: { fontSize: 16, fontWeight: '500', color: colors.text },
     bestBadge: {
       backgroundColor: colors.success,
-      borderRadius: 9999,
+      borderRadius: radius.pill,
       paddingHorizontal: 8,
       paddingVertical: 2,
     },

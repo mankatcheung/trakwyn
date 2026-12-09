@@ -13,6 +13,7 @@ import { useTheme } from '../../../theme/ThemeContext';
 import type { ThemeColors } from '../../../theme/colors';
 import type { RoleWithoutMetrics } from '../types';
 import { CollapsibleCard } from './CollapsibleCard';
+import { radius } from '../../../theme/spacing';
 
 interface ResumeGapsCardProps {
   applicationId: string;
@@ -207,8 +208,8 @@ function createStyles(colors: ThemeColors) {
       gap: 8,
       borderWidth: 1,
       borderColor: colors.border,
-      borderRadius: 10,
-      padding: 10,
+      borderRadius: radius.control,
+      padding: 12,
     },
     question: { fontSize: 14, color: colors.text, lineHeight: 20 },
     strong: { fontWeight: '500' },
@@ -216,7 +217,7 @@ function createStyles(colors: ThemeColors) {
     secondary: {
       minHeight: 36,
       paddingHorizontal: 12,
-      borderRadius: 8,
+      borderRadius: radius.control,
       borderWidth: 1,
       borderColor: colors.borderStrong,
       alignItems: 'center',
@@ -234,7 +235,7 @@ function createStyles(colors: ThemeColors) {
     input: {
       borderWidth: 1,
       borderColor: colors.borderStrong,
-      borderRadius: 8,
+      borderRadius: radius.control,
       paddingHorizontal: 12,
       paddingVertical: 8,
       fontSize: 14,
@@ -246,8 +247,8 @@ function createStyles(colors: ThemeColors) {
     error: {
       color: colors.danger,
       backgroundColor: colors.dangerSurface,
-      borderRadius: 8,
-      padding: 10,
+      borderRadius: radius.control,
+      padding: 12,
       fontSize: 13,
     },
   });

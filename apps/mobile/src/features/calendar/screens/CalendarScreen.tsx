@@ -10,6 +10,7 @@ import { useTheme } from '../../../theme/ThemeContext';
 import type { ThemeColors } from '../../../theme/colors';
 import { fixedColors } from '../../../theme/colors';
 import { useLanguage } from '../../../i18n/LanguageContext';
+import { radius } from '../../../theme/spacing';
 
 /** How far the period title may shrink to fit on one line, for narrow screens and long locales. */
 const TITLE_MIN_FONT_SCALE = 0.7;
@@ -314,7 +315,7 @@ function createStyles(colors: ThemeColors) {
     periodArrowButton: {
       width: 36,
       height: 36,
-      borderRadius: 18,
+      borderRadius: radius.pill,
       alignItems: 'center',
       justifyContent: 'center',
       backgroundColor: colors.surface,
@@ -334,15 +335,15 @@ function createStyles(colors: ThemeColors) {
       marginHorizontal: 16,
       marginBottom: 16,
       backgroundColor: colors.surfaceAlt,
-      borderRadius: 8,
-      padding: 3,
+      borderRadius: radius.control,
+      padding: 4,
     },
     viewModeChip: {
       flex: 1,
       alignItems: 'center',
       paddingHorizontal: 12,
-      paddingVertical: 6,
-      borderRadius: 6,
+      paddingVertical: 8,
+      borderRadius: radius.control,
     },
     viewModeChipActive: { backgroundColor: colors.surface },
     viewModeText: {
@@ -377,7 +378,7 @@ function createStyles(colors: ThemeColors) {
     dayNumberBadge: {
       width: 32,
       height: 32,
-      borderRadius: 16,
+      borderRadius: radius.panel,
       alignItems: 'center',
       justifyContent: 'center',
     },
@@ -387,25 +388,25 @@ function createStyles(colors: ThemeColors) {
     dayNumberToday: { fontWeight: '500', color: colors.primary },
     dayNumberSelected: { fontWeight: '500', color: colors.onPrimary },
     dotRow: { flexDirection: 'row', gap: 2 },
-    dot: { width: 6, height: 6, borderRadius: 3 },
-    eventsSection: { marginTop: 8, gap: 10 },
+    dot: { width: 6, height: 6, borderRadius: radius.chip },
+    eventsSection: { marginTop: 8, gap: 8 },
     focusedDayLabel: { fontSize: 18, fontWeight: '500', color: colors.text, marginBottom: 2 },
     hintText: { textAlign: 'center', color: colors.textFaint, fontSize: 13, paddingVertical: 16 },
     eventRow: {
       flexDirection: 'row',
       alignItems: 'center',
       gap: 12,
-      borderRadius: 12,
+      borderRadius: radius.card,
       borderWidth: 1,
       borderColor: colors.border,
       backgroundColor: colors.surface,
-      paddingVertical: 14,
-      paddingHorizontal: 14,
+      paddingVertical: 16,
+      paddingHorizontal: 16,
     },
     eventTime: { width: 44, alignItems: 'flex-start' },
     eventTimeValue: { fontSize: 15, fontWeight: '500', color: colors.text },
     eventTimeMeridiem: { fontSize: 12, color: colors.textFaint, fontWeight: '500' },
-    eventBar: { width: 3, alignSelf: 'stretch', borderRadius: 2 },
+    eventBar: { width: 3, alignSelf: 'stretch', borderRadius: radius.chip },
     eventText: { flex: 1, gap: 2 },
     eventTitle: { fontSize: 15, fontWeight: '500', color: colors.text },
     eventRole: { fontSize: 13, color: colors.textSubtle },

@@ -22,6 +22,7 @@ import {
 } from '../hooks/useDraftHistory';
 import { draftToMarkdown } from '../lib/tiptapToMarkdown';
 import type { DraftVersionSource, RestoredDraft } from '../types';
+import { radius } from '../../../theme/spacing';
 
 interface DraftHistorySheetProps {
   visible: boolean;
@@ -214,10 +215,10 @@ function createStyles(colors: ThemeColors) {
     sheet: {
       maxHeight: '80%',
       backgroundColor: colors.background,
-      borderTopLeftRadius: 16,
-      borderTopRightRadius: 16,
+      borderTopLeftRadius: radius.panel,
+      borderTopRightRadius: radius.panel,
     },
-    content: { padding: 16, gap: 10 },
+    content: { padding: 16, gap: 8 },
     header: { flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between' },
     title: { fontSize: 18, fontWeight: '500', color: colors.text },
     help: { fontSize: 14, color: colors.textMuted },
@@ -225,29 +226,29 @@ function createStyles(colors: ThemeColors) {
     error: {
       color: colors.danger,
       backgroundColor: colors.dangerSurface,
-      borderRadius: 8,
-      padding: 10,
+      borderRadius: radius.control,
+      padding: 12,
       fontSize: 14,
     },
     notice: { color: colors.success, fontSize: 14, fontWeight: '500' },
-    row: { borderRadius: 8, padding: 10, backgroundColor: colors.surfaceAlt, gap: 2 },
+    row: { borderRadius: radius.control, padding: 12, backgroundColor: colors.surfaceAlt, gap: 2 },
     rowSelected: { borderWidth: 1, borderColor: colors.primary },
     rowTitle: { fontSize: 15, fontWeight: '500', color: colors.text },
     rowMeta: { fontSize: 12, color: colors.textFaint },
-    preview: { gap: 8, borderTopWidth: 1, borderTopColor: colors.border, paddingTop: 10 },
+    preview: { gap: 8, borderTopWidth: 1, borderTopColor: colors.border, paddingTop: 12 },
     previewBody: { maxHeight: 240 },
     primary: {
       alignItems: 'center',
-      borderRadius: 8,
-      paddingVertical: 11,
+      borderRadius: radius.control,
+      paddingVertical: 12,
       backgroundColor: colors.primary,
     },
     primaryText: { color: colors.onPrimary, fontWeight: '500', fontSize: 15 },
     secondary: {
       alignItems: 'center',
-      borderRadius: 8,
-      paddingHorizontal: 14,
-      paddingVertical: 9,
+      borderRadius: radius.control,
+      paddingHorizontal: 16,
+      paddingVertical: 8,
       backgroundColor: colors.surface,
       borderWidth: 1,
       borderColor: colors.border,

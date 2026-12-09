@@ -4,6 +4,7 @@ import { useTranslation } from 'react-i18next';
 import { useTheme } from '../../../theme/ThemeContext';
 import type { ThemeColors } from '../../../theme/colors';
 import { SparklesIcon } from '../../applications/components/ApplicationIcons';
+import { radius } from '../../../theme/spacing';
 
 /** Marks an answer that began as an AI draft. It stays however the text is edited later. */
 export function AiGeneratedBadge({
@@ -32,10 +33,10 @@ function createStyles(colors: ThemeColors) {
       flexDirection: 'row',
       alignItems: 'center',
       alignSelf: 'flex-start',
-      gap: 5,
-      paddingHorizontal: 10,
+      gap: 4,
+      paddingHorizontal: 12,
       paddingVertical: 4,
-      borderRadius: 999,
+      borderRadius: radius.pill,
       backgroundColor: colors.primarySurface,
     },
     text: { fontSize: 12, fontWeight: '500', color: colors.primary },
