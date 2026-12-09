@@ -55,12 +55,13 @@ appId: com.trakwyn.app
     id: 'chat-input'
 - inputText: 'What should I follow up on?'
 # chat-input is multiline, so Enter would add a newline rather than blur it.
-# The keyboard stays open: the screen's KeyboardAvoidingScreen keeps the send
-# button above it on both platforms, and tapping it here is the check (JEF-752).
-# Android used to need hideKeyboard first, because the keyboard covered the
-# composer once the app drew edge to edge.
-- assertVisible:
-    id: 'chat-send-button'
+# The keyboard stays open: nothing between inputText and this tap dismisses
+# it, and the screen's KeyboardAvoidingScreen keeps the send button above it
+# on both platforms. The tap is the check (JEF-752): Maestro's assertVisible
+# would pass with the button under the keyboard, but a tap there lands on
+# the keyboard and the reply below never comes. Android used to need
+# hideKeyboard first, because the keyboard covered the composer once the app
+# drew edge to edge.
 - tapOn:
     id: 'chat-send-button'
 
