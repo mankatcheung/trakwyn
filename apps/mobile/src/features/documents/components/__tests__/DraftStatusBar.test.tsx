@@ -52,9 +52,10 @@ describe('DraftStatusBar', () => {
     expect(getByTestId('draft-status-saving')).toBeTruthy();
   });
 
-  it('shows Saved', async () => {
-    const { getByTestId } = await renderBar();
-    expect(getByTestId('draft-status-saved')).toBeTruthy();
+  it('shows Saved as plain text beside a check icon, not a typed ✓ (JEF-742)', async () => {
+    const { getByTestId, toJSON } = await renderBar();
+    expect(getByTestId('draft-status-saved').props.children).toBe('Saved');
+    expect(JSON.stringify(toJSON())).toContain('RNSVGSvgView');
   });
 
   it("shows Couldn't save with a Retry that resends", async () => {

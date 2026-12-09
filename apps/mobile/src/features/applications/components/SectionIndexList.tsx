@@ -6,6 +6,8 @@ import type { SectionCounts } from '../lib/sectionCounts';
 import { useTheme } from '../../../theme/ThemeContext';
 import type { ThemeColors } from '../../../theme/colors';
 import { radius } from '../../../theme/spacing';
+import { Check, ChevronRight } from 'lucide-react-native';
+import { Icon } from '../../../components/Icon';
 
 interface Props {
   onSelect: (slug: string) => void;
@@ -56,13 +58,13 @@ export function SectionIndexList({ onSelect, counts }: Props) {
                       </View>
                     ) : null}
                     {generated === true ? (
-                      <Text
-                        style={styles.check}
+                      <View
+                        accessible
                         accessibilityLabel={t('detail.briefingGenerated')}
                         testID={`section-generated-${section.key}`}
                       >
-                        ✓
-                      </Text>
+                        <Icon icon={Check} color={colors.success} />
+                      </View>
                     ) : null}
                     {generated === false ? (
                       <View
@@ -72,7 +74,7 @@ export function SectionIndexList({ onSelect, counts }: Props) {
                         testID={`section-not-generated-${section.key}`}
                       />
                     ) : null}
-                    <Text style={styles.chevron}>›</Text>
+                    <Icon icon={ChevronRight} color={colors.textFaint} />
                   </View>
                 </Pressable>
               );
@@ -120,8 +122,6 @@ function createStyles(colors: ThemeColors) {
       backgroundColor: colors.primarySurface,
     },
     badgeText: { fontSize: 12, fontWeight: '500', color: colors.primary },
-    check: { fontSize: 15, fontWeight: '500', color: colors.success },
     dot: { width: 8, height: 8, borderRadius: radius.pill, backgroundColor: colors.borderStrong },
-    chevron: { fontSize: 18, color: colors.textFaint },
   });
 }

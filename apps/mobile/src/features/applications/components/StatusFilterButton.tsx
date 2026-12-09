@@ -128,7 +128,7 @@ function createStyles(colors: ThemeColors) {
     buttonTextActive: { color: colors.primary },
     backdrop: {
       flex: 1,
-      backgroundColor: 'rgba(0,0,0,0.4)',
+      backgroundColor: colors.backdrop,
       justifyContent: 'flex-end',
     },
     sheet: {

@@ -5,7 +5,7 @@ import { useDocumentVersionOutcomes } from '../hooks/useAnalyticsQueries';
 import { AnalyticsCard } from './AnalyticsCard';
 import { RatioBar } from './RatioBar';
 import { useTheme } from '../../../theme/ThemeContext';
-import { fixedColors } from '../../../theme/colors';
+import { statusDotColor } from '../../applications/lib/statusColors';
 
 export function DocumentVersionOutcomesSection() {
   const { t } = useTranslation('analytics');
@@ -41,7 +41,7 @@ export function DocumentVersionOutcomesSection() {
             label={`${documentTypeLabel[o.documentType] ?? o.documentType}: ${versionLabel(o.version)}`}
             meta={`${o.interviewCount}/${o.applicationCount}`}
             percent={o.interviewRate}
-            color={fixedColors.interview}
+            color={statusDotColor('interviewing', colors)}
             sampleSize={o.applicationCount}
             testID={`document-outcome-${o.documentType}-${o.version ?? 'none'}`}
           />

@@ -6,7 +6,7 @@ import { AnalyticsCard } from './AnalyticsCard';
 import { RatioBar } from './RatioBar';
 import { useTheme } from '../../../theme/ThemeContext';
 import type { ThemeColors } from '../../../theme/colors';
-import { fixedColors } from '../../../theme/colors';
+import { statusDotColor } from '../../applications/lib/statusColors';
 
 function formatRounds(n: number | null): string {
   if (n === null) return '—';
@@ -40,7 +40,7 @@ export function InterviewRoundAnalyticsSection() {
               label={stat.type}
               meta={`${stat.passed}/${decided}`}
               percent={passRate}
-              color={fixedColors.accepted}
+              color={statusDotColor('offered', colors)}
               sampleSize={decided}
               testID={`interview-round-${stat.type}`}
             />

@@ -6,6 +6,8 @@ import type { ThemeColors } from '../../../theme/colors';
 import { useLanguage } from '../../../i18n/LanguageContext';
 import type { LanguageMode } from '../../../i18n/config';
 import { radius } from '../../../theme/spacing';
+import { Check } from 'lucide-react-native';
+import { Icon } from '../../../components/Icon';
 
 export function LanguageScreen() {
   const { t } = useTranslation('settingsLanguage');
@@ -37,7 +39,7 @@ export function LanguageScreen() {
               <Text style={[styles.optionText, selected && styles.optionTextSelected]}>
                 {option.label}
               </Text>
-              {selected ? <Text style={styles.checkmark}>{'✓'}</Text> : null}
+              {selected ? <Icon icon={Check} color={colors.primary} /> : null}
             </Pressable>
           );
         })}
@@ -66,6 +68,5 @@ function createStyles(colors: ThemeColors) {
     optionSelected: { backgroundColor: colors.primarySurface, borderColor: colors.primary },
     optionText: { fontSize: 15, color: colors.textMuted, fontWeight: '500' },
     optionTextSelected: { color: colors.primary, fontWeight: '500' },
-    checkmark: { fontSize: 16, fontWeight: '500', color: colors.primary },
   });
 }

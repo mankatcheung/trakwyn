@@ -5,6 +5,8 @@ import { countDraft } from '../lib/draftStats';
 import type { Selection } from '../lib/markdownEditing';
 import { useTheme } from '../../../theme/ThemeContext';
 import type { ThemeColors } from '../../../theme/colors';
+import { Check } from 'lucide-react-native';
+import { Icon, ICON_SIZE_SMALL } from '../../../components/Icon';
 
 interface DraftStatusBarProps {
   text: string;
@@ -64,7 +66,12 @@ export function DraftStatusBar({
           </Pressable>
         </View>
       ) : hasSaved ? (
-        <Text style={styles.saved} testID="draft-status-saved">{`✓ ${t('saved')}`}</Text>
+        <View style={styles.savedRow}>
+          <Icon icon={Check} color={colors.success} size={ICON_SIZE_SMALL} />
+          <Text style={styles.saved} testID="draft-status-saved">
+            {t('saved')}
+          </Text>
+        </View>
       ) : null}
     </View>
   );
@@ -85,6 +92,7 @@ function createStyles(colors: ThemeColors) {
     },
     count: { flexShrink: 1, fontSize: 12, color: colors.textMuted },
     saving: { fontSize: 12, fontWeight: '500', color: colors.primary },
+    savedRow: { flexDirection: 'row', alignItems: 'center', gap: 4 },
     saved: { fontSize: 12, fontWeight: '500', color: colors.success },
     failedRow: { flexDirection: 'row', alignItems: 'center', gap: 8 },
     failed: { fontSize: 12, fontWeight: '500', color: colors.danger },

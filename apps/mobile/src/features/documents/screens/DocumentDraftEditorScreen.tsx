@@ -263,9 +263,9 @@ export function DocumentDraftEditorScreen() {
             hitSlop={8}
             testID="ai-helper-open"
           >
-            <Text
-              style={[styles.headerActionText, saveBlocked && styles.disabledText]}
-            >{`✨ ${t('aiTitle')}`}</Text>
+            <Text style={[styles.headerActionText, saveBlocked && styles.disabledText]}>
+              {t('aiTitle')}
+            </Text>
           </Pressable>
           <Pressable
             onPress={() => setHistoryOpen(true)}

@@ -25,11 +25,8 @@ import { ResumeGapsCard } from '../components/ResumeGapsCard';
 import { getErrorMessage } from '../../../lib/errors';
 import { useTheme } from '../../../theme/ThemeContext';
 import type { ThemeColors } from '../../../theme/colors';
-import { fixedColors } from '../../../theme/colors';
 import { IconButton } from '../../../components/IconButton';
 import { radius } from '../../../theme/spacing';
-
-const STAR_COLOR = fixedColors.star;
 
 function initialsFor(company: string): string {
   const words = company.trim().split(/\s+/).filter(Boolean);
@@ -125,7 +122,7 @@ export function ApplicationDetailScreen() {
             accessibilityLabel={t(application.starred ? 'detail.unstar' : 'detail.star')}
           >
             <StarIcon
-              color={application.starred ? STAR_COLOR : colors.textFaint}
+              color={application.starred ? colors.warning : colors.textFaint}
               size={20}
               filled={application.starred}
             />
