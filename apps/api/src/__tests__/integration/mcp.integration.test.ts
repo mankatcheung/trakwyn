@@ -382,17 +382,24 @@ describe('mcp integration', () => {
     const token = await consentToken(cookie, params);
 
     // The session cookie is SameSite=None in production, so the browser would
-    // attach it here. Origin is what stops the request.
-    const res = await testApp.app.inject({
-      remoteAddress: clientIp,
-      method: 'POST',
-      url: '/oauth/authorize/approve',
-      headers: { cookie, origin: 'https://attacker.vercel.app' },
-      payload: { ...params, approved: true, consent_token: token },
-    });
+    // attach it here. Origin is what stops the request: the global origin
+    // guard refuses an unknown site, and a scheme-matched extension origin
+    // carrying a cookie. The route's own exact web-app match is the next test.
+    for (const [origin, error] of [
+      ['https://attacker.vercel.app', 'forbidden_origin'],
+      ['safari-web-extension://0F2A6B1C-3D4E-4F50-8A9B-C0D1E2F3A4B5', 'forbidden_origin'],
+    ] as const) {
+      const res = await testApp.app.inject({
+        remoteAddress: clientIp,
+        method: 'POST',
+        url: '/oauth/authorize/approve',
+        headers: { cookie, origin },
+        payload: { ...params, approved: true, consent_token: token },
+      });
 
-    expect(res.statusCode).toBe(403);
-    expect(res.json()).toEqual({ error: 'invalid_request' });
+      expect(res.statusCode).toBe(403);
+      expect(res.json()).toEqual({ error });
+    }
   });
 
   it('refuses a consent POST with no Origin header at all', async () => {

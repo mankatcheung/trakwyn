@@ -392,15 +392,27 @@ export const OAUTH_PLATFORM = {
 } as const;
 
 /**
- * Origins of the Trakwyn Clipper's pages, which CORS lets through: Chrome,
- * Safari (JEF-386) and Firefox (JEF-423). Firefox's host is a per-install UUID,
- * so the scheme is all there is to match.
+ * Origin schemes of the Trakwyn Clipper's pages (JEF-746). Chrome's host is the
+ * extension ID, so it is matched exactly against `EXTENSION_OAUTH_IDS`.
+ * Safari (JEF-386) and Firefox (JEF-423) use a per-install UUID as the host,
+ * so for those two the scheme is all there is to match. That is safe only
+ * because the origin guard refuses a cookie-authenticated write from any
+ * origin off the allowlist, and the Clipper signs in with Bearer tokens.
  */
-export const EXTENSION_ORIGIN_SCHEMES = [
-  'chrome-extension://',
-  'safari-web-extension://',
-  'moz-extension://',
-] as const;
+export const EXTENSION_ORIGIN_SCHEME = {
+  CHROME: 'chrome-extension://',
+  SAFARI: 'safari-web-extension://',
+  FIREFOX: 'moz-extension://',
+} as const;
+
+/** Every Clipper origin scheme, for telling the Clipper apart from other clients. */
+export const EXTENSION_ORIGIN_SCHEMES: readonly string[] = Object.values(EXTENSION_ORIGIN_SCHEME);
+
+/** Methods that cannot change state, so the origin guard lets them through. */
+export const ORIGIN_GUARD_SAFE_METHODS: ReadonlySet<string> = new Set(['GET', 'HEAD', 'OPTIONS']);
+
+/** Body of the 403 the origin guard answers with. */
+export const ORIGIN_GUARD_ERROR = { error: 'forbidden_origin' } as const;
 
 /**
  * How long a browser may reuse a CORS preflight answer, in seconds (JEF-536).
