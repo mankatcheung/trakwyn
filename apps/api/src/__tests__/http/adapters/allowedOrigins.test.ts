@@ -16,9 +16,12 @@ describe('buildOriginPredicate', () => {
     expect(allowed('null')).toBe(false);
   });
 
-  it('never allows a *.vercel.app origin by suffix', () => {
-    const allowed = buildOriginPredicate({ CORS_ORIGIN: 'https://www.trakwyn.com' });
-    expect(allowed('https://evil.vercel.app')).toBe(false);
+  it('never allows a *.vercel.app origin, a preview deployment included, in any environment', () => {
+    for (const NODE_ENV of ['production', 'development']) {
+      const allowed = buildOriginPredicate({ NODE_ENV, CORS_ORIGIN: 'https://www.trakwyn.com' });
+      expect(allowed('https://evil.vercel.app')).toBe(false);
+      expect(allowed('https://trakwyn-abc123-myteam.vercel.app')).toBe(false);
+    }
   });
 
   it('allows a Chrome extension only by listed ID', () => {
@@ -35,36 +38,5 @@ describe('buildOriginPredicate', () => {
     const allowed = buildOriginPredicate({ CORS_ORIGIN: 'https://www.trakwyn.com' });
     expect(allowed('safari-web-extension://0F2A6B1C')).toBe(true);
     expect(allowed('moz-extension://5b6c3e0e')).toBe(true);
-  });
-
-  it('allows a configured preview pattern outside production, matched in full', () => {
-    const allowed = buildOriginPredicate({
-      NODE_ENV: 'development',
-      CORS_ORIGIN: 'https://www.trakwyn.com',
-      CORS_PREVIEW_ORIGIN_PATTERN: 'https://trakwyn-[a-z0-9]+-myteam\\.vercel\\.app',
-    });
-    expect(allowed('https://trakwyn-abc123-myteam.vercel.app')).toBe(true);
-    expect(allowed('https://trakwyn-abc123-myteam.vercel.app.evil.com')).toBe(false);
-    expect(allowed('https://trakwyn-abc123-other.vercel.app')).toBe(false);
-  });
-
-  it('ignores the preview pattern in production', () => {
-    const pattern = 'https://trakwyn-[a-z0-9]+-myteam\\.vercel\\.app';
-    const origin = 'https://trakwyn-abc123-myteam.vercel.app';
-    expect(
-      buildOriginPredicate({ NODE_ENV: 'production', CORS_PREVIEW_ORIGIN_PATTERN: pattern })(
-        origin,
-      ),
-    ).toBe(false);
-  });
-
-  it('fails at startup on a preview pattern that does not compile', () => {
-    expect(() => buildOriginPredicate({ CORS_PREVIEW_ORIGIN_PATTERN: '(' })).toThrow(
-      'CORS_PREVIEW_ORIGIN_PATTERN',
-    );
-    // Production ignores the variable, so a stale value there cannot take the API down.
-    expect(() =>
-      buildOriginPredicate({ NODE_ENV: 'production', CORS_PREVIEW_ORIGIN_PATTERN: '(' }),
-    ).not.toThrow();
   });
 });

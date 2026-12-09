@@ -1,31 +1,10 @@
-import { ENV, NODE_ENV } from '#src/infrastructure/config/constants.js';
+import { ENV } from '#src/infrastructure/config/constants.js';
 import { parseExtensionOAuthIds } from '#src/infrastructure/auth/extensionOAuthIds.js';
 import { EXTENSION_ORIGIN_SCHEME } from '#src/http/constants.js';
 
 export type OriginPredicate = (origin: string) => boolean;
 
 const DEFAULT_ORIGINS = ['http://localhost:3000'];
-
-/**
- * A preview pattern from `CORS_PREVIEW_ORIGIN_PATTERN`, anchored so it must
- * match the whole origin. Ignored in production: previews should point at a
- * non-production API, and a wildcard there is what JEF-746 removed. A pattern
- * that does not compile fails startup, so a typo is not mistaken for a CORS
- * bug.
- */
-function previewPattern(env: NodeJS.ProcessEnv): RegExp | null {
-  if (env[ENV.NODE_ENV] === NODE_ENV.PRODUCTION) return null;
-  const raw = env[ENV.CORS_PREVIEW_ORIGIN_PATTERN]?.trim();
-  if (!raw) return null;
-  try {
-    return new RegExp(`^(?:${raw})$`);
-  } catch (err) {
-    const reason = err instanceof Error ? err.message : String(err);
-    throw new Error(
-      `${ENV.CORS_PREVIEW_ORIGIN_PATTERN} is not a valid regular expression: ${reason}`,
-    );
-  }
-}
 
 /**
  * A Safari or Firefox extension origin. Their hosts are per-install UUIDs, so
@@ -47,8 +26,10 @@ export function isSchemeOnlyExtensionOrigin(origin: string): boolean {
  * (JEF-746):
  * - the origins in `CORS_ORIGIN`, and this API's own origin, exactly;
  * - the Clipper in Chrome, by exact extension ID from `EXTENSION_OAUTH_IDS`;
- * - the Clipper in Safari and Firefox, by scheme (per-install UUID host);
- * - a Vercel preview pattern, outside production and only when configured.
+ * - the Clipper in Safari and Firefox, by scheme (per-install UUID host).
+ *
+ * Nothing is admitted by pattern: there is no `*.vercel.app` wildcard and no
+ * preview origin, so a deployment that is not listed cannot call the API.
  */
 export function buildOriginPredicate(env: NodeJS.ProcessEnv = process.env): OriginPredicate {
   const listed = new Set(
@@ -63,11 +44,7 @@ export function buildOriginPredicate(env: NodeJS.ProcessEnv = process.env): Orig
       (id) => `${EXTENSION_ORIGIN_SCHEME.CHROME}${id}`,
     ),
   );
-  const preview = previewPattern(env);
 
   return (origin) =>
-    listed.has(origin) ||
-    chromeOrigins.has(origin) ||
-    isSchemeOnlyExtensionOrigin(origin) ||
-    (preview?.test(origin) ?? false);
+    listed.has(origin) || chromeOrigins.has(origin) || isSchemeOnlyExtensionOrigin(origin);
 }

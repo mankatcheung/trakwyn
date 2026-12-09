@@ -10,8 +10,7 @@ export default fp(async function corsPlugin(fastify: FastifyInstance) {
     origin: (origin, cb) => {
       if (!origin) return cb(null, true);
       // One allowlist for CORS and the origin guard (JEF-746): the listed
-      // origins, the Clipper, and a configured preview pattern outside
-      // production. There is no `*.vercel.app` wildcard.
+      // origins and the Clipper. There is no `*.vercel.app` wildcard.
       if (isAllowed(origin)) return cb(null, true);
       // Refused, not failed. Handing an Error to this callback makes
       // @fastify/cors throw, which surfaces as a 500 — so a routine
