@@ -27,8 +27,8 @@ import type { ThemeColors } from '../../../theme/colors';
 import {
   ChevronRightIcon,
   MessageIcon,
-  SparklesIcon,
   PencilIcon,
+  QuestionIcon,
   TrashIcon,
 } from '../../applications/components/ApplicationIcons';
 import { IconButton } from '../../../components/IconButton';
@@ -301,7 +301,7 @@ export function InterviewsScreen() {
                   testID={`practice-questions-${round.id}`}
                 >
                   <View style={styles.questionsRowLabel}>
-                    <SparklesIcon
+                    <QuestionIcon
                       color={round.mockQuestionCount > 0 ? colors.primary : colors.textSubtle}
                       size={18}
                     />

@@ -10,6 +10,8 @@ import {
 } from '../lib/markdownEditing';
 import { useTheme } from '../../../theme/ThemeContext';
 import type { ThemeColors } from '../../../theme/colors';
+import { Link, List, ListOrdered, Quote, type LucideIcon } from 'lucide-react-native';
+import { Icon, ICON_SIZE_SMALL } from '../../../components/Icon';
 
 interface DraftFormattingToolbarProps {
   text: string;
@@ -40,7 +42,7 @@ export function DraftFormattingToolbar({
 
   const button = (
     testID: string,
-    label: string,
+    label: string | LucideIcon,
     a11yKey: string,
     edit: () => TextEdit,
     labelStyle: object = styles.buttonText,
@@ -54,9 +56,15 @@ export function DraftFormattingToolbar({
       accessibilityState={{ disabled: Boolean(disabled) }}
       testID={testID}
     >
-      <Text style={labelStyle} importantForAccessibility="no-hide-descendants">
-        {label}
-      </Text>
+      {typeof label === 'string' ? (
+        <Text style={labelStyle} importantForAccessibility="no-hide-descendants">
+          {label}
+        </Text>
+      ) : (
+        <View importantForAccessibility="no-hide-descendants">
+          <Icon icon={label} color={colors.textMuted} size={ICON_SIZE_SMALL} />
+        </View>
+      )}
     </Pressable>
   );
 
@@ -111,13 +119,13 @@ export function DraftFormattingToolbar({
         {button('toolbar-h2', 'H2', 'toolbarH2', () => toggleLinePrefix(text, selection, '## '))}
         {button('toolbar-h3', 'H3', 'toolbarH3', () => toggleLinePrefix(text, selection, '### '))}
         <View style={styles.divider} />
-        {button('toolbar-bullet-list', '• ≡', 'toolbarBulletList', () =>
+        {button('toolbar-bullet-list', List, 'toolbarBulletList', () =>
           toggleLinePrefix(text, selection, '- '),
         )}
-        {button('toolbar-ordered-list', '1. ≡', 'toolbarOrderedList', () =>
+        {button('toolbar-ordered-list', ListOrdered, 'toolbarOrderedList', () =>
           toggleLinePrefix(text, selection, '1. '),
         )}
-        {button('toolbar-quote', '❝', 'toolbarQuote', () =>
+        {button('toolbar-quote', Quote, 'toolbarQuote', () =>
           toggleLinePrefix(text, selection, '> '),
         )}
         <View style={styles.divider} />
@@ -133,9 +141,9 @@ export function DraftFormattingToolbar({
           accessibilityState={{ disabled: Boolean(disabled), expanded: linkOpen }}
           testID="toolbar-link"
         >
-          <Text style={styles.buttonText} importantForAccessibility="no-hide-descendants">
-            🔗
-          </Text>
+          <View importantForAccessibility="no-hide-descendants">
+            <Icon icon={Link} color={colors.textMuted} size={ICON_SIZE_SMALL} />
+          </View>
         </Pressable>
       </ScrollView>
 

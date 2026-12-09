@@ -13,6 +13,8 @@ import { getRememberedUseProfile } from '../lib/mockBackgroundChoice';
 import { getErrorMessage } from '../../../lib/errors';
 import { useTheme } from '../../../theme/ThemeContext';
 import type { ThemeColors } from '../../../theme/colors';
+import { Check } from 'lucide-react-native';
+import { Icon, ICON_SIZE_SMALL } from '../../../components/Icon';
 
 interface GenerateQuestionsModalProps {
   applicationId: string;
@@ -153,7 +155,9 @@ export function GenerateQuestionsModal({
                     testID={`suggestion-${index}`}
                   >
                     <View style={[styles.checkbox, isOn && styles.checkboxOn]}>
-                      {isOn ? <Text style={styles.checkmark}>✓</Text> : null}
+                      {isOn ? (
+                        <Icon icon={Check} color={colors.onPrimary} size={ICON_SIZE_SMALL} />
+                      ) : null}
                     </View>
                     <Text style={styles.suggestionText}>{suggestion}</Text>
                   </Pressable>
@@ -242,7 +246,6 @@ function createStyles(colors: ThemeColors) {
       justifyContent: 'center',
     },
     checkboxOn: { borderColor: colors.primary, backgroundColor: colors.primary },
-    checkmark: { color: colors.onPrimary, fontSize: 14, fontWeight: '500', lineHeight: 16 },
     footer: {
       padding: 16,
       gap: 8,

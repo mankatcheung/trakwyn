@@ -50,6 +50,18 @@ describe('AiProviderOrderCard (JEF-503)', () => {
     expect(getByText('Uses your Anthropic key. Your messages go to Anthropic.')).toBeTruthy();
   });
 
+  it('draws the move and remove buttons as icons, not typed arrows (JEF-742)', async () => {
+    const { getByTestId, toJSON } = await card();
+
+    for (const id of ['up', 'down', 'remove']) {
+      expect(getByTestId(`ai-order-${id}-openai`)).toBeTruthy();
+    }
+    const tree = JSON.stringify(toJSON());
+    // Three icons a row, two rows.
+    expect(tree.match(/RNSVGSvgView/g)).toHaveLength(6);
+    expect(tree).not.toMatch(/[↑↓✕]/);
+  });
+
   it('explains what Trakwyn AI uses', async () => {
     const { getByText } = await card({ order: ['trakwyn'], hostedAi: true, keys: [] });
 
