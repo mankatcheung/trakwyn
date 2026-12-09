@@ -30,6 +30,9 @@ function classifyV4Octets(a: number, b: number, c: number): AddressClass {
   // 192.0.0.0/24 (IETF protocol assignments), 198.18.0.0/15 (benchmarking).
   if (a === 192 && b === 0 && c === 0) return 'reserved';
   if (a === 198 && (b === 18 || b === 19)) return 'reserved';
+  // TEST-NET-1/2/3 documentation ranges: never a real destination.
+  if ((a === 192 && b === 0 && c === 2) || (a === 198 && b === 51 && c === 100)) return 'reserved';
+  if (a === 203 && b === 0 && c === 113) return 'reserved';
   if (a >= 224) return 'multicast';
   return 'public';
 }
@@ -94,6 +97,10 @@ function classifyV6(ip: string): AddressClass {
   // ::ffff:0:0/96 (IPv4-mapped) and ::/96 (IPv4-compatible): the IPv4 inside.
   if (allZero(bytes, 0, 10) && bytes[10] === 0xff && bytes[11] === 0xff) return embeddedV4(12);
   if (allZero(bytes, 0, 12)) return embeddedV4(12);
+  // ::ffff:0:0:0/96 (IPv4-translated, SIIT): the IPv4 inside.
+  if (allZero(bytes, 0, 8) && bytes[8] === 0xff && bytes[9] === 0xff && allZero(bytes, 10, 12)) {
+    return embeddedV4(12);
+  }
   // 64:ff9b::/96 (NAT64): a gateway connects to the IPv4 inside.
   if (
     b0 === 0x00 &&
@@ -104,6 +111,14 @@ function classifyV6(ip: string): AddressClass {
   ) {
     return embeddedV4(12);
   }
+  // 64:ff9b:1::/48 (local-use NAT64, RFC 8215): the embedded IPv4's position
+  // depends on the operator's prefix length, so the whole range is refused.
+  if (b0 === 0x00 && b1 === 0x64 && bytes[2] === 0xff && bytes[3] === 0x9b) {
+    if (bytes[4] === 0x00 && bytes[5] === 0x01) return 'reserved';
+  }
+  // 2001::/32 (Teredo): tunnels to an IPv4 server and an obfuscated IPv4
+  // client, so it is refused rather than decoded.
+  if (b0 === 0x20 && b1 === 0x01 && bytes[2] === 0x00 && bytes[3] === 0x00) return 'reserved';
   // 2002::/16 (6to4): the IPv4 is bytes 2 to 5.
   if (b0 === 0x20 && b1 === 0x02) return embeddedV4(2);
   // fe80::/10 link-local, and fec0::/10 site-local (deprecated, still routed

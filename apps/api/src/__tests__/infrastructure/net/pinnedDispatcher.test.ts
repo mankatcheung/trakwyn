@@ -3,8 +3,10 @@ import type { AddressInfo } from 'node:net';
 import { Agent } from 'undici';
 import { afterEach, describe, expect, it, vi } from 'vitest';
 import {
+  createOutboundDispatcher,
   createPinnedLookup,
   outboundDispatcher,
+  outboundFetch,
   pinnedFetchInit,
   PrivateAddressError,
   type DnsResolve,
@@ -68,33 +70,88 @@ describe('createPinnedLookup', () => {
   });
 });
 
+/** The error, or one of its `cause`s, that has this name. */
+const causeNamed = (err: unknown, name: string): unknown => {
+  for (let e = err; e instanceof Error; e = (e as { cause?: unknown }).cause) {
+    if (e.name === name) return e;
+  }
+  return undefined;
+};
+
 describe('a fetch through the pinned agent', () => {
   let server: Server | undefined;
+  const hit = vi.fn();
 
   afterEach(async () => {
     await new Promise<void>((done) => (server ? server.close(() => done()) : done()));
     server = undefined;
+    hit.mockReset();
   });
 
-  it('is refused when a public-looking name rebinds to loopback, and never reaches the server', async () => {
-    const hit = vi.fn();
+  async function listen(): Promise<number> {
     server = createServer((_req, res) => {
       hit();
       res.end('internal');
     });
     await new Promise<void>((done) => server!.listen(0, '127.0.0.1', done));
-    const { port } = server.address() as AddressInfo;
+    return (server.address() as AddressInfo).port;
+  }
+
+  it('is refused when a public-looking name rebinds to loopback, and never reaches the server', async () => {
+    const port = await listen();
     const dispatcher = new Agent({
       connect: { lookup: createPinnedLookup(answering('127.0.0.1')) },
     });
 
     // `rebind.example.test` passed the policy check when it resolved to a
     // public address; by the time `fetch` connects it answers 127.0.0.1.
-    await expect(
-      fetch(`http://rebind.example.test:${port}/`, { dispatcher } as RequestInit),
-    ).rejects.toThrow();
+    const err = await outboundFetch(`http://rebind.example.test:${port}/`, {
+      dispatcher,
+    } as RequestInit).catch((e: unknown) => e);
+
+    expect(causeNamed(err, 'PrivateAddressError')).toBeInstanceOf(PrivateAddressError);
     expect(hit).not.toHaveBeenCalled();
     await dispatcher.close();
+  });
+
+  it('completes a request through the same agent and fetch when the address is allowed', async () => {
+    // The production lookup with the address rule opened up, so the agent,
+    // the pinned lookup and undici's fetch are exercised end to end locally.
+    const port = await listen();
+    const dispatcher = new Agent({
+      connect: { lookup: createPinnedLookup(answering('127.0.0.1'), () => true) },
+    });
+
+    const res = await outboundFetch(`http://pinned.example.test:${port}/`, {
+      dispatcher,
+    } as RequestInit);
+
+    expect(res.status).toBe(200);
+    expect(await res.text()).toBe('internal');
+    expect(hit).toHaveBeenCalledTimes(1);
+    await dispatcher.close();
+  });
+});
+
+describe('outboundFetch without a dispatcher', () => {
+  afterEach(() => vi.unstubAllGlobals());
+
+  it('is the global fetch, looked up per call', async () => {
+    const stub = vi.fn().mockResolvedValue(new Response('ok'));
+    vi.stubGlobal('fetch', stub);
+
+    await outboundFetch('https://example.com/', { method: 'GET' });
+
+    expect(stub).toHaveBeenCalledWith('https://example.com/', { method: 'GET' });
+  });
+});
+
+describe('createOutboundDispatcher', () => {
+  it('builds the pinned agent when strict, and nothing otherwise', async () => {
+    const strict = createOutboundDispatcher(true);
+    expect(strict).toBeInstanceOf(Agent);
+    expect(createOutboundDispatcher(false)).toBeUndefined();
+    await strict?.close();
   });
 });
 

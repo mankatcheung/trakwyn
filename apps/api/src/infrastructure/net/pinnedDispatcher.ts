@@ -1,6 +1,6 @@
 import { lookup as dnsLookup, type LookupAddress, type LookupOptions } from 'node:dns';
 import type { LookupFunction } from 'node:net';
-import { Agent, type Dispatcher } from 'undici';
+import { Agent, fetch as undiciFetch, type Dispatcher } from 'undici';
 import { classifyAddress } from '#src/infrastructure/net/addressClassification.js';
 import { strictFromEnv } from '#src/infrastructure/net/OutboundUrlPolicy.js';
 
@@ -10,6 +10,11 @@ export type DnsResolve = (
   options: LookupOptions,
   callback: (error: NodeJS.ErrnoException | null, addresses: LookupAddress[]) => void,
 ) => void;
+
+/** Whether a resolved address may be connected to. Injectable for tests only. */
+export type AddressAllowed = (address: string) => boolean;
+
+const isPublic: AddressAllowed = (address) => classifyAddress(address) === 'public';
 
 /** Raised from the connect-time lookup when a name resolves to a non-public address. */
 export class PrivateAddressError extends Error {
@@ -29,12 +34,14 @@ export class PrivateAddressError extends Error {
  * connected to. A name with any private answer is refused whole, the same
  * rule `assertAllowed` applies.
  */
-export function createPinnedLookup(resolve: DnsResolve = dnsLookup as DnsResolve): LookupFunction {
+export function createPinnedLookup(
+  resolve: DnsResolve = dnsLookup as DnsResolve,
+  allowed: AddressAllowed = isPublic,
+): LookupFunction {
   return (hostname, options, callback) => {
     resolve(hostname, { ...options, all: true }, (error, addresses) => {
       if (error) return callback(error, '', 0);
-      const blocked =
-        addresses.length === 0 || addresses.some((a) => classifyAddress(a.address) !== 'public');
+      const blocked = addresses.length === 0 || addresses.some((a) => !allowed(a.address));
       if (blocked) return callback(new PrivateAddressError(), '', 0);
       if (options.all) {
         // `net` accepts the array form when it asked for every address.
@@ -46,23 +53,43 @@ export function createPinnedLookup(resolve: DnsResolve = dnsLookup as DnsResolve
   };
 }
 
-let shared: Dispatcher | null | undefined;
+/**
+ * The pinned agent when `strict`, otherwise `undefined`: in dev and CI the
+ * custom provider points at a local fake, and a pinned lookup would refuse it.
+ */
+export function createOutboundDispatcher(strict: boolean): Dispatcher | undefined {
+  return strict ? new Agent({ connect: { lookup: createPinnedLookup() } }) : undefined;
+}
+
+let shared: { dispatcher: Dispatcher | undefined } | undefined;
 
 /**
- * The agent the outbound fetches share, or `undefined` when the policy is not
- * strict: in dev and CI the custom provider points at a local fake, and a
- * pinned lookup would refuse it. Built on first use so `NODE_ENV` and
+ * The agent the outbound fetches share. Built on first use so `NODE_ENV` and
  * `OUTBOUND_URL_POLICY` are read once, like `OutboundUrlPolicy` does.
  */
 export function outboundDispatcher(): Dispatcher | undefined {
-  if (shared === undefined) {
-    shared = strictFromEnv() ? new Agent({ connect: { lookup: createPinnedLookup() } }) : null;
-  }
-  return shared ?? undefined;
+  shared ??= { dispatcher: createOutboundDispatcher(strictFromEnv()) };
+  return shared.dispatcher;
 }
 
-/** Spread into a `fetch` init: `{ ...pinnedFetchInit() }`. Empty when not strict. */
+/** Spread into an `outboundFetch` init: `{ ...pinnedFetchInit() }`. Empty when not strict. */
 export function pinnedFetchInit(): { dispatcher?: Dispatcher } {
   const dispatcher = outboundDispatcher();
   return dispatcher ? { dispatcher } : {};
+}
+
+/**
+ * `fetch` for the outbound calls. With a `dispatcher` it is undici's own
+ * `fetch`, from the same package as the `Agent`: Node's global `fetch` runs
+ * the undici bundled with Node, whose dispatcher interface can differ from
+ * the npm one, so the two are never mixed. Without one it is the global
+ * `fetch`, looked up per call so tests can stub it.
+ */
+export function outboundFetch(url: string, init: RequestInit = {}): Promise<Response> {
+  const { dispatcher } = init as { dispatcher?: Dispatcher };
+  if (!dispatcher) return globalThis.fetch(url, init);
+  return undiciFetch(
+    url,
+    init as Parameters<typeof undiciFetch>[1],
+  ) as unknown as Promise<Response>;
 }
