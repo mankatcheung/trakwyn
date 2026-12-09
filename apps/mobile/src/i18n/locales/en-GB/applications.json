@@ -157,6 +157,8 @@
     "starredAria": "Starred only",
     "ghostedAria": "Likely ghosted only",
     "likelyGhosted": "Likely ghosted",
+    "moreTagsAria_one": "{{count}} more tag",
+    "moreTagsAria_other": "{{count}} more tags",
     "trashAria": "Bin",
     "statusFilterAria": "Filter by status",
     "statusFilterLabel": "Status: {{status}}",

@@ -12,6 +12,9 @@ import { defaultApplicationDisplayFields } from '../lib/applicationDisplayFields
 import { radius } from '../../../theme/spacing';
 import { fontSizes, tabularNums } from '../../../theme/typography';
 
+// The same cut-off as web's ApplicationRow; the rest are counted in a "+N" chip (JEF-751).
+export const MAX_VISIBLE_TAGS = 3;
+
 interface Props {
   application: Application;
   onPress: () => void;
@@ -29,6 +32,7 @@ export function ApplicationListItem({
   const subtitle = [application.company, displayFields.location ? application.location : null]
     .filter(Boolean)
     .join(' · ');
+  const hiddenTagCount = Math.max(0, application.tags.length - MAX_VISIBLE_TAGS);
 
   return (
     <Pressable
@@ -54,12 +58,21 @@ export function ApplicationListItem({
           {subtitle}
         </Text>
         {displayFields.tags && application.tags.length > 0 ? (
-          <View style={styles.tagsRow}>
-            {application.tags.slice(0, 3).map((tag) => (
+          <View style={styles.tagsRow} testID={`application-item-tags-${application.id}`}>
+            {application.tags.slice(0, MAX_VISIBLE_TAGS).map((tag) => (
               <Text key={tag} style={styles.tag} numberOfLines={1}>
                 {tag}
               </Text>
             ))}
+            {hiddenTagCount > 0 ? (
+              <Text
+                style={styles.moreTags}
+                accessibilityLabel={t('list.moreTagsAria', { count: hiddenTagCount })}
+                testID={`application-item-more-tags-${application.id}`}
+              >
+                +{hiddenTagCount}
+              </Text>
+            ) : null}
           </View>
         ) : null}
         {displayFields.ghosted && application.likelyGhosted ? (
@@ -101,11 +114,15 @@ function createStyles(colors: ThemeColors) {
       flexShrink: 0,
     },
     avatarText: { fontSize: fontSizes.meta, fontWeight: '500', color: colors.textMuted },
-    textColumn: { flex: 1, gap: 2 },
+    // minWidth 0 keeps the column inside the space left of `trailing`, so
+    // nothing in it can run under the date and status badge (JEF-751).
+    textColumn: { flex: 1, minWidth: 0, gap: 2 },
     roleRow: { flexDirection: 'row', alignItems: 'center', gap: 4 },
     role: { fontSize: fontSizes.title, fontWeight: '500', color: colors.text },
     subtitle: { fontSize: fontSizes.meta, color: colors.textSubtle },
-    tagsRow: { flexDirection: 'row', gap: 4, marginTop: 4 },
+    // Tags wrap onto a second line rather than overflowing the column, and a
+    // tag wider than the column truncates with an ellipsis (JEF-751).
+    tagsRow: { flexDirection: 'row', flexWrap: 'wrap', gap: 4, marginTop: 4 },
     tag: {
       fontSize: fontSizes.meta,
       fontWeight: '500',
@@ -114,6 +131,14 @@ function createStyles(colors: ThemeColors) {
       borderRadius: radius.chip,
       paddingHorizontal: 8,
       paddingVertical: 2,
+      flexShrink: 1,
+      maxWidth: '100%',
+    },
+    moreTags: {
+      fontSize: fontSizes.meta,
+      color: colors.textFaint,
+      paddingVertical: 2,
+      alignSelf: 'center',
     },
     ghostedBadge: {
       fontSize: fontSizes.meta,
