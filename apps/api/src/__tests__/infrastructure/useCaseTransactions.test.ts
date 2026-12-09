@@ -128,6 +128,9 @@ describe('use-case transactions (JEF-427)', () => {
         mcpOAuthRefreshTokenRepository: new DrizzleMcpOAuthRefreshTokenRepository({
           db: testDb.db,
         }),
+        mcpOAuthAuthorizationCodeRepository: new DrizzleMcpOAuthAuthorizationCodeRepository({
+          db: testDb.db,
+        }),
         transactionManager: tm,
       });
 
@@ -135,6 +138,43 @@ describe('use-case transactions (JEF-427)', () => {
         useCase.execute({ token: raw, newPassword: 'Str0ng!Passw0rd#1' }),
       ).rejects.toThrow('simulated failure');
 
+      expect((await users.findById(userId))!.passwordHash).toBe('old-hash');
+      expect((await resetTokens.findByTokenHash(sha256(raw)))!.usedAt).toBeNull();
+    });
+
+    it('keeps the API tokens and sessions when the last revocation fails', async () => {
+      const { userId, raw } = await seed();
+      const apiTokens = new DrizzleApiTokenRepository({ db: testDb.db });
+      await apiTokens.create({
+        id: nanoid(),
+        userId,
+        name: 'CLI',
+        tokenHash: sha256(nanoid()),
+        scope: 'full',
+      });
+      const useCase = new ResetPasswordUseCase({
+        passwordHasher,
+        userRepository: users,
+        passwordResetTokenRepository: resetTokens,
+        sessionRepository: sessions,
+        apiTokenRepository: apiTokens,
+        mcpOAuthTokenRepository: new DrizzleMcpOAuthTokenRepository({ db: testDb.db }),
+        mcpOAuthRefreshTokenRepository: new DrizzleMcpOAuthRefreshTokenRepository({
+          db: testDb.db,
+        }),
+        mcpOAuthAuthorizationCodeRepository: failing(
+          new DrizzleMcpOAuthAuthorizationCodeRepository({ db: testDb.db }),
+          'expirePendingForUser',
+        ),
+        transactionManager: tm,
+      });
+
+      await expect(
+        useCase.execute({ token: raw, newPassword: 'Str0ng!Passw0rd#1' }),
+      ).rejects.toThrow('simulated failure');
+
+      expect(await apiTokens.findAllByUserId(userId)).toHaveLength(1);
+      expect(await sessions.findActiveByUserId(userId)).toHaveLength(1);
       expect((await users.findById(userId))!.passwordHash).toBe('old-hash');
       expect((await resetTokens.findByTokenHash(sha256(raw)))!.usedAt).toBeNull();
     });
@@ -150,6 +190,9 @@ describe('use-case transactions (JEF-427)', () => {
         apiTokenRepository: apiTokens,
         mcpOAuthTokenRepository: new DrizzleMcpOAuthTokenRepository({ db: testDb.db }),
         mcpOAuthRefreshTokenRepository: new DrizzleMcpOAuthRefreshTokenRepository({
+          db: testDb.db,
+        }),
+        mcpOAuthAuthorizationCodeRepository: new DrizzleMcpOAuthAuthorizationCodeRepository({
           db: testDb.db,
         }),
         transactionManager: tm,

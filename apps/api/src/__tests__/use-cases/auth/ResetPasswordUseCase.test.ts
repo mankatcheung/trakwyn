@@ -26,6 +26,12 @@ const makeMcpTokenRepositories = () => ({
     revokeFamily: vi.fn(),
     revokeAllForUser: vi.fn(),
   },
+  mcpOAuthAuthorizationCodeRepository: {
+    create: vi.fn(),
+    findByCodeHash: vi.fn(),
+    consume: vi.fn(),
+    expirePendingForUser: vi.fn(),
+  },
 });
 
 const passwordHasher = makePasswordHasher();
@@ -155,7 +161,11 @@ describe('ResetPasswordUseCase', () => {
       findByTokenHash: vi.fn().mockResolvedValue(resetToken),
     });
     const apiTokenRepository = makeApiTokenRepository();
-    const { mcpOAuthTokenRepository, mcpOAuthRefreshTokenRepository } = makeMcpTokenRepositories();
+    const {
+      mcpOAuthTokenRepository,
+      mcpOAuthRefreshTokenRepository,
+      mcpOAuthAuthorizationCodeRepository,
+    } = makeMcpTokenRepositories();
 
     await new ResetPasswordUseCase(
       makeDeps({
@@ -163,6 +173,7 @@ describe('ResetPasswordUseCase', () => {
         apiTokenRepository,
         mcpOAuthTokenRepository,
         mcpOAuthRefreshTokenRepository,
+        mcpOAuthAuthorizationCodeRepository,
       }),
     ).execute({ token: RAW_TOKEN, newPassword: 'newPassword123' });
 
@@ -172,6 +183,10 @@ describe('ResetPasswordUseCase', () => {
       expect.any(Date),
     );
     expect(mcpOAuthRefreshTokenRepository.revokeAllForUser).toHaveBeenCalledWith(
+      'user-1',
+      expect.any(Date),
+    );
+    expect(mcpOAuthAuthorizationCodeRepository.expirePendingForUser).toHaveBeenCalledWith(
       'user-1',
       expect.any(Date),
     );
@@ -214,7 +229,11 @@ describe('ResetPasswordUseCase', () => {
       markUsed: vi.fn().mockResolvedValue(false),
     });
     const apiTokenRepository = makeApiTokenRepository();
-    const { mcpOAuthTokenRepository, mcpOAuthRefreshTokenRepository } = makeMcpTokenRepositories();
+    const {
+      mcpOAuthTokenRepository,
+      mcpOAuthRefreshTokenRepository,
+      mcpOAuthAuthorizationCodeRepository,
+    } = makeMcpTokenRepositories();
 
     await new ResetPasswordUseCase(
       makeDeps({
@@ -222,6 +241,7 @@ describe('ResetPasswordUseCase', () => {
         apiTokenRepository,
         mcpOAuthTokenRepository,
         mcpOAuthRefreshTokenRepository,
+        mcpOAuthAuthorizationCodeRepository,
       }),
     )
       .execute({ token: RAW_TOKEN, newPassword: 'newPassword123' })
@@ -230,5 +250,6 @@ describe('ResetPasswordUseCase', () => {
     expect(apiTokenRepository.deleteAllForUser).not.toHaveBeenCalled();
     expect(mcpOAuthTokenRepository.revokeAllForUser).not.toHaveBeenCalled();
     expect(mcpOAuthRefreshTokenRepository.revokeAllForUser).not.toHaveBeenCalled();
+    expect(mcpOAuthAuthorizationCodeRepository.expirePendingForUser).not.toHaveBeenCalled();
   });
 });

@@ -1,4 +1,4 @@
-import { and, eq, isNull } from 'drizzle-orm';
+import { and, eq, gt, isNull } from 'drizzle-orm';
 import type { DrizzleDb, DrizzleClient } from '../client.js';
 import { mcpOAuthAuthorizationCode } from '../schema.js';
 import { getClient } from '../transactionContext.js';
@@ -42,6 +42,19 @@ export class DrizzleMcpOAuthAuthorizationCodeRepository implements IMcpOAuthAuth
       )
       .returning({ id: mcpOAuthAuthorizationCode.id });
     return rows.length > 0;
+  }
+
+  async expirePendingForUser(userId: string, now: Date): Promise<void> {
+    await this.db
+      .update(mcpOAuthAuthorizationCode)
+      .set({ expiresAt: now })
+      .where(
+        and(
+          eq(mcpOAuthAuthorizationCode.userId, userId),
+          isNull(mcpOAuthAuthorizationCode.consumedAt),
+          gt(mcpOAuthAuthorizationCode.expiresAt, now),
+        ),
+      );
   }
 
   private toEntity(row: typeof mcpOAuthAuthorizationCode.$inferSelect): McpOAuthAuthorizationCode {
