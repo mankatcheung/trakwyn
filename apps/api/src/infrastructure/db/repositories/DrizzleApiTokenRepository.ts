@@ -84,6 +84,10 @@ export class DrizzleApiTokenRepository implements IApiTokenRepository {
     await this.db.delete(apiToken).where(eq(apiToken.id, id));
   }
 
+  async deleteAllForUser(userId: string): Promise<void> {
+    await this.db.delete(apiToken).where(eq(apiToken.userId, userId));
+  }
+
   private toEntity(row: typeof apiToken.$inferSelect): ApiToken {
     return {
       id: row.id,

@@ -4,6 +4,9 @@ import type { IPasswordHasher } from '#src/use-cases/ports/IPasswordHasher.js';
 import type { IUserRepository } from '#src/use-cases/ports/IUserRepository.js';
 import type { IPasswordResetTokenRepository } from '#src/use-cases/ports/IPasswordResetTokenRepository.js';
 import type { ISessionRepository } from '#src/use-cases/ports/ISessionRepository.js';
+import type { IApiTokenRepository } from '#src/use-cases/ports/IApiTokenRepository.js';
+import type { IMcpOAuthTokenRepository } from '#src/use-cases/ports/IMcpOAuthTokenRepository.js';
+import type { IMcpOAuthRefreshTokenRepository } from '#src/use-cases/ports/IMcpOAuthRefreshTokenRepository.js';
 import type { ITransactionManager } from '#src/use-cases/ports/ITransactionManager.js';
 import { runInTransaction } from '#src/use-cases/runInTransaction.js';
 import { assertValidPassword } from '#src/use-cases/auth/passwordValidation.js';
@@ -17,6 +20,9 @@ interface Deps {
   userRepository: IUserRepository;
   passwordResetTokenRepository: IPasswordResetTokenRepository;
   sessionRepository: ISessionRepository;
+  apiTokenRepository: IApiTokenRepository;
+  mcpOAuthTokenRepository: IMcpOAuthTokenRepository;
+  mcpOAuthRefreshTokenRepository: IMcpOAuthRefreshTokenRepository;
   transactionManager?: ITransactionManager;
 }
 
@@ -48,6 +54,14 @@ export class ResetPasswordUseCase implements IResetPasswordUseCase {
       // Invalidate every existing session so a refresh token stolen before the
       // reset can't survive it — otherwise the whole point of the reset is defeated.
       await this.deps.sessionRepository.revokeAllForUser(resetToken.userId);
+      // A reset is how a squatted or compromised account is recovered, so what
+      // a session could mint on the side goes too: API tokens and MCP grants
+      // outlive sessions otherwise and keep reading what the owner adds next
+      // (JEF-747).
+      const now = new Date();
+      await this.deps.apiTokenRepository.deleteAllForUser(resetToken.userId);
+      await this.deps.mcpOAuthTokenRepository.revokeAllForUser(resetToken.userId, now);
+      await this.deps.mcpOAuthRefreshTokenRepository.revokeAllForUser(resetToken.userId, now);
     });
   }
 }

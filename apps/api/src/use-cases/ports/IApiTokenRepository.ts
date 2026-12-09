@@ -17,5 +17,7 @@ export interface IApiTokenRepository {
   create(data: CreateApiTokenData): Promise<ApiToken>;
   updateLastUsed(id: string): Promise<void>;
   delete(id: string): Promise<void>;
+  /** Every token the user has made. A password reset uses it (JEF-747). */
+  deleteAllForUser(userId: string): Promise<void>;
   findByIdAndUserId(id: string, userId: string): Promise<ApiToken | null>;
 }

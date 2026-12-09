@@ -63,6 +63,16 @@ export class DrizzleMcpOAuthTokenRepository implements IMcpOAuthTokenRepository 
     return rows.map((row) => row.tokenHash);
   }
 
+  /** Like `revokeFamily`, only rows that are still live, across every grant. */
+  async revokeAllForUser(userId: string, revokedAt: Date): Promise<string[]> {
+    const rows = await this.db
+      .update(mcpOAuthAccessToken)
+      .set({ revokedAt })
+      .where(and(eq(mcpOAuthAccessToken.userId, userId), isNull(mcpOAuthAccessToken.revokedAt)))
+      .returning({ tokenHash: mcpOAuthAccessToken.tokenHash });
+    return rows.map((row) => row.tokenHash);
+  }
+
   private toEntity(row: typeof mcpOAuthAccessToken.$inferSelect): McpOAuthAccessToken {
     return {
       id: row.id,
