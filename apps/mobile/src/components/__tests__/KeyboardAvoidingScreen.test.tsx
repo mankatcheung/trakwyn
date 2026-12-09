@@ -51,18 +51,20 @@ describe('KeyboardAvoidingScreen', () => {
     );
   });
 
-  it('leaves behaviour unset on Android', async () => {
+  // JEF-752: edge to edge, the Android window no longer shrinks for the keyboard, so leaving
+  // behaviour unset there let the keyboard cover the chat composer.
+  it('pads by the measured offset on Android too', async () => {
     Object.defineProperty(Platform, 'OS', { value: 'android' });
-    setOffset(undefined);
+    setOffset(80);
     await render(
       <KeyboardAvoidingScreen>
         <Text>content</Text>
       </KeyboardAvoidingScreen>,
     );
 
-    const props = mockKeyboardAvoidingView.mock.calls[0][0];
-    expect(props.behavior).toBeUndefined();
-    expect(props.keyboardVerticalOffset).toBeUndefined();
+    expect(mockKeyboardAvoidingView).toHaveBeenCalledWith(
+      expect.objectContaining({ behavior: 'padding', keyboardVerticalOffset: 80 }),
+    );
   });
 
   it('wraps the keyboard view in the measured, non-collapsable view carrying the testID', async () => {

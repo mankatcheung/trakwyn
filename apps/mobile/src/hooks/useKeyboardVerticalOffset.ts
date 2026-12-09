@@ -1,5 +1,5 @@
 import { useCallback, useMemo, useRef, useState, type ComponentRef, type RefObject } from 'react';
-import { Platform, type View } from 'react-native';
+import type { View } from 'react-native';
 
 /** What a `View` ref points at; `View` itself is only a component type here. */
 export type ViewElement = ComponentRef<typeof View>;
@@ -10,8 +10,8 @@ export interface KeyboardOffsetMeasureProps {
 }
 
 export interface KeyboardVerticalOffset {
-  /** For `KeyboardAvoidingView`. `undefined` on Android, where that view does not pad. */
-  keyboardVerticalOffset: number | undefined;
+  /** For `KeyboardAvoidingView`, on both platforms (JEF-752). */
+  keyboardVerticalOffset: number;
   /** Spread onto a real, sized `View` that wraps the keyboard view (and set `collapsable={false}`). */
   measureProps: KeyboardOffsetMeasureProps;
 }
@@ -27,6 +27,9 @@ export interface KeyboardVerticalOffset {
  *
  * The measured view has to have a size: a zero-size view at the origin never reports a layout
  * on iOS, which is how a first attempt with a hidden marker left the offset at zero.
+ *
+ * Android needs it too (JEF-752): the app draws edge to edge, so the window no longer shrinks
+ * for the keyboard and the keyboard view has to pad, with the same arithmetic as on iOS.
  */
 export function useKeyboardVerticalOffset(): KeyboardVerticalOffset {
   const ref = useRef<ViewElement | null>(null);
@@ -40,8 +43,5 @@ export function useKeyboardVerticalOffset(): KeyboardVerticalOffset {
 
   const measureProps = useMemo(() => ({ ref, onLayout }), [onLayout]);
 
-  return {
-    keyboardVerticalOffset: Platform.OS === 'ios' ? offset : undefined,
-    measureProps,
-  };
+  return { keyboardVerticalOffset: offset, measureProps };
 }

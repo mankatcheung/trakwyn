@@ -55,15 +55,12 @@ appId: com.trakwyn.app
     id: 'chat-input'
 - inputText: 'What should I follow up on?'
 # chat-input is multiline, so Enter would add a newline rather than blur it.
-# On Android the send button sits under the keyboard and hideKeyboard (a back
-# press, harmless on a plain screen) clears it. On iOS the screen's
-# KeyboardAvoidingView keeps the button above the keyboard, and Maestro's
-# hideKeyboard cannot dismiss it there anyway.
-- runFlow:
-    when:
-      platform: Android
-    commands:
-      - hideKeyboard
+# The keyboard stays open: the screen's KeyboardAvoidingScreen keeps the send
+# button above it on both platforms, and tapping it here is the check (JEF-752).
+# Android used to need hideKeyboard first, because the keyboard covered the
+# composer once the app drew edge to edge.
+- assertVisible:
+    id: 'chat-send-button'
 - tapOn:
     id: 'chat-send-button'
 

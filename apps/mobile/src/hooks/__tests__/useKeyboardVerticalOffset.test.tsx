@@ -63,7 +63,9 @@ describe('useKeyboardVerticalOffset (JEF-377)', () => {
     expect(result.current.keyboardVerticalOffset).toBe(0);
   });
 
-  it('gives no offset on Android, where the keyboard view does not pad', async () => {
+  // JEF-752: edge to edge, the Android window no longer shrinks for the keyboard, so the
+  // keyboard view pads there too and needs the same offset.
+  it('gives the measured offset on Android too', async () => {
     Platform.OS = 'android';
     const { result } = await renderHook(() => useKeyboardVerticalOffset());
 
@@ -72,6 +74,6 @@ describe('useKeyboardVerticalOffset (JEF-377)', () => {
       result.current.measureProps.onLayout();
     });
 
-    expect(result.current.keyboardVerticalOffset).toBeUndefined();
+    expect(result.current.keyboardVerticalOffset).toBe(109);
   });
 });
