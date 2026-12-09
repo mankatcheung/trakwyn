@@ -1,3 +1,4 @@
+import { outboundFetch, pinnedFetchInit } from '#src/infrastructure/net/pinnedDispatcher.js';
 import type {
   CompanyResearch,
   CompanyResearchPage,
@@ -74,10 +75,12 @@ export class FetchCompanySiteResearchSource implements ICompanyResearchSource {
     for (let hop = 0; hop <= COMPANY_RESEARCH.MAX_REDIRECTS; hop++) {
       await this.deps.outboundUrlPolicy.assertAllowed(url, 'company-research');
 
-      const response = await fetch(url, {
+      const response = await outboundFetch(url, {
         headers: { 'User-Agent': COMPANY_RESEARCH.USER_AGENT, Accept: 'text/html;q=1' },
         signal: AbortSignal.timeout(COMPANY_RESEARCH.TIMEOUT_MS),
         redirect: 'manual',
+        // Connect to the address that was checked (JEF-748).
+        ...pinnedFetchInit(),
       });
 
       if (response.status >= 300 && response.status < 400 && response.status !== 304) {

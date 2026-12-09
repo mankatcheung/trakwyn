@@ -1,5 +1,10 @@
 import { lookup as dnsLookup } from 'node:dns/promises';
 import { isIP } from 'node:net';
+import {
+  classifyAddress,
+  isPrivateAddress,
+  type AddressClass,
+} from '#src/infrastructure/net/addressClassification.js';
 import { ValidationError } from '#src/use-cases/errors/DomainError.js';
 import type {
   IOutboundUrlPolicy,
@@ -41,7 +46,7 @@ export interface OutboundUrlPolicyOptions {
   metrics?: IMetrics;
 }
 
-function strictFromEnv(): boolean {
+export function strictFromEnv(): boolean {
   const configured = process.env[ENV.OUTBOUND_URL_POLICY];
   if (configured === OUTBOUND_URL_POLICY.STRICT) return true;
   if (configured === OUTBOUND_URL_POLICY.PERMISSIVE) return false;
@@ -51,62 +56,7 @@ function strictFromEnv(): boolean {
 const defaultLookup: Lookup = async (hostname) =>
   (await dnsLookup(hostname, { all: true })).map((entry) => entry.address);
 
-/**
- * Which reserved range an address falls in. Reported alongside a refusal so
- * a probe at cloud metadata (`link_local`) is distinguishable from someone
- * pointing at their own laptop (`loopback`) — the two mean very different
- * things when they show up in production.
- */
-export type AddressClass =
-  | 'loopback'
-  | 'rfc1918'
-  | 'link_local'
-  | 'cgnat'
-  | 'ula'
-  | 'multicast'
-  | 'unspecified'
-  | 'public'
-  | 'not_an_ip';
-
-function classifyV4(ip: string): AddressClass {
-  const [a, b] = ip.split('.').map(Number);
-  if (a === 0) return 'unspecified';
-  if (a === 127) return 'loopback';
-  if (a === 169 && b === 254) return 'link_local';
-  if (a === 10 || (a === 172 && b >= 16 && b <= 31) || (a === 192 && b === 168)) return 'rfc1918';
-  if (a === 100 && b >= 64 && b <= 127) return 'cgnat';
-  if (a >= 224) return 'multicast';
-  return 'public';
-}
-
-function classifyV6(ip: string): AddressClass {
-  const v6 = ip.toLowerCase();
-  // IPv4-mapped addresses (::ffff:10.0.0.1) are classified as the IPv4 they wrap.
-  const mapped = /^::ffff:(\d+\.\d+\.\d+\.\d+)$/.exec(v6);
-  if (mapped) return classifyV4(mapped[1] as string);
-  if (v6 === '::') return 'unspecified';
-  if (v6 === '::1') return 'loopback';
-  if (v6.startsWith('fe80')) return 'link_local';
-  if (v6.startsWith('fc') || v6.startsWith('fd')) return 'ula';
-  if (v6.startsWith('ff')) return 'multicast';
-  return 'public';
-}
-
-/**
- * The single source of truth for both the allow/deny decision and the class
- * reported with a refusal — so the two can never disagree about what an
- * address is. Anything unparseable is `not_an_ip`, which fails closed.
- */
-export function classifyAddress(ip: string): AddressClass {
-  const version = isIP(ip);
-  if (version === 4) return classifyV4(ip);
-  if (version === 6) return classifyV6(ip);
-  return 'not_an_ip';
-}
-
-export function isPrivateAddress(ip: string): boolean {
-  return classifyAddress(ip) !== 'public';
-}
+export { classifyAddress, isPrivateAddress, type AddressClass };
 
 /** What a refusal is allowed to say about the URL. Never the URL itself. */
 interface RefusalContext {

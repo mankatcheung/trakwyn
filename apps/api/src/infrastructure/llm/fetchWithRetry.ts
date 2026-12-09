@@ -1,4 +1,5 @@
 import { LLM } from '#src/use-cases/constants.js';
+import { outboundFetch } from '#src/infrastructure/net/pinnedDispatcher.js';
 
 function sleep(ms: number): Promise<void> {
   return new Promise((resolve) => setTimeout(resolve, ms));
@@ -65,7 +66,7 @@ export async function fetchWithRetry(
         : (timeoutSignal ?? externalSignal);
     let delayMs = LLM.RETRY_BACKOFF_BASE_MS * 2 ** attempt;
     try {
-      const response = await fetch(url, { ...init, signal });
+      const response = await outboundFetch(url, { ...init, signal });
       if (response.ok || attempt === LLM.MAX_RETRIES) return response;
       // A 429 is only worth retrying when the provider says how soon (F7);
       // a 503 with a Retry-After waits that long instead of guessing.
