@@ -1,25 +1,17 @@
 import fp from 'fastify-plugin';
 import cors from '@fastify/cors';
 import type { FastifyInstance } from 'fastify';
-import { ENV } from '#src/infrastructure/config/constants.js';
-import { CORS_PREFLIGHT_MAX_AGE_S, EXTENSION_ORIGIN_SCHEMES } from '#src/http/constants.js';
+import { CORS_PREFLIGHT_MAX_AGE_S } from '#src/http/constants.js';
+import { buildOriginPredicate } from '#src/http/adapters/fastify/allowedOrigins.js';
 
 export default fp(async function corsPlugin(fastify: FastifyInstance) {
-  const allowedOrigins = process.env[ENV.CORS_ORIGIN]
-    ?.split(',')
-    .map((origin) => origin.trim()) ?? ['http://localhost:3000'];
+  const isAllowed = buildOriginPredicate();
   await fastify.register(cors, {
     origin: (origin, cb) => {
       if (!origin) return cb(null, true);
-      // Allow browser extension requests: the Trakwyn Clipper in Chrome,
-      // Safari (JEF-386) and Firefox (JEF-423)
-      if (EXTENSION_ORIGIN_SCHEMES.some((scheme) => origin.startsWith(scheme))) {
-        return cb(null, true);
-      }
-      // Allow explicit origins from CORS_ORIGIN env var (comma-separated)
-      if (allowedOrigins.includes(origin)) return cb(null, true);
-      // Allow Vercel preview deployments (*.vercel.app)
-      if (origin.endsWith('.vercel.app')) return cb(null, true);
+      // One allowlist for CORS and the origin guard (JEF-746): the listed
+      // origins and the Clipper. There is no `*.vercel.app` wildcard.
+      if (isAllowed(origin)) return cb(null, true);
       // Refused, not failed. Handing an Error to this callback makes
       // @fastify/cors throw, which surfaces as a 500 — so a routine
       // cross-origin request from an origin we simply do not list looked

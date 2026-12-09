@@ -74,6 +74,30 @@ describe('VerifyEmailUseCase', () => {
     expect(userRepository.update).not.toHaveBeenCalled();
   });
 
+  it('refuses an email-change link and leaves the account unverified (JEF-747)', async () => {
+    // `requestEmailChange` mails this token to the NEW address; spending it here
+    // would verify the account's current address, which nobody has proved.
+    const emailChangeToken = makeEmailVerificationToken({
+      id: 'verify-1',
+      tokenHash: TOKEN_HASH,
+      newEmail: 'new@example.com',
+      expiresAt: new Date(Date.now() + 60 * 60 * 1000),
+    });
+    const emailVerificationTokenRepository = makeEmailVerificationTokenRepository({
+      findByTokenHash: vi.fn().mockResolvedValue(emailChangeToken),
+    });
+    const userRepository = makeUserRepository();
+
+    const err = await new VerifyEmailUseCase({ userRepository, emailVerificationTokenRepository })
+      .execute({ token: RAW_TOKEN })
+      .catch((e) => e);
+
+    expect((err as { code: string }).code).toBe('UNAUTHORIZED');
+    expect((err as Error).message).toBe('Invalid or expired verification link');
+    expect(emailVerificationTokenRepository.markUsed).not.toHaveBeenCalled();
+    expect(userRepository.update).not.toHaveBeenCalled();
+  });
+
   it('marks the user verified and the token used for a valid token', async () => {
     const verificationToken = makeEmailVerificationToken({
       id: 'verify-1',

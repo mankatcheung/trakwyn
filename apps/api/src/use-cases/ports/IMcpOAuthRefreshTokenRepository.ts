@@ -15,4 +15,6 @@ export interface IMcpOAuthRefreshTokenRepository {
   findByTokenHash(tokenHash: string): Promise<McpOAuthRefreshToken | null>;
   markUsed(id: string, usedAt: Date): Promise<boolean>;
   revokeFamily(familyId: string, revokedAt: Date): Promise<void>;
+  /** Revokes every live refresh token of one user, across all grants (JEF-747). */
+  revokeAllForUser(userId: string, revokedAt: Date): Promise<void>;
 }

@@ -15,6 +15,7 @@ async function buildApp(corsOrigin: string): Promise<FastifyInstance> {
 
 describe('corsPlugin', () => {
   const originalCorsOrigin = process.env[ENV.CORS_ORIGIN];
+  const originalExtensionIds = process.env[ENV.EXTENSION_OAUTH_IDS];
   let app: FastifyInstance | null = null;
 
   beforeEach(() => {
@@ -25,6 +26,8 @@ describe('corsPlugin', () => {
     await app?.close();
     if (originalCorsOrigin === undefined) delete process.env[ENV.CORS_ORIGIN];
     else process.env[ENV.CORS_ORIGIN] = originalCorsOrigin;
+    if (originalExtensionIds === undefined) delete process.env[ENV.EXTENSION_OAUTH_IDS];
+    else process.env[ENV.EXTENSION_OAUTH_IDS] = originalExtensionIds;
   });
 
   it('allows a listed origin and echoes it back with credentials', async () => {
@@ -83,18 +86,39 @@ describe('corsPlugin', () => {
     expect(res.statusCode).toBe(200);
   });
 
-  it('allows browser-extension and Vercel preview origins', async () => {
+  it('refuses any *.vercel.app origin, on a request and on a preflight (JEF-746)', async () => {
+    app = await buildApp('https://www.trakwyn.com');
+
+    for (const origin of ['https://anything.vercel.app', 'https://trakwyn-preview.vercel.app']) {
+      const get = await app.inject({ method: 'GET', url: '/probe', headers: { origin } });
+      expect(get.headers['access-control-allow-origin']).toBeUndefined();
+      const preflight = await app.inject({
+        method: 'OPTIONS',
+        url: '/probe',
+        headers: { origin, 'access-control-request-method': 'POST' },
+      });
+      expect(preflight.headers['access-control-allow-origin']).toBeUndefined();
+    }
+  });
+
+  it('allows only the listed Chrome extension ID, and Safari and Firefox by scheme', async () => {
+    process.env[ENV.EXTENSION_OAUTH_IDS] = 'a'.repeat(32);
     app = await buildApp('https://www.trakwyn.com');
 
     for (const origin of [
-      'chrome-extension://abcdef',
+      `chrome-extension://${'a'.repeat(32)}`,
       'safari-web-extension://0F2A6B1C-3D4E-4F50-8A9B-C0D1E2F3A4B5',
       'moz-extension://5b6c3e0e-8a1f-4f1d-9d5e-2c7a9b1e4f10',
-      'https://trakwyn-preview.vercel.app',
     ]) {
       const res = await app.inject({ method: 'GET', url: '/probe', headers: { origin } });
       expect(res.headers['access-control-allow-origin']).toBe(origin);
     }
+    const other = await app.inject({
+      method: 'GET',
+      url: '/probe',
+      headers: { origin: `chrome-extension://${'b'.repeat(32)}` },
+    });
+    expect(other.headers['access-control-allow-origin']).toBeUndefined();
   });
 
   it('allows PUT on a preflight, so cross-origin PUT routes (e.g. local document upload) are reachable', async () => {

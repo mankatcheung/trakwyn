@@ -29,4 +29,9 @@ export interface IMcpOAuthTokenRepository {
    * the set can never disagree with what was revoked.
    */
   revokeFamily(familyId: string, revokedAt: Date): Promise<string[]>;
+  /**
+   * Revokes every live access token of one user, across all grants, and
+   * returns the hashes it revoked, for the caching decorator (JEF-747).
+   */
+  revokeAllForUser(userId: string, revokedAt: Date): Promise<string[]>;
 }

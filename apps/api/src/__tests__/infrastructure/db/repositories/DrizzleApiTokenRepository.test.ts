@@ -105,6 +105,37 @@ describe('DrizzleApiTokenRepository', () => {
     expect(tokens).toHaveLength(0);
   });
 
+  it('deleteAllForUser removes only that user tokens (JEF-747)', async () => {
+    await db.db.insert(user).values({ id: 'user-2', email: 'b@example.com', passwordHash: 'hash' });
+    const hash = (seed: string) => createHash('sha256').update(seed).digest('hex');
+    await repo.create({
+      id: 'tok-1',
+      userId: 'user-1',
+      name: 'A',
+      tokenHash: hash('a'),
+      scope: 'full',
+    });
+    await repo.create({
+      id: 'tok-2',
+      userId: 'user-1',
+      name: 'B',
+      tokenHash: hash('b'),
+      scope: 'full',
+    });
+    await repo.create({
+      id: 'tok-3',
+      userId: 'user-2',
+      name: 'C',
+      tokenHash: hash('c'),
+      scope: 'full',
+    });
+
+    await repo.deleteAllForUser('user-1');
+
+    expect(await repo.findAllByUserId('user-1')).toHaveLength(0);
+    expect(await repo.findAllByUserId('user-2')).toHaveLength(1);
+  });
+
   it('cascades deletion when user is deleted', async () => {
     const hash = createHash('sha256').update('trakwyn_cas').digest('hex');
     await repo.create({ id: 'tok-1', userId: 'user-1', name: 'T', tokenHash: hash, scope: 'full' });

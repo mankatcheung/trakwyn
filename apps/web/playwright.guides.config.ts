@@ -1,5 +1,6 @@
 import { defineConfig, devices } from '@playwright/test';
 import { apiOrigin, webOrigin, webPort } from './devPorts';
+import { CLIPPER_EXTENSION_ID } from './src/constants';
 
 // Guide scripts (JEF-532): content/guides/en/<slug>/guide.ts walks one guide's
 // steps and takes its screenshots. Run through `pnpm guides:verify` (steps only)
@@ -49,6 +50,11 @@ export default defineConfig({
         // No web search, so a company briefing has the same sources everywhere.
         SEARCH_PROVIDER: 'none',
         STORAGE_PROVIDER: 'local',
+        // The Clipper guide loads a build carrying the Web Store key, so its
+        // origin is chrome-extension://<the Web Store ID>. The API admits a
+        // Chrome extension only by an ID listed here (JEF-746), and neither the
+        // dev .env nor CI's lists one.
+        EXTENSION_OAUTH_IDS: CLIPPER_EXTENSION_ID,
       } as Record<string, string>,
       timeout: 60_000,
     },

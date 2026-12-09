@@ -17,4 +17,10 @@ export interface IMcpOAuthAuthorizationCodeRepository {
   create(data: CreateMcpOAuthAuthorizationCodeData): Promise<McpOAuthAuthorizationCode>;
   findByCodeHash(codeHash: string): Promise<McpOAuthAuthorizationCode | null>;
   consume(id: string, consumedAt: Date): Promise<boolean>;
+  /**
+   * Expires the user's unconsumed, unexpired codes at `now`, so none can be
+   * exchanged afterwards. Expired rather than consumed: the exchange reads a
+   * consumed code as a leaked one and revokes its grant (JEF-747).
+   */
+  expirePendingForUser(userId: string, now: Date): Promise<void>;
 }

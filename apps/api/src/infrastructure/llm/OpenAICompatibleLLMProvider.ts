@@ -1,3 +1,4 @@
+import { pinnedFetchInit } from '#src/infrastructure/net/pinnedDispatcher.js';
 import type {
   ILLMProvider,
   LLMMessage,
@@ -343,6 +344,8 @@ export class OpenAICompatibleLLMProvider implements ILLMProvider {
           Authorization: `${AUTH_HEADER.BEARER_PREFIX}${this.apiKey}`,
         },
         body: JSON.stringify(body),
+        // Only the user-supplied "Custom" URL carries a policy, and is pinned (JEF-748).
+        ...(this.outboundUrlPolicy ? pinnedFetchInit() : {}),
       },
       signal,
     );
@@ -374,6 +377,8 @@ export class OpenAICompatibleLLMProvider implements ILLMProvider {
           Authorization: `${AUTH_HEADER.BEARER_PREFIX}${this.apiKey}`,
         },
         body: JSON.stringify(body),
+        // Only the user-supplied "Custom" URL carries a policy, and is pinned (JEF-748).
+        ...(this.outboundUrlPolicy ? pinnedFetchInit() : {}),
       },
       idle.signal,
       null,

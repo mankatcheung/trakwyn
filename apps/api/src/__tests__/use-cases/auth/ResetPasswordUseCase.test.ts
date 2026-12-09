@@ -8,6 +8,31 @@ import {
 } from '#src/__tests__/helpers/mocks/auth.js';
 import { makeSessionRepository } from '#src/__tests__/helpers/mocks/sessions.js';
 import { makeUserRepository } from '#src/__tests__/helpers/mocks/user.js';
+import { makeApiTokenRepository } from '#src/__tests__/helpers/mocks/apiTokens.js';
+
+const makeMcpTokenRepositories = () => ({
+  mcpOAuthTokenRepository: {
+    create: vi.fn(),
+    findByTokenHash: vi.fn(),
+    updateLastUsed: vi.fn(),
+    revoke: vi.fn(),
+    revokeFamily: vi.fn(),
+    revokeAllForUser: vi.fn().mockResolvedValue([]),
+  },
+  mcpOAuthRefreshTokenRepository: {
+    create: vi.fn(),
+    findByTokenHash: vi.fn(),
+    markUsed: vi.fn(),
+    revokeFamily: vi.fn(),
+    revokeAllForUser: vi.fn(),
+  },
+  mcpOAuthAuthorizationCodeRepository: {
+    create: vi.fn(),
+    findByCodeHash: vi.fn(),
+    consume: vi.fn(),
+    expirePendingForUser: vi.fn(),
+  },
+});
 
 const passwordHasher = makePasswordHasher();
 
@@ -19,6 +44,8 @@ const makeDeps = (overrides?: object) => ({
   userRepository: makeUserRepository(),
   passwordResetTokenRepository: makePasswordResetTokenRepository(),
   sessionRepository: makeSessionRepository(),
+  apiTokenRepository: makeApiTokenRepository(),
+  ...makeMcpTokenRepositories(),
   ...overrides,
 });
 
@@ -123,6 +150,48 @@ describe('ResetPasswordUseCase', () => {
     expect(sessionRepository.revokeAllForUser).toHaveBeenCalledWith('user-1');
   });
 
+  it('also deletes the user API tokens and revokes MCP access and refresh tokens (JEF-747)', async () => {
+    const resetToken = makePasswordResetToken({
+      id: 'reset-1',
+      userId: 'user-1',
+      tokenHash: TOKEN_HASH,
+      expiresAt: new Date(Date.now() + 60 * 60 * 1000),
+    });
+    const passwordResetTokenRepository = makePasswordResetTokenRepository({
+      findByTokenHash: vi.fn().mockResolvedValue(resetToken),
+    });
+    const apiTokenRepository = makeApiTokenRepository();
+    const {
+      mcpOAuthTokenRepository,
+      mcpOAuthRefreshTokenRepository,
+      mcpOAuthAuthorizationCodeRepository,
+    } = makeMcpTokenRepositories();
+
+    await new ResetPasswordUseCase(
+      makeDeps({
+        passwordResetTokenRepository,
+        apiTokenRepository,
+        mcpOAuthTokenRepository,
+        mcpOAuthRefreshTokenRepository,
+        mcpOAuthAuthorizationCodeRepository,
+      }),
+    ).execute({ token: RAW_TOKEN, newPassword: 'newPassword123' });
+
+    expect(apiTokenRepository.deleteAllForUser).toHaveBeenCalledWith('user-1');
+    expect(mcpOAuthTokenRepository.revokeAllForUser).toHaveBeenCalledWith(
+      'user-1',
+      expect.any(Date),
+    );
+    expect(mcpOAuthRefreshTokenRepository.revokeAllForUser).toHaveBeenCalledWith(
+      'user-1',
+      expect.any(Date),
+    );
+    expect(mcpOAuthAuthorizationCodeRepository.expirePendingForUser).toHaveBeenCalledWith(
+      'user-1',
+      expect.any(Date),
+    );
+  });
+
   it('throws UNAUTHORIZED and changes nothing when a concurrent reset spent the link first', async () => {
     const resetToken = makePasswordResetToken({
       id: 'reset-1',
@@ -148,5 +217,39 @@ describe('ResetPasswordUseCase', () => {
     expect(passwordResetTokenRepository.markUsed).toHaveBeenCalledWith('reset-1');
     expect(userRepository.update).not.toHaveBeenCalled();
     expect(sessionRepository.revokeAllForUser).not.toHaveBeenCalled();
+  });
+
+  it('revokes no API token or MCP grant when the link was already spent', async () => {
+    const resetToken = makePasswordResetToken({
+      tokenHash: TOKEN_HASH,
+      expiresAt: new Date(Date.now() + 60 * 60 * 1000),
+    });
+    const passwordResetTokenRepository = makePasswordResetTokenRepository({
+      findByTokenHash: vi.fn().mockResolvedValue(resetToken),
+      markUsed: vi.fn().mockResolvedValue(false),
+    });
+    const apiTokenRepository = makeApiTokenRepository();
+    const {
+      mcpOAuthTokenRepository,
+      mcpOAuthRefreshTokenRepository,
+      mcpOAuthAuthorizationCodeRepository,
+    } = makeMcpTokenRepositories();
+
+    await new ResetPasswordUseCase(
+      makeDeps({
+        passwordResetTokenRepository,
+        apiTokenRepository,
+        mcpOAuthTokenRepository,
+        mcpOAuthRefreshTokenRepository,
+        mcpOAuthAuthorizationCodeRepository,
+      }),
+    )
+      .execute({ token: RAW_TOKEN, newPassword: 'newPassword123' })
+      .catch(() => undefined);
+
+    expect(apiTokenRepository.deleteAllForUser).not.toHaveBeenCalled();
+    expect(mcpOAuthTokenRepository.revokeAllForUser).not.toHaveBeenCalled();
+    expect(mcpOAuthRefreshTokenRepository.revokeAllForUser).not.toHaveBeenCalled();
+    expect(mcpOAuthAuthorizationCodeRepository.expirePendingForUser).not.toHaveBeenCalled();
   });
 });

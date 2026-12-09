@@ -199,4 +199,24 @@ describe('CachedApiTokenRepository', () => {
       expect(inner.delete).toHaveBeenCalledWith('unknown-id');
     });
   });
+
+  describe('deleteAllForUser', () => {
+    it('deletes in inner and evicts every cached lookup for the user tokens (JEF-747)', async () => {
+      const { repo, inner } = makeRepo();
+      const other = makeApiToken({ id: 'token-2', tokenHash: 'hashed-other' });
+      vi.mocked(inner.findAllByUserId).mockResolvedValue([token, other]);
+      vi.mocked(inner.findByTokenHash).mockResolvedValue({ token, userEmail: 'a@b.com' });
+      await repo.findByTokenHash('hashed-value');
+      await repo.findAllByUserId('user-1');
+
+      await repo.deleteAllForUser('user-1');
+
+      expect(inner.deleteAllForUser).toHaveBeenCalledWith('user-1');
+      vi.mocked(inner.findByTokenHash).mockResolvedValue(null);
+      await repo.findByTokenHash('hashed-value');
+      // The bearer lookup must go back to the database, or a deleted token
+      // keeps authenticating from cache.
+      expect(inner.findByTokenHash).toHaveBeenCalledTimes(2);
+    });
+  });
 });

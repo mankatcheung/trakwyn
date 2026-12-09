@@ -1,3 +1,4 @@
+import { outboundFetch, pinnedFetchInit } from '#src/infrastructure/net/pinnedDispatcher.js';
 import type {
   IJobPostingSourceResolver,
   JobPostingSource,
@@ -55,13 +56,15 @@ export class FetchJobPostingSourceResolver implements IJobPostingSourceResolver 
     for (let hop = 0; hop <= JOB_POSTING_FETCH.MAX_REDIRECTS; hop++) {
       await this.deps.outboundUrlPolicy.assertAllowed(url, 'job-posting');
 
-      const response = await fetch(url, {
+      const response = await outboundFetch(url, {
         headers: {
           'User-Agent': JOB_POSTING_FETCH.USER_AGENT,
           Accept: 'text/html, text/plain;q=0.9',
         },
         signal: AbortSignal.timeout(JOB_POSTING_FETCH.TIMEOUT_MS),
         redirect: 'manual',
+        // Connect to the address that was checked (JEF-748).
+        ...pinnedFetchInit(),
       });
 
       if (this.isRedirect(response.status)) {
