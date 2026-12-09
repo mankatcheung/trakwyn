@@ -1,6 +1,6 @@
 import React from 'react';
 import { StyleSheet } from 'react-native';
-import { fireEvent, render, waitFor } from '@testing-library/react-native';
+import { fireEvent, render, waitFor, within } from '@testing-library/react-native';
 import { CHAT_INPUT_MAX_LINES } from '../../../../constants';
 import { QueryClient, QueryClientProvider } from '@tanstack/react-query';
 import '../../../../i18n';
@@ -141,6 +141,40 @@ describe('ChatScreen', () => {
     });
 
     expect(onLayout).toHaveBeenCalledTimes(1);
+  });
+
+  // JEF-752: the loading and empty states did not fill the screen, so the composer sat right
+  // under the prompt instead of at the bottom.
+  describe('keeps the composer at the bottom (JEF-752)', () => {
+    async function expectComposerBelowFilledMessageArea(inside: string) {
+      const screenView = await renderScreen('conv-1');
+      const messages = screenView.getByTestId('chat-messages');
+
+      expect(messages).toHaveStyle({ flex: 1 });
+      expect(within(messages).getByTestId(inside)).toBeTruthy();
+      expect(within(messages).queryByTestId('chat-input')).toBeNull();
+      expect(screenView.getByTestId('chat-input')).toBeTruthy();
+    }
+
+    it('while the history loads', async () => {
+      mockedUseChatHistory.mockReturnValue({ data: undefined, isLoading: true } as never);
+      await expectComposerBelowFilledMessageArea('chat-loading');
+    });
+
+    it('on a new chat with no messages', async () => {
+      mockedUseChatHistory.mockReturnValue({ data: [], isLoading: false } as never);
+      const screenView = await renderScreen('conv-1');
+      const messages = screenView.getByTestId('chat-messages');
+
+      expect(messages).toHaveStyle({ flex: 1 });
+      expect(within(messages).getByText(/Ask about your applications/)).toBeTruthy();
+      expect(within(messages).queryByTestId('chat-input')).toBeNull();
+    });
+
+    it('with messages', async () => {
+      mockedUseChatHistory.mockReturnValue({ data: [message], isLoading: false } as never);
+      await expectComposerBelowFilledMessageArea('chat-message-list');
+    });
   });
 
   it('renders existing messages', async () => {

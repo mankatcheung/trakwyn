@@ -146,70 +146,74 @@ export function ChatScreen() {
 
   return (
     <KeyboardAvoidingScreen containerStyle={styles.container} testID="chat-screen">
-      {isLoading ? (
-        <ActivityIndicator
-          style={styles.loading}
-          size="large"
-          color={colors.primary}
-          testID="chat-loading"
-        />
-      ) : messages.length === 0 ? (
-        <View style={styles.list}>
-          <Text style={styles.emptyText}>{t('emptyPrompt')}</Text>
-        </View>
-      ) : (
-        <FlatList
-          ref={listRef}
-          testID="chat-message-list"
-          inverted
-          data={newestFirst}
-          keyExtractor={(item) => item.id}
-          contentContainerStyle={styles.list}
-          onEndReached={loadOlder}
-          onEndReachedThreshold={0.5}
-          ListFooterComponent={
-            isFetchingOlder ? (
-              <ActivityIndicator
-                size="small"
-                color={colors.textSubtle}
-                testID="chat-loading-older"
-              />
-            ) : undefined
-          }
-          renderItem={({ item }) => (
-            <View>
-              <View style={[styles.bubbleRow, item.role === 'user' && styles.bubbleRowUser]}>
-                <View
-                  style={[
-                    styles.bubble,
-                    item.role === 'user' ? styles.bubbleUser : styles.bubbleAssistant,
-                  ]}
-                >
-                  {item.role === 'assistant' ? (
-                    <Markdown content={item.content} />
-                  ) : (
-                    <Text style={styles.bubbleTextUser}>{item.content}</Text>
-                  )}
+      {/* Fills the space above the composer in every state, so the composer sits at the
+          bottom on a new or loading chat too, not under the prompt (JEF-752). */}
+      <View style={styles.messages} testID="chat-messages">
+        {isLoading ? (
+          <ActivityIndicator
+            style={styles.loading}
+            size="large"
+            color={colors.primary}
+            testID="chat-loading"
+          />
+        ) : messages.length === 0 ? (
+          <View style={styles.list}>
+            <Text style={styles.emptyText}>{t('emptyPrompt')}</Text>
+          </View>
+        ) : (
+          <FlatList
+            ref={listRef}
+            testID="chat-message-list"
+            inverted
+            data={newestFirst}
+            keyExtractor={(item) => item.id}
+            contentContainerStyle={styles.list}
+            onEndReached={loadOlder}
+            onEndReachedThreshold={0.5}
+            ListFooterComponent={
+              isFetchingOlder ? (
+                <ActivityIndicator
+                  size="small"
+                  color={colors.textSubtle}
+                  testID="chat-loading-older"
+                />
+              ) : undefined
+            }
+            renderItem={({ item }) => (
+              <View>
+                <View style={[styles.bubbleRow, item.role === 'user' && styles.bubbleRowUser]}>
+                  <View
+                    style={[
+                      styles.bubble,
+                      item.role === 'user' ? styles.bubbleUser : styles.bubbleAssistant,
+                    ]}
+                  >
+                    {item.role === 'assistant' ? (
+                      <Markdown content={item.content} />
+                    ) : (
+                      <Text style={styles.bubbleTextUser}>{item.content}</Text>
+                    )}
+                  </View>
                 </View>
+                {item.role === 'assistant' && !item.id.startsWith('optimistic-') ? (
+                  <AiFeedbackControl
+                    messageId={item.id}
+                    conversationId={conversationId}
+                    rating={item.myRating ?? null}
+                  />
+                ) : null}
+                {item.proposals?.map((proposal) => (
+                  <ChatProposalCard
+                    key={proposal.id}
+                    proposal={proposal}
+                    conversationId={conversationId}
+                  />
+                ))}
               </View>
-              {item.role === 'assistant' && !item.id.startsWith('optimistic-') ? (
-                <AiFeedbackControl
-                  messageId={item.id}
-                  conversationId={conversationId}
-                  rating={item.myRating ?? null}
-                />
-              ) : null}
-              {item.proposals?.map((proposal) => (
-                <ChatProposalCard
-                  key={proposal.id}
-                  proposal={proposal}
-                  conversationId={conversationId}
-                />
-              ))}
-            </View>
-          )}
-        />
-      )}
+            )}
+          />
+        )}
+      </View>
 
       {isSending ? (
         <View style={[styles.bubbleRow, styles.sendingRow]}>
@@ -282,6 +286,7 @@ export function ChatScreen() {
 function createStyles(colors: ThemeColors) {
   return StyleSheet.create({
     container: { flex: 1, backgroundColor: colors.background },
+    messages: { flex: 1 },
     loading: { marginTop: 40 },
     list: { padding: 16, gap: 12 },
     emptyText: {

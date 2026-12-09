@@ -1,5 +1,5 @@
 import type { ReactNode } from 'react';
-import { KeyboardAvoidingView, Platform, View, type StyleProp, type ViewStyle } from 'react-native';
+import { KeyboardAvoidingView, View, type StyleProp, type ViewStyle } from 'react-native';
 import { useKeyboardVerticalOffset } from '../hooks/useKeyboardVerticalOffset';
 
 export interface KeyboardAvoidingScreenProps {
@@ -23,7 +23,10 @@ const FILL: ViewStyle = { flex: 1 };
  * and that distance is passed on as `keyboardVerticalOffset`. A zero-size marker would never
  * report a layout on iOS, which is why this is a wrapper and not a hook call per screen.
  *
- * `behavior` is `padding` on iOS and unset on Android, as everywhere in the app.
+ * `behavior` is `padding` on both platforms (JEF-752). Android used to rely on the window
+ * shrinking for the keyboard, which stopped once the app drew edge to edge, so the keyboard
+ * covered the lowest input. The padding is the measured overlap, so a device whose window
+ * still shrinks gets none and is not padded twice.
  */
 export function KeyboardAvoidingScreen({
   children,
@@ -37,7 +40,7 @@ export function KeyboardAvoidingScreen({
     <View style={[FILL, containerStyle]} {...measureProps} collapsable={false} testID={testID}>
       <KeyboardAvoidingView
         style={[FILL, style]}
-        behavior={Platform.OS === 'ios' ? 'padding' : undefined}
+        behavior="padding"
         keyboardVerticalOffset={keyboardVerticalOffset}
       >
         {children}
