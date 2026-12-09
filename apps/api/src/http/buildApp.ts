@@ -5,6 +5,7 @@ import cookie from '@fastify/cookie';
 import { asValue } from 'awilix';
 
 import corsPlugin from '#src/http/adapters/fastify/corsPlugin.js';
+import originGuard from '#src/http/adapters/fastify/originGuard.js';
 import { registerRoutes } from '#src/http/adapters/fastify/registerRoutes.js';
 import { toHttpRequest } from '#src/http/adapters/fastify/toHttpRequest.js';
 import { toHttpResponse } from '#src/http/adapters/fastify/toHttpResponse.js';
@@ -118,6 +119,7 @@ export async function buildApp(fastify: FastifyInstance): Promise<FastifyInstanc
 
   await fastify.register(corsPlugin);
   await fastify.register(cookie);
+  await fastify.register(originGuard);
   if (process.env[ENV.STORAGE_PROVIDER] === STORAGE_PROVIDER.LOCAL) {
     fastify.addContentTypeParser(
       ['application/octet-stream', 'text/plain', 'application/pdf'],

@@ -173,10 +173,9 @@ response body carries the authorization code.
 Two things prevent it, and both are needed:
 
 - The **exact `Origin` check** is the load-bearing half. It is deliberately not
-  left to the global CORS policy, which intentionally allows every
-  `*.vercel.app` and `chrome-extension://` origin with credentials — correct
-  for the API at large, not correct for an endpoint whose response carries an
-  authorization code.
+  left to the global origin policy, which also admits the Clipper's origins
+  (JEF-746) — correct for the API at large, not correct for an endpoint whose
+  response carries an authorization code.
 - The **consent token** ties the decision to a screen someone actually saw. It
   is issued only by the `GET` half — the call that renders the client's name
   for a human to read — is bound to the exact authorization request, and

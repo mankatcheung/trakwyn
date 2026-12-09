@@ -16,6 +16,8 @@ export const ENV = {
   NODE_ENV: 'NODE_ENV',
   PORT: 'PORT',
   CORS_ORIGIN: 'CORS_ORIGIN',
+  /** Regex of Vercel preview origins allowed outside production (JEF-746). */
+  CORS_PREVIEW_ORIGIN_PATTERN: 'CORS_PREVIEW_ORIGIN_PATTERN',
   /** The web app's public origin, used to build links in outbound email. */
   WEB_APP_ORIGIN: 'WEB_APP_ORIGIN',
   /** This API's own public origin, used as the OAuth issuer. */
