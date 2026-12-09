@@ -21,6 +21,7 @@ import { DeleteForeverIcon, RestoreIcon } from '../components/ApplicationIcons';
 import { useTheme } from '../../../theme/ThemeContext';
 import type { ThemeColors } from '../../../theme/colors';
 import { radius } from '../../../theme/spacing';
+import { fontSizes } from '../../../theme/typography';
 
 const URGENT_DAYS_REMAINING = 3;
 
@@ -160,8 +161,8 @@ function createStyles(colors: ThemeColors) {
       padding: 24,
       backgroundColor: colors.background,
     },
-    emptyText: { fontSize: 14, color: colors.textSubtle },
-    error: { fontSize: 14, color: colors.danger, textAlign: 'center' },
+    emptyText: { fontSize: fontSizes.body, color: colors.textSubtle },
+    error: { fontSize: fontSizes.body, color: colors.danger, textAlign: 'center' },
     row: {
       gap: 12,
       backgroundColor: colors.surface,
@@ -180,11 +181,11 @@ function createStyles(colors: ThemeColors) {
       backgroundColor: colors.surfaceAlt,
       flexShrink: 0,
     },
-    avatarText: { fontSize: 13, fontWeight: '500', color: colors.textMuted },
+    avatarText: { fontSize: fontSizes.meta, fontWeight: '500', color: colors.textMuted },
     textColumn: { flex: 1, gap: 2 },
-    company: { fontSize: 16, fontWeight: '500', color: colors.text },
-    role: { fontSize: 13, color: colors.textSubtle },
-    deletesIn: { fontSize: 12, color: colors.textSubtle, marginTop: 2 },
+    company: { fontSize: fontSizes.title, fontWeight: '500', color: colors.text },
+    role: { fontSize: fontSizes.body, color: colors.textSubtle },
+    deletesIn: { fontSize: fontSizes.meta, color: colors.textSubtle, marginTop: 2 },
     deletesInUrgent: { color: colors.danger, fontWeight: '500' },
     actions: { flexDirection: 'row', gap: 8 },
     restoreButton: {
@@ -199,7 +200,7 @@ function createStyles(colors: ThemeColors) {
       borderColor: colors.border,
       backgroundColor: colors.surface,
     },
-    restoreButtonText: { fontSize: 14, fontWeight: '500', color: colors.textMuted },
+    restoreButtonText: { fontSize: fontSizes.body, fontWeight: '500', color: colors.textMuted },
     deleteButton: {
       flex: 1,
       flexDirection: 'row',
@@ -212,6 +213,6 @@ function createStyles(colors: ThemeColors) {
       borderWidth: 1,
       borderColor: colors.border,
     },
-    deleteButtonText: { fontSize: 14, fontWeight: '500', color: colors.danger },
+    deleteButtonText: { fontSize: fontSizes.body, fontWeight: '500', color: colors.danger },
   });
 }

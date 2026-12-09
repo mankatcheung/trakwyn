@@ -3,6 +3,7 @@ import { ActivityIndicator, StyleSheet, Text, useWindowDimensions, View } from '
 import { useTheme } from '../../../theme/ThemeContext';
 import type { ThemeColors } from '../../../theme/colors';
 import { radius } from '../../../theme/spacing';
+import { fontSizes, tabularNums } from '../../../theme/typography';
 
 const LABEL_LINE_HEIGHT = 16;
 
@@ -42,8 +43,13 @@ function createStyles(colors: ThemeColors) {
       padding: 12,
       gap: 4,
     },
-    value: { fontSize: 22, fontWeight: '500', color: colors.text },
-    label: { fontSize: 12, lineHeight: LABEL_LINE_HEIGHT, color: colors.textSubtle },
+    value: {
+      fontVariant: tabularNums,
+      fontSize: fontSizes.heading,
+      fontWeight: '500',
+      color: colors.text,
+    },
+    label: { fontSize: fontSizes.meta, lineHeight: LABEL_LINE_HEIGHT, color: colors.textSubtle },
     loading: { alignSelf: 'flex-start' },
   });
 }

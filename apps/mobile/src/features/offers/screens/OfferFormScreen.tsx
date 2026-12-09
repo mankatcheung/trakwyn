@@ -8,6 +8,7 @@ import type { OfferFormData } from '../types';
 import { useTheme } from '../../../theme/ThemeContext';
 import type { ThemeColors } from '../../../theme/colors';
 import { radius } from '../../../theme/spacing';
+import { fontSizes } from '../../../theme/typography';
 
 export function OfferFormScreen() {
   const { colors } = useTheme();
@@ -67,7 +68,7 @@ function createStyles(colors: ThemeColors) {
       backgroundColor: colors.dangerSurface,
       borderRadius: radius.control,
       padding: 12,
-      fontSize: 14,
+      fontSize: fontSizes.body,
       marginBottom: 4,
     },
   });

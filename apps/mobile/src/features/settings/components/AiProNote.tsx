@@ -6,6 +6,7 @@ import { useTheme } from '../../../theme/ThemeContext';
 import type { ThemeColors } from '../../../theme/colors';
 import { openPlanPage } from './AiCreditsExhaustedNotice';
 import { radius } from '../../../theme/spacing';
+import { fontSizes } from '../../../theme/typography';
 
 /**
  * What a Free user sees in place of the source picker and the credits meter
@@ -43,8 +44,8 @@ function createStyles(colors: ThemeColors) {
       padding: 16,
       gap: 8,
     },
-    title: { fontSize: 16, fontWeight: '500', color: colors.text },
-    help: { fontSize: 13, color: colors.textSubtle },
+    title: { fontSize: fontSizes.title, fontWeight: '500', color: colors.text },
+    help: { fontSize: fontSizes.meta, color: colors.textSubtle },
     button: {
       alignSelf: 'flex-start',
       backgroundColor: colors.primary,
@@ -52,6 +53,6 @@ function createStyles(colors: ThemeColors) {
       paddingVertical: 8,
       paddingHorizontal: 16,
     },
-    buttonText: { color: colors.onPrimary, fontWeight: '500', fontSize: 14 },
+    buttonText: { color: colors.onPrimary, fontWeight: '500', fontSize: fontSizes.body },
   });
 }

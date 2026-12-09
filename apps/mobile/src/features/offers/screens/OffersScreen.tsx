@@ -13,6 +13,7 @@ import { useTheme } from '../../../theme/ThemeContext';
 import type { ThemeColors } from '../../../theme/colors';
 import { useLanguage } from '../../../i18n/LanguageContext';
 import { radius } from '../../../theme/spacing';
+import { fontSizes, lineHeights, tabularNums } from '../../../theme/typography';
 
 export function OffersScreen() {
   const { t } = useTranslation('offers');
@@ -106,13 +107,18 @@ function createStyles(colors: ThemeColors) {
     container: { flex: 1, backgroundColor: colors.background },
     content: { padding: 16, gap: 16, paddingBottom: 40 },
     loading: { marginTop: 24 },
-    emptyText: { fontSize: 13, color: colors.textFaint, textAlign: 'center', paddingVertical: 24 },
+    emptyText: {
+      fontSize: fontSizes.body,
+      color: colors.textFaint,
+      textAlign: 'center',
+      paddingVertical: 24,
+    },
     error: {
       color: colors.danger,
       backgroundColor: colors.dangerSurface,
       borderRadius: radius.control,
       padding: 12,
-      fontSize: 13,
+      fontSize: fontSizes.body,
     },
     offerCard: {
       backgroundColor: colors.surface,
@@ -123,9 +129,19 @@ function createStyles(colors: ThemeColors) {
     },
     offerCardHeader: { flexDirection: 'row', justifyContent: 'space-between', gap: 12 },
     offerCardBody: { flex: 1 },
-    offerSalary: { fontSize: 24, fontWeight: '500', color: colors.text },
-    offerMeta: { fontSize: 15, color: colors.textSubtle, marginTop: 4, lineHeight: 20 },
-    offerNotes: { fontSize: 13, color: colors.textFaint, marginTop: 8 },
+    offerSalary: {
+      fontVariant: tabularNums,
+      fontSize: fontSizes.display,
+      fontWeight: '500',
+      color: colors.text,
+    },
+    offerMeta: {
+      fontSize: fontSizes.body,
+      color: colors.textSubtle,
+      marginTop: 4,
+      lineHeight: lineHeights.body,
+    },
+    offerNotes: { fontSize: fontSizes.meta, color: colors.textFaint, marginTop: 8 },
     offerActions: { flexDirection: 'row', gap: 12, alignItems: 'flex-start' },
     iconButton: { padding: 2 },
   });

@@ -4,6 +4,7 @@ import type { WeeklyPoint } from '../lib/analyticsSummary';
 import { useTheme } from '../../../theme/ThemeContext';
 import type { ThemeColors } from '../../../theme/colors';
 import { radius } from '../../../theme/spacing';
+import { fontSizes, tabularNums } from '../../../theme/typography';
 
 const CHART_HEIGHT = 100;
 
@@ -35,8 +36,18 @@ function createStyles(colors: ThemeColors) {
       height: CHART_HEIGHT + 36,
     },
     barColumn: { alignItems: 'center', width: 24, justifyContent: 'flex-end', flex: 1 },
-    barCount: { fontSize: 12, color: colors.textSubtle, marginBottom: 2 },
+    barCount: {
+      fontVariant: tabularNums,
+      fontSize: fontSizes.meta,
+      color: colors.textSubtle,
+      marginBottom: 2,
+    },
     bar: { width: 14, borderRadius: radius.chip, backgroundColor: colors.primary },
-    barLabel: { fontSize: 12, color: colors.textFaint, marginTop: 4 },
+    barLabel: {
+      fontVariant: tabularNums,
+      fontSize: fontSizes.meta,
+      color: colors.textFaint,
+      marginTop: 4,
+    },
   });
 }

@@ -11,6 +11,7 @@ import { CONFIRM_CHAT_ACTION_MUTATION, DISMISS_CHAT_ACTION_MUTATION } from '../g
 import { chatHistoryQueryKey } from '../hooks/useChatHistory';
 import type { ChatProposal } from '../types';
 import { radius } from '../../../theme/spacing';
+import { fontSizes, lineHeights } from '../../../theme/typography';
 
 interface ChatProposalCardProps {
   proposal: ChatProposal;
@@ -112,16 +113,16 @@ function createStyles(colors: ThemeColors) {
       gap: 4,
       marginBottom: 12,
     },
-    heading: { fontSize: 12, fontWeight: '500', color: colors.primary },
-    summary: { fontSize: 15, lineHeight: 20, color: colors.text },
+    heading: { fontSize: fontSizes.meta, fontWeight: '500', color: colors.primary },
+    summary: { fontSize: fontSizes.title, lineHeight: lineHeights.title, color: colors.text },
     actions: { flexDirection: 'row', gap: 8, marginTop: 4 },
     button: { borderRadius: radius.panel, paddingHorizontal: 16, paddingVertical: 8 },
     confirm: { backgroundColor: colors.primary },
-    confirmText: { color: colors.onPrimary, fontSize: 14, fontWeight: '500' },
+    confirmText: { color: colors.onPrimary, fontSize: fontSizes.body, fontWeight: '500' },
     dismiss: { backgroundColor: colors.surfaceAlt },
-    dismissText: { color: colors.text, fontSize: 14 },
+    dismissText: { color: colors.text, fontSize: fontSizes.body },
     disabled: { opacity: 0.5 },
-    status: { fontSize: 13, color: colors.textSubtle, marginTop: 4 },
+    status: { fontSize: fontSizes.meta, color: colors.textSubtle, marginTop: 4 },
     statusProblem: { color: colors.danger },
   });
 }

@@ -25,6 +25,7 @@ import { FloatingActionButton } from '../../../components/FloatingActionButton';
 import { QuotaHint } from '../../quota/components/QuotaHint';
 import { useQuotaFull } from '../../quota/hooks/useQuotaState';
 import { radius } from '../../../theme/spacing';
+import { fontSizes, lineHeights, tabularNums } from '../../../theme/typography';
 
 function NoteRow({
   note,
@@ -237,10 +238,15 @@ function createStyles(colors: ThemeColors) {
   return StyleSheet.create({
     container: { flex: 1, backgroundColor: colors.background },
     centered: { flex: 1, alignItems: 'center', justifyContent: 'center', padding: 24 },
-    error: { fontSize: 14, color: colors.danger, textAlign: 'center' },
+    error: { fontSize: fontSizes.body, color: colors.danger, textAlign: 'center' },
     list: { padding: 16, paddingTop: 4, paddingBottom: 96 },
     separator: { height: 10 },
-    emptyText: { fontSize: 14, color: colors.textSubtle, textAlign: 'center', marginTop: 20 },
+    emptyText: {
+      fontSize: fontSizes.body,
+      color: colors.textSubtle,
+      textAlign: 'center',
+      marginTop: 20,
+    },
     card: {
       backgroundColor: colors.surface,
       borderRadius: radius.card,
@@ -249,24 +255,24 @@ function createStyles(colors: ThemeColors) {
       padding: 16,
       gap: 8,
     },
-    content: { fontSize: 14, color: colors.text, lineHeight: 20 },
+    content: { fontSize: fontSizes.body, color: colors.text, lineHeight: lineHeights.body },
     cardFooter: {
       flexDirection: 'row',
       justifyContent: 'space-between',
       alignItems: 'center',
     },
-    timestamp: { fontSize: 12, color: colors.textFaint },
+    timestamp: { fontVariant: tabularNums, fontSize: fontSizes.meta, color: colors.textFaint },
     rowActions: { flexDirection: 'row', gap: 4 },
-    link: { color: colors.primary, fontSize: 15, fontWeight: '500' },
+    link: { color: colors.primary, fontSize: fontSizes.body, fontWeight: '500' },
     linkDisabled: { color: colors.textFaint },
-    linkMuted: { color: colors.textSubtle, fontSize: 15, fontWeight: '500' },
+    linkMuted: { color: colors.textSubtle, fontSize: fontSizes.body, fontWeight: '500' },
     input: {
       borderWidth: 1,
       borderColor: colors.borderStrong,
       borderRadius: radius.control,
       paddingHorizontal: 12,
       paddingVertical: 12,
-      fontSize: 14,
+      fontSize: fontSizes.body,
       backgroundColor: colors.surface,
       color: colors.text,
     },
@@ -281,7 +287,7 @@ function createStyles(colors: ThemeColors) {
       borderBottomWidth: 1,
       borderBottomColor: colors.border,
     },
-    modalTitle: { fontSize: 16, fontWeight: '500', color: colors.text },
+    modalTitle: { fontSize: fontSizes.title, fontWeight: '500', color: colors.text },
     modalInput: { margin: 16, flex: 1 },
   });
 }

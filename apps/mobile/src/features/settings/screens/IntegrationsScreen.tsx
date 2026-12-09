@@ -27,6 +27,7 @@ import type { ApiTokenScope, CreateApiTokenPayload, CreateShareLinkPayload } fro
 import { useTheme } from '../../../theme/ThemeContext';
 import type { ThemeColors } from '../../../theme/colors';
 import { radius } from '../../../theme/spacing';
+import { fontSizes, lineHeights } from '../../../theme/typography';
 
 function formatDate(iso: string): string {
   return new Date(iso).toLocaleDateString();
@@ -361,11 +362,11 @@ function createStyles(colors: ThemeColors) {
       gap: 12,
     },
     cardHeaderText: { flex: 1, gap: 2 },
-    title: { fontSize: 16, fontWeight: '500', color: colors.text },
-    description: { fontSize: 13, color: colors.textSubtle },
-    link: { color: colors.primary, fontSize: 13, fontWeight: '500' },
-    linkDanger: { color: colors.danger, fontSize: 13, fontWeight: '500' },
-    emptyText: { fontSize: 13, color: colors.textFaint },
+    title: { fontSize: fontSizes.title, fontWeight: '500', color: colors.text },
+    description: { fontSize: fontSizes.meta, color: colors.textSubtle },
+    link: { color: colors.primary, fontSize: fontSizes.body, fontWeight: '500' },
+    linkDanger: { color: colors.danger, fontSize: fontSizes.body, fontWeight: '500' },
+    emptyText: { fontSize: fontSizes.body, color: colors.textFaint },
     addButton: {
       width: 32,
       height: 32,
@@ -374,7 +375,12 @@ function createStyles(colors: ThemeColors) {
       alignItems: 'center',
       justifyContent: 'center',
     },
-    addButtonText: { fontSize: 18, fontWeight: '500', color: colors.text, lineHeight: 20 },
+    addButtonText: {
+      fontSize: fontSizes.title,
+      fontWeight: '500',
+      color: colors.text,
+      lineHeight: lineHeights.title,
+    },
     badge: {
       backgroundColor: colors.surfaceAlt,
       borderRadius: radius.pill,
@@ -383,7 +389,7 @@ function createStyles(colors: ThemeColors) {
     },
     badgeFull: { backgroundColor: colors.warningSurface },
     badgeText: {
-      fontSize: 12,
+      fontSize: fontSizes.meta,
       fontWeight: '500',
       color: colors.textMuted,
     },
@@ -395,7 +401,7 @@ function createStyles(colors: ThemeColors) {
       borderRadius: radius.control,
       paddingHorizontal: 16,
       paddingVertical: 12,
-      fontSize: 15,
+      fontSize: fontSizes.title,
       backgroundColor: colors.surface,
       color: colors.text,
     },
@@ -408,7 +414,7 @@ function createStyles(colors: ThemeColors) {
       paddingVertical: 8,
     },
     scopeChipActive: { backgroundColor: colors.primary, borderColor: colors.primary },
-    scopeChipText: { fontSize: 12, color: colors.textMuted, fontWeight: '500' },
+    scopeChipText: { fontSize: fontSizes.meta, color: colors.textMuted, fontWeight: '500' },
     scopeChipTextActive: { color: colors.onPrimary },
     button: {
       alignSelf: 'flex-start',
@@ -419,13 +425,13 @@ function createStyles(colors: ThemeColors) {
       justifyContent: 'center',
       paddingHorizontal: 16,
     },
-    buttonText: { color: colors.text, fontSize: 14, fontWeight: '500' },
+    buttonText: { color: colors.text, fontSize: fontSizes.body, fontWeight: '500' },
     error: {
       color: colors.danger,
       backgroundColor: colors.dangerSurface,
       borderRadius: radius.control,
       padding: 12,
-      fontSize: 13,
+      fontSize: fontSizes.body,
     },
     tokenBox: {
       gap: 8,
@@ -433,7 +439,7 @@ function createStyles(colors: ThemeColors) {
       borderRadius: radius.control,
       padding: 12,
     },
-    tokenValue: { fontFamily: 'monospace', fontSize: 12, color: colors.text },
+    tokenValue: { fontFamily: 'monospace', fontSize: fontSizes.meta, color: colors.text },
     tokenActions: { flexDirection: 'row', gap: 16 },
     row: {
       flexDirection: 'row',
@@ -447,7 +453,7 @@ function createStyles(colors: ThemeColors) {
     },
     rowText: { flex: 1, gap: 4 },
     rowTitleLine: { flexDirection: 'row', alignItems: 'center', gap: 8, flexWrap: 'wrap' },
-    rowTitle: { fontSize: 14, fontWeight: '500', color: colors.text },
-    rowMeta: { fontSize: 12, color: colors.textFaint },
+    rowTitle: { fontSize: fontSizes.body, fontWeight: '500', color: colors.text },
+    rowMeta: { fontSize: fontSizes.meta, color: colors.textFaint },
   });
 }

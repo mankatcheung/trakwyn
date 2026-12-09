@@ -5,6 +5,7 @@ import type { ApplicationHealthScore } from '../types';
 import { useTheme } from '../../../theme/ThemeContext';
 import type { ThemeColors } from '../../../theme/colors';
 import { radius } from '../../../theme/spacing';
+import { fontSizes, tabularNums } from '../../../theme/typography';
 
 function healthScoreTone(colors: ThemeColors, score: number): string {
   if (score >= 71) return colors.primary;
@@ -91,9 +92,9 @@ function createStyles(colors: ThemeColors) {
     },
     headerRow: { flexDirection: 'row', justifyContent: 'space-between', alignItems: 'center' },
     headerRight: { flexDirection: 'row', alignItems: 'center', gap: 8 },
-    cardLabel: { fontSize: 14, fontWeight: '500', color: colors.text },
-    healthScoreValue: { fontSize: 16, fontWeight: '500' },
-    chevron: { fontSize: 13, color: colors.textFaint },
+    cardLabel: { fontSize: fontSizes.body, fontWeight: '500', color: colors.text },
+    healthScoreValue: { fontVariant: tabularNums, fontSize: fontSizes.title, fontWeight: '500' },
+    chevron: { fontSize: fontSizes.body, color: colors.textFaint },
     progressTrack: {
       height: 8,
       borderRadius: radius.chip,
@@ -106,9 +107,9 @@ function createStyles(colors: ThemeColors) {
     criterionLeft: { flexDirection: 'row', alignItems: 'center', gap: 8, flexShrink: 1 },
     criterionDot: { width: 8, height: 8, borderRadius: radius.chip },
     criterionDotUnmet: { backgroundColor: colors.borderStrong },
-    criterionLabel: { fontSize: 13, color: colors.textMuted, flexShrink: 1 },
+    criterionLabel: { fontSize: fontSizes.body, color: colors.textMuted, flexShrink: 1 },
     criterionLabelUnmet: { color: colors.textFaint },
-    criterionPoints: { fontSize: 13, fontWeight: '500', color: colors.textMuted },
+    criterionPoints: { fontSize: fontSizes.body, fontWeight: '500', color: colors.textMuted },
     criterionPointsUnmet: { color: colors.textFaint },
   });
 }

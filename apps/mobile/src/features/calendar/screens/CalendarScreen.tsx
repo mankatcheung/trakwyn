@@ -11,6 +11,7 @@ import type { ThemeColors } from '../../../theme/colors';
 import { fixedColors } from '../../../theme/colors';
 import { useLanguage } from '../../../i18n/LanguageContext';
 import { radius } from '../../../theme/spacing';
+import { fontSizes, lineHeights, tabularNums } from '../../../theme/typography';
 
 /** How far the period title may shrink to fit on one line, for narrow screens and long locales. */
 const TITLE_MIN_FONT_SCALE = 0.7;
@@ -310,7 +311,7 @@ function createStyles(colors: ThemeColors) {
       paddingBottom: 12,
       gap: 12,
     },
-    headerTitle: { flex: 1, fontSize: 28, fontWeight: '500', color: colors.text },
+    headerTitle: { flex: 1, fontSize: fontSizes.display, fontWeight: '500', color: colors.text },
     periodNav: { flexDirection: 'row', gap: 8 },
     periodArrowButton: {
       width: 36,
@@ -322,9 +323,13 @@ function createStyles(colors: ThemeColors) {
       borderWidth: 1,
       borderColor: colors.border,
     },
-    periodArrow: { fontSize: 18, color: colors.textMuted, lineHeight: 20 },
+    periodArrow: {
+      fontSize: fontSizes.title,
+      color: colors.textMuted,
+      lineHeight: lineHeights.title,
+    },
     periodLabel: {
-      fontSize: 14,
+      fontSize: fontSizes.body,
       fontWeight: '500',
       color: colors.textMuted,
       minWidth: 160,
@@ -347,7 +352,7 @@ function createStyles(colors: ThemeColors) {
     },
     viewModeChipActive: { backgroundColor: colors.surface },
     viewModeText: {
-      fontSize: 13,
+      fontSize: fontSizes.body,
       color: colors.textSubtle,
       fontWeight: '500',
       textAlign: 'center',
@@ -355,14 +360,14 @@ function createStyles(colors: ThemeColors) {
     viewModeTextActive: { color: colors.text, fontWeight: '500' },
     loading: { marginTop: 40 },
     centered: { flex: 1, alignItems: 'center', justifyContent: 'center', padding: 24, gap: 8 },
-    error: { color: colors.danger, fontSize: 14, textAlign: 'center' },
-    link: { color: colors.primary, fontSize: 13, fontWeight: '500' },
+    error: { color: colors.danger, fontSize: fontSizes.body, textAlign: 'center' },
+    link: { color: colors.primary, fontSize: fontSizes.body, fontWeight: '500' },
     scrollContent: { paddingHorizontal: 16, paddingBottom: 40 },
     weekdayRow: { flexDirection: 'row' },
     weekdayLabel: {
       flex: 1,
       textAlign: 'center',
-      fontSize: 12,
+      fontSize: fontSizes.meta,
       fontWeight: '500',
       color: colors.textFaint,
       paddingVertical: 4,
@@ -383,15 +388,25 @@ function createStyles(colors: ThemeColors) {
       justifyContent: 'center',
     },
     dayNumberBadgeSelected: { backgroundColor: colors.primary },
-    dayNumber: { fontSize: 15, color: colors.textMuted },
+    dayNumber: { fontVariant: tabularNums, fontSize: fontSizes.body, color: colors.textMuted },
     dayNumberDim: { color: colors.borderStrong },
     dayNumberToday: { fontWeight: '500', color: colors.primary },
     dayNumberSelected: { fontWeight: '500', color: colors.onPrimary },
     dotRow: { flexDirection: 'row', gap: 2 },
     dot: { width: 6, height: 6, borderRadius: radius.chip },
     eventsSection: { marginTop: 8, gap: 8 },
-    focusedDayLabel: { fontSize: 18, fontWeight: '500', color: colors.text, marginBottom: 2 },
-    hintText: { textAlign: 'center', color: colors.textFaint, fontSize: 13, paddingVertical: 16 },
+    focusedDayLabel: {
+      fontSize: fontSizes.title,
+      fontWeight: '500',
+      color: colors.text,
+      marginBottom: 2,
+    },
+    hintText: {
+      textAlign: 'center',
+      color: colors.textFaint,
+      fontSize: fontSizes.meta,
+      paddingVertical: 16,
+    },
     eventRow: {
       flexDirection: 'row',
       alignItems: 'center',
@@ -404,11 +419,16 @@ function createStyles(colors: ThemeColors) {
       paddingHorizontal: 16,
     },
     eventTime: { width: 44, alignItems: 'flex-start' },
-    eventTimeValue: { fontSize: 15, fontWeight: '500', color: colors.text },
-    eventTimeMeridiem: { fontSize: 12, color: colors.textFaint, fontWeight: '500' },
+    eventTimeValue: {
+      fontVariant: tabularNums,
+      fontSize: fontSizes.title,
+      fontWeight: '500',
+      color: colors.text,
+    },
+    eventTimeMeridiem: { fontSize: fontSizes.meta, color: colors.textFaint, fontWeight: '500' },
     eventBar: { width: 3, alignSelf: 'stretch', borderRadius: radius.chip },
     eventText: { flex: 1, gap: 2 },
-    eventTitle: { fontSize: 15, fontWeight: '500', color: colors.text },
-    eventRole: { fontSize: 13, color: colors.textSubtle },
+    eventTitle: { fontSize: fontSizes.title, fontWeight: '500', color: colors.text },
+    eventRole: { fontSize: fontSizes.body, color: colors.textSubtle },
   });
 }

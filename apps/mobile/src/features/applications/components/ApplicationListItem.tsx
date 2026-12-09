@@ -11,6 +11,7 @@ import { fixedColors } from '../../../theme/colors';
 import type { ApplicationDisplayFields } from '../lib/applicationDisplayFields';
 import { defaultApplicationDisplayFields } from '../lib/applicationDisplayFields';
 import { radius } from '../../../theme/spacing';
+import { fontSizes, tabularNums } from '../../../theme/typography';
 
 const STAR_COLOR = fixedColors.star;
 
@@ -102,14 +103,14 @@ function createStyles(colors: ThemeColors) {
       backgroundColor: colors.surfaceAlt,
       flexShrink: 0,
     },
-    avatarText: { fontSize: 13, fontWeight: '500', color: colors.textMuted },
+    avatarText: { fontSize: fontSizes.meta, fontWeight: '500', color: colors.textMuted },
     textColumn: { flex: 1, gap: 2 },
     roleRow: { flexDirection: 'row', alignItems: 'center', gap: 4 },
-    role: { fontSize: 16, fontWeight: '500', color: colors.text },
-    subtitle: { fontSize: 13, color: colors.textSubtle },
+    role: { fontSize: fontSizes.title, fontWeight: '500', color: colors.text },
+    subtitle: { fontSize: fontSizes.meta, color: colors.textSubtle },
     tagsRow: { flexDirection: 'row', gap: 4, marginTop: 4 },
     tag: {
-      fontSize: 12,
+      fontSize: fontSizes.meta,
       fontWeight: '500',
       color: colors.primary,
       backgroundColor: colors.primarySurface,
@@ -117,8 +118,13 @@ function createStyles(colors: ThemeColors) {
       paddingHorizontal: 8,
       paddingVertical: 2,
     },
-    ghostedBadge: { fontSize: 12, fontWeight: '500', color: colors.warning, marginTop: 2 },
+    ghostedBadge: {
+      fontSize: fontSizes.meta,
+      fontWeight: '500',
+      color: colors.warning,
+      marginTop: 2,
+    },
     trailing: { alignItems: 'flex-end', gap: 4, flexShrink: 0 },
-    date: { fontSize: 12, color: colors.textFaint },
+    date: { fontVariant: tabularNums, fontSize: fontSizes.meta, color: colors.textFaint },
   });
 }

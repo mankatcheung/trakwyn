@@ -18,6 +18,7 @@ import { getErrorMessage } from '../../../lib/errors';
 import type { NotificationItem } from '../types';
 import { useTheme } from '../../../theme/ThemeContext';
 import type { ThemeColors } from '../../../theme/colors';
+import { fontSizes } from '../../../theme/typography';
 
 export function NotificationsScreen() {
   const { t } = useTranslation('notifications');
@@ -114,11 +115,11 @@ function createStyles(colors: ThemeColors) {
       borderBottomWidth: 1,
       borderBottomColor: colors.border,
     },
-    headerAction: { color: colors.primary, fontSize: 13, fontWeight: '500' },
+    headerAction: { color: colors.primary, fontSize: fontSizes.body, fontWeight: '500' },
     loading: { marginTop: 40 },
     centered: { flex: 1, alignItems: 'center', justifyContent: 'center', padding: 24 },
-    emptyText: { fontSize: 14, color: colors.textSubtle },
-    error: { fontSize: 14, color: colors.danger, textAlign: 'center' },
+    emptyText: { fontSize: fontSizes.body, color: colors.textSubtle },
+    error: { fontSize: fontSizes.body, color: colors.danger, textAlign: 'center' },
     separator: { height: 1, backgroundColor: colors.border, marginLeft: 40 },
     footerLoading: { paddingVertical: 16 },
   });

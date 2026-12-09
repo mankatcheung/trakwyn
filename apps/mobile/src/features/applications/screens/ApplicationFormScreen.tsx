@@ -25,6 +25,7 @@ import {
   type ApplicationFormValues,
 } from './applicationFormSchema';
 import { radius } from '../../../theme/spacing';
+import { fontSizes } from '../../../theme/typography';
 
 export function ApplicationFormScreen() {
   const { t } = useTranslation('applications');
@@ -226,14 +227,14 @@ function createStyles(colors: ThemeColors) {
     container: { flex: 1, backgroundColor: colors.background },
     content: { padding: 20, gap: 8 },
     centered: { flex: 1, alignItems: 'center', justifyContent: 'center' },
-    label: { fontSize: 13, fontWeight: '500', color: colors.textMuted, marginTop: 12 },
+    label: { fontSize: fontSizes.body, fontWeight: '500', color: colors.textMuted, marginTop: 12 },
     input: {
       borderWidth: 1,
       borderColor: colors.border,
       borderRadius: radius.card,
       paddingHorizontal: 16,
       paddingVertical: 12,
-      fontSize: 15,
+      fontSize: fontSizes.title,
       color: colors.text,
       backgroundColor: colors.surface,
     },
@@ -249,7 +250,7 @@ function createStyles(colors: ThemeColors) {
       backgroundColor: colors.surface,
     },
     chipActive: { backgroundColor: colors.text, borderColor: colors.text },
-    chipText: { fontSize: 14, color: colors.textMuted, fontWeight: '500' },
+    chipText: { fontSize: fontSizes.body, color: colors.textMuted, fontWeight: '500' },
     // The active status chip is an inverted pill (`colors.text` fill), not a
     // primary one — its label is the page ground, not `onPrimary`.
     chipTextActive: { color: colors.background },
@@ -262,13 +263,13 @@ function createStyles(colors: ThemeColors) {
       marginTop: 24,
     },
     submitButtonDisabled: { opacity: 0.6 },
-    submitButtonText: { color: colors.onPrimary, fontSize: 16, fontWeight: '500' },
+    submitButtonText: { color: colors.onPrimary, fontSize: fontSizes.title, fontWeight: '500' },
     error: {
       color: colors.danger,
       backgroundColor: colors.dangerSurface,
       borderRadius: radius.control,
       padding: 12,
-      fontSize: 14,
+      fontSize: fontSizes.body,
       marginBottom: 4,
     },
   });

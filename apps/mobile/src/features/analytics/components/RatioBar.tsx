@@ -4,6 +4,7 @@ import { useTranslation } from 'react-i18next';
 import { useTheme } from '../../../theme/ThemeContext';
 import type { ThemeColors } from '../../../theme/colors';
 import { radius } from '../../../theme/spacing';
+import { fontSizes, tabularNums } from '../../../theme/typography';
 
 // Below this count, a rate is more noise than signal — flagged rather than
 // hidden, mirroring apps/web's small-sample threshold across every
@@ -60,8 +61,13 @@ export function RatioBar({
 function createStyles(colors: ThemeColors) {
   return StyleSheet.create({
     row: { flexDirection: 'row', alignItems: 'center', gap: 8, paddingVertical: 8 },
-    label: { width: 84, fontSize: 12, color: colors.text },
-    meta: { width: 56, fontSize: 12, color: colors.textSubtle },
+    label: { width: 84, fontSize: fontSizes.meta, color: colors.text },
+    meta: {
+      fontVariant: tabularNums,
+      width: 56,
+      fontSize: fontSizes.meta,
+      color: colors.textSubtle,
+    },
     track: {
       flex: 1,
       height: 6,
@@ -71,12 +77,13 @@ function createStyles(colors: ThemeColors) {
     },
     fill: { height: '100%', borderRadius: radius.chip },
     percent: {
+      fontVariant: tabularNums,
       width: 40,
       textAlign: 'right',
-      fontSize: 12,
+      fontSize: fontSizes.meta,
       fontWeight: '500',
       color: colors.textMuted,
     },
-    smallSample: { fontSize: 12, color: colors.textFaint },
+    smallSample: { fontSize: fontSizes.meta, color: colors.textFaint },
   });
 }

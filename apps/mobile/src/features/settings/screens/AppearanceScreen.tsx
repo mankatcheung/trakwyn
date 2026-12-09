@@ -4,6 +4,7 @@ import { useTranslation } from 'react-i18next';
 import { useTheme } from '../../../theme/ThemeContext';
 import type { ThemeColors, ThemeMode } from '../../../theme/colors';
 import { radius } from '../../../theme/spacing';
+import { fontSizes } from '../../../theme/typography';
 
 export function AppearanceScreen() {
   const { t } = useTranslation('appearance');
@@ -44,7 +45,7 @@ export function AppearanceScreen() {
 function createStyles(colors: ThemeColors) {
   return StyleSheet.create({
     container: { flex: 1, backgroundColor: colors.background, padding: 20, gap: 8 },
-    label: { fontSize: 14, fontWeight: '500', color: colors.text },
+    label: { fontSize: fontSizes.body, fontWeight: '500', color: colors.text },
     optionList: { gap: 8 },
     option: {
       flexDirection: 'row',
@@ -59,8 +60,8 @@ function createStyles(colors: ThemeColors) {
       backgroundColor: colors.surface,
     },
     optionSelected: { backgroundColor: colors.primarySurface, borderColor: colors.primary },
-    optionText: { fontSize: 15, color: colors.textMuted, fontWeight: '500' },
+    optionText: { fontSize: fontSizes.title, color: colors.textMuted, fontWeight: '500' },
     optionTextSelected: { color: colors.primary, fontWeight: '500' },
-    checkmark: { fontSize: 16, fontWeight: '500', color: colors.primary },
+    checkmark: { fontSize: fontSizes.title, fontWeight: '500', color: colors.primary },
   });
 }

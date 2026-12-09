@@ -3,6 +3,7 @@ import { StyleSheet, Text, View } from 'react-native';
 import { useTheme } from '../../../theme/ThemeContext';
 import type { ThemeColors } from '../../../theme/colors';
 import { radius } from '../../../theme/spacing';
+import { fontSizes } from '../../../theme/typography';
 
 interface AnalyticsCardProps {
   title: string;
@@ -33,7 +34,7 @@ function createStyles(colors: ThemeColors) {
       padding: 16,
       gap: 8,
     },
-    title: { fontSize: 14, fontWeight: '500', color: colors.text },
-    description: { fontSize: 12, color: colors.textFaint, marginTop: -4 },
+    title: { fontSize: fontSizes.body, fontWeight: '500', color: colors.text },
+    description: { fontSize: fontSizes.meta, color: colors.textFaint, marginTop: -4 },
   });
 }

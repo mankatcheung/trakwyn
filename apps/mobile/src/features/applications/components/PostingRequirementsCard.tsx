@@ -16,6 +16,7 @@ import type { ThemeColors } from '../../../theme/colors';
 import type { PostingRequirements } from '../types';
 import { CollapsibleCard } from './CollapsibleCard';
 import { radius } from '../../../theme/spacing';
+import { fontSizes, lineHeights } from '../../../theme/typography';
 
 interface PostingRequirementsCardProps {
   applicationId: string;
@@ -148,10 +149,10 @@ export function PostingRequirementsCard({ applicationId }: PostingRequirementsCa
 function createStyles(colors: ThemeColors) {
   return StyleSheet.create({
     group: { gap: 4 },
-    groupTitle: { fontSize: 12, fontWeight: '500', color: colors.textSubtle },
-    item: { fontSize: 14, color: colors.text, lineHeight: 20 },
-    muted: { fontSize: 13, color: colors.textFaint },
-    stale: { fontSize: 12, color: colors.warning },
+    groupTitle: { fontSize: fontSizes.meta, fontWeight: '500', color: colors.textSubtle },
+    item: { fontSize: fontSizes.body, color: colors.text, lineHeight: lineHeights.body },
+    muted: { fontSize: fontSizes.meta, color: colors.textFaint },
+    stale: { fontSize: fontSizes.meta, color: colors.warning },
     chips: { flexDirection: 'row', flexWrap: 'wrap', gap: 4 },
     chip: {
       backgroundColor: colors.surfaceAlt,
@@ -159,7 +160,7 @@ function createStyles(colors: ThemeColors) {
       paddingHorizontal: 8,
       paddingVertical: 4,
     },
-    chipText: { fontSize: 12, color: colors.text },
+    chipText: { fontSize: fontSizes.meta, color: colors.text },
     actions: { flexDirection: 'row', alignItems: 'center', gap: 12 },
     button: {
       minHeight: 40,
@@ -170,13 +171,13 @@ function createStyles(colors: ThemeColors) {
       justifyContent: 'center',
     },
     buttonDisabled: { opacity: 0.6 },
-    buttonText: { color: colors.onPrimary, fontSize: 14, fontWeight: '500' },
+    buttonText: { color: colors.onPrimary, fontSize: fontSizes.body, fontWeight: '500' },
     error: {
       color: colors.danger,
       backgroundColor: colors.dangerSurface,
       borderRadius: radius.control,
       padding: 12,
-      fontSize: 13,
+      fontSize: fontSizes.body,
     },
   });
 }

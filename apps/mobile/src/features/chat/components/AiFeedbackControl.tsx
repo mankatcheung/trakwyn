@@ -12,6 +12,7 @@ import { withUpdatedMessage, type ChatHistoryData } from '../lib/chatHistoryCach
 import { AI_FEEDBACK_REASONS, type AiFeedbackReason, type AiRating } from '../types';
 import { ThumbIcon } from './ThumbIcon';
 import { radius } from '../../../theme/spacing';
+import { fontSizes } from '../../../theme/typography';
 
 interface AiFeedbackControlProps {
   /** The assistant reply being rated. */
@@ -174,7 +175,7 @@ function createStyles(colors: ThemeColors) {
     thumbs: { flexDirection: 'row', gap: 12, alignItems: 'center' },
     thumb: { paddingVertical: 4 },
     reasons: { gap: 4 },
-    prompt: { fontSize: 12, color: colors.textMuted },
+    prompt: { fontSize: fontSizes.meta, color: colors.textMuted },
     chips: { flexDirection: 'row', flexWrap: 'wrap', gap: 8, alignItems: 'center' },
     chip: {
       borderRadius: radius.card,
@@ -183,8 +184,8 @@ function createStyles(colors: ThemeColors) {
       paddingHorizontal: 12,
       paddingVertical: 4,
     },
-    chipText: { fontSize: 12, color: colors.text },
-    skip: { fontSize: 12, color: colors.textMuted, textDecorationLine: 'underline' },
-    error: { fontSize: 12, color: colors.danger },
+    chipText: { fontSize: fontSizes.meta, color: colors.text },
+    skip: { fontSize: fontSizes.meta, color: colors.textMuted, textDecorationLine: 'underline' },
+    error: { fontSize: fontSizes.meta, color: colors.danger },
   });
 }

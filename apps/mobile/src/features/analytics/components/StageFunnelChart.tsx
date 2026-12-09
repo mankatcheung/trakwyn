@@ -6,6 +6,7 @@ import { useTheme } from '../../../theme/ThemeContext';
 import type { ThemeColors } from '../../../theme/colors';
 import { fixedColors } from '../../../theme/colors';
 import { radius } from '../../../theme/spacing';
+import { fontSizes, tabularNums } from '../../../theme/typography';
 
 function statusColors(colors: ThemeColors): Record<string, string> {
   return {
@@ -53,7 +54,7 @@ function createStyles(colors: ThemeColors) {
   return StyleSheet.create({
     chart: { gap: 4 },
     row: { flexDirection: 'row', alignItems: 'center', gap: 8 },
-    label: { width: 84, fontSize: 12, color: colors.textMuted },
+    label: { width: 84, fontSize: fontSizes.meta, color: colors.textMuted },
     track: {
       flex: 1,
       height: 14,
@@ -63,9 +64,10 @@ function createStyles(colors: ThemeColors) {
     },
     fill: { height: '100%', borderRadius: radius.chip },
     count: {
+      fontVariant: tabularNums,
       width: 24,
       textAlign: 'right',
-      fontSize: 12,
+      fontSize: fontSizes.meta,
       fontWeight: '500',
       color: colors.textMuted,
     },

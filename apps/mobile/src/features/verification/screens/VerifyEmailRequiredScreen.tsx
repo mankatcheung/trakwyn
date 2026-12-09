@@ -20,6 +20,7 @@ import { fixedColors } from '../../../theme/colors';
 import { useRequestEmailChange } from '../../settings/hooks/useProfile';
 import { useEmailVerification, useResendVerificationEmail } from '../hooks/useEmailVerification';
 import { radius } from '../../../theme/spacing';
+import { fontSizes } from '../../../theme/typography';
 
 /** How long the resend button stays off after a link is sent; the API's own limit is three a day. */
 export const RESEND_COOLDOWN_SECONDS = 60;
@@ -244,17 +245,17 @@ function createStyles(colors: ThemeColors) {
       shadowOffset: { width: 0, height: 4 },
       elevation: 2,
     },
-    title: { fontSize: 24, fontWeight: '500', color: colors.text },
-    body: { fontSize: 14, color: colors.textSubtle },
+    title: { fontSize: fontSizes.heading, fontWeight: '500', color: colors.text },
+    body: { fontSize: fontSizes.body, color: colors.textSubtle },
     field: { gap: 4 },
-    fieldLabel: { fontSize: 14, fontWeight: '500', color: colors.text },
+    fieldLabel: { fontSize: fontSizes.body, fontWeight: '500', color: colors.text },
     input: {
       borderWidth: 1,
       borderColor: colors.borderStrong,
       borderRadius: radius.control,
       paddingHorizontal: 16,
       paddingVertical: 12,
-      fontSize: 16,
+      fontSize: fontSizes.title,
       backgroundColor: colors.surface,
       color: colors.text,
     },
@@ -266,7 +267,7 @@ function createStyles(colors: ThemeColors) {
       justifyContent: 'center',
     },
     buttonDisabled: { opacity: 0.6 },
-    buttonText: { color: colors.onPrimary, fontSize: 16, fontWeight: '500' },
+    buttonText: { color: colors.onPrimary, fontSize: fontSizes.title, fontWeight: '500' },
     secondaryButton: {
       minHeight: 48,
       borderRadius: radius.control,
@@ -275,24 +276,29 @@ function createStyles(colors: ThemeColors) {
       alignItems: 'center',
       justifyContent: 'center',
     },
-    secondaryButtonText: { color: colors.text, fontSize: 16, fontWeight: '500' },
+    secondaryButtonText: { color: colors.text, fontSize: fontSizes.title, fontWeight: '500' },
     changeForm: { gap: 12 },
     error: {
       color: colors.danger,
       backgroundColor: colors.dangerSurface,
       borderRadius: radius.control,
       padding: 12,
-      fontSize: 14,
+      fontSize: fontSizes.body,
     },
     success: {
       color: colors.success,
       backgroundColor: colors.successSurface,
       borderRadius: radius.control,
       padding: 12,
-      fontSize: 14,
+      fontSize: fontSizes.body,
     },
     divider: { height: 1, backgroundColor: colors.border },
-    link: { color: colors.primary, textAlign: 'center', fontSize: 14, fontWeight: '500' },
-    backToSignIn: { color: colors.textSubtle, textAlign: 'center', fontSize: 14 },
+    link: {
+      color: colors.primary,
+      textAlign: 'center',
+      fontSize: fontSizes.body,
+      fontWeight: '500',
+    },
+    backToSignIn: { color: colors.textSubtle, textAlign: 'center', fontSize: fontSizes.body },
   });
 }

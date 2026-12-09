@@ -7,6 +7,7 @@ import { useExtractDocumentText } from '../hooks/useExtractDocumentText';
 import { useTheme } from '../../../theme/ThemeContext';
 import type { ThemeColors } from '../../../theme/colors';
 import { radius } from '../../../theme/spacing';
+import { fontSizes } from '../../../theme/typography';
 
 interface ImportFromDocumentProps {
   applicationId: string;
@@ -86,9 +87,9 @@ export function ImportFromDocument({ applicationId, onImport, disabled }: Import
 function createStyles(colors: ThemeColors) {
   return StyleSheet.create({
     container: { paddingHorizontal: 16, paddingTop: 12, gap: 8 },
-    toggle: { fontSize: 13, fontWeight: '500', color: colors.primary },
+    toggle: { fontSize: fontSizes.body, fontWeight: '500', color: colors.primary },
     list: { gap: 8 },
-    help: { fontSize: 12, color: colors.textSubtle },
+    help: { fontSize: fontSizes.meta, color: colors.textSubtle },
     row: { flexDirection: 'row', alignItems: 'center', gap: 8 },
     option: {
       borderRadius: radius.control,
@@ -98,14 +99,14 @@ function createStyles(colors: ThemeColors) {
       paddingVertical: 12,
       backgroundColor: colors.surface,
     },
-    optionText: { fontSize: 14, color: colors.textMuted, fontWeight: '500' },
+    optionText: { fontSize: fontSizes.body, color: colors.textMuted, fontWeight: '500' },
     disabled: { opacity: 0.5 },
     error: {
       color: colors.danger,
       backgroundColor: colors.dangerSurface,
       borderRadius: radius.control,
       padding: 12,
-      fontSize: 13,
+      fontSize: fontSizes.body,
     },
   });
 }

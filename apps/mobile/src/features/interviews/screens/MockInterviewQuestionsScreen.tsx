@@ -42,6 +42,7 @@ import { MockAnswerAction } from '../components/MockAnswerAction';
 import { GenerateQuestionsModal } from '../components/GenerateQuestionsModal';
 import { TalkingPointsSection } from '../components/TalkingPointsSection';
 import { radius } from '../../../theme/spacing';
+import { fontSizes, lineHeights, tabularNums } from '../../../theme/typography';
 
 const EMPTY_FORM: InterviewQuestionFormData = { question: '', answer: '' };
 
@@ -411,8 +412,8 @@ function createStyles(colors: ThemeColors) {
     container: { flex: 1, backgroundColor: colors.background },
     scroll: { flex: 1 },
     content: { padding: 16, gap: 12, paddingBottom: 96 },
-    hint: { fontSize: 13, color: colors.textSubtle, lineHeight: 18 },
-    usage: { fontSize: 13, color: colors.textFaint },
+    hint: { fontSize: fontSizes.meta, color: colors.textSubtle, lineHeight: lineHeights.meta },
+    usage: { fontVariant: tabularNums, fontSize: fontSizes.meta, color: colors.textFaint },
     generateRow: {
       flexDirection: 'row',
       alignItems: 'center',
@@ -424,32 +425,47 @@ function createStyles(colors: ThemeColors) {
       borderColor: colors.primary,
       backgroundColor: colors.primarySurface,
     },
-    generateRowText: { color: colors.primary, fontSize: 15, fontWeight: '500' },
-    fieldLabel: { fontSize: 12, fontWeight: '500', color: colors.textSubtle, marginTop: 4 },
+    generateRowText: { color: colors.primary, fontSize: fontSizes.title, fontWeight: '500' },
+    fieldLabel: {
+      fontSize: fontSizes.meta,
+      fontWeight: '500',
+      color: colors.textSubtle,
+      marginTop: 4,
+    },
     optional: { fontWeight: '400', color: colors.textFaint },
-    counter: { fontSize: 12, color: colors.textFaint, alignSelf: 'flex-end' },
+    counter: {
+      fontVariant: tabularNums,
+      fontSize: fontSizes.meta,
+      color: colors.textFaint,
+      alignSelf: 'flex-end',
+    },
     input: {
       borderWidth: 1,
       borderColor: colors.borderStrong,
       borderRadius: radius.control,
       paddingHorizontal: 12,
       paddingVertical: 12,
-      fontSize: 16,
+      fontSize: fontSizes.title,
       backgroundColor: colors.surface,
       color: colors.text,
     },
     multiline: { minHeight: 140, textAlignVertical: 'top' },
-    linkMuted: { color: colors.textSubtle, fontSize: 15, fontWeight: '500' },
-    link: { color: colors.primary, fontSize: 15, fontWeight: '500' },
+    linkMuted: { color: colors.textSubtle, fontSize: fontSizes.body, fontWeight: '500' },
+    link: { color: colors.primary, fontSize: fontSizes.body, fontWeight: '500' },
     linkDisabled: { color: colors.textFaint },
     loading: { marginTop: 24 },
-    emptyText: { fontSize: 13, color: colors.textFaint, textAlign: 'center', paddingVertical: 24 },
+    emptyText: {
+      fontSize: fontSizes.body,
+      color: colors.textFaint,
+      textAlign: 'center',
+      paddingVertical: 24,
+    },
     error: {
       color: colors.danger,
       backgroundColor: colors.dangerSurface,
       borderRadius: radius.control,
       padding: 12,
-      fontSize: 13,
+      fontSize: fontSizes.body,
     },
     card: {
       backgroundColor: colors.surface,
@@ -459,10 +475,15 @@ function createStyles(colors: ThemeColors) {
       padding: 16,
       gap: 8,
     },
-    question: { fontSize: 15, fontWeight: '500', color: colors.text, lineHeight: 21 },
-    answer: { fontSize: 14, color: colors.textMuted, lineHeight: 20 },
+    question: {
+      fontSize: fontSizes.title,
+      fontWeight: '500',
+      color: colors.text,
+      lineHeight: lineHeights.title,
+    },
+    answer: { fontSize: fontSizes.body, color: colors.textMuted, lineHeight: lineHeights.body },
     noAnswerBlock: { gap: 8 },
-    noAnswer: { fontSize: 14, color: colors.textFaint, fontStyle: 'italic' },
+    noAnswer: { fontSize: fontSizes.body, color: colors.textMuted },
     answerActions: { flexDirection: 'row', flexWrap: 'wrap', gap: 8 },
     answerButton: {
       minHeight: 44,
@@ -473,7 +494,7 @@ function createStyles(colors: ThemeColors) {
       borderColor: colors.borderStrong,
       backgroundColor: colors.surface,
     },
-    answerButtonText: { fontSize: 13, fontWeight: '500', color: colors.text },
+    answerButtonText: { fontSize: fontSizes.body, fontWeight: '500', color: colors.text },
     cardActions: { flexDirection: 'row', alignItems: 'center', gap: 4, marginTop: 4 },
     spacer: { flex: 1 },
     modalContainer: { flex: 1, backgroundColor: colors.background },
@@ -486,7 +507,7 @@ function createStyles(colors: ThemeColors) {
       borderBottomWidth: 1,
       borderBottomColor: colors.border,
     },
-    modalTitle: { fontSize: 16, fontWeight: '500', color: colors.text },
+    modalTitle: { fontSize: fontSizes.title, fontWeight: '500', color: colors.text },
     modalBody: { flex: 1 },
     modalBodyContent: { padding: 16, gap: 8 },
   });

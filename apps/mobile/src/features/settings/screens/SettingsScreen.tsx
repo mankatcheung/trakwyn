@@ -22,6 +22,7 @@ import {
   type SettingsIconProps,
 } from '../components/SettingsIcons';
 import { radius } from '../../../theme/spacing';
+import { fontSizes } from '../../../theme/typography';
 
 interface MenuItem {
   label: string;
@@ -229,10 +230,10 @@ function createStyles(colors: ThemeColors) {
       alignItems: 'center',
       justifyContent: 'center',
     },
-    avatarText: { color: colors.onPrimary, fontSize: 17, fontWeight: '500' },
+    avatarText: { color: colors.onPrimary, fontSize: fontSizes.title, fontWeight: '500' },
     profileText: { flex: 1, gap: 2 },
-    profileName: { fontSize: 16, fontWeight: '500', color: colors.text },
-    profileEmail: { fontSize: 13, color: colors.textSubtle },
+    profileName: { fontSize: fontSizes.title, fontWeight: '500', color: colors.text },
+    profileEmail: { fontSize: fontSizes.body, color: colors.textSubtle },
     menuCard: {
       backgroundColor: colors.surface,
       borderRadius: radius.card,
@@ -255,7 +256,7 @@ function createStyles(colors: ThemeColors) {
       alignItems: 'center',
       justifyContent: 'center',
     },
-    label: { flex: 1, fontSize: 15, fontWeight: '500', color: colors.text },
+    label: { flex: 1, fontSize: fontSizes.title, fontWeight: '500', color: colors.text },
     dangerCard: {
       flexDirection: 'row',
       alignItems: 'center',
@@ -267,7 +268,7 @@ function createStyles(colors: ThemeColors) {
       paddingHorizontal: 16,
       paddingVertical: 16,
     },
-    dangerLabel: { flex: 1, fontSize: 15, fontWeight: '500', color: colors.danger },
+    dangerLabel: { flex: 1, fontSize: fontSizes.title, fontWeight: '500', color: colors.danger },
     signOutRow: {
       alignItems: 'center',
       justifyContent: 'center',
@@ -277,6 +278,6 @@ function createStyles(colors: ThemeColors) {
       backgroundColor: colors.dangerSurface,
       paddingVertical: 16,
     },
-    signOutLabel: { fontSize: 15, fontWeight: '500', color: colors.danger },
+    signOutLabel: { fontSize: fontSizes.title, fontWeight: '500', color: colors.danger },
   });
 }

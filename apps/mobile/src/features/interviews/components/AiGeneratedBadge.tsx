@@ -5,6 +5,7 @@ import { useTheme } from '../../../theme/ThemeContext';
 import type { ThemeColors } from '../../../theme/colors';
 import { SparklesIcon } from '../../applications/components/ApplicationIcons';
 import { radius } from '../../../theme/spacing';
+import { fontSizes } from '../../../theme/typography';
 
 /** Marks an answer that began as an AI draft. It stays however the text is edited later. */
 export function AiGeneratedBadge({
@@ -39,6 +40,6 @@ function createStyles(colors: ThemeColors) {
       borderRadius: radius.pill,
       backgroundColor: colors.primarySurface,
     },
-    text: { fontSize: 12, fontWeight: '500', color: colors.primary },
+    text: { fontSize: fontSizes.meta, fontWeight: '500', color: colors.primary },
   });
 }

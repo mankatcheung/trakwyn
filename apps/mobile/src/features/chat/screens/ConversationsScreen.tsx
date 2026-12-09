@@ -27,6 +27,7 @@ import { FloatingActionButton } from '../../../components/FloatingActionButton';
 import { QuotaHint } from '../../quota/components/QuotaHint';
 import { useQuotaFull } from '../../quota/hooks/useQuotaState';
 import { radius } from '../../../theme/spacing';
+import { fontSizes } from '../../../theme/typography';
 
 export function ConversationsScreen() {
   const { t } = useTranslation('chat');
@@ -167,10 +168,15 @@ function createStyles(colors: ThemeColors) {
   return StyleSheet.create({
     container: { flex: 1, backgroundColor: colors.background },
     centered: { flex: 1, alignItems: 'center', justifyContent: 'center', padding: 24 },
-    error: { fontSize: 14, color: colors.danger, textAlign: 'center' },
+    error: { fontSize: fontSizes.body, color: colors.danger, textAlign: 'center' },
     list: { padding: 16, paddingBottom: 96 },
     separator: { height: 10 },
-    emptyText: { fontSize: 14, color: colors.textSubtle, textAlign: 'center', marginTop: 20 },
+    emptyText: {
+      fontSize: fontSizes.body,
+      color: colors.textSubtle,
+      textAlign: 'center',
+      marginTop: 20,
+    },
     row: {
       flexDirection: 'row',
       alignItems: 'center',
@@ -183,7 +189,7 @@ function createStyles(colors: ThemeColors) {
       padding: 16,
     },
     textColumn: { flex: 1, gap: 2 },
-    title: { fontSize: 14, fontWeight: '500', color: colors.text },
-    meta: { fontSize: 12, color: colors.textSubtle },
+    title: { fontSize: fontSizes.body, fontWeight: '500', color: colors.text },
+    meta: { fontSize: fontSizes.meta, color: colors.textSubtle },
   });
 }

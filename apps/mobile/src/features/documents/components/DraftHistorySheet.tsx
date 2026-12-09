@@ -23,6 +23,7 @@ import {
 import { draftToMarkdown } from '../lib/tiptapToMarkdown';
 import type { DraftVersionSource, RestoredDraft } from '../types';
 import { radius } from '../../../theme/spacing';
+import { fontSizes } from '../../../theme/typography';
 
 interface DraftHistorySheetProps {
   visible: boolean;
@@ -220,21 +221,21 @@ function createStyles(colors: ThemeColors) {
     },
     content: { padding: 16, gap: 8 },
     header: { flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between' },
-    title: { fontSize: 18, fontWeight: '500', color: colors.text },
-    help: { fontSize: 14, color: colors.textMuted },
-    label: { fontSize: 12, fontWeight: '500', color: colors.textMuted },
+    title: { fontSize: fontSizes.heading, fontWeight: '500', color: colors.text },
+    help: { fontSize: fontSizes.body, color: colors.textMuted },
+    label: { fontSize: fontSizes.meta, fontWeight: '500', color: colors.textMuted },
     error: {
       color: colors.danger,
       backgroundColor: colors.dangerSurface,
       borderRadius: radius.control,
       padding: 12,
-      fontSize: 14,
+      fontSize: fontSizes.body,
     },
-    notice: { color: colors.success, fontSize: 14, fontWeight: '500' },
+    notice: { color: colors.success, fontSize: fontSizes.body, fontWeight: '500' },
     row: { borderRadius: radius.control, padding: 12, backgroundColor: colors.surfaceAlt, gap: 2 },
     rowSelected: { borderWidth: 1, borderColor: colors.primary },
-    rowTitle: { fontSize: 15, fontWeight: '500', color: colors.text },
-    rowMeta: { fontSize: 12, color: colors.textFaint },
+    rowTitle: { fontSize: fontSizes.title, fontWeight: '500', color: colors.text },
+    rowMeta: { fontSize: fontSizes.meta, color: colors.textFaint },
     preview: { gap: 8, borderTopWidth: 1, borderTopColor: colors.border, paddingTop: 12 },
     previewBody: { maxHeight: 240 },
     primary: {
@@ -243,7 +244,7 @@ function createStyles(colors: ThemeColors) {
       paddingVertical: 12,
       backgroundColor: colors.primary,
     },
-    primaryText: { color: colors.onPrimary, fontWeight: '500', fontSize: 15 },
+    primaryText: { color: colors.onPrimary, fontWeight: '500', fontSize: fontSizes.title },
     secondary: {
       alignItems: 'center',
       borderRadius: radius.control,
@@ -253,7 +254,7 @@ function createStyles(colors: ThemeColors) {
       borderWidth: 1,
       borderColor: colors.border,
     },
-    secondaryText: { color: colors.text, fontWeight: '500', fontSize: 14 },
+    secondaryText: { color: colors.text, fontWeight: '500', fontSize: fontSizes.body },
     disabled: { opacity: 0.5 },
   });
 }

@@ -6,6 +6,7 @@ import type { ThemeColors } from '../../../theme/colors';
 import { useLanguage } from '../../../i18n/LanguageContext';
 import type { LanguageMode } from '../../../i18n/config';
 import { radius } from '../../../theme/spacing';
+import { fontSizes } from '../../../theme/typography';
 
 export function LanguageScreen() {
   const { t } = useTranslation('settingsLanguage');
@@ -49,7 +50,7 @@ export function LanguageScreen() {
 function createStyles(colors: ThemeColors) {
   return StyleSheet.create({
     container: { flex: 1, backgroundColor: colors.background, padding: 20, gap: 8 },
-    label: { fontSize: 14, fontWeight: '500', color: colors.text },
+    label: { fontSize: fontSizes.body, fontWeight: '500', color: colors.text },
     optionList: { gap: 8 },
     option: {
       flexDirection: 'row',
@@ -64,8 +65,8 @@ function createStyles(colors: ThemeColors) {
       backgroundColor: colors.surface,
     },
     optionSelected: { backgroundColor: colors.primarySurface, borderColor: colors.primary },
-    optionText: { fontSize: 15, color: colors.textMuted, fontWeight: '500' },
+    optionText: { fontSize: fontSizes.title, color: colors.textMuted, fontWeight: '500' },
     optionTextSelected: { color: colors.primary, fontWeight: '500' },
-    checkmark: { fontSize: 16, fontWeight: '500', color: colors.primary },
+    checkmark: { fontSize: fontSizes.title, fontWeight: '500', color: colors.primary },
   });
 }

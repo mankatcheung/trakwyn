@@ -3,6 +3,7 @@ import { StyleSheet, Text, type StyleProp, type TextStyle } from 'react-native';
 import { useTranslation } from 'react-i18next';
 import { useAiCredits } from '../hooks/useAiCredits';
 import { useTheme } from '../../../theme/ThemeContext';
+import { fontSizes } from '../../../theme/typography';
 
 interface AiCreditsInlineProps {
   testID?: string;
@@ -19,7 +20,7 @@ export function AiCreditsInline({ testID = 'ai-credits-inline', style }: AiCredi
   const styles = useMemo(
     () =>
       StyleSheet.create({
-        line: { fontSize: 12, color: colors.textSubtle },
+        line: { fontSize: fontSizes.meta, color: colors.textSubtle },
         nearing: { color: colors.warning },
         exhausted: { color: colors.danger },
       }),

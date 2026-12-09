@@ -44,6 +44,7 @@ import { AiProNote } from '../components/AiProNote';
 import { hostedAiAvailable } from '../../ai/lib/aiCredits';
 import { createSheetStyles } from '../../../components/sheetStyles';
 import { radius } from '../../../theme/spacing';
+import { fontSizes, tabularNums } from '../../../theme/typography';
 
 /** Above this share of the limit the meter warns rather than just reports. */
 const NEARING_LIMIT_RATIO = 0.8;
@@ -868,24 +869,24 @@ function createStyles(colors: ThemeColors) {
       padding: 16,
       gap: 8,
     },
-    sectionTitle: { fontSize: 16, fontWeight: '500', color: colors.text },
+    sectionTitle: { fontSize: fontSizes.title, fontWeight: '500', color: colors.text },
     sectionSpacing: { marginTop: 16 },
-    cardHelpText: { fontSize: 13, color: colors.textSubtle },
-    emptyText: { fontSize: 14, color: colors.textFaint },
+    cardHelpText: { fontSize: fontSizes.meta, color: colors.textSubtle },
+    emptyText: { fontSize: fontSizes.body, color: colors.textFaint },
     error: {
       color: colors.danger,
       backgroundColor: colors.dangerSurface,
       borderRadius: radius.control,
       padding: 12,
-      fontSize: 14,
+      fontSize: fontSizes.body,
     },
-    successText: { fontSize: 13, color: colors.primary },
+    successText: { fontSize: fontSizes.body, color: colors.primary },
     testResult: {
       color: colors.textMuted,
       backgroundColor: colors.surfaceAlt,
       borderRadius: radius.control,
       padding: 12,
-      fontSize: 14,
+      fontSize: fontSizes.body,
     },
     keyList: { gap: 8 },
     keyRow: {
@@ -903,24 +904,24 @@ function createStyles(colors: ThemeColors) {
     keyRowPaused: { borderColor: colors.dangerBorder, backgroundColor: colors.dangerSurface },
     textColumn: { flex: 1, gap: 4 },
     keyProviderLine: { flexDirection: 'row', alignItems: 'center', gap: 4, flexWrap: 'wrap' },
-    keyProvider: { fontSize: 14, fontWeight: '500', color: colors.text },
-    keyMeta: { fontSize: 12, color: colors.textFaint },
-    keyUsage: { fontSize: 12, color: colors.textFaint },
-    keyReachedText: { fontSize: 12, color: colors.danger },
+    keyProvider: { fontSize: fontSizes.body, fontWeight: '500', color: colors.text },
+    keyMeta: { fontSize: fontSizes.meta, color: colors.textFaint },
+    keyUsage: { fontVariant: tabularNums, fontSize: fontSizes.meta, color: colors.textFaint },
+    keyReachedText: { fontSize: fontSizes.meta, color: colors.danger },
     badgeDanger: {
       backgroundColor: colors.dangerSurface,
       borderRadius: radius.pill,
       paddingHorizontal: 8,
       paddingVertical: 2,
     },
-    badgeDangerText: { fontSize: 12, fontWeight: '500', color: colors.danger },
+    badgeDangerText: { fontSize: fontSizes.meta, fontWeight: '500', color: colors.danger },
     badgeWarn: {
       backgroundColor: colors.surfaceAlt,
       borderRadius: radius.pill,
       paddingHorizontal: 8,
       paddingVertical: 2,
     },
-    badgeWarnText: { fontSize: 12, fontWeight: '500', color: colors.textMuted },
+    badgeWarnText: { fontSize: fontSizes.meta, fontWeight: '500', color: colors.textMuted },
     meterTrack: {
       height: 6,
       borderRadius: radius.pill,
@@ -936,9 +937,18 @@ function createStyles(colors: ThemeColors) {
       alignItems: 'center',
       justifyContent: 'center',
     },
-    dataUseLink: { fontSize: 12, color: colors.textMuted, textDecorationLine: 'underline' },
-    dataUseHint: { fontSize: 12, color: colors.textMuted },
-    fieldLabel: { fontSize: 13, fontWeight: '500', color: colors.textMuted, marginTop: 4 },
+    dataUseLink: {
+      fontSize: fontSizes.meta,
+      color: colors.textMuted,
+      textDecorationLine: 'underline',
+    },
+    dataUseHint: { fontSize: fontSizes.meta, color: colors.textMuted },
+    fieldLabel: {
+      fontSize: fontSizes.body,
+      fontWeight: '500',
+      color: colors.textMuted,
+      marginTop: 4,
+    },
     pickerField: {
       flexDirection: 'row',
       alignItems: 'center',
@@ -950,8 +960,8 @@ function createStyles(colors: ThemeColors) {
       paddingVertical: 12,
       backgroundColor: colors.surface,
     },
-    pickerFieldText: { fontSize: 15, color: colors.text },
-    pickerFieldChevron: { fontSize: 15, color: colors.textFaint },
+    pickerFieldText: { fontSize: fontSizes.body, color: colors.text },
+    pickerFieldChevron: { fontSize: fontSizes.body, color: colors.textFaint },
     addProviderButton: {
       borderRadius: radius.control,
       borderWidth: 1,
@@ -961,23 +971,23 @@ function createStyles(colors: ThemeColors) {
       alignItems: 'center',
       justifyContent: 'center',
     },
-    addProviderButtonText: { fontSize: 14, fontWeight: '500', color: colors.textMuted },
+    addProviderButtonText: { fontSize: fontSizes.body, fontWeight: '500', color: colors.textMuted },
     addProviderHeader: {
       flexDirection: 'row',
       alignItems: 'center',
       justifyContent: 'space-between',
       marginBottom: 12,
     },
-    addProviderTitle: { fontSize: 17, fontWeight: '500', color: colors.text },
+    addProviderTitle: { fontSize: fontSizes.title, fontWeight: '500', color: colors.text },
     addProviderContent: { gap: 8 },
-    formModalCloseText: { fontSize: 15, fontWeight: '500', color: colors.primary },
+    formModalCloseText: { fontSize: fontSizes.body, fontWeight: '500', color: colors.primary },
     input: {
       borderWidth: 1,
       borderColor: colors.borderStrong,
       borderRadius: radius.control,
       paddingHorizontal: 16,
       paddingVertical: 12,
-      fontSize: 15,
+      fontSize: fontSizes.title,
       backgroundColor: colors.surface,
       color: colors.text,
     },
@@ -993,7 +1003,7 @@ function createStyles(colors: ThemeColors) {
       justifyContent: 'center',
       backgroundColor: colors.surface,
     },
-    testButtonText: { fontSize: 14, fontWeight: '500', color: colors.textMuted },
+    testButtonText: { fontSize: fontSizes.body, fontWeight: '500', color: colors.textMuted },
     saveButton: {
       flex: 1,
       minHeight: 44,
@@ -1003,7 +1013,7 @@ function createStyles(colors: ThemeColors) {
       justifyContent: 'center',
     },
     saveButtonDisabled: { opacity: 0.6 },
-    saveButtonText: { color: colors.onPrimary, fontSize: 14, fontWeight: '500' },
+    saveButtonText: { color: colors.onPrimary, fontSize: fontSizes.body, fontWeight: '500' },
     switchRow: {
       flexDirection: 'row',
       justifyContent: 'space-between',
@@ -1011,14 +1021,14 @@ function createStyles(colors: ThemeColors) {
       gap: 12,
     },
     switchRowText: { flex: 1, gap: 4 },
-    switchRowTitle: { fontSize: 15, fontWeight: '500', color: colors.text },
+    switchRowTitle: { fontSize: fontSizes.title, fontWeight: '500', color: colors.text },
 
     // Action sheet / limit editor modals — shared chrome lives in sheetStyles.ts
     ...createSheetStyles(colors),
     sheetRowLast: {},
-    sheetRowTextDanger: { fontSize: 16, color: colors.danger, fontWeight: '500' },
+    sheetRowTextDanger: { fontSize: fontSizes.title, color: colors.danger, fontWeight: '500' },
     limitAtCeilingText: {
-      fontSize: 12,
+      fontSize: fontSizes.meta,
       color: colors.danger,
       backgroundColor: colors.dangerSurface,
       borderRadius: radius.control,
@@ -1034,7 +1044,12 @@ function createStyles(colors: ThemeColors) {
       paddingVertical: 8,
       marginRight: 8,
     },
-    presetChipText: { fontSize: 12, color: colors.textMuted },
-    limitHelpText: { fontSize: 12, color: colors.textSubtle, marginTop: 4, marginBottom: 4 },
+    presetChipText: { fontSize: fontSizes.meta, color: colors.textMuted },
+    limitHelpText: {
+      fontSize: fontSizes.meta,
+      color: colors.textSubtle,
+      marginTop: 4,
+      marginBottom: 4,
+    },
   });
 }

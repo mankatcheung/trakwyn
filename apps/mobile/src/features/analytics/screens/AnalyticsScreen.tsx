@@ -15,6 +15,7 @@ import { getErrorMessage } from '../../../lib/errors';
 import { useTheme } from '../../../theme/ThemeContext';
 import type { ThemeColors } from '../../../theme/colors';
 import { radius } from '../../../theme/spacing';
+import { fontSizes, tabularNums } from '../../../theme/typography';
 
 export function AnalyticsScreen() {
   const { t } = useTranslation('analytics');
@@ -93,7 +94,7 @@ function createStyles(colors: ThemeColors) {
   return StyleSheet.create({
     container: { flex: 1, backgroundColor: colors.background },
     content: { padding: 16, gap: 16, paddingBottom: 40 },
-    title: { fontSize: 22, fontWeight: '500', color: colors.text },
+    title: { fontSize: fontSizes.heading, fontWeight: '500', color: colors.text },
     loading: { marginTop: 40 },
     centered: { flex: 1, alignItems: 'center', justifyContent: 'center', padding: 24 },
     error: {
@@ -101,7 +102,7 @@ function createStyles(colors: ThemeColors) {
       backgroundColor: colors.dangerSurface,
       borderRadius: radius.control,
       padding: 12,
-      fontSize: 13,
+      fontSize: fontSizes.body,
     },
     statsRow: { gap: 8 },
     statCard: {
@@ -113,8 +114,13 @@ function createStyles(colors: ThemeColors) {
       padding: 12,
       gap: 2,
     },
-    statValue: { fontSize: 18, fontWeight: '500', color: colors.text },
-    statLabel: { fontSize: 12, color: colors.textSubtle },
-    empty: { fontSize: 12, color: colors.textFaint },
+    statValue: {
+      fontVariant: tabularNums,
+      fontSize: fontSizes.heading,
+      fontWeight: '500',
+      color: colors.text,
+    },
+    statLabel: { fontSize: fontSizes.meta, color: colors.textSubtle },
+    empty: { fontSize: fontSizes.meta, color: colors.textFaint },
   });
 }

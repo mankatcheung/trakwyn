@@ -11,6 +11,7 @@ import {
 import { useTheme } from '../../../theme/ThemeContext';
 import type { ThemeColors } from '../../../theme/colors';
 import { radius } from '../../../theme/spacing';
+import { fontSizes } from '../../../theme/typography';
 
 interface DraftFormattingToolbarProps {
   text: string;
@@ -212,16 +213,16 @@ function createStyles(colors: ThemeColors) {
       justifyContent: 'center',
       paddingHorizontal: 8,
     },
-    buttonText: { fontSize: 13, fontWeight: '500', color: colors.textMuted },
-    buttonBold: { fontSize: 14, fontWeight: '500', color: colors.textMuted },
+    buttonText: { fontSize: fontSizes.body, fontWeight: '500', color: colors.textMuted },
+    buttonBold: { fontSize: fontSizes.body, fontWeight: '500', color: colors.textMuted },
     buttonItalic: {
-      fontSize: 14,
+      fontSize: fontSizes.body,
       fontWeight: '500',
       fontStyle: 'italic',
       color: colors.textMuted,
     },
     buttonStrike: {
-      fontSize: 14,
+      fontSize: fontSizes.body,
       fontWeight: '500',
       textDecorationLine: 'line-through',
       color: colors.textMuted,
@@ -236,7 +237,7 @@ function createStyles(colors: ThemeColors) {
     },
     linkInput: {
       flex: 1,
-      fontSize: 14,
+      fontSize: fontSizes.body,
       color: colors.text,
       borderWidth: 1,
       borderColor: colors.border,
@@ -245,8 +246,13 @@ function createStyles(colors: ThemeColors) {
       paddingVertical: 8,
       backgroundColor: colors.background,
     },
-    linkAction: { fontSize: 14, fontWeight: '500', color: colors.primary },
-    linkCancel: { fontSize: 14, color: colors.textMuted },
-    linkError: { paddingHorizontal: 12, paddingBottom: 12, fontSize: 13, color: colors.danger },
+    linkAction: { fontSize: fontSizes.body, fontWeight: '500', color: colors.primary },
+    linkCancel: { fontSize: fontSizes.body, color: colors.textMuted },
+    linkError: {
+      paddingHorizontal: 12,
+      paddingBottom: 12,
+      fontSize: fontSizes.body,
+      color: colors.danger,
+    },
   });
 }

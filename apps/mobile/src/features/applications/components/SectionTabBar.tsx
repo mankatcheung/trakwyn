@@ -3,6 +3,7 @@ import { Pressable, ScrollView, StyleSheet, Text, View } from 'react-native';
 import { useTheme } from '../../../theme/ThemeContext';
 import type { ThemeColors } from '../../../theme/colors';
 import { radius } from '../../../theme/spacing';
+import { fontSizes } from '../../../theme/typography';
 
 export interface SectionTabItem {
   key: string;
@@ -77,7 +78,7 @@ function createStyles(colors: ThemeColors) {
       borderBottomColor: colors.border,
     },
     underlineTab: { paddingVertical: 12, marginRight: 20, alignItems: 'center' },
-    underlineText: { fontSize: 14, fontWeight: '500', color: colors.textSubtle },
+    underlineText: { fontSize: fontSizes.body, fontWeight: '500', color: colors.textSubtle },
     underlineTextActive: { color: colors.primary },
     underlineIndicator: {
       marginTop: 8,
@@ -95,7 +96,7 @@ function createStyles(colors: ThemeColors) {
       backgroundColor: colors.surfaceAlt,
     },
     pillActive: { backgroundColor: colors.primary },
-    pillText: { fontSize: 14, fontWeight: '500', color: colors.textMuted },
+    pillText: { fontSize: fontSizes.body, fontWeight: '500', color: colors.textMuted },
     pillTextActive: { color: colors.onPrimary },
   });
 }

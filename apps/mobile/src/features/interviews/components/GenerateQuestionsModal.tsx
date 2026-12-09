@@ -14,6 +14,7 @@ import { getErrorMessage } from '../../../lib/errors';
 import { useTheme } from '../../../theme/ThemeContext';
 import type { ThemeColors } from '../../../theme/colors';
 import { radius } from '../../../theme/spacing';
+import { fontSizes, lineHeights } from '../../../theme/typography';
 
 interface GenerateQuestionsModalProps {
   applicationId: string;
@@ -205,8 +206,8 @@ function createStyles(colors: ThemeColors) {
       borderBottomColor: colors.border,
     },
     headerSpacer: { width: 48 },
-    title: { fontSize: 16, fontWeight: '500', color: colors.text },
-    linkMuted: { color: colors.textSubtle, fontSize: 15, fontWeight: '500' },
+    title: { fontSize: fontSizes.title, fontWeight: '500', color: colors.text },
+    linkMuted: { color: colors.textSubtle, fontSize: fontSizes.body, fontWeight: '500' },
     body: { flex: 1 },
     bodyContent: { padding: 16, gap: 8 },
     buttonDisabled: { opacity: 0.5 },
@@ -215,11 +216,11 @@ function createStyles(colors: ThemeColors) {
       backgroundColor: colors.dangerSurface,
       borderRadius: radius.control,
       padding: 12,
-      fontSize: 13,
+      fontSize: fontSizes.body,
     },
     suggestions: { gap: 8, marginTop: 4 },
-    sectionLabel: { fontSize: 13, fontWeight: '500', color: colors.text },
-    note: { fontSize: 12, color: colors.warning },
+    sectionLabel: { fontSize: fontSizes.body, fontWeight: '500', color: colors.text },
+    note: { fontSize: fontSizes.meta, color: colors.warning },
     suggestion: {
       flexDirection: 'row',
       alignItems: 'flex-start',
@@ -232,7 +233,12 @@ function createStyles(colors: ThemeColors) {
       backgroundColor: colors.surface,
     },
     suggestionOn: { borderColor: colors.primary, backgroundColor: colors.primarySurface },
-    suggestionText: { flex: 1, fontSize: 14, lineHeight: 20, color: colors.text },
+    suggestionText: {
+      flex: 1,
+      fontSize: fontSizes.body,
+      lineHeight: lineHeights.body,
+      color: colors.text,
+    },
     checkbox: {
       width: 22,
       height: 22,
@@ -243,7 +249,12 @@ function createStyles(colors: ThemeColors) {
       justifyContent: 'center',
     },
     checkboxOn: { borderColor: colors.primary, backgroundColor: colors.primary },
-    checkmark: { color: colors.onPrimary, fontSize: 14, fontWeight: '500', lineHeight: 16 },
+    checkmark: {
+      color: colors.onPrimary,
+      fontSize: fontSizes.body,
+      fontWeight: '500',
+      lineHeight: lineHeights.body,
+    },
     footer: {
       padding: 16,
       gap: 8,
@@ -251,7 +262,7 @@ function createStyles(colors: ThemeColors) {
       borderTopColor: colors.border,
       backgroundColor: colors.surface,
     },
-    footerNote: { fontSize: 12, color: colors.textSubtle, textAlign: 'center' },
+    footerNote: { fontSize: fontSizes.meta, color: colors.textSubtle, textAlign: 'center' },
     addButton: {
       minHeight: 52,
       alignItems: 'center',
@@ -259,6 +270,6 @@ function createStyles(colors: ThemeColors) {
       borderRadius: radius.card,
       backgroundColor: colors.primary,
     },
-    addButtonText: { color: colors.onPrimary, fontSize: 15, fontWeight: '500' },
+    addButtonText: { color: colors.onPrimary, fontSize: fontSizes.body, fontWeight: '500' },
   });
 }

@@ -10,6 +10,7 @@ import { AiCreditCost } from './AiCreditCost';
 import { AiCreditsInline } from './AiCreditsInline';
 import { AiPromptInput } from './AiPromptInput';
 import { radius } from '../../../theme/spacing';
+import { fontSizes } from '../../../theme/typography';
 
 interface AiActionBarInstructions {
   value: string;
@@ -137,8 +138,8 @@ export function AiActionBar({
 function createStyles(colors: ThemeColors) {
   return StyleSheet.create({
     group: { gap: 8 },
-    help: { fontSize: 13, color: colors.textSubtle },
-    toggle: { fontSize: 13, fontWeight: '500', color: colors.primary },
+    help: { fontSize: fontSizes.meta, color: colors.textSubtle },
+    toggle: { fontSize: fontSizes.body, fontWeight: '500', color: colors.primary },
     primary: {
       minHeight: 48,
       alignItems: 'center',
@@ -146,7 +147,7 @@ function createStyles(colors: ThemeColors) {
       borderRadius: radius.control,
       backgroundColor: colors.primary,
     },
-    primaryText: { color: colors.onPrimary, fontSize: 15, fontWeight: '500' },
+    primaryText: { color: colors.onPrimary, fontSize: fontSizes.title, fontWeight: '500' },
     outline: {
       minHeight: 44,
       alignItems: 'center',
@@ -156,7 +157,7 @@ function createStyles(colors: ThemeColors) {
       borderColor: colors.primary,
       backgroundColor: colors.primarySurface,
     },
-    outlineText: { color: colors.primary, fontSize: 14, fontWeight: '500' },
+    outlineText: { color: colors.primary, fontSize: fontSizes.body, fontWeight: '500' },
     disabled: { opacity: 0.5 },
   });
 }

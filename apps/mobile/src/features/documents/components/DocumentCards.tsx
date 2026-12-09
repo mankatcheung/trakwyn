@@ -14,6 +14,7 @@ import {
 import { ResumeMatchPanel } from '../../applications/components/ResumeMatchPanel';
 import { ResumeAtsPanel } from '../../applications/components/ResumeAtsPanel';
 import { radius } from '../../../theme/spacing';
+import { fontSizes } from '../../../theme/typography';
 
 interface CardShellProps {
   kind: 'draft' | 'file';
@@ -253,12 +254,12 @@ function createStyles(colors: ThemeColors) {
     tileDraft: { backgroundColor: colors.primarySurface },
     tileFile: { backgroundColor: colors.surfaceAlt },
     textColumn: { flex: 1, gap: 4 },
-    name: { fontSize: 15, fontWeight: '500', color: colors.text },
+    name: { fontSize: fontSizes.title, fontWeight: '500', color: colors.text },
     metaRow: { flexDirection: 'row', alignItems: 'center', gap: 4 },
-    meta: { flexShrink: 1, fontSize: 12, color: colors.textSubtle },
+    meta: { flexShrink: 1, fontSize: fontSizes.meta, color: colors.textSubtle },
     menuButton: { width: 44, height: 44, alignItems: 'center', justifyContent: 'center' },
     badge: {
-      fontSize: 12,
+      fontSize: fontSizes.meta,
       fontWeight: '500',
       borderRadius: radius.pill,
       paddingHorizontal: 8,

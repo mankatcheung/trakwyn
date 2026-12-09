@@ -7,6 +7,7 @@ import { ANALYTICS_EVENTS, captureEvent } from '../../../lib/analytics';
 import { useTheme } from '../../../theme/ThemeContext';
 import type { ThemeColors } from '../../../theme/colors';
 import { radius } from '../../../theme/spacing';
+import { fontSizes } from '../../../theme/typography';
 
 interface AiCreditsExhaustedNoticeProps {
   /** What the API said; it names the reset date. Falls back to generic copy. */
@@ -74,7 +75,7 @@ function createStyles(colors: ThemeColors) {
       borderColor: colors.border,
       backgroundColor: colors.surface,
     },
-    message: { fontSize: 14, color: colors.text },
+    message: { fontSize: fontSizes.body, color: colors.text },
     actions: { flexDirection: 'row', gap: 8, flexWrap: 'wrap' },
     primary: {
       backgroundColor: colors.primary,
@@ -82,7 +83,7 @@ function createStyles(colors: ThemeColors) {
       paddingVertical: 8,
       paddingHorizontal: 16,
     },
-    primaryText: { color: colors.onPrimary, fontWeight: '500', fontSize: 14 },
+    primaryText: { color: colors.onPrimary, fontWeight: '500', fontSize: fontSizes.body },
     secondary: {
       borderRadius: radius.control,
       borderWidth: 1,
@@ -90,6 +91,6 @@ function createStyles(colors: ThemeColors) {
       paddingVertical: 8,
       paddingHorizontal: 16,
     },
-    secondaryText: { color: colors.text, fontWeight: '500', fontSize: 14 },
+    secondaryText: { color: colors.text, fontWeight: '500', fontSize: fontSizes.body },
   });
 }

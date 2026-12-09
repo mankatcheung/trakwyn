@@ -25,6 +25,7 @@ import { QuotaHint } from '../../quota/components/QuotaHint';
 import { useQuotaFull } from '../../quota/hooks/useQuotaState';
 import type { Contact, ContactInput } from '../types';
 import { radius } from '../../../theme/spacing';
+import { fontSizes } from '../../../theme/typography';
 
 function emptyForm(): ContactInput {
   return { name: '', role: '', email: '', phone: '', linkedinUrl: '', notes: '' };
@@ -297,15 +298,20 @@ function createStyles(colors: ThemeColors) {
     container: { flex: 1, backgroundColor: colors.background },
     content: { padding: 16, gap: 12, paddingBottom: 96 },
     centered: { flex: 1, alignItems: 'center', justifyContent: 'center', padding: 24 },
-    error: { fontSize: 14, color: colors.danger, textAlign: 'center' },
-    emptyText: { fontSize: 14, color: colors.textSubtle, textAlign: 'center', marginTop: 20 },
+    error: { fontSize: fontSizes.body, color: colors.danger, textAlign: 'center' },
+    emptyText: {
+      fontSize: fontSizes.body,
+      color: colors.textSubtle,
+      textAlign: 'center',
+      marginTop: 20,
+    },
     input: {
       borderWidth: 1,
       borderColor: colors.borderStrong,
       borderRadius: radius.control,
       paddingHorizontal: 12,
       paddingVertical: 12,
-      fontSize: 14,
+      fontSize: fontSizes.body,
       backgroundColor: colors.surface,
       color: colors.text,
     },
@@ -319,20 +325,20 @@ function createStyles(colors: ThemeColors) {
       gap: 4,
     },
     contactHeader: { flexDirection: 'row', alignItems: 'center', gap: 8, flexWrap: 'wrap' },
-    contactName: { fontSize: 15, fontWeight: '500', color: colors.text },
+    contactName: { fontSize: fontSizes.title, fontWeight: '500', color: colors.text },
     roleBadge: {
       backgroundColor: colors.primarySurface,
       borderRadius: radius.pill,
       paddingHorizontal: 8,
       paddingVertical: 2,
     },
-    roleBadgeText: { fontSize: 12, fontWeight: '500', color: colors.primary },
-    contactMeta: { fontSize: 13, color: colors.textSubtle },
-    contactNotes: { fontSize: 13, color: colors.textMuted, marginTop: 4 },
+    roleBadgeText: { fontSize: fontSizes.meta, fontWeight: '500', color: colors.primary },
+    contactMeta: { fontSize: fontSizes.meta, color: colors.textSubtle },
+    contactNotes: { fontSize: fontSizes.meta, color: colors.textMuted, marginTop: 4 },
     contactActions: { flexDirection: 'row', gap: 4, marginTop: 4 },
-    link: { color: colors.primary, fontSize: 15, fontWeight: '500' },
+    link: { color: colors.primary, fontSize: fontSizes.body, fontWeight: '500' },
     linkDisabled: { color: colors.textFaint },
-    linkMuted: { color: colors.textSubtle, fontSize: 15, fontWeight: '500' },
+    linkMuted: { color: colors.textSubtle, fontSize: fontSizes.body, fontWeight: '500' },
     modalContainer: { flex: 1, backgroundColor: colors.background },
     modalHeader: {
       flexDirection: 'row',
@@ -343,7 +349,7 @@ function createStyles(colors: ThemeColors) {
       borderBottomWidth: 1,
       borderBottomColor: colors.border,
     },
-    modalTitle: { fontSize: 16, fontWeight: '500', color: colors.text },
+    modalTitle: { fontSize: fontSizes.title, fontWeight: '500', color: colors.text },
     modalContent: { padding: 16, gap: 8 },
   });
 }

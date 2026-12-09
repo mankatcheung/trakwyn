@@ -21,6 +21,7 @@ import { getErrorMessage } from '../../../lib/errors';
 import { useTheme } from '../../../theme/ThemeContext';
 import type { ThemeColors } from '../../../theme/colors';
 import { radius } from '../../../theme/spacing';
+import { fontSizes } from '../../../theme/typography';
 
 export function NotificationsScreen() {
   const { t } = useTranslation('settings');
@@ -195,14 +196,14 @@ function createStyles(colors: ThemeColors) {
       padding: 16,
       gap: 8,
     },
-    sectionTitle: { fontSize: 16, fontWeight: '500', color: colors.text },
+    sectionTitle: { fontSize: fontSizes.title, fontWeight: '500', color: colors.text },
     divider: { height: 1, backgroundColor: colors.border },
     error: {
       color: colors.danger,
       backgroundColor: colors.dangerSurface,
       borderRadius: radius.control,
       padding: 12,
-      fontSize: 14,
+      fontSize: fontSizes.body,
     },
     fieldRow: {
       flexDirection: 'row',
@@ -211,8 +212,8 @@ function createStyles(colors: ThemeColors) {
       gap: 12,
     },
     fieldRowText: { flex: 1, gap: 2 },
-    label: { fontSize: 15, fontWeight: '500', color: colors.text },
-    hint: { fontSize: 12, color: colors.textSubtle },
+    label: { fontSize: fontSizes.title, fontWeight: '500', color: colors.text },
+    hint: { fontSize: fontSizes.meta, color: colors.textSubtle },
     chipRow: { flexDirection: 'row', gap: 8 },
     chip: {
       borderRadius: radius.pill,
@@ -223,7 +224,7 @@ function createStyles(colors: ThemeColors) {
       backgroundColor: colors.surface,
     },
     chipActive: { backgroundColor: colors.primary, borderColor: colors.primary },
-    chipText: { fontSize: 13, color: colors.textMuted, fontWeight: '500' },
+    chipText: { fontSize: fontSizes.meta, color: colors.textMuted, fontWeight: '500' },
     chipTextActive: { color: colors.onPrimary },
     goalInput: {
       width: 64,
@@ -232,7 +233,7 @@ function createStyles(colors: ThemeColors) {
       borderRadius: radius.control,
       paddingHorizontal: 12,
       paddingVertical: 8,
-      fontSize: 15,
+      fontSize: fontSizes.title,
       textAlign: 'center',
       backgroundColor: colors.surface,
       color: colors.text,

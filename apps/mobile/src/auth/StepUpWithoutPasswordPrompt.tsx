@@ -15,6 +15,7 @@ import { getErrorMessage } from '../lib/errors';
 import { useTheme } from '../theme/ThemeContext';
 import type { ThemeColors } from '../theme/colors';
 import { radius } from '../theme/spacing';
+import { fontSizes } from '../theme/typography';
 
 /**
  * The step-up prompt for an account with no password (JEF-463): sign in again
@@ -147,14 +148,14 @@ function createStyles(colors: ThemeColors) {
       padding: 24,
     },
     sheet: { backgroundColor: colors.surface, borderRadius: radius.card, padding: 20, gap: 12 },
-    title: { fontSize: 18, fontWeight: '500', color: colors.text },
-    subtitle: { fontSize: 14, color: colors.textSubtle },
+    title: { fontSize: fontSizes.heading, fontWeight: '500', color: colors.text },
+    subtitle: { fontSize: fontSizes.body, color: colors.textSubtle },
     error: {
       color: colors.danger,
       backgroundColor: colors.dangerSurface,
       borderRadius: radius.control,
       padding: 12,
-      fontSize: 14,
+      fontSize: fontSizes.body,
     },
     input: {
       borderWidth: 1,
@@ -162,7 +163,7 @@ function createStyles(colors: ThemeColors) {
       borderRadius: radius.control,
       paddingHorizontal: 16,
       paddingVertical: 12,
-      fontSize: 15,
+      fontSize: fontSizes.title,
       backgroundColor: colors.surface,
       color: colors.text,
     },
@@ -175,9 +176,9 @@ function createStyles(colors: ThemeColors) {
       justifyContent: 'center',
       paddingHorizontal: 16,
     },
-    secondaryText: { color: colors.text, fontSize: 15, fontWeight: '500' },
+    secondaryText: { color: colors.text, fontSize: fontSizes.body, fontWeight: '500' },
     actions: { flexDirection: 'row', justifyContent: 'flex-end', alignItems: 'center', gap: 20 },
-    cancelText: { color: colors.textSubtle, fontSize: 14, fontWeight: '500' },
+    cancelText: { color: colors.textSubtle, fontSize: fontSizes.body, fontWeight: '500' },
     confirmButton: {
       minHeight: 44,
       paddingHorizontal: 16,
@@ -187,6 +188,6 @@ function createStyles(colors: ThemeColors) {
       justifyContent: 'center',
     },
     disabled: { opacity: 0.6 },
-    confirmText: { color: colors.onPrimary, fontSize: 15, fontWeight: '500' },
+    confirmText: { color: colors.onPrimary, fontSize: fontSizes.body, fontWeight: '500' },
   });
 }

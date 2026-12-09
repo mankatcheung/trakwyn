@@ -7,6 +7,7 @@ import { useTheme } from '../../../theme/ThemeContext';
 import type { ThemeColors } from '../../../theme/colors';
 import { useCancelAccountDeletion } from '../hooks/useEmailVerification';
 import { radius } from '../../../theme/spacing';
+import { fontSizes, lineHeights } from '../../../theme/typography';
 
 /**
  * What a signed-in account scheduled for deletion gets in place of the app
@@ -82,14 +83,14 @@ function createStyles(colors: ThemeColors) {
       padding: 24,
     },
     card: { backgroundColor: colors.surface, borderRadius: radius.card, padding: 20, gap: 12 },
-    title: { fontSize: 20, fontWeight: '500', color: colors.text },
-    body: { fontSize: 15, color: colors.textSubtle, lineHeight: 21 },
+    title: { fontSize: fontSizes.heading, fontWeight: '500', color: colors.text },
+    body: { fontSize: fontSizes.title, color: colors.textSubtle, lineHeight: lineHeights.title },
     error: {
       color: colors.danger,
       backgroundColor: colors.dangerSurface,
       borderRadius: radius.control,
       padding: 12,
-      fontSize: 14,
+      fontSize: fontSizes.body,
     },
     primaryButton: {
       minHeight: 44,
@@ -98,7 +99,7 @@ function createStyles(colors: ThemeColors) {
       alignItems: 'center',
       justifyContent: 'center',
     },
-    primaryText: { color: colors.onPrimary, fontSize: 15, fontWeight: '500' },
+    primaryText: { color: colors.onPrimary, fontSize: fontSizes.title, fontWeight: '500' },
     secondaryButton: {
       minHeight: 44,
       borderRadius: radius.control,
@@ -107,7 +108,7 @@ function createStyles(colors: ThemeColors) {
       alignItems: 'center',
       justifyContent: 'center',
     },
-    secondaryText: { color: colors.text, fontSize: 15, fontWeight: '500' },
+    secondaryText: { color: colors.text, fontSize: fontSizes.body, fontWeight: '500' },
     disabled: { opacity: 0.6 },
   });
 }

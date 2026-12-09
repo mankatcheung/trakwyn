@@ -8,6 +8,7 @@ import type { ApplicationGroupStat } from '../types';
 import { useTheme } from '../../../theme/ThemeContext';
 import type { ThemeColors } from '../../../theme/colors';
 import { fixedColors } from '../../../theme/colors';
+import { fontSizes, tabularNums } from '../../../theme/typography';
 
 function GroupRow({ stat }: { stat: ApplicationGroupStat }) {
   const { t } = useTranslation('analytics');
@@ -69,8 +70,13 @@ export function ApplicationChannelAnalyticsSection() {
 
 function createStyles(colors: ThemeColors) {
   return StyleSheet.create({
-    subheading: { fontSize: 12, fontWeight: '500', color: colors.textSubtle, marginTop: 8 },
-    empty: { fontSize: 12, color: colors.textFaint },
+    subheading: {
+      fontSize: fontSizes.meta,
+      fontWeight: '500',
+      color: colors.textSubtle,
+      marginTop: 8,
+    },
+    empty: { fontSize: fontSizes.meta, color: colors.textFaint },
     groupRow: {
       gap: 2,
       borderTopWidth: 1,
@@ -78,7 +84,7 @@ function createStyles(colors: ThemeColors) {
       paddingTop: 8,
       marginTop: 4,
     },
-    groupLabel: { fontSize: 13, fontWeight: '500', color: colors.text },
-    groupCount: { fontSize: 12, color: colors.textFaint },
+    groupLabel: { fontSize: fontSizes.body, fontWeight: '500', color: colors.text },
+    groupCount: { fontVariant: tabularNums, fontSize: fontSizes.meta, color: colors.textFaint },
   });
 }

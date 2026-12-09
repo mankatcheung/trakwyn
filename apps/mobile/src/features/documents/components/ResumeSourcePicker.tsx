@@ -7,6 +7,7 @@ import { documentCategory } from '../lib/documentCategory';
 import { useTheme } from '../../../theme/ThemeContext';
 import type { ThemeColors } from '../../../theme/colors';
 import { radius } from '../../../theme/spacing';
+import { fontSizes } from '../../../theme/typography';
 
 /** One of this application's resumes to base a cover letter on: an uploaded file or a resume draft. */
 export interface ResumeChoice {
@@ -79,7 +80,7 @@ export function ResumeSourcePicker({
 function createStyles(colors: ThemeColors) {
   return StyleSheet.create({
     container: { gap: 8 },
-    label: { fontSize: 13, fontWeight: '500', color: colors.text },
+    label: { fontSize: fontSizes.body, fontWeight: '500', color: colors.text },
     option: {
       borderRadius: radius.control,
       borderWidth: 1,
@@ -89,7 +90,7 @@ function createStyles(colors: ThemeColors) {
       backgroundColor: colors.surface,
     },
     optionSelected: { backgroundColor: colors.primarySurface, borderColor: colors.primary },
-    optionText: { fontSize: 14, color: colors.textMuted, fontWeight: '500' },
+    optionText: { fontSize: fontSizes.body, color: colors.textMuted, fontWeight: '500' },
     optionTextSelected: { color: colors.primary, fontWeight: '500' },
   });
 }

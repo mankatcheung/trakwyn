@@ -8,6 +8,7 @@ import { useTheme } from '../../../theme/ThemeContext';
 import type { ThemeColors } from '../../../theme/colors';
 import type { OnboardingChecklistData } from '../types';
 import { radius } from '../../../theme/spacing';
+import { fontSizes } from '../../../theme/typography';
 
 interface ChecklistItem {
   key: string;
@@ -123,13 +124,13 @@ function createStyles(colors: ThemeColors) {
     },
     headerRow: { flexDirection: 'row', alignItems: 'flex-start', justifyContent: 'space-between' },
     headerText: { flex: 1, gap: 2, paddingRight: 12 },
-    title: { fontSize: 16, fontWeight: '500', color: colors.text },
-    description: { fontSize: 13, color: colors.textMuted },
+    title: { fontSize: fontSizes.title, fontWeight: '500', color: colors.text },
+    description: { fontSize: fontSizes.meta, color: colors.textMuted },
     headerActions: { flexDirection: 'row', alignItems: 'center', gap: 12 },
     chevronExpanded: { transform: [{ rotate: '180deg' }] },
     items: { gap: 8 },
     item: { flexDirection: 'row', alignItems: 'center', gap: 8, paddingVertical: 4 },
-    itemLabel: { flex: 1, fontSize: 14, color: colors.text },
+    itemLabel: { flex: 1, fontSize: fontSizes.body, color: colors.text },
     itemLabelDone: { color: colors.textSubtle, textDecorationLine: 'line-through' },
   });
 }

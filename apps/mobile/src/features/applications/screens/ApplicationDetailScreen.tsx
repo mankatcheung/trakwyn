@@ -28,6 +28,7 @@ import type { ThemeColors } from '../../../theme/colors';
 import { fixedColors } from '../../../theme/colors';
 import { IconButton } from '../../../components/IconButton';
 import { radius } from '../../../theme/spacing';
+import { fontSizes, lineHeights } from '../../../theme/typography';
 
 const STAR_COLOR = fixedColors.star;
 
@@ -211,7 +212,7 @@ function createStyles(colors: ThemeColors) {
     container: { flex: 1, backgroundColor: colors.background },
     content: { padding: 20, paddingBottom: 40, gap: 16 },
     centered: { flex: 1, alignItems: 'center', justifyContent: 'center', padding: 24 },
-    error: { fontSize: 14, color: colors.danger, textAlign: 'center' },
+    error: { fontSize: fontSizes.body, color: colors.danger, textAlign: 'center' },
     headerTop: { flexDirection: 'row', justifyContent: 'space-between', alignItems: 'flex-start' },
     avatar: {
       width: 56,
@@ -221,11 +222,11 @@ function createStyles(colors: ThemeColors) {
       alignItems: 'center',
       justifyContent: 'center',
     },
-    avatarText: { color: colors.background, fontSize: 18, fontWeight: '500' },
+    avatarText: { color: colors.background, fontSize: fontSizes.title, fontWeight: '500' },
     headerActions: { flexDirection: 'row', alignItems: 'center', gap: 4 },
     starButton: { width: 40, height: 40, alignItems: 'center', justifyContent: 'center' },
-    role: { fontSize: 22, fontWeight: '500', color: colors.text },
-    subline: { fontSize: 14, color: colors.textSubtle },
+    role: { fontSize: fontSizes.heading, fontWeight: '500', color: colors.text },
+    subline: { fontSize: fontSizes.body, color: colors.textSubtle },
     statusRow: { flexDirection: 'row' },
     card: {
       backgroundColor: colors.surface,
@@ -242,15 +243,15 @@ function createStyles(colors: ThemeColors) {
       borderBottomWidth: 1,
       borderBottomColor: colors.border,
     },
-    infoLabel: { fontSize: 14, color: colors.textSubtle },
-    infoValue: { fontSize: 14, fontWeight: '500', color: colors.text },
+    infoLabel: { fontSize: fontSizes.body, color: colors.textSubtle },
+    infoValue: { fontSize: fontSizes.body, fontWeight: '500', color: colors.text },
     field: { gap: 4 },
     fieldLabel: {
-      fontSize: 12,
+      fontSize: fontSizes.meta,
       color: colors.textSubtle,
       fontWeight: '500',
     },
-    fieldValue: { fontSize: 15, color: colors.text, lineHeight: 21 },
-    link: { fontSize: 14, color: colors.primary },
+    fieldValue: { fontSize: fontSizes.title, color: colors.text, lineHeight: lineHeights.title },
+    link: { fontSize: fontSizes.body, color: colors.primary },
   });
 }

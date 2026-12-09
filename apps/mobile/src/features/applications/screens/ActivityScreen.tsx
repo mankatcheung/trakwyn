@@ -7,6 +7,7 @@ import { getErrorMessage } from '../../../lib/errors';
 import { useTheme } from '../../../theme/ThemeContext';
 import type { ThemeColors } from '../../../theme/colors';
 import { radius } from '../../../theme/spacing';
+import { fontSizes, tabularNums } from '../../../theme/typography';
 
 const EVENT_LABELS: Record<string, string> = {
   status_changed: 'Status changed',
@@ -138,8 +139,8 @@ function createStyles(colors: ThemeColors) {
     container: { flex: 1, backgroundColor: colors.background },
     content: { padding: 20, paddingBottom: 40 },
     centered: { flex: 1, alignItems: 'center', justifyContent: 'center', padding: 24 },
-    error: { fontSize: 14, color: colors.danger, textAlign: 'center' },
-    emptyText: { fontSize: 13, color: colors.textFaint },
+    error: { fontSize: fontSizes.body, color: colors.danger, textAlign: 'center' },
+    emptyText: { fontSize: fontSizes.body, color: colors.textFaint },
     timelineRow: { flexDirection: 'row', gap: 12 },
     timelineMarkerColumn: { alignItems: 'center', width: 12 },
     timelineDot: {
@@ -152,9 +153,14 @@ function createStyles(colors: ThemeColors) {
     timelineDotActive: { backgroundColor: colors.primary },
     timelineLine: { width: 1, flex: 1, backgroundColor: colors.border, marginVertical: 2 },
     timelineContent: { flex: 1, paddingBottom: 16 },
-    timelineTitle: { fontSize: 14, fontWeight: '500', color: colors.text },
+    timelineTitle: { fontSize: fontSizes.body, fontWeight: '500', color: colors.text },
     timelineDetail: { fontWeight: '400', color: colors.textSubtle },
-    timelineDate: { fontSize: 12, color: colors.textFaint, marginTop: 2 },
+    timelineDate: {
+      fontVariant: tabularNums,
+      fontSize: fontSizes.meta,
+      color: colors.textFaint,
+      marginTop: 2,
+    },
     loadingMore: { paddingVertical: 16 },
     loadMoreError: { alignItems: 'center', gap: 8, paddingVertical: 16 },
     retryButton: {
@@ -164,6 +170,6 @@ function createStyles(colors: ThemeColors) {
       paddingHorizontal: 16,
       paddingVertical: 8,
     },
-    retryText: { fontSize: 14, color: colors.text, fontWeight: '500' },
+    retryText: { fontSize: fontSizes.body, color: colors.text, fontWeight: '500' },
   });
 }

@@ -21,6 +21,7 @@ import {
 } from '../lib/aiActions';
 import type { SelectionAiState } from '../hooks/useSelectionAi';
 import { radius } from '../../../theme/spacing';
+import { fontSizes } from '../../../theme/typography';
 
 interface SelectionAiBarProps {
   state: SelectionAiState;
@@ -233,7 +234,7 @@ function createStyles(colors: ThemeColors) {
       paddingVertical: 8,
       backgroundColor: colors.primarySurface,
     },
-    chipText: { fontSize: 13, fontWeight: '500', color: colors.primary },
+    chipText: { fontSize: fontSizes.meta, fontWeight: '500', color: colors.primary },
     bar: {
       flexDirection: 'row',
       alignItems: 'center',
@@ -249,11 +250,11 @@ function createStyles(colors: ThemeColors) {
       borderRadius: radius.control,
       backgroundColor: colors.surfaceAlt,
     },
-    label: { fontSize: 12, fontWeight: '500', color: colors.textMuted },
-    before: { fontSize: 14, color: colors.textMuted },
+    label: { fontSize: fontSizes.meta, fontWeight: '500', color: colors.textMuted },
+    before: { fontSize: fontSizes.body, color: colors.textMuted },
     after: { maxHeight: 160 },
     input: {
-      fontSize: 15,
+      fontSize: fontSizes.title,
       color: colors.text,
       borderWidth: 1,
       borderColor: colors.border,
@@ -268,7 +269,7 @@ function createStyles(colors: ThemeColors) {
       paddingVertical: 8,
       backgroundColor: colors.primary,
     },
-    primaryText: { color: colors.onPrimary, fontWeight: '500', fontSize: 14 },
+    primaryText: { color: colors.onPrimary, fontWeight: '500', fontSize: fontSizes.body },
     secondary: {
       borderRadius: radius.control,
       paddingHorizontal: 16,
@@ -277,11 +278,11 @@ function createStyles(colors: ThemeColors) {
       borderWidth: 1,
       borderColor: colors.border,
     },
-    secondaryText: { color: colors.text, fontWeight: '500', fontSize: 14 },
+    secondaryText: { color: colors.text, fontWeight: '500', fontSize: fontSizes.body },
     disabled: { opacity: 0.5 },
-    meta: { fontSize: 12, color: colors.textFaint },
-    warn: { fontSize: 13, color: colors.danger },
-    error: { fontSize: 14, color: colors.danger },
-    link: { fontSize: 13, fontWeight: '500', color: colors.primary },
+    meta: { fontSize: fontSizes.meta, color: colors.textFaint },
+    warn: { fontSize: fontSizes.body, color: colors.danger },
+    error: { fontSize: fontSizes.body, color: colors.danger },
+    link: { fontSize: fontSizes.body, fontWeight: '500', color: colors.primary },
   });
 }

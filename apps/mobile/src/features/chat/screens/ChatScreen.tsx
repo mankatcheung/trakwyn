@@ -38,6 +38,7 @@ import { KeyboardAvoidingScreen } from '../../../components/KeyboardAvoidingScre
 import { useTheme } from '../../../theme/ThemeContext';
 import type { ThemeColors } from '../../../theme/colors';
 import { radius } from '../../../theme/spacing';
+import { fontSizes, lineHeights } from '../../../theme/typography';
 
 const INPUT_LINE_HEIGHT = 20;
 const INPUT_VERTICAL_PADDING = 11;
@@ -284,7 +285,12 @@ function createStyles(colors: ThemeColors) {
     container: { flex: 1, backgroundColor: colors.background },
     loading: { marginTop: 40 },
     list: { padding: 16, gap: 12 },
-    emptyText: { fontSize: 14, color: colors.textSubtle, textAlign: 'center', marginTop: 20 },
+    emptyText: {
+      fontSize: fontSizes.body,
+      color: colors.textSubtle,
+      textAlign: 'center',
+      marginTop: 20,
+    },
     bubbleRow: { flexDirection: 'row', marginBottom: 12 },
     bubbleRowUser: { justifyContent: 'flex-end' },
     sendingRow: { paddingHorizontal: 16 },
@@ -300,15 +306,24 @@ function createStyles(colors: ThemeColors) {
       borderWidth: 1,
       borderColor: colors.border,
     },
-    bubbleTextUser: { color: colors.onPrimary, fontSize: 15, lineHeight: 20 },
-    notice: { fontSize: 12, color: colors.textSubtle, paddingHorizontal: 16, paddingBottom: 8 },
+    bubbleTextUser: {
+      color: colors.onPrimary,
+      fontSize: fontSizes.title,
+      lineHeight: lineHeights.title,
+    },
+    notice: {
+      fontSize: fontSizes.meta,
+      color: colors.textSubtle,
+      paddingHorizontal: 16,
+      paddingBottom: 8,
+    },
     error: {
       color: colors.danger,
       backgroundColor: colors.dangerSurface,
       borderRadius: radius.control,
       padding: 12,
       marginHorizontal: 16,
-      fontSize: 13,
+      fontSize: fontSizes.body,
     },
     composerWrap: {
       borderTopWidth: 1,
@@ -329,7 +344,7 @@ function createStyles(colors: ThemeColors) {
       borderRadius: radius.pill,
       paddingHorizontal: 16,
       paddingVertical: INPUT_VERTICAL_PADDING,
-      fontSize: 15,
+      fontSize: fontSizes.title,
       lineHeight: INPUT_LINE_HEIGHT,
       backgroundColor: colors.surfaceAlt,
       color: colors.text,

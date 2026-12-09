@@ -17,6 +17,7 @@ import { getErrorCode, getErrorMessage } from '../lib/errors';
 import { useTheme } from '../theme/ThemeContext';
 import type { ThemeColors } from '../theme/colors';
 import { radius } from '../theme/spacing';
+import { fontSizes } from '../theme/typography';
 
 /** Thrown to the caller of `withStepUp` when the user dismisses the prompt instead of completing it — "nothing happened", not a failure to report. */
 export class StepUpCancelledError extends Error {
@@ -198,14 +199,14 @@ function createStyles(colors: ThemeColors) {
       padding: 20,
       gap: 12,
     },
-    title: { fontSize: 18, fontWeight: '500', color: colors.text },
-    subtitle: { fontSize: 14, color: colors.textSubtle },
+    title: { fontSize: fontSizes.heading, fontWeight: '500', color: colors.text },
+    subtitle: { fontSize: fontSizes.body, color: colors.textSubtle },
     error: {
       color: colors.danger,
       backgroundColor: colors.dangerSurface,
       borderRadius: radius.control,
       padding: 12,
-      fontSize: 14,
+      fontSize: fontSizes.body,
     },
     input: {
       borderWidth: 1,
@@ -213,12 +214,12 @@ function createStyles(colors: ThemeColors) {
       borderRadius: radius.control,
       paddingHorizontal: 16,
       paddingVertical: 12,
-      fontSize: 15,
+      fontSize: fontSizes.title,
       backgroundColor: colors.surface,
       color: colors.text,
     },
     actions: { flexDirection: 'row', justifyContent: 'flex-end', alignItems: 'center', gap: 20 },
-    cancelText: { color: colors.textSubtle, fontSize: 14, fontWeight: '500' },
+    cancelText: { color: colors.textSubtle, fontSize: fontSizes.body, fontWeight: '500' },
     confirmButton: {
       minHeight: 44,
       paddingHorizontal: 16,
@@ -228,6 +229,6 @@ function createStyles(colors: ThemeColors) {
       justifyContent: 'center',
     },
     disabled: { opacity: 0.6 },
-    confirmText: { color: colors.onPrimary, fontSize: 15, fontWeight: '500' },
+    confirmText: { color: colors.onPrimary, fontSize: fontSizes.body, fontWeight: '500' },
   });
 }

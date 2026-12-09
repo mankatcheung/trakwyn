@@ -7,6 +7,7 @@ import { RatioBar } from './RatioBar';
 import { useTheme } from '../../../theme/ThemeContext';
 import type { ThemeColors } from '../../../theme/colors';
 import { fixedColors } from '../../../theme/colors';
+import { fontSizes, tabularNums } from '../../../theme/typography';
 
 function formatRounds(n: number | null): string {
   if (n === null) return '—';
@@ -78,7 +79,7 @@ export function InterviewRoundAnalyticsSection() {
 
 function createStyles(colors: ThemeColors) {
   return StyleSheet.create({
-    empty: { fontSize: 12, color: colors.textFaint },
+    empty: { fontSize: fontSizes.meta, color: colors.textFaint },
     summaryRow: {
       flexDirection: 'row',
       gap: 16,
@@ -88,8 +89,13 @@ function createStyles(colors: ThemeColors) {
       marginTop: 4,
     },
     summaryCol: { flex: 1, gap: 2 },
-    summaryLabel: { fontSize: 12, color: colors.textFaint },
-    summaryValue: { fontSize: 14, fontWeight: '500', color: colors.text },
-    summaryMeta: { fontSize: 12, color: colors.textFaint },
+    summaryLabel: { fontSize: fontSizes.meta, color: colors.textFaint },
+    summaryValue: {
+      fontVariant: tabularNums,
+      fontSize: fontSizes.body,
+      fontWeight: '500',
+      color: colors.text,
+    },
+    summaryMeta: { fontSize: fontSizes.meta, color: colors.textFaint },
   });
 }

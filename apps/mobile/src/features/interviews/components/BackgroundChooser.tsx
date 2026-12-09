@@ -7,6 +7,7 @@ import { rememberUseProfile } from '../lib/mockBackgroundChoice';
 import { useTheme } from '../../../theme/ThemeContext';
 import type { ThemeColors } from '../../../theme/colors';
 import { radius } from '../../../theme/spacing';
+import { fontSizes, lineHeights } from '../../../theme/typography';
 
 export interface MockBackground {
   useProfile: boolean;
@@ -81,7 +82,7 @@ function createStyles(colors: ThemeColors) {
       borderColor: colors.border,
       backgroundColor: colors.surface,
     },
-    legend: { fontSize: 13, fontWeight: '500', color: colors.text },
+    legend: { fontSize: fontSizes.body, fontWeight: '500', color: colors.text },
     row: {
       flexDirection: 'row',
       alignItems: 'center',
@@ -89,9 +90,9 @@ function createStyles(colors: ThemeColors) {
       gap: 12,
       minHeight: 44,
     },
-    rowText: { flex: 1, fontSize: 14, color: colors.text },
+    rowText: { flex: 1, fontSize: fontSizes.body, color: colors.text },
     resumes: { gap: 4 },
-    label: { fontSize: 12, fontWeight: '500', color: colors.textSubtle },
+    label: { fontSize: fontSizes.meta, fontWeight: '500', color: colors.textSubtle },
     option: {
       minHeight: 44,
       justifyContent: 'center',
@@ -101,7 +102,7 @@ function createStyles(colors: ThemeColors) {
       borderColor: colors.border,
     },
     optionOn: { borderColor: colors.primary, backgroundColor: colors.primarySurface },
-    optionText: { fontSize: 14, color: colors.text },
-    privacy: { fontSize: 12, color: colors.textSubtle, lineHeight: 17 },
+    optionText: { fontSize: fontSizes.body, color: colors.text },
+    privacy: { fontSize: fontSizes.meta, color: colors.textSubtle, lineHeight: lineHeights.meta },
   });
 }

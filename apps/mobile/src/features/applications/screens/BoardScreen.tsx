@@ -24,6 +24,7 @@ import { useTheme } from '../../../theme/ThemeContext';
 import type { ThemeColors } from '../../../theme/colors';
 import { fixedColors } from '../../../theme/colors';
 import { radius } from '../../../theme/spacing';
+import { fontSizes, tabularNums } from '../../../theme/typography';
 
 const STAR_COLOR = fixedColors.star;
 
@@ -220,7 +221,7 @@ function createStyles(colors: ThemeColors) {
       backgroundColor: colors.dangerSurface,
       borderRadius: radius.control,
       padding: 12,
-      fontSize: 13,
+      fontSize: fontSizes.body,
     },
     board: { flex: 1, paddingHorizontal: 12, marginTop: 16 },
     column: {
@@ -239,14 +240,14 @@ function createStyles(colors: ThemeColors) {
     },
     columnTitleRow: { flexDirection: 'row', alignItems: 'center', gap: 4, flexShrink: 1 },
     columnDot: { width: 8, height: 8, borderRadius: radius.pill, flexShrink: 0 },
-    columnTitle: { fontSize: 12, fontWeight: '500', color: colors.textMuted },
+    columnTitle: { fontSize: fontSizes.meta, fontWeight: '500', color: colors.textMuted },
     countBadge: {
       backgroundColor: colors.border,
       borderRadius: radius.pill,
       paddingHorizontal: 8,
       paddingVertical: 0,
     },
-    countText: { fontSize: 12, color: colors.textSubtle },
+    countText: { fontVariant: tabularNums, fontSize: fontSizes.meta, color: colors.textSubtle },
     columnList: { gap: 8 },
     card: {
       backgroundColor: colors.surface,
@@ -256,12 +257,12 @@ function createStyles(colors: ThemeColors) {
       padding: 12,
       marginBottom: 8,
     },
-    cardCompany: { fontSize: 13, fontWeight: '500', color: colors.text },
-    cardRole: { fontSize: 12, color: colors.textSubtle, marginTop: 2 },
-    cardLocation: { fontSize: 12, color: colors.textFaint, marginTop: 2 },
+    cardCompany: { fontSize: fontSizes.body, fontWeight: '500', color: colors.text },
+    cardRole: { fontSize: fontSizes.meta, color: colors.textSubtle, marginTop: 2 },
+    cardLocation: { fontSize: fontSizes.meta, color: colors.textFaint, marginTop: 2 },
     cardTagsRow: { flexDirection: 'row', flexWrap: 'wrap', gap: 4, marginTop: 4 },
     cardTag: {
-      fontSize: 12,
+      fontSize: fontSizes.meta,
       fontWeight: '500',
       color: colors.primary,
       backgroundColor: colors.primarySurface,
@@ -270,7 +271,7 @@ function createStyles(colors: ThemeColors) {
       paddingVertical: 2,
       maxWidth: COLUMN_WIDTH - 40,
     },
-    cardTagsMore: { fontSize: 12, color: colors.textFaint, alignSelf: 'center' },
+    cardTagsMore: { fontSize: fontSizes.meta, color: colors.textFaint, alignSelf: 'center' },
     cardFooterRow: { flexDirection: 'row', alignItems: 'center', gap: 8, marginTop: 8 },
     // Wraps, so a "likely ghosted" label moves under the date instead of pushing Move off the card.
     cardDetails: {
@@ -280,11 +281,11 @@ function createStyles(colors: ThemeColors) {
       alignItems: 'center',
       gap: 4,
     },
-    cardDate: { fontSize: 12, color: colors.textFaint },
-    cardGhostedBadge: { fontSize: 12, fontWeight: '500', color: colors.warning },
+    cardDate: { fontVariant: tabularNums, fontSize: fontSizes.meta, color: colors.textFaint },
+    cardGhostedBadge: { fontSize: fontSizes.meta, fontWeight: '500', color: colors.warning },
     // marginLeft keeps it on the right when there are no details beside it.
     moveButton: { marginLeft: 'auto', flexShrink: 0 },
-    moveButtonText: { fontSize: 12, color: colors.primary, fontWeight: '500' },
+    moveButtonText: { fontSize: fontSizes.meta, color: colors.primary, fontWeight: '500' },
     modalBackdrop: {
       flex: 1,
       backgroundColor: 'rgba(0,0,0,0.5)',
@@ -300,9 +301,19 @@ function createStyles(colors: ThemeColors) {
       padding: 16,
       gap: 4,
     },
-    modalTitle: { fontSize: 15, fontWeight: '500', color: colors.text, marginBottom: 8 },
+    modalTitle: {
+      fontSize: fontSizes.title,
+      fontWeight: '500',
+      color: colors.text,
+      marginBottom: 8,
+    },
     modalOption: { paddingVertical: 12 },
-    modalOptionText: { fontSize: 14, color: colors.text },
-    modalCancel: { fontSize: 14, color: colors.textSubtle, fontWeight: '500', marginTop: 8 },
+    modalOptionText: { fontSize: fontSizes.body, color: colors.text },
+    modalCancel: {
+      fontSize: fontSizes.body,
+      color: colors.textSubtle,
+      fontWeight: '500',
+      marginTop: 8,
+    },
   });
 }

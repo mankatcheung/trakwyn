@@ -8,6 +8,7 @@ import type { ThemeColors } from '../../../theme/colors';
 import { AiGeneratedBadge } from './AiGeneratedBadge';
 import { AiCreditCost } from '../../ai/components/AiCreditCost';
 import { radius } from '../../../theme/spacing';
+import { fontSizes, lineHeights, tabularNums } from '../../../theme/typography';
 
 interface AnswerDraftModalProps {
   question: string;
@@ -114,27 +115,37 @@ function createStyles(colors: ThemeColors) {
       borderBottomWidth: 1,
       borderBottomColor: colors.border,
     },
-    title: { fontSize: 16, fontWeight: '500', color: colors.text },
-    linkMuted: { color: colors.textSubtle, fontSize: 15, fontWeight: '500' },
-    link: { color: colors.primary, fontSize: 15, fontWeight: '500' },
+    title: { fontSize: fontSizes.title, fontWeight: '500', color: colors.text },
+    linkMuted: { color: colors.textSubtle, fontSize: fontSizes.body, fontWeight: '500' },
+    link: { color: colors.primary, fontSize: fontSizes.body, fontWeight: '500' },
     linkDisabled: { color: colors.textFaint },
     body: { flex: 1 },
     bodyContent: { padding: 16, gap: 8 },
-    question: { fontSize: 17, fontWeight: '500', color: colors.text, lineHeight: 24 },
+    question: {
+      fontSize: fontSizes.title,
+      fontWeight: '500',
+      color: colors.text,
+      lineHeight: lineHeights.title,
+    },
     input: {
       borderWidth: 1,
       borderColor: colors.borderStrong,
       borderRadius: radius.control,
       paddingHorizontal: 12,
       paddingVertical: 12,
-      fontSize: 16,
+      fontSize: fontSizes.title,
       backgroundColor: colors.surface,
       color: colors.text,
       minHeight: 220,
       textAlignVertical: 'top',
     },
-    counter: { fontSize: 12, color: colors.textFaint, alignSelf: 'flex-end' },
-    review: { fontSize: 12, color: colors.textSubtle },
+    counter: {
+      fontVariant: tabularNums,
+      fontSize: fontSizes.meta,
+      color: colors.textFaint,
+      alignSelf: 'flex-end',
+    },
+    review: { fontSize: fontSizes.meta, color: colors.textSubtle },
     secondaryButton: {
       minHeight: 44,
       alignItems: 'center',
@@ -144,7 +155,7 @@ function createStyles(colors: ThemeColors) {
       borderColor: colors.primary,
       backgroundColor: colors.primarySurface,
     },
-    secondaryButtonText: { color: colors.primary, fontSize: 15, fontWeight: '500' },
+    secondaryButtonText: { color: colors.primary, fontSize: fontSizes.body, fontWeight: '500' },
     buttonDisabled: { opacity: 0.5 },
   });
 }

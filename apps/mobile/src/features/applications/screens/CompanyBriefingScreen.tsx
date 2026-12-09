@@ -10,6 +10,7 @@ import { getErrorMessage } from '../../../lib/errors';
 import { useTheme } from '../../../theme/ThemeContext';
 import type { ThemeColors } from '../../../theme/colors';
 import { radius } from '../../../theme/spacing';
+import { fontSizes, tabularNums } from '../../../theme/typography';
 
 /** Only a web address is openable: a stored value is never trusted to be a safe link. */
 const isWebUrl = (url: string) => /^https?:\/\//i.test(url);
@@ -116,11 +117,11 @@ function createStyles(colors: ThemeColors) {
       padding: 16,
       gap: 8,
     },
-    description: { fontSize: 14, color: colors.textMuted },
-    generatedAt: { fontSize: 12, color: colors.textFaint },
+    description: { fontSize: fontSizes.body, color: colors.textMuted },
+    generatedAt: { fontVariant: tabularNums, fontSize: fontSizes.meta, color: colors.textFaint },
     sources: { gap: 4, paddingTop: 4 },
-    sourcesTitle: { fontSize: 12, fontWeight: '500', color: colors.textMuted },
-    source: { fontSize: 14, color: colors.primary },
-    sourceDate: { fontSize: 12, color: colors.textFaint },
+    sourcesTitle: { fontSize: fontSizes.meta, fontWeight: '500', color: colors.textMuted },
+    source: { fontSize: fontSizes.body, color: colors.primary },
+    sourceDate: { fontVariant: tabularNums, fontSize: fontSizes.meta, color: colors.textFaint },
   });
 }
