@@ -11,6 +11,7 @@ import {
   View,
 } from 'react-native';
 import { useRouter } from 'expo-router';
+import { backToSignIn } from './backToSignIn';
 import { useTranslation } from 'react-i18next';
 import { useAuth, type OAuthProviderName } from '../../auth/AuthContext';
 import { getErrorMessage } from '../../lib/errors';
@@ -87,7 +88,7 @@ export function RegisterScreen() {
             <Text style={styles.subtitle}>{t('auth:register.haveAccountPrefix')}</Text>
             <Text
               style={[styles.subtitle, styles.link]}
-              onPress={() => router.push('/login')}
+              onPress={() => backToSignIn(router)}
               testID="register-login-link"
             >
               {t('auth:register.signInLink')}

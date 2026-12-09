@@ -20,6 +20,7 @@ import { useAuth } from '../../src/auth/AuthContext';
 import { RootNavigator } from '../_layout';
 import { useTheme } from '../../src/theme/ThemeContext';
 import { lightColors } from '../../src/theme/colors';
+import { RESUME_RESET_AFTER_MS } from '../../src/constants';
 
 const mockedUseAuth = jest.mocked(useAuth);
 const mockedUseRouter = jest.mocked(useRouter);
@@ -80,7 +81,21 @@ describe('RootNavigator returning to the foreground', () => {
     changeListener?.(nextState);
   }
 
-  it('resets to the dashboard tab when the app resumes from the background', async () => {
+  // Goes to the background, waits `awayMs` on a mocked clock, and comes back.
+  function leaveAndReturn(awayMs: number) {
+    const now = jest.spyOn(Date, 'now').mockReturnValue(1_000_000);
+    act(() => {
+      emitAppStateChange('inactive');
+      emitAppStateChange('background');
+    });
+    now.mockReturnValue(1_000_000 + awayMs);
+    act(() => {
+      emitAppStateChange('active');
+    });
+    now.mockRestore();
+  }
+
+  it('resets to the dashboard tab after a long time in the background', async () => {
     mockedUseAuth.mockReturnValue(authState({ isAuthenticated: true }));
     mockedUsePathname.mockReturnValue('/conversations');
     await render(<RootNavigator />);
@@ -88,12 +103,43 @@ describe('RootNavigator returning to the foreground', () => {
     // (see _layout.test.tsx) — clear it so only the foreground transition below is asserted.
     replace.mockClear();
 
-    act(() => {
-      emitAppStateChange('background');
-      emitAppStateChange('active');
-    });
+    leaveAndReturn(RESUME_RESET_AFTER_MS);
 
     expect(replace).toHaveBeenCalledWith('/(tabs)/(home)');
+  });
+
+  // JEF-750: every return reset the tab, so a quick look at another app lost
+  // the screen the user was on.
+  it('keeps the current screen after a short time in the background', async () => {
+    mockedUseAuth.mockReturnValue(authState({ isAuthenticated: true }));
+    mockedUsePathname.mockReturnValue('/applications/app-1');
+    await render(<RootNavigator />);
+    replace.mockClear();
+
+    leaveAndReturn(RESUME_RESET_AFTER_MS - 1);
+
+    expect(replace).not.toHaveBeenCalled();
+  });
+
+  // JEF-750: Control Center, a permission prompt or Face ID make the app
+  // inactive without backgrounding it, and coming back from them reset the tab.
+  it('keeps the current screen after inactive and back, however long it took', async () => {
+    mockedUseAuth.mockReturnValue(authState({ isAuthenticated: true }));
+    mockedUsePathname.mockReturnValue('/applications/app-1');
+    await render(<RootNavigator />);
+    replace.mockClear();
+
+    const now = jest.spyOn(Date, 'now').mockReturnValue(1_000_000);
+    act(() => {
+      emitAppStateChange('inactive');
+    });
+    now.mockReturnValue(1_000_000 + RESUME_RESET_AFTER_MS * 2);
+    act(() => {
+      emitAppStateChange('active');
+    });
+    now.mockRestore();
+
+    expect(replace).not.toHaveBeenCalled();
   });
 
   it('does nothing while merely transitioning to inactive (e.g. a system dialog)', async () => {
@@ -115,10 +161,7 @@ describe('RootNavigator returning to the foreground', () => {
     await render(<RootNavigator />);
     replace.mockClear();
 
-    act(() => {
-      emitAppStateChange('background');
-      emitAppStateChange('active');
-    });
+    leaveAndReturn(RESUME_RESET_AFTER_MS);
 
     expect(replace).not.toHaveBeenCalled();
   });

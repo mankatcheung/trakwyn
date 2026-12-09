@@ -169,7 +169,7 @@ describe('ApplicationsListScreen', () => {
 
     await fireEvent.press(getByTestId('application-item-1'));
 
-    expect(push).toHaveBeenCalledWith('/applications/1');
+    expect(push).toHaveBeenCalledWith('/(tabs)/applications/1');
   });
 
   it('asks the server for the search text, after the typing pauses, and does not filter itself', async () => {
@@ -213,7 +213,7 @@ describe('ApplicationsListScreen', () => {
 
     await fireEvent.press(getByTestId('add-application-button'));
 
-    expect(push).toHaveBeenCalledWith('/applications/new');
+    expect(push).toHaveBeenCalledWith('/(tabs)/applications/new');
   });
 
   it('shows an empty state when there are no applications', async () => {
@@ -269,7 +269,7 @@ describe('ApplicationsListScreen', () => {
 
     await fireEvent.press(getByTestId('applications-trash-button'));
 
-    expect(push).toHaveBeenCalledWith('/applications/trash');
+    expect(push).toHaveBeenCalledWith('/(tabs)/applications/trash');
   });
 
   it('asks the server for starred applications only, and stops when toggled off', async () => {

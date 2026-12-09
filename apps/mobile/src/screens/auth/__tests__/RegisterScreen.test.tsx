@@ -179,8 +179,8 @@ describe('RegisterScreen', () => {
     expect(register).not.toHaveBeenCalled();
   });
 
-  it('navigates to login when the sign in link is pressed', async () => {
-    const push = jest.fn();
+  it('goes back to the Login it came from when the sign in link is pressed (JEF-750)', async () => {
+    const router = { push: jest.fn(), back: jest.fn(), replace: jest.fn(), canGoBack: () => true };
     mockedUseAuth.mockReturnValue({
       login: jest.fn(),
       loginWithTotp: jest.fn(),
@@ -197,11 +197,15 @@ describe('RegisterScreen', () => {
 
     // By testID rather than by its label: the Maestro flows in .maestro/ tap
     // this link by that id, so a rename has to fail here first (JEF-300, R-5).
-    const { getByTestId } = await renderScreen(push);
+    mockedUseRouter.mockReturnValue(router as never);
+    const { getByTestId } = await render(<RegisterScreen />);
 
     await fireEvent.press(getByTestId('register-login-link'));
 
-    expect(push).toHaveBeenCalledWith('/login');
+    expect(router.back).toHaveBeenCalled();
+    // Pushing /login stacked a second Login on top of the first.
+    expect(router.push).not.toHaveBeenCalled();
+    expect(router.replace).not.toHaveBeenCalled();
   });
 
   it('starts the Google OAuth flow when its button is pressed', async () => {

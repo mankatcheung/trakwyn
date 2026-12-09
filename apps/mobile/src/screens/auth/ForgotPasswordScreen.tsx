@@ -11,6 +11,7 @@ import {
   View,
 } from 'react-native';
 import { useRouter } from 'expo-router';
+import { backToSignIn } from './backToSignIn';
 import { useTranslation } from 'react-i18next';
 import { gqlRequest } from '../../graphql/client';
 import { getErrorMessage } from '../../lib/errors';
@@ -84,7 +85,7 @@ export function ForgotPasswordScreen() {
       <ScrollView contentContainerStyle={styles.content} keyboardShouldPersistTaps="handled">
         <Pressable
           style={styles.backButton}
-          onPress={() => router.push('/login')}
+          onPress={() => backToSignIn(router)}
           hitSlop={12}
           testID="forgot-password-back-button"
         >
@@ -153,7 +154,7 @@ export function ForgotPasswordScreen() {
             </Text>
           </Pressable>
 
-          <Pressable onPress={() => router.push('/login')}>
+          <Pressable onPress={() => backToSignIn(router)}>
             <Text style={styles.backToSignIn}>{t('forgotPassword.backToSignIn')}</Text>
           </Pressable>
         </View>

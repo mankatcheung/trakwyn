@@ -1,6 +1,7 @@
 import React, { useMemo } from 'react';
 import { ActivityIndicator, Pressable, ScrollView, StyleSheet, Text, View } from 'react-native';
 import { useLocalSearchParams, useRouter } from 'expo-router';
+import { useApplicationRoute } from '../../../components/navigation/applicationRoute';
 import { useTranslation } from 'react-i18next';
 import { useDeleteOffer, useOffers } from '../hooks/useOfferQueries';
 import { PencilIcon, TrashIcon } from '../components/OfferIcons';
@@ -21,6 +22,7 @@ export function OffersScreen() {
   const styles = useMemo(() => createStyles(colors), [colors]);
   const { resolvedLanguage } = useLanguage();
   const router = useRouter();
+  const applicationPath = useApplicationRoute();
   const { id: applicationId } = useLocalSearchParams<{ id: string }>();
   const { data: offers, isLoading, isError, error } = useOffers(applicationId);
   const deleteOffer = useDeleteOffer(applicationId);
@@ -71,7 +73,7 @@ export function OffersScreen() {
                 <Pressable
                   style={styles.iconButton}
                   onPress={() =>
-                    router.push(`/applications/${applicationId}/offers/${offer.id}/edit`)
+                    router.push(applicationPath(applicationId, 'offers', offer.id, 'edit'))
                   }
                   hitSlop={8}
                   testID={`edit-offer-${offer.id}`}
@@ -93,7 +95,7 @@ export function OffersScreen() {
       )}
 
       <FloatingActionButton
-        onPress={() => router.push(`/applications/${applicationId}/offers/new`)}
+        onPress={() => router.push(applicationPath(applicationId, 'offers', 'new'))}
         disabled={offersFull}
         accessibilityLabel={t('addOffer')}
         testID="add-offer-button"
