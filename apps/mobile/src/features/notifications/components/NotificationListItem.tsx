@@ -7,6 +7,7 @@ import type { ThemeColors } from '../../../theme/colors';
 import { radius } from '../../../theme/spacing';
 import { AlarmClock, CalendarDays, ShieldAlert, type LucideIcon } from 'lucide-react-native';
 import { Icon } from '../../../components/Icon';
+import { fontSizes, tabularNums } from '../../../theme/typography';
 
 const TYPE_ICON: Record<NotificationItem['type'], LucideIcon> = {
   interview_reminder: CalendarDays,
@@ -58,10 +59,15 @@ function createStyles(colors: ThemeColors) {
     unreadContainer: { backgroundColor: colors.primarySurface },
     icon: { width: 18, marginTop: 2 },
     body: { flex: 1, gap: 2 },
-    title: { fontSize: 14, color: colors.textMuted },
+    title: { fontSize: fontSizes.body, color: colors.textMuted },
     unreadTitle: { fontWeight: '500', color: colors.text },
-    text: { fontSize: 12, color: colors.textSubtle },
-    time: { fontSize: 12, color: colors.textFaint, marginTop: 2 },
+    text: { fontSize: fontSizes.meta, color: colors.textSubtle },
+    time: {
+      fontVariant: tabularNums,
+      fontSize: fontSizes.meta,
+      color: colors.textFaint,
+      marginTop: 2,
+    },
     dot: {
       width: 8,
       height: 8,

@@ -17,6 +17,7 @@ import { resetPasswordSchema } from './resetPasswordSchema';
 import { useTheme } from '../../theme/ThemeContext';
 import type { ThemeColors } from '../../theme/colors';
 import { radius } from '../../theme/spacing';
+import { fontSizes } from '../../theme/typography';
 
 const RESET_PASSWORD_MUTATION = `
   mutation ResetPassword($token: String!, $newPassword: String!) {
@@ -128,14 +129,19 @@ function createStyles(colors: ThemeColors) {
   return StyleSheet.create({
     container: { flex: 1, backgroundColor: colors.background },
     content: { flexGrow: 1, justifyContent: 'center', padding: 24, gap: 12 },
-    title: { fontSize: 24, fontWeight: '500', color: colors.text, textAlign: 'center' },
+    title: {
+      fontSize: fontSizes.heading,
+      fontWeight: '500',
+      color: colors.text,
+      textAlign: 'center',
+    },
     input: {
       borderWidth: 1,
       borderColor: colors.borderStrong,
       borderRadius: radius.control,
       paddingHorizontal: 16,
       paddingVertical: 12,
-      fontSize: 16,
+      fontSize: fontSizes.title,
       backgroundColor: colors.surface,
       color: colors.text,
     },
@@ -148,21 +154,21 @@ function createStyles(colors: ThemeColors) {
       marginTop: 8,
     },
     buttonDisabled: { opacity: 0.6 },
-    buttonText: { color: colors.onPrimary, fontSize: 16, fontWeight: '500' },
+    buttonText: { color: colors.onPrimary, fontSize: fontSizes.title, fontWeight: '500' },
     link: { color: colors.primary, textAlign: 'center', marginTop: 12 },
     error: {
       color: colors.danger,
       backgroundColor: colors.dangerSurface,
       borderRadius: radius.control,
       padding: 12,
-      fontSize: 14,
+      fontSize: fontSizes.body,
     },
     success: {
       color: colors.success,
       backgroundColor: colors.successSurface,
       borderRadius: radius.control,
       padding: 12,
-      fontSize: 14,
+      fontSize: fontSizes.body,
     },
   });
 }

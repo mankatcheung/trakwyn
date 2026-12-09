@@ -1,6 +1,7 @@
 import { StyleSheet } from 'react-native';
 import type { ThemeColors } from '../../../../theme/colors';
 import { radius } from '../../../../theme/spacing';
+import { fontSizes } from '../../../../theme/typography';
 
 export function createExperienceStyles(colors: ThemeColors) {
   return StyleSheet.create({
@@ -15,10 +16,10 @@ export function createExperienceStyles(colors: ThemeColors) {
       gap: 12,
     },
     cardHeader: { flexDirection: 'row', justifyContent: 'space-between', alignItems: 'center' },
-    title: { fontSize: 15, fontWeight: '500', color: colors.text },
-    link: { color: colors.primary, fontSize: 13, fontWeight: '500' },
-    linkDanger: { color: colors.danger, fontSize: 13, fontWeight: '500' },
-    emptyText: { fontSize: 13, color: colors.textFaint },
+    title: { fontSize: fontSizes.title, fontWeight: '500', color: colors.text },
+    link: { color: colors.primary, fontSize: fontSizes.body, fontWeight: '500' },
+    linkDanger: { color: colors.danger, fontSize: fontSizes.body, fontWeight: '500' },
+    emptyText: { fontSize: fontSizes.body, color: colors.textFaint },
     row: {
       flexDirection: 'row',
       alignItems: 'center',
@@ -29,8 +30,8 @@ export function createExperienceStyles(colors: ThemeColors) {
       gap: 8,
     },
     rowText: { flex: 1, gap: 2 },
-    rowTitle: { fontSize: 13, fontWeight: '500', color: colors.text },
-    rowMeta: { fontSize: 12, color: colors.textFaint },
+    rowTitle: { fontSize: fontSizes.body, fontWeight: '500', color: colors.text },
+    rowMeta: { fontSize: fontSizes.meta, color: colors.textFaint },
     rowActions: { flexDirection: 'row', gap: 4 },
     input: {
       borderWidth: 1,
@@ -38,7 +39,7 @@ export function createExperienceStyles(colors: ThemeColors) {
       borderRadius: radius.control,
       paddingHorizontal: 16,
       paddingVertical: 12,
-      fontSize: 15,
+      fontSize: fontSizes.title,
       backgroundColor: colors.surface,
       color: colors.text,
     },
@@ -48,7 +49,7 @@ export function createExperienceStyles(colors: ThemeColors) {
       backgroundColor: colors.dangerSurface,
       borderRadius: radius.control,
       padding: 12,
-      fontSize: 13,
+      fontSize: fontSizes.body,
     },
     skillsWrap: { flexDirection: 'row', flexWrap: 'wrap', gap: 8 },
     skillChip: {
@@ -62,7 +63,7 @@ export function createExperienceStyles(colors: ThemeColors) {
       paddingVertical: 4,
       paddingLeft: 12,
     },
-    skillText: { fontSize: 13, color: colors.text },
+    skillText: { fontSize: fontSizes.body, color: colors.text },
     modalContainer: { flex: 1, backgroundColor: colors.background },
     modalHeader: {
       flexDirection: 'row',
@@ -73,8 +74,8 @@ export function createExperienceStyles(colors: ThemeColors) {
       borderBottomWidth: 1,
       borderBottomColor: colors.border,
     },
-    modalTitle: { fontSize: 16, fontWeight: '500', color: colors.text },
+    modalTitle: { fontSize: fontSizes.title, fontWeight: '500', color: colors.text },
     modalBody: { padding: 16, gap: 8 },
-    linkMuted: { color: colors.textSubtle, fontSize: 15, fontWeight: '500' },
+    linkMuted: { color: colors.textSubtle, fontSize: fontSizes.body, fontWeight: '500' },
   });
 }

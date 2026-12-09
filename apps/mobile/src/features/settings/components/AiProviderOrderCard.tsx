@@ -15,6 +15,7 @@ import type { ThemeColors } from '../../../theme/colors';
 import { radius } from '../../../theme/spacing';
 import { ArrowDown, ArrowUp, X } from 'lucide-react-native';
 import { Icon } from '../../../components/Icon';
+import { fontSizes } from '../../../theme/typography';
 
 interface AiProviderOrderCardProps {
   /** The providers that can answer, in the order they are tried. */
@@ -157,9 +158,9 @@ function createStyles(colors: ThemeColors) {
       padding: 16,
       gap: 8,
     },
-    title: { fontSize: 16, fontWeight: '500', color: colors.text },
-    subtitle: { fontSize: 12, fontWeight: '500', color: colors.textSubtle },
-    help: { fontSize: 13, color: colors.textSubtle },
+    title: { fontSize: fontSizes.title, fontWeight: '500', color: colors.text },
+    subtitle: { fontSize: fontSizes.meta, fontWeight: '500', color: colors.textSubtle },
+    help: { fontSize: fontSizes.meta, color: colors.textSubtle },
     list: {
       borderWidth: 1,
       borderColor: colors.border,
@@ -175,10 +176,10 @@ function createStyles(colors: ThemeColors) {
       borderBottomWidth: StyleSheet.hairlineWidth,
       borderBottomColor: colors.border,
     },
-    position: { width: 14, fontSize: 14, color: colors.textSubtle },
+    position: { width: 14, fontSize: fontSizes.body, color: colors.textSubtle },
     rowText: { flex: 1, gap: 2 },
-    name: { fontSize: 14, fontWeight: '500', color: colors.text },
-    note: { fontSize: 12, color: colors.textSubtle },
+    name: { fontSize: fontSizes.body, fontWeight: '500', color: colors.text },
+    note: { fontSize: fontSizes.meta, color: colors.textSubtle },
     actions: { flexDirection: 'row', gap: 4 },
     action: {
       width: 32,
@@ -198,7 +199,7 @@ function createStyles(colors: ThemeColors) {
       paddingVertical: 8,
       paddingHorizontal: 12,
     },
-    addButtonText: { fontSize: 14, color: colors.text },
-    error: { fontSize: 13, color: colors.danger },
+    addButtonText: { fontSize: fontSizes.body, color: colors.text },
+    error: { fontSize: fontSizes.body, color: colors.danger },
   });
 }

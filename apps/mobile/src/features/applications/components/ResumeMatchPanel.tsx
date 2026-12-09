@@ -11,6 +11,7 @@ import { useTheme } from '../../../theme/ThemeContext';
 import type { ThemeColors } from '../../../theme/colors';
 import { ChevronDownIcon, ChevronUpIcon } from './ApplicationIcons';
 import { radius } from '../../../theme/spacing';
+import { fontSizes, lineHeights, tabularNums } from '../../../theme/typography';
 
 interface ResumeMatchPanelProps {
   applicationId: string;
@@ -187,8 +188,8 @@ function createStyles(colors: ThemeColors) {
       borderColor: colors.borderStrong,
       backgroundColor: colors.surface,
     },
-    generateBarText: { color: colors.primary, fontSize: 14, fontWeight: '500' },
-    barScore: { fontSize: 14, fontWeight: '500' },
+    generateBarText: { color: colors.primary, fontSize: fontSizes.body, fontWeight: '500' },
+    barScore: { fontVariant: tabularNums, fontSize: fontSizes.body, fontWeight: '500' },
     details: { gap: 8 },
     button: {
       alignSelf: 'flex-start',
@@ -200,8 +201,8 @@ function createStyles(colors: ThemeColors) {
       alignItems: 'center',
     },
     buttonDisabled: { opacity: 0.6 },
-    buttonText: { color: colors.onPrimary, fontSize: 13, fontWeight: '500' },
-    generatedAt: { fontSize: 12, color: colors.textFaint },
+    buttonText: { color: colors.onPrimary, fontSize: fontSizes.body, fontWeight: '500' },
+    generatedAt: { fontVariant: tabularNums, fontSize: fontSizes.meta, color: colors.textFaint },
     stale: {
       borderRadius: radius.control,
       borderWidth: 1,
@@ -209,9 +210,14 @@ function createStyles(colors: ThemeColors) {
       backgroundColor: colors.warningSurface,
       padding: 12,
     },
-    staleText: { fontSize: 13, color: colors.warning },
-    summary: { fontSize: 14, color: colors.textMuted, lineHeight: 20 },
-    keywordsHeading: { fontSize: 12, fontWeight: '500', color: colors.textFaint, marginBottom: 4 },
+    staleText: { fontSize: fontSizes.meta, color: colors.warning },
+    summary: { fontSize: fontSizes.body, color: colors.textMuted, lineHeight: lineHeights.body },
+    keywordsHeading: {
+      fontSize: fontSizes.meta,
+      fontWeight: '500',
+      color: colors.textFaint,
+      marginBottom: 4,
+    },
     keywordsRow: { flexDirection: 'row', flexWrap: 'wrap', gap: 4 },
     matchedChip: {
       borderRadius: radius.pill,
@@ -219,13 +225,13 @@ function createStyles(colors: ThemeColors) {
       paddingVertical: 4,
       backgroundColor: colors.successSurface,
     },
-    matchedChipText: { fontSize: 12, color: colors.success, fontWeight: '500' },
+    matchedChipText: { fontSize: fontSizes.meta, color: colors.success, fontWeight: '500' },
     missingChip: {
       borderRadius: radius.pill,
       paddingHorizontal: 8,
       paddingVertical: 4,
       backgroundColor: colors.dangerSurface,
     },
-    missingChipText: { fontSize: 12, color: colors.danger, fontWeight: '500' },
+    missingChipText: { fontSize: fontSizes.meta, color: colors.danger, fontWeight: '500' },
   });
 }

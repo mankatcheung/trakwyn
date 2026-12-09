@@ -6,6 +6,7 @@ import { useTheme } from '../../theme/ThemeContext';
 import type { ThemeColors } from '../../theme/colors';
 import { NotificationsIcon } from './NavIcons';
 import { radius } from '../../theme/spacing';
+import { fontSizes, tabularNums } from '../../theme/typography';
 
 export function NotificationBell() {
   const { colors } = useTheme();
@@ -45,6 +46,11 @@ function createStyles(colors: ThemeColors) {
       alignItems: 'center',
       justifyContent: 'center',
     },
-    badgeText: { fontSize: 12, fontWeight: '500', color: colors.onDanger },
+    badgeText: {
+      fontVariant: tabularNums,
+      fontSize: fontSizes.meta,
+      fontWeight: '500',
+      color: colors.onDanger,
+    },
   });
 }

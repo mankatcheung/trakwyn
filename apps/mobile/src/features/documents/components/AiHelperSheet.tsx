@@ -22,6 +22,7 @@ import type { DocumentDraftType } from '../types';
 import { PolishPreview } from './PolishPreview';
 import { ResumeSourcePicker, type ResumeChoice } from './ResumeSourcePicker';
 import { radius } from '../../../theme/spacing';
+import { fontSizes, tabularNums } from '../../../theme/typography';
 
 const EXAMPLE_ROTATE_MS = 4000;
 
@@ -258,11 +259,11 @@ function createStyles(colors: ThemeColors) {
     ...createSheetStyles(colors),
     sheetBody: { maxHeight: '88%' },
     content: { gap: 12, paddingBottom: 8 },
-    title: { fontSize: 17, fontWeight: '500', color: colors.text },
-    help: { fontSize: 13, color: colors.textSubtle },
+    title: { fontSize: fontSizes.title, fontWeight: '500', color: colors.text },
+    help: { fontSize: fontSizes.meta, color: colors.textSubtle },
     group: { gap: 8 },
     row: { flexDirection: 'row', gap: 8, flexWrap: 'wrap' },
-    label: { fontSize: 13, fontWeight: '500', color: colors.text },
+    label: { fontSize: fontSizes.body, fontWeight: '500', color: colors.text },
     input: {
       minHeight: 84,
       borderWidth: 1,
@@ -270,19 +271,24 @@ function createStyles(colors: ThemeColors) {
       borderRadius: radius.control,
       paddingHorizontal: 12,
       paddingVertical: 12,
-      fontSize: 15,
+      fontSize: fontSizes.title,
       color: colors.text,
       backgroundColor: colors.surface,
       textAlignVertical: 'top',
     },
-    counter: { fontSize: 12, color: colors.textFaint, textAlign: 'right' },
+    counter: {
+      fontVariant: tabularNums,
+      fontSize: fontSizes.meta,
+      color: colors.textFaint,
+      textAlign: 'right',
+    },
     primary: {
       backgroundColor: colors.primary,
       borderRadius: radius.control,
       paddingVertical: 12,
       alignItems: 'center',
     },
-    primaryText: { color: colors.onPrimary, fontWeight: '500', fontSize: 15 },
+    primaryText: { color: colors.onPrimary, fontWeight: '500', fontSize: fontSizes.title },
     danger: {
       backgroundColor: colors.danger,
       borderRadius: radius.control,
@@ -297,17 +303,17 @@ function createStyles(colors: ThemeColors) {
       paddingHorizontal: 12,
       alignSelf: 'flex-start',
     },
-    secondaryText: { color: colors.text, fontWeight: '500', fontSize: 14 },
+    secondaryText: { color: colors.text, fontWeight: '500', fontSize: fontSizes.body },
     disabled: { opacity: 0.5 },
-    meta: { fontSize: 12, color: colors.textSubtle },
-    warn: { fontSize: 13, color: colors.warning },
+    meta: { fontSize: fontSizes.meta, color: colors.textSubtle },
+    warn: { fontSize: fontSizes.body, color: colors.warning },
     link: { fontWeight: '500', textDecorationLine: 'underline', color: colors.warning },
     error: {
       color: colors.danger,
       backgroundColor: colors.dangerSurface,
       borderRadius: radius.control,
       padding: 12,
-      fontSize: 13,
+      fontSize: fontSizes.body,
     },
     regenerate: {
       borderTopWidth: 1,

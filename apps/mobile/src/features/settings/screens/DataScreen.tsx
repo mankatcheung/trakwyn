@@ -22,6 +22,7 @@ import type { ThemeColors } from '../../../theme/colors';
 import { radius } from '../../../theme/spacing';
 import { Download, Upload } from 'lucide-react-native';
 import { Icon } from '../../../components/Icon';
+import { fontSizes, tabularNums } from '../../../theme/typography';
 
 function summaryText(summary: ImportSummary): string {
   const parts = [
@@ -176,8 +177,8 @@ function createStyles(colors: ThemeColors) {
       padding: 16,
       gap: 8,
     },
-    title: { fontSize: 16, fontWeight: '500', color: colors.text },
-    description: { fontSize: 13, color: colors.textSubtle },
+    title: { fontSize: fontSizes.title, fontWeight: '500', color: colors.text },
+    description: { fontSize: fontSizes.meta, color: colors.textSubtle },
     button: {
       minHeight: 44,
       borderRadius: radius.control,
@@ -188,17 +189,17 @@ function createStyles(colors: ThemeColors) {
       marginTop: 4,
     },
     buttonContent: { flexDirection: 'row', alignItems: 'center', gap: 8 },
-    buttonText: { color: colors.text, fontSize: 14, fontWeight: '500' },
+    buttonText: { color: colors.text, fontSize: fontSizes.body, fontWeight: '500' },
     error: {
       color: colors.danger,
       backgroundColor: colors.dangerSurface,
       borderRadius: radius.control,
       padding: 12,
-      fontSize: 13,
+      fontSize: fontSizes.body,
     },
-    success: { color: colors.success, fontSize: 13 },
-    usage: { color: colors.text, fontSize: 13 },
-    warning: { color: colors.warning, fontSize: 13 },
+    success: { color: colors.success, fontSize: fontSizes.body },
+    usage: { fontVariant: tabularNums, color: colors.text, fontSize: fontSizes.meta },
+    warning: { color: colors.warning, fontSize: fontSizes.body },
     track: {
       height: 8,
       borderRadius: radius.chip,

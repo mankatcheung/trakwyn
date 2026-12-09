@@ -21,6 +21,7 @@ import { useTheme } from '../../theme/ThemeContext';
 import type { ThemeColors } from '../../theme/colors';
 import { fixedColors } from '../../theme/colors';
 import { radius } from '../../theme/spacing';
+import { fontSizes } from '../../theme/typography';
 
 export function RegisterScreen() {
   const { t } = useTranslation(['auth', 'common']);
@@ -212,7 +213,7 @@ function createStyles(colors: ThemeColors) {
       gap: 8,
       marginBottom: 24,
     },
-    brandText: { fontSize: 20, fontWeight: '500', color: colors.text },
+    brandText: { fontSize: fontSizes.heading, fontWeight: '500', color: colors.text },
     card: {
       backgroundColor: colors.surface,
       borderRadius: radius.panel,
@@ -224,7 +225,7 @@ function createStyles(colors: ThemeColors) {
       shadowOffset: { width: 0, height: 4 },
       elevation: 2,
     },
-    title: { fontSize: 26, fontWeight: '500', color: colors.text },
+    title: { fontSize: fontSizes.display, fontWeight: '500', color: colors.text },
     subtitleRow: {
       flexDirection: 'row',
       flexWrap: 'wrap',
@@ -232,8 +233,8 @@ function createStyles(colors: ThemeColors) {
       gap: 4,
       marginTop: -8,
     },
-    subtitle: { fontSize: 14, color: colors.textSubtle },
-    freeNote: { fontSize: 14, fontWeight: '500', color: colors.success, marginTop: -8 },
+    subtitle: { fontSize: fontSizes.body, color: colors.textSubtle },
+    freeNote: { fontSize: fontSizes.body, fontWeight: '500', color: colors.success, marginTop: -8 },
     passwordRow: { justifyContent: 'center' },
     passwordInput: { paddingRight: 84 },
     showPassword: {
@@ -244,17 +245,17 @@ function createStyles(colors: ThemeColors) {
       paddingHorizontal: 16,
       justifyContent: 'center',
     },
-    showPasswordText: { color: colors.textSubtle, fontSize: 13, fontWeight: '500' },
+    showPasswordText: { color: colors.textSubtle, fontSize: fontSizes.body, fontWeight: '500' },
     link: { color: colors.primary, fontWeight: '500', textDecorationLine: 'underline' },
     field: { gap: 4 },
-    fieldLabel: { fontSize: 14, fontWeight: '500', color: colors.text },
+    fieldLabel: { fontSize: fontSizes.body, fontWeight: '500', color: colors.text },
     input: {
       borderWidth: 1,
       borderColor: colors.borderStrong,
       borderRadius: radius.control,
       paddingHorizontal: 16,
       paddingVertical: 12,
-      fontSize: 16,
+      fontSize: fontSizes.title,
       backgroundColor: colors.surface,
       color: colors.text,
     },
@@ -266,17 +267,17 @@ function createStyles(colors: ThemeColors) {
       justifyContent: 'center',
     },
     buttonDisabled: { opacity: 0.6 },
-    buttonText: { color: colors.onPrimary, fontSize: 16, fontWeight: '500' },
+    buttonText: { color: colors.onPrimary, fontSize: fontSizes.title, fontWeight: '500' },
     error: {
       color: colors.danger,
       backgroundColor: colors.dangerSurface,
       borderRadius: radius.control,
       padding: 12,
-      fontSize: 14,
+      fontSize: fontSizes.body,
     },
     dividerRow: { flexDirection: 'row', alignItems: 'center', gap: 8 },
     dividerLine: { flex: 1, height: 1, backgroundColor: colors.border },
-    dividerText: { color: colors.textSubtle, fontSize: 12 },
+    dividerText: { color: colors.textSubtle, fontSize: fontSizes.meta },
     oauthRow: { flexDirection: 'row', gap: 12 },
     oauthButton: {
       flex: 1,
@@ -290,7 +291,7 @@ function createStyles(colors: ThemeColors) {
       borderColor: colors.borderStrong,
       backgroundColor: colors.surface,
     },
-    oauthButtonText: { color: colors.textMuted, fontSize: 15, fontWeight: '500' },
-    terms: { color: colors.textSubtle, fontSize: 12, textAlign: 'center' },
+    oauthButtonText: { color: colors.textMuted, fontSize: fontSizes.body, fontWeight: '500' },
+    terms: { color: colors.textSubtle, fontSize: fontSizes.meta, textAlign: 'center' },
   });
 }

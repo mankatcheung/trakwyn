@@ -3,6 +3,7 @@ import { StyleSheet, Text, View } from 'react-native';
 import { useTranslation } from 'react-i18next';
 import { useTheme } from '../../../theme/ThemeContext';
 import type { ThemeColors } from '../../../theme/colors';
+import { fontSizes } from '../../../theme/typography';
 
 /**
  * Marks an answer that began as an AI draft. It stays however the text is edited later.
@@ -30,6 +31,6 @@ export function AiGeneratedBadge({
 function createStyles(colors: ThemeColors) {
   return StyleSheet.create({
     badge: { alignSelf: 'flex-start' },
-    text: { fontSize: 12, color: colors.textSubtle },
+    text: { fontSize: fontSizes.meta, color: colors.textSubtle },
   });
 }

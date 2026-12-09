@@ -7,6 +7,7 @@ import { useTheme } from '../../../theme/ThemeContext';
 import type { ThemeColors } from '../../../theme/colors';
 import { Check } from 'lucide-react-native';
 import { Icon, ICON_SIZE_SMALL } from '../../../components/Icon';
+import { fontSizes, tabularNums } from '../../../theme/typography';
 
 interface DraftStatusBarProps {
   text: string;
@@ -90,12 +91,17 @@ function createStyles(colors: ThemeColors) {
       borderTopColor: colors.border,
       backgroundColor: colors.surfaceAlt,
     },
-    count: { flexShrink: 1, fontSize: 12, color: colors.textMuted },
-    saving: { fontSize: 12, fontWeight: '500', color: colors.primary },
+    count: {
+      fontVariant: tabularNums,
+      flexShrink: 1,
+      fontSize: fontSizes.meta,
+      color: colors.textMuted,
+    },
+    saving: { fontSize: fontSizes.meta, fontWeight: '500', color: colors.primary },
     savedRow: { flexDirection: 'row', alignItems: 'center', gap: 4 },
-    saved: { fontSize: 12, fontWeight: '500', color: colors.success },
+    saved: { fontSize: fontSizes.meta, fontWeight: '500', color: colors.success },
     failedRow: { flexDirection: 'row', alignItems: 'center', gap: 8 },
-    failed: { fontSize: 12, fontWeight: '500', color: colors.danger },
-    retry: { fontSize: 12, fontWeight: '500', color: colors.primary },
+    failed: { fontSize: fontSizes.meta, fontWeight: '500', color: colors.danger },
+    retry: { fontSize: fontSizes.meta, fontWeight: '500', color: colors.primary },
   });
 }

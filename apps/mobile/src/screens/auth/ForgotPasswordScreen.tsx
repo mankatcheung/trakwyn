@@ -21,6 +21,7 @@ import { fixedColors } from '../../theme/colors';
 import { radius } from '../../theme/spacing';
 import { ChevronLeft } from 'lucide-react-native';
 import { Icon } from '../../components/Icon';
+import { fontSizes } from '../../theme/typography';
 
 const REQUEST_PASSWORD_RESET_MUTATION = `
   mutation RequestPasswordResetMobile($email: String!) {
@@ -185,17 +186,17 @@ function createStyles(colors: ThemeColors) {
       shadowOffset: { width: 0, height: 4 },
       elevation: 2,
     },
-    title: { fontSize: 26, fontWeight: '500', color: colors.text },
-    subtitle: { fontSize: 14, color: colors.textSubtle, marginTop: -8 },
+    title: { fontSize: fontSizes.display, fontWeight: '500', color: colors.text },
+    subtitle: { fontSize: fontSizes.body, color: colors.textSubtle, marginTop: -8 },
     field: { gap: 4 },
-    fieldLabel: { fontSize: 14, fontWeight: '500', color: colors.text },
+    fieldLabel: { fontSize: fontSizes.body, fontWeight: '500', color: colors.text },
     input: {
       borderWidth: 1,
       borderColor: colors.borderStrong,
       borderRadius: radius.control,
       paddingHorizontal: 16,
       paddingVertical: 12,
-      fontSize: 16,
+      fontSize: fontSizes.title,
       backgroundColor: colors.surface,
       color: colors.text,
     },
@@ -207,23 +208,33 @@ function createStyles(colors: ThemeColors) {
       justifyContent: 'center',
     },
     buttonDisabled: { opacity: 0.6 },
-    buttonText: { color: colors.onPrimary, fontSize: 16, fontWeight: '500' },
+    buttonText: { color: colors.onPrimary, fontSize: fontSizes.title, fontWeight: '500' },
     error: {
       color: colors.danger,
       backgroundColor: colors.dangerSurface,
       borderRadius: radius.control,
       padding: 12,
-      fontSize: 14,
+      fontSize: fontSizes.body,
     },
     success: {
       color: colors.success,
       backgroundColor: colors.successSurface,
       borderRadius: radius.control,
       padding: 12,
-      fontSize: 14,
+      fontSize: fontSizes.body,
     },
     divider: { height: 1, backgroundColor: colors.border },
-    link: { color: colors.primary, textAlign: 'center', fontSize: 14, fontWeight: '500' },
-    backToSignIn: { color: colors.textSubtle, textAlign: 'center', fontSize: 14, marginTop: -4 },
+    link: {
+      color: colors.primary,
+      textAlign: 'center',
+      fontSize: fontSizes.body,
+      fontWeight: '500',
+    },
+    backToSignIn: {
+      color: colors.textSubtle,
+      textAlign: 'center',
+      fontSize: fontSizes.body,
+      marginTop: -4,
+    },
   });
 }

@@ -4,6 +4,7 @@ import { useTheme } from '../../../theme/ThemeContext';
 import type { ThemeColors } from '../../../theme/colors';
 import { ChevronDownIcon, ChevronUpIcon } from './ApplicationIcons';
 import { radius } from '../../../theme/spacing';
+import { fontSizes, tabularNums } from '../../../theme/typography';
 
 interface CollapsibleCardProps {
   title: string;
@@ -64,14 +65,19 @@ function createStyles(colors: ThemeColors) {
     },
     header: { flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between', gap: 8 },
     titleRow: { flex: 1, flexDirection: 'row', alignItems: 'center', gap: 8, flexWrap: 'wrap' },
-    title: { fontSize: 15, fontWeight: '500', color: colors.text },
+    title: { fontSize: fontSizes.title, fontWeight: '500', color: colors.text },
     badge: {
       backgroundColor: colors.surfaceAlt,
       borderRadius: radius.pill,
       paddingHorizontal: 8,
       paddingVertical: 2,
     },
-    badgeText: { fontSize: 12, fontWeight: '500', color: colors.textSubtle },
+    badgeText: {
+      fontVariant: tabularNums,
+      fontSize: fontSizes.meta,
+      fontWeight: '500',
+      color: colors.textSubtle,
+    },
     body: { gap: 12 },
   });
 }

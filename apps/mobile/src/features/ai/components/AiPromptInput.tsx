@@ -4,6 +4,7 @@ import { useTranslation } from 'react-i18next';
 import { useTheme } from '../../../theme/ThemeContext';
 import type { ThemeColors } from '../../../theme/colors';
 import { radius } from '../../../theme/spacing';
+import { fontSizes, tabularNums } from '../../../theme/typography';
 
 /** What the API accepts for an AI instruction (`AI_PROMPT_INPUT` on the API). */
 export const AI_PROMPT_MAX_LENGTH = 500;
@@ -57,7 +58,7 @@ export function AiPromptInput({
 function createStyles(colors: ThemeColors) {
   return StyleSheet.create({
     wrap: { gap: 4 },
-    label: { fontSize: 13, fontWeight: '500', color: colors.text },
+    label: { fontSize: fontSizes.body, fontWeight: '500', color: colors.text },
     optional: { fontWeight: '400', color: colors.textFaint },
     input: {
       minHeight: 84,
@@ -66,11 +67,16 @@ function createStyles(colors: ThemeColors) {
       borderRadius: radius.control,
       paddingHorizontal: 12,
       paddingVertical: 12,
-      fontSize: 16,
+      fontSize: fontSizes.title,
       backgroundColor: colors.surface,
       color: colors.text,
       textAlignVertical: 'top',
     },
-    counter: { fontSize: 12, color: colors.textFaint, textAlign: 'right' },
+    counter: {
+      fontVariant: tabularNums,
+      fontSize: fontSizes.meta,
+      color: colors.textFaint,
+      textAlign: 'right',
+    },
   });
 }

@@ -6,6 +6,7 @@ import { AnalyticsCard } from './AnalyticsCard';
 import { RatioBar } from './RatioBar';
 import { useTheme } from '../../../theme/ThemeContext';
 import { statusDotColor } from '../../applications/lib/statusColors';
+import { fontSizes } from '../../../theme/typography';
 
 export function DocumentVersionOutcomesSection() {
   const { t } = useTranslation('analytics');
@@ -31,7 +32,7 @@ export function DocumentVersionOutcomesSection() {
       testID="document-version-outcomes-section"
     >
       {data.length === 0 ? (
-        <Text style={{ fontSize: 12, color: colors.textFaint }}>
+        <Text style={{ fontSize: fontSizes.meta, color: colors.textFaint }}>
           {t('noDocumentVersionsTracked')}
         </Text>
       ) : (

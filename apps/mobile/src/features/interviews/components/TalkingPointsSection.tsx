@@ -11,6 +11,7 @@ import { getErrorMessage } from '../../../lib/errors';
 import { useTheme } from '../../../theme/ThemeContext';
 import type { ThemeColors } from '../../../theme/colors';
 import { radius } from '../../../theme/spacing';
+import { fontSizes, lineHeights } from '../../../theme/typography';
 
 interface TalkingPointsSectionProps {
   applicationId: string;
@@ -175,9 +176,9 @@ function createStyles(colors: ThemeColors) {
       backgroundColor: colors.primarySurface,
     },
     bulletsHeader: { flexDirection: 'row', alignItems: 'center', gap: 8, flexWrap: 'wrap' },
-    heading: { fontSize: 13, fontWeight: '500', color: colors.text },
-    generatedOn: { fontSize: 12, color: colors.textSubtle },
-    bullet: { fontSize: 14, lineHeight: 20, color: colors.text },
+    heading: { fontSize: fontSizes.body, fontWeight: '500', color: colors.text },
+    generatedOn: { fontSize: fontSizes.meta, color: colors.textSubtle },
+    bullet: { fontSize: fontSizes.body, lineHeight: lineHeights.body, color: colors.text },
     button: {
       minHeight: 44,
       alignItems: 'center',
@@ -186,7 +187,7 @@ function createStyles(colors: ThemeColors) {
       borderWidth: 1,
       borderColor: colors.primary,
     },
-    buttonText: { color: colors.primary, fontSize: 14, fontWeight: '500' },
+    buttonText: { color: colors.primary, fontSize: fontSizes.body, fontWeight: '500' },
     modal: { flex: 1, backgroundColor: colors.background },
     modalHeader: {
       flexDirection: 'row',
@@ -198,17 +199,17 @@ function createStyles(colors: ThemeColors) {
       borderBottomColor: colors.border,
     },
     headerSpacer: { width: 48 },
-    modalTitle: { fontSize: 16, fontWeight: '500', color: colors.text },
-    linkMuted: { color: colors.textSubtle, fontSize: 15, fontWeight: '500' },
+    modalTitle: { fontSize: fontSizes.title, fontWeight: '500', color: colors.text },
+    linkMuted: { color: colors.textSubtle, fontSize: fontSizes.body, fontWeight: '500' },
     modalBody: { padding: 16, gap: 12 },
-    questionText: { fontSize: 15, fontWeight: '500', color: colors.text },
-    note: { fontSize: 13, color: colors.warning },
+    questionText: { fontSize: fontSizes.title, fontWeight: '500', color: colors.text },
+    note: { fontSize: fontSizes.body, color: colors.warning },
     error: {
       color: colors.danger,
       backgroundColor: colors.dangerSurface,
       borderRadius: radius.control,
       padding: 12,
-      fontSize: 13,
+      fontSize: fontSizes.body,
     },
   });
 }

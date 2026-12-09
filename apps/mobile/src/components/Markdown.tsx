@@ -5,6 +5,7 @@ import { isSafeMarkdownUrl, linkHostToShow } from '../lib/safeMarkdownUrl';
 import { useTheme } from '../theme/ThemeContext';
 import type { ThemeColors } from '../theme/colors';
 import { radius } from '../theme/spacing';
+import { fontSizes, lineHeights } from '../theme/typography';
 
 interface MarkdownProps {
   content: string;
@@ -71,11 +72,26 @@ function createSafeRules(colors: ThemeColors): Record<string, RenderRule> {
 
 function createMarkdownStyles(colors: ThemeColors) {
   return {
-    body: { color: colors.text, fontSize: 15, lineHeight: 20 },
+    body: { color: colors.text, fontSize: fontSizes.body, lineHeight: lineHeights.body },
     paragraph: { marginTop: 0, marginBottom: 8 },
-    heading1: { color: colors.text, fontSize: 18, fontWeight: '500' as const, marginBottom: 8 },
-    heading2: { color: colors.text, fontSize: 17, fontWeight: '500' as const, marginBottom: 8 },
-    heading3: { color: colors.text, fontSize: 16, fontWeight: '500' as const, marginBottom: 8 },
+    heading1: {
+      color: colors.text,
+      fontSize: fontSizes.heading,
+      fontWeight: '500' as const,
+      marginBottom: 8,
+    },
+    heading2: {
+      color: colors.text,
+      fontSize: fontSizes.title,
+      fontWeight: '500' as const,
+      marginBottom: 8,
+    },
+    heading3: {
+      color: colors.text,
+      fontSize: fontSizes.body,
+      fontWeight: '500' as const,
+      marginBottom: 8,
+    },
     strong: { fontWeight: '500' as const },
     em: { fontStyle: 'italic' as const },
     bullet_list: { marginBottom: 8 },
@@ -84,8 +100,8 @@ function createMarkdownStyles(colors: ThemeColors) {
       backgroundColor: colors.surfaceAlt,
       color: colors.text,
       fontFamily: 'monospace',
-      fontSize: 13,
-      lineHeight: 20,
+      fontSize: fontSizes.body,
+      lineHeight: lineHeights.body,
       paddingHorizontal: 4,
       borderRadius: radius.chip,
     },
@@ -93,8 +109,8 @@ function createMarkdownStyles(colors: ThemeColors) {
       backgroundColor: colors.surfaceAlt,
       color: colors.text,
       fontFamily: 'monospace',
-      fontSize: 13,
-      lineHeight: 18,
+      fontSize: fontSizes.body,
+      lineHeight: lineHeights.body,
       borderRadius: radius.control,
       padding: 12,
     },
@@ -102,8 +118,8 @@ function createMarkdownStyles(colors: ThemeColors) {
       backgroundColor: colors.surfaceAlt,
       color: colors.text,
       fontFamily: 'monospace',
-      fontSize: 13,
-      lineHeight: 18,
+      fontSize: fontSizes.body,
+      lineHeight: lineHeights.body,
       borderRadius: radius.control,
       padding: 12,
     },

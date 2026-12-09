@@ -8,6 +8,7 @@ import { CheckIcon, ChevronDownIcon, FilterIcon } from './ApplicationIcons';
 import { useTheme } from '../../../theme/ThemeContext';
 import type { ThemeColors } from '../../../theme/colors';
 import { radius } from '../../../theme/spacing';
+import { fontSizes } from '../../../theme/typography';
 
 type StatusFilterValue = 'all' | ApplicationStatus;
 
@@ -124,7 +125,7 @@ function createStyles(colors: ThemeColors) {
       alignSelf: 'flex-start',
     },
     buttonActive: { borderColor: colors.primary },
-    buttonText: { fontSize: 14, color: colors.textSubtle, fontWeight: '500' },
+    buttonText: { fontSize: fontSizes.body, color: colors.textSubtle, fontWeight: '500' },
     buttonTextActive: { color: colors.primary },
     backdrop: {
       flex: 1,
@@ -148,7 +149,7 @@ function createStyles(colors: ThemeColors) {
       marginBottom: 12,
     },
     title: {
-      fontSize: 12,
+      fontSize: fontSizes.meta,
       fontWeight: '500',
       color: colors.textFaint,
       marginBottom: 8,
@@ -160,7 +161,7 @@ function createStyles(colors: ThemeColors) {
       minHeight: 48,
     },
     rowLabel: { flexDirection: 'row', alignItems: 'center', gap: 8 },
-    rowText: { fontSize: 15, color: colors.text },
+    rowText: { fontSize: fontSizes.title, color: colors.text },
     rowTextSelected: { color: colors.primary, fontWeight: '500' },
     dot: { width: 8, height: 8, borderRadius: radius.pill },
   });

@@ -5,6 +5,7 @@ import { Markdown } from '../../../components/Markdown';
 import { useTheme } from '../../../theme/ThemeContext';
 import type { ThemeColors } from '../../../theme/colors';
 import { radius } from '../../../theme/spacing';
+import { fontSizes } from '../../../theme/typography';
 
 interface PolishPreviewProps {
   markdown: string;
@@ -64,9 +65,9 @@ function createStyles(colors: ThemeColors) {
       borderColor: colors.border,
       backgroundColor: colors.background,
     },
-    title: { fontSize: 12, fontWeight: '500', color: colors.textFaint },
+    title: { fontSize: fontSizes.meta, fontWeight: '500', color: colors.textFaint },
     body: { maxHeight: 240 },
-    stale: { fontSize: 12, color: colors.warning },
+    stale: { fontSize: fontSizes.meta, color: colors.warning },
     actions: { flexDirection: 'row', flexWrap: 'wrap', gap: 8 },
     primary: {
       backgroundColor: colors.primary,
@@ -74,7 +75,7 @@ function createStyles(colors: ThemeColors) {
       paddingVertical: 8,
       paddingHorizontal: 12,
     },
-    primaryText: { color: colors.onPrimary, fontWeight: '500', fontSize: 14 },
+    primaryText: { color: colors.onPrimary, fontWeight: '500', fontSize: fontSizes.body },
     secondary: {
       borderRadius: radius.control,
       borderWidth: 1,
@@ -82,6 +83,6 @@ function createStyles(colors: ThemeColors) {
       paddingVertical: 8,
       paddingHorizontal: 12,
     },
-    secondaryText: { color: colors.text, fontWeight: '500', fontSize: 14 },
+    secondaryText: { color: colors.text, fontWeight: '500', fontSize: fontSizes.body },
   });
 }

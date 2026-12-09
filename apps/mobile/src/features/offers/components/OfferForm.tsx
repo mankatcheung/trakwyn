@@ -5,6 +5,7 @@ import { CURRENCIES, PERIODS, type Offer, type OfferFormData, type OfferPeriod }
 import { useTheme } from '../../../theme/ThemeContext';
 import type { ThemeColors } from '../../../theme/colors';
 import { radius } from '../../../theme/spacing';
+import { fontSizes } from '../../../theme/typography';
 
 interface OfferFormProps {
   initialData?: Offer | null;
@@ -170,14 +171,14 @@ function createStyles(colors: ThemeColors) {
     form: { gap: 8 },
     row: { flexDirection: 'row', gap: 12 },
     half: { flex: 1, gap: 4 },
-    label: { fontSize: 12, fontWeight: '500', color: colors.textMuted, marginTop: 8 },
+    label: { fontSize: fontSizes.meta, fontWeight: '500', color: colors.textMuted, marginTop: 8 },
     input: {
       borderWidth: 1,
       borderColor: colors.borderStrong,
       borderRadius: radius.control,
       paddingHorizontal: 12,
       paddingVertical: 8,
-      fontSize: 14,
+      fontSize: fontSizes.body,
       backgroundColor: colors.surface,
       color: colors.text,
     },
@@ -191,7 +192,7 @@ function createStyles(colors: ThemeColors) {
       paddingVertical: 4,
     },
     chipActive: { backgroundColor: colors.primary, borderColor: colors.primary },
-    chipText: { fontSize: 12, color: colors.textMuted },
+    chipText: { fontSize: fontSizes.meta, color: colors.textMuted },
     chipTextActive: { color: colors.onPrimary },
     actions: {
       flexDirection: 'row',
@@ -200,7 +201,7 @@ function createStyles(colors: ThemeColors) {
       gap: 16,
       marginTop: 12,
     },
-    cancelText: { color: colors.textSubtle, fontSize: 14, fontWeight: '500' },
+    cancelText: { color: colors.textSubtle, fontSize: fontSizes.body, fontWeight: '500' },
     saveButton: {
       minWidth: 110,
       minHeight: 40,
@@ -211,6 +212,6 @@ function createStyles(colors: ThemeColors) {
       paddingHorizontal: 16,
     },
     saveButtonDisabled: { opacity: 0.6 },
-    saveText: { color: colors.onPrimary, fontSize: 14, fontWeight: '500' },
+    saveText: { color: colors.onPrimary, fontSize: fontSizes.body, fontWeight: '500' },
   });
 }

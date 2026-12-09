@@ -27,6 +27,7 @@ import { StepUpCancelledError, useStepUpReauth } from '../../../auth/useStepUpRe
 import { useTheme } from '../../../theme/ThemeContext';
 import type { ThemeColors } from '../../../theme/colors';
 import { radius } from '../../../theme/spacing';
+import { fontSizes } from '../../../theme/typography';
 
 export function ProfileScreen() {
   const { t } = useTranslation('settings');
@@ -426,7 +427,7 @@ function createStyles(colors: ThemeColors) {
       backgroundColor: colors.dangerSurface,
       borderRadius: radius.control,
       padding: 12,
-      fontSize: 14,
+      fontSize: fontSizes.body,
       marginBottom: 8,
     },
     success: {
@@ -434,7 +435,7 @@ function createStyles(colors: ThemeColors) {
       backgroundColor: colors.successSurface,
       borderRadius: radius.control,
       padding: 12,
-      fontSize: 14,
+      fontSize: fontSizes.body,
       marginBottom: 8,
     },
     avatarRow: { flexDirection: 'row', alignItems: 'center', gap: 16, marginBottom: 8 },
@@ -452,13 +453,17 @@ function createStyles(colors: ThemeColors) {
       alignItems: 'center',
       justifyContent: 'center',
     },
-    avatarPlaceholderText: { fontSize: 24, fontWeight: '500', color: colors.primary },
+    avatarPlaceholderText: {
+      fontSize: fontSizes.display,
+      fontWeight: '500',
+      color: colors.primary,
+    },
     avatarActions: { gap: 4 },
-    avatarHint: { fontSize: 12, color: colors.textFaint },
-    link: { color: colors.primary, fontSize: 14, fontWeight: '500' },
-    linkDanger: { color: colors.danger, fontSize: 14, fontWeight: '500' },
-    label: { fontSize: 13, fontWeight: '500', color: colors.textMuted, marginTop: 8 },
-    readOnly: { fontSize: 15, color: colors.textSubtle },
+    avatarHint: { fontSize: fontSizes.meta, color: colors.textFaint },
+    link: { color: colors.primary, fontSize: fontSizes.body, fontWeight: '500' },
+    linkDanger: { color: colors.danger, fontSize: fontSizes.body, fontWeight: '500' },
+    label: { fontSize: fontSizes.body, fontWeight: '500', color: colors.textMuted, marginTop: 8 },
+    readOnly: { fontSize: fontSizes.body, color: colors.textSubtle },
     readOnlyRow: {
       flexDirection: 'row',
       alignItems: 'center',
@@ -475,7 +480,7 @@ function createStyles(colors: ThemeColors) {
       borderRadius: radius.control,
       paddingHorizontal: 16,
       paddingVertical: 12,
-      fontSize: 15,
+      fontSize: fontSizes.title,
       backgroundColor: colors.surface,
       color: colors.text,
     },
@@ -488,7 +493,7 @@ function createStyles(colors: ThemeColors) {
       marginTop: 20,
     },
     saveButtonDisabled: { opacity: 0.6 },
-    saveButtonText: { color: colors.onPrimary, fontSize: 16, fontWeight: '500' },
+    saveButtonText: { color: colors.onPrimary, fontSize: fontSizes.title, fontWeight: '500' },
     dangerButton: {
       minHeight: 44,
       borderRadius: radius.control,
@@ -499,12 +504,12 @@ function createStyles(colors: ThemeColors) {
       justifyContent: 'center',
       marginTop: 20,
     },
-    dangerButtonText: { color: colors.danger, fontSize: 16, fontWeight: '500' },
+    dangerButtonText: { color: colors.danger, fontSize: fontSizes.title, fontWeight: '500' },
     sectionTitle: {
-      fontSize: 16,
+      fontSize: fontSizes.title,
       fontWeight: '500',
       color: colors.text,
     },
-    sectionDescription: { fontSize: 13, color: colors.textSubtle, marginBottom: 4 },
+    sectionDescription: { fontSize: fontSizes.meta, color: colors.textSubtle, marginBottom: 4 },
   });
 }

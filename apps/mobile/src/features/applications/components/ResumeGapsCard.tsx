@@ -14,6 +14,7 @@ import type { ThemeColors } from '../../../theme/colors';
 import type { RoleWithoutMetrics } from '../types';
 import { CollapsibleCard } from './CollapsibleCard';
 import { radius } from '../../../theme/spacing';
+import { fontSizes, lineHeights } from '../../../theme/typography';
 
 interface ResumeGapsCardProps {
   applicationId: string;
@@ -202,8 +203,8 @@ export function ResumeGapsCard({ applicationId }: ResumeGapsCardProps) {
 function createStyles(colors: ThemeColors) {
   return StyleSheet.create({
     group: { gap: 8 },
-    groupTitle: { fontSize: 12, fontWeight: '500', color: colors.textSubtle },
-    muted: { fontSize: 13, color: colors.textFaint, lineHeight: 18 },
+    groupTitle: { fontSize: fontSizes.meta, fontWeight: '500', color: colors.textSubtle },
+    muted: { fontSize: fontSizes.meta, color: colors.textFaint, lineHeight: lineHeights.meta },
     row: {
       gap: 8,
       borderWidth: 1,
@@ -211,7 +212,7 @@ function createStyles(colors: ThemeColors) {
       borderRadius: radius.control,
       padding: 12,
     },
-    question: { fontSize: 14, color: colors.text, lineHeight: 20 },
+    question: { fontSize: fontSizes.body, color: colors.text, lineHeight: lineHeights.body },
     strong: { fontWeight: '500' },
     buttons: { flexDirection: 'row', gap: 8, flexWrap: 'wrap' },
     secondary: {
@@ -223,14 +224,14 @@ function createStyles(colors: ThemeColors) {
       alignItems: 'center',
       justifyContent: 'center',
     },
-    secondaryText: { color: colors.primary, fontSize: 13, fontWeight: '500' },
+    secondaryText: { color: colors.primary, fontSize: fontSizes.body, fontWeight: '500' },
     ghost: {
       minHeight: 36,
       paddingHorizontal: 12,
       alignItems: 'center',
       justifyContent: 'center',
     },
-    ghostText: { color: colors.textSubtle, fontSize: 13, fontWeight: '500' },
+    ghostText: { color: colors.textSubtle, fontSize: fontSizes.body, fontWeight: '500' },
     disabled: { opacity: 0.5 },
     input: {
       borderWidth: 1,
@@ -238,18 +239,18 @@ function createStyles(colors: ThemeColors) {
       borderRadius: radius.control,
       paddingHorizontal: 12,
       paddingVertical: 8,
-      fontSize: 14,
+      fontSize: fontSizes.body,
       color: colors.text,
       backgroundColor: colors.surface,
     },
-    problem: { fontSize: 12, color: colors.danger },
-    saved: { fontSize: 13, color: colors.success },
+    problem: { fontSize: fontSizes.meta, color: colors.danger },
+    saved: { fontSize: fontSizes.body, color: colors.success },
     error: {
       color: colors.danger,
       backgroundColor: colors.dangerSurface,
       borderRadius: radius.control,
       padding: 12,
-      fontSize: 13,
+      fontSize: fontSizes.body,
     },
   });
 }

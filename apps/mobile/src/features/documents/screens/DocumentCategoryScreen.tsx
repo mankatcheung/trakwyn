@@ -39,6 +39,7 @@ import type { ThemeColors } from '../../../theme/colors';
 import type { DocumentDraftType } from '../types';
 import { PlusIcon, UploadIcon } from '../../applications/components/ApplicationIcons';
 import { radius } from '../../../theme/spacing';
+import { fontSizes } from '../../../theme/typography';
 
 /**
  * Cover letters and Resumes have a Create new button that opens the editor
@@ -308,11 +309,16 @@ function createStyles(colors: ThemeColors) {
       padding: 12,
       margin: 16,
       marginBottom: 0,
-      fontSize: 14,
+      fontSize: fontSizes.body,
     },
     list: { padding: 16, paddingBottom: 96 },
     separator: { height: 10 },
-    emptyText: { fontSize: 14, color: colors.textSubtle, textAlign: 'center', marginTop: 20 },
+    emptyText: {
+      fontSize: fontSizes.body,
+      color: colors.textSubtle,
+      textAlign: 'center',
+      marginTop: 20,
+    },
     filterRow: {
       flexDirection: 'row',
       backgroundColor: colors.surfaceAlt,
@@ -330,7 +336,7 @@ function createStyles(colors: ThemeColors) {
       justifyContent: 'center',
     },
     filterTabActive: { backgroundColor: colors.surface },
-    filterText: { fontSize: 13, color: colors.textMuted },
+    filterText: { fontSize: fontSizes.body, color: colors.textMuted },
     filterTextActive: { fontWeight: '500', color: colors.text },
     fabs: { position: 'absolute', right: 16, bottom: 24, alignItems: 'flex-end', gap: 8 },
     uploadFab: {
@@ -345,7 +351,7 @@ function createStyles(colors: ThemeColors) {
       backgroundColor: colors.surface,
       elevation: 3,
     },
-    uploadFabText: { fontSize: 14, fontWeight: '500', color: colors.text },
+    uploadFabText: { fontSize: fontSizes.body, fontWeight: '500', color: colors.text },
     newDraftFab: {
       minHeight: 52,
       borderRadius: radius.pill,
@@ -356,7 +362,7 @@ function createStyles(colors: ThemeColors) {
       backgroundColor: colors.primary,
       elevation: 4,
     },
-    newDraftFabText: { fontSize: 15, fontWeight: '500', color: colors.onPrimary },
+    newDraftFabText: { fontSize: fontSizes.body, fontWeight: '500', color: colors.onPrimary },
     pendingCard: {
       marginVertical: 16,
       borderRadius: radius.card,
@@ -377,7 +383,7 @@ function createStyles(colors: ThemeColors) {
       backgroundColor: colors.surface,
     },
     typeChipActive: { backgroundColor: colors.primary, borderColor: colors.primary },
-    typeChipText: { fontSize: 12, color: colors.textMuted, fontWeight: '500' },
+    typeChipText: { fontSize: fontSizes.meta, color: colors.textMuted, fontWeight: '500' },
     typeChipTextActive: { color: colors.onPrimary },
     input: {
       borderWidth: 1,
@@ -385,7 +391,7 @@ function createStyles(colors: ThemeColors) {
       borderRadius: radius.control,
       paddingHorizontal: 12,
       paddingVertical: 8,
-      fontSize: 14,
+      fontSize: fontSizes.body,
       backgroundColor: colors.surface,
       color: colors.text,
     },
@@ -399,8 +405,8 @@ function createStyles(colors: ThemeColors) {
       justifyContent: 'center',
     },
     disabled: { opacity: 0.6 },
-    confirmButtonText: { color: colors.onPrimary, fontSize: 14, fontWeight: '500' },
-    name: { fontSize: 14, fontWeight: '500', color: colors.text },
-    linkMuted: { color: colors.textSubtle, fontSize: 13, fontWeight: '500' },
+    confirmButtonText: { color: colors.onPrimary, fontSize: fontSizes.body, fontWeight: '500' },
+    name: { fontSize: fontSizes.body, fontWeight: '500', color: colors.text },
+    linkMuted: { color: colors.textSubtle, fontSize: fontSizes.meta, fontWeight: '500' },
   });
 }

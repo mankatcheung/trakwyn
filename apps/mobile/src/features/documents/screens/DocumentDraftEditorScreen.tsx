@@ -35,6 +35,7 @@ import { useTheme } from '../../../theme/ThemeContext';
 import type { ThemeColors } from '../../../theme/colors';
 import type { DocumentDraftType, RestoredDraft } from '../types';
 import { radius } from '../../../theme/spacing';
+import { fontSizes, lineHeights } from '../../../theme/typography';
 
 const AUTOSAVE_DELAY_MS = 1000;
 
@@ -423,10 +424,10 @@ function createStyles(colors: ThemeColors) {
       padding: 12,
       margin: 16,
       marginBottom: 0,
-      fontSize: 14,
+      fontSize: fontSizes.body,
     },
-    headerActionText: { fontSize: 13, fontWeight: '500', color: colors.primary },
-    headerActionTextDanger: { fontSize: 13, fontWeight: '500', color: colors.danger },
+    headerActionText: { fontSize: fontSizes.body, fontWeight: '500', color: colors.primary },
+    headerActionTextDanger: { fontSize: fontSizes.body, fontWeight: '500', color: colors.danger },
     disabledText: { opacity: 0.5 },
     metaRow: {
       flexDirection: 'row',
@@ -441,15 +442,15 @@ function createStyles(colors: ThemeColors) {
     typeBadge: { borderRadius: radius.pill, paddingHorizontal: 12, paddingVertical: 4 },
     typeBadgeCoverLetter: { backgroundColor: colors.primarySurface },
     typeBadgeResume: { backgroundColor: colors.surfaceAlt },
-    typeBadgeText: { fontSize: 12, fontWeight: '500' },
+    typeBadgeText: { fontSize: fontSizes.meta, fontWeight: '500' },
     typeBadgeTextCoverLetter: { color: colors.primary },
     typeBadgeTextResume: { color: colors.textMuted },
-    editedText: { fontSize: 12, color: colors.textFaint },
+    editedText: { fontSize: fontSizes.meta, color: colors.textFaint },
     titleInput: {
       marginHorizontal: 16,
       marginTop: 12,
       paddingVertical: 8,
-      fontSize: 20,
+      fontSize: fontSizes.heading,
       fontWeight: '500',
       color: colors.text,
       borderBottomWidth: 1,
@@ -477,15 +478,15 @@ function createStyles(colors: ThemeColors) {
       margin: 16,
       marginBottom: 0,
     },
-    lossyText: { flex: 1, color: colors.text, fontSize: 14 },
-    errorText: { flex: 1, color: colors.danger, fontSize: 14 },
+    lossyText: { flex: 1, color: colors.text, fontSize: fontSizes.body },
+    errorText: { flex: 1, color: colors.danger, fontSize: fontSizes.body },
     editorScroll: { flex: 1 },
     editor: {
       flex: 1,
       minHeight: 360,
       padding: 16,
-      fontSize: 16,
-      lineHeight: 24,
+      fontSize: fontSizes.title,
+      lineHeight: lineHeights.title,
       color: colors.text,
       textAlignVertical: 'top',
     },

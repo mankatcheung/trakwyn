@@ -10,6 +10,7 @@ import { useTheme } from '../../../theme/ThemeContext';
 import type { ThemeColors } from '../../../theme/colors';
 import { useLanguage } from '../../../i18n/LanguageContext';
 import { radius } from '../../../theme/spacing';
+import { fontSizes, tabularNums } from '../../../theme/typography';
 
 export function AllOffersScreen() {
   const { t } = useTranslation('offers');
@@ -175,9 +176,14 @@ function createStyles(colors: ThemeColors) {
     container: { flex: 1, backgroundColor: colors.background },
     content: { padding: 16, gap: 12, paddingBottom: 40 },
     hintRow: { flexDirection: 'row', justifyContent: 'space-between', alignItems: 'center' },
-    hint: { fontSize: 14, color: colors.textSubtle },
-    selectAllText: { fontSize: 13, fontWeight: '500', color: colors.primary },
-    emptyText: { fontSize: 13, color: colors.textFaint, textAlign: 'center', paddingVertical: 24 },
+    hint: { fontSize: fontSizes.body, color: colors.textSubtle },
+    selectAllText: { fontSize: fontSizes.body, fontWeight: '500', color: colors.primary },
+    emptyText: {
+      fontSize: fontSizes.body,
+      color: colors.textFaint,
+      textAlign: 'center',
+      paddingVertical: 24,
+    },
     optionsGrid: { gap: 8 },
     option: {
       flexDirection: 'row',
@@ -192,9 +198,19 @@ function createStyles(colors: ThemeColors) {
     },
     optionSelected: { borderColor: colors.primary, backgroundColor: colors.primarySurface },
     optionBody: { flex: 1 },
-    optionCompany: { fontSize: 13, color: colors.textSubtle, marginBottom: 2 },
-    optionSalary: { fontSize: 17, fontWeight: '500', color: colors.text },
-    optionMeta: { fontSize: 13, color: colors.textSubtle, marginTop: 2 },
+    optionCompany: { fontSize: fontSizes.body, color: colors.textSubtle, marginBottom: 2 },
+    optionSalary: {
+      fontVariant: tabularNums,
+      fontSize: fontSizes.title,
+      fontWeight: '500',
+      color: colors.text,
+    },
+    optionMeta: {
+      fontVariant: tabularNums,
+      fontSize: fontSizes.meta,
+      color: colors.textSubtle,
+      marginTop: 2,
+    },
     radio: {
       width: 22,
       height: 22,
@@ -213,13 +229,13 @@ function createStyles(colors: ThemeColors) {
       justifyContent: 'center',
     },
     compareButtonDisabled: { opacity: 0.6 },
-    compareButtonText: { color: colors.onPrimary, fontSize: 15, fontWeight: '500' },
+    compareButtonText: { color: colors.onPrimary, fontSize: fontSizes.body, fontWeight: '500' },
     error: {
       color: colors.danger,
       backgroundColor: colors.dangerSurface,
       borderRadius: radius.control,
       padding: 12,
-      fontSize: 13,
+      fontSize: fontSizes.body,
     },
     resultCard: {
       backgroundColor: colors.surface,
@@ -232,18 +248,28 @@ function createStyles(colors: ThemeColors) {
     resultCardBest: { borderColor: colors.successBorder, backgroundColor: colors.successSurface },
     resultHeader: { flexDirection: 'row', justifyContent: 'space-between', alignItems: 'center' },
     resultHeaderLeft: { flexDirection: 'row', alignItems: 'center', gap: 8 },
-    resultCompany: { fontSize: 16, fontWeight: '500', color: colors.text },
+    resultCompany: { fontSize: fontSizes.title, fontWeight: '500', color: colors.text },
     bestBadge: {
       backgroundColor: colors.success,
       borderRadius: radius.pill,
       paddingHorizontal: 8,
       paddingVertical: 2,
     },
-    bestBadgeText: { fontSize: 12, fontWeight: '500', color: colors.onSuccess },
-    resultTotal: { fontSize: 20, fontWeight: '500', color: colors.text },
-    resultRole: { fontSize: 13, color: colors.textSubtle, marginBottom: 4 },
+    bestBadgeText: { fontSize: fontSizes.meta, fontWeight: '500', color: colors.onSuccess },
+    resultTotal: {
+      fontVariant: tabularNums,
+      fontSize: fontSizes.heading,
+      fontWeight: '500',
+      color: colors.text,
+    },
+    resultRole: { fontSize: fontSizes.body, color: colors.textSubtle, marginBottom: 4 },
     resultRow: { flexDirection: 'row', justifyContent: 'space-between', marginTop: 4 },
-    resultRowLabel: { fontSize: 13, color: colors.textSubtle },
-    resultRowValue: { fontSize: 13, color: colors.text, fontWeight: '500' },
+    resultRowLabel: { fontSize: fontSizes.body, color: colors.textSubtle },
+    resultRowValue: {
+      fontVariant: tabularNums,
+      fontSize: fontSizes.body,
+      color: colors.text,
+      fontWeight: '500',
+    },
   });
 }

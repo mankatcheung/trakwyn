@@ -7,6 +7,7 @@ import { useTheme } from '../../../theme/ThemeContext';
 import type { ThemeColors } from '../../../theme/colors';
 import i18n from '../../../i18n';
 import { radius } from '../../../theme/spacing';
+import { fontSizes } from '../../../theme/typography';
 
 export function statusLabel(status: ApplicationStatus): string {
   return i18n.t(`applications:status.${status}`);
@@ -36,6 +37,6 @@ function createStyles(_colors: ThemeColors) {
       paddingHorizontal: 12,
       paddingVertical: 4,
     },
-    text: { fontSize: 13, fontWeight: '500' },
+    text: { fontSize: fontSizes.body, fontWeight: '500' },
   });
 }

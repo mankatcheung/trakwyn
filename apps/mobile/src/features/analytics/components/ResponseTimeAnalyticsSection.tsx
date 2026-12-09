@@ -7,6 +7,7 @@ import type { ApplicationStatus } from '../../applications/types';
 import { AnalyticsCard } from './AnalyticsCard';
 import { RatioBar } from './RatioBar';
 import { useTheme } from '../../../theme/ThemeContext';
+import { fontSizes } from '../../../theme/typography';
 
 function formatDays(n: number | null): string {
   if (n === null) return '—';
@@ -29,7 +30,7 @@ export function ResponseTimeAnalyticsSection() {
       description={t('cards.responseTimesDescription')}
       testID="response-time-analytics-section"
     >
-      <Text style={{ fontSize: 12, color: colors.textFaint }}>
+      <Text style={{ fontSize: fontSizes.meta, color: colors.textFaint }}>
         {t('firstResponseSummary', {
           value: formatDays(data.timeToFirstResponse.medianDays),
           detail:
@@ -40,7 +41,9 @@ export function ResponseTimeAnalyticsSection() {
       </Text>
 
       {data.timeInStage.length === 0 ? (
-        <Text style={{ fontSize: 12, color: colors.textFaint }}>{t('noStageDurationsYet')}</Text>
+        <Text style={{ fontSize: fontSizes.meta, color: colors.textFaint }}>
+          {t('noStageDurationsYet')}
+        </Text>
       ) : (
         data.timeInStage.map((stat) => (
           <RatioBar

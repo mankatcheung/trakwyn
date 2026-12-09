@@ -10,6 +10,7 @@ import { CheckIcon, SlidersIcon } from './ApplicationIcons';
 import { useTheme } from '../../../theme/ThemeContext';
 import type { ThemeColors } from '../../../theme/colors';
 import { radius } from '../../../theme/spacing';
+import { fontSizes } from '../../../theme/typography';
 
 interface Props {
   fields: ApplicationDisplayFields;
@@ -109,7 +110,7 @@ function createStyles(colors: ThemeColors) {
       marginBottom: 12,
     },
     title: {
-      fontSize: 12,
+      fontSize: fontSizes.meta,
       fontWeight: '500',
       color: colors.textFaint,
       marginBottom: 8,
@@ -130,7 +131,7 @@ function createStyles(colors: ThemeColors) {
       justifyContent: 'center',
     },
     checkboxChecked: { backgroundColor: colors.primary, borderColor: colors.primary },
-    rowText: { fontSize: 15, color: colors.text },
-    footnote: { fontSize: 12, color: colors.textFaint, marginTop: 8 },
+    rowText: { fontSize: fontSizes.title, color: colors.text },
+    footnote: { fontSize: fontSizes.meta, color: colors.textFaint, marginTop: 8 },
   });
 }

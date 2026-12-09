@@ -8,6 +8,7 @@ import type { ThemeColors } from '../../../theme/colors';
 import { radius } from '../../../theme/spacing';
 import { Check, ChevronRight } from 'lucide-react-native';
 import { Icon } from '../../../components/Icon';
+import { fontSizes, tabularNums } from '../../../theme/typography';
 
 interface Props {
   onSelect: (slug: string) => void;
@@ -91,7 +92,7 @@ function createStyles(colors: ThemeColors) {
     container: { gap: 16 },
     group: { gap: 8 },
     groupTitle: {
-      fontSize: 12,
+      fontSize: fontSizes.meta,
       fontWeight: '500',
       color: colors.textFaint,
     },
@@ -111,7 +112,7 @@ function createStyles(colors: ThemeColors) {
       paddingVertical: 12,
     },
     rowBorder: { borderTopWidth: 1, borderTopColor: colors.border },
-    rowLabel: { fontSize: 15, fontWeight: '500', color: colors.text },
+    rowLabel: { fontSize: fontSizes.title, fontWeight: '500', color: colors.text },
     trailing: { flexDirection: 'row', alignItems: 'center', gap: 8 },
     badge: {
       minWidth: 22,
@@ -121,7 +122,12 @@ function createStyles(colors: ThemeColors) {
       alignItems: 'center',
       backgroundColor: colors.primarySurface,
     },
-    badgeText: { fontSize: 12, fontWeight: '500', color: colors.primary },
+    badgeText: {
+      fontVariant: tabularNums,
+      fontSize: fontSizes.meta,
+      fontWeight: '500',
+      color: colors.primary,
+    },
     dot: { width: 8, height: 8, borderRadius: radius.pill, backgroundColor: colors.borderStrong },
   });
 }

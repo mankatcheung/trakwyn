@@ -21,6 +21,7 @@ import { useTheme } from '../../theme/ThemeContext';
 import type { ThemeColors } from '../../theme/colors';
 import { fixedColors } from '../../theme/colors';
 import { radius } from '../../theme/spacing';
+import { fontSizes } from '../../theme/typography';
 
 export function LoginScreen() {
   const { t } = useTranslation(['auth', 'common']);
@@ -284,7 +285,7 @@ function createStyles(colors: ThemeColors) {
       gap: 8,
       marginBottom: 24,
     },
-    brandText: { fontSize: 20, fontWeight: '500', color: colors.text },
+    brandText: { fontSize: fontSizes.heading, fontWeight: '500', color: colors.text },
     card: {
       backgroundColor: colors.surface,
       borderRadius: radius.panel,
@@ -296,8 +297,8 @@ function createStyles(colors: ThemeColors) {
       shadowOffset: { width: 0, height: 4 },
       elevation: 2,
     },
-    title: { fontSize: 26, fontWeight: '500', color: colors.text },
-    subtitle: { fontSize: 14, color: colors.textSubtle, marginTop: -8 },
+    title: { fontSize: fontSizes.display, fontWeight: '500', color: colors.text },
+    subtitle: { fontSize: fontSizes.body, color: colors.textSubtle, marginTop: -8 },
     subtitleRow: {
       flexDirection: 'row',
       flexWrap: 'wrap',
@@ -305,19 +306,19 @@ function createStyles(colors: ThemeColors) {
       gap: 4,
       marginTop: -8,
     },
-    subtitleText: { fontSize: 14, color: colors.textSubtle },
+    subtitleText: { fontSize: fontSizes.body, color: colors.textSubtle },
     link: { color: colors.primary, fontWeight: '500', textDecorationLine: 'underline' },
     field: { gap: 4 },
-    fieldLabel: { fontSize: 14, fontWeight: '500', color: colors.text },
+    fieldLabel: { fontSize: fontSizes.body, fontWeight: '500', color: colors.text },
     labelRow: { flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between' },
-    forgotLink: { color: colors.primary, fontSize: 13, fontWeight: '500' },
+    forgotLink: { color: colors.primary, fontSize: fontSizes.body, fontWeight: '500' },
     input: {
       borderWidth: 1,
       borderColor: colors.borderStrong,
       borderRadius: radius.control,
       paddingHorizontal: 16,
       paddingVertical: 12,
-      fontSize: 16,
+      fontSize: fontSizes.title,
       backgroundColor: colors.surface,
       color: colors.text,
     },
@@ -329,18 +330,18 @@ function createStyles(colors: ThemeColors) {
       justifyContent: 'center',
     },
     buttonDisabled: { opacity: 0.6 },
-    buttonText: { color: colors.onPrimary, fontSize: 16, fontWeight: '500' },
+    buttonText: { color: colors.onPrimary, fontSize: fontSizes.title, fontWeight: '500' },
     backLink: { color: colors.primary, textAlign: 'center', marginTop: 4 },
     error: {
       color: colors.danger,
       backgroundColor: colors.dangerSurface,
       borderRadius: radius.control,
       padding: 12,
-      fontSize: 14,
+      fontSize: fontSizes.body,
     },
     dividerRow: { flexDirection: 'row', alignItems: 'center', gap: 8 },
     dividerLine: { flex: 1, height: 1, backgroundColor: colors.border },
-    dividerText: { color: colors.textSubtle, fontSize: 12 },
+    dividerText: { color: colors.textSubtle, fontSize: fontSizes.meta },
     oauthRow: { flexDirection: 'row', gap: 12 },
     oauthButton: {
       flex: 1,
@@ -354,7 +355,12 @@ function createStyles(colors: ThemeColors) {
       borderColor: colors.borderStrong,
       backgroundColor: colors.surface,
     },
-    oauthButtonText: { color: colors.textMuted, fontSize: 15, fontWeight: '500' },
-    footer: { color: colors.textSubtle, fontSize: 12, textAlign: 'center', marginTop: 24 },
+    oauthButtonText: { color: colors.textMuted, fontSize: fontSizes.body, fontWeight: '500' },
+    footer: {
+      color: colors.textSubtle,
+      fontSize: fontSizes.meta,
+      textAlign: 'center',
+      marginTop: 24,
+    },
   });
 }

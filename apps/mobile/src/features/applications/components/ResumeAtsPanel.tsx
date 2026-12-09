@@ -11,6 +11,7 @@ import { ChevronDownIcon, ChevronUpIcon } from './ApplicationIcons';
 import { radius } from '../../../theme/spacing';
 import { Check, X } from 'lucide-react-native';
 import { Icon, ICON_SIZE_SMALL } from '../../../components/Icon';
+import { fontSizes, lineHeights, tabularNums } from '../../../theme/typography';
 
 interface ResumeAtsPanelProps {
   applicationId: string;
@@ -207,12 +208,16 @@ function createStyles(colors: ThemeColors) {
       borderColor: colors.borderStrong,
       backgroundColor: colors.surface,
     },
-    checkBarText: { color: colors.primary, fontSize: 14, fontWeight: '500' },
-    barScore: { fontSize: 14, fontWeight: '500' },
+    checkBarText: { color: colors.primary, fontSize: fontSizes.body, fontWeight: '500' },
+    barScore: { fontVariant: tabularNums, fontSize: fontSizes.body, fontWeight: '500' },
     disabled: { opacity: 0.6 },
     details: { gap: 8 },
-    description: { fontSize: 13, color: colors.textMuted, lineHeight: 19 },
-    checkedAt: { fontSize: 12, color: colors.textFaint },
+    description: {
+      fontSize: fontSizes.meta,
+      color: colors.textMuted,
+      lineHeight: lineHeights.meta,
+    },
+    checkedAt: { fontSize: fontSizes.meta, color: colors.textFaint },
     stale: {
       borderRadius: radius.control,
       borderWidth: 1,
@@ -220,16 +225,21 @@ function createStyles(colors: ThemeColors) {
       backgroundColor: colors.warningSurface,
       padding: 12,
     },
-    staleText: { fontSize: 13, color: colors.warning },
+    staleText: { fontSize: fontSizes.meta, color: colors.warning },
     group: { gap: 4 },
-    groupTitle: { fontSize: 12, fontWeight: '500', color: colors.textFaint },
+    groupTitle: { fontSize: fontSizes.meta, fontWeight: '500', color: colors.textFaint },
     check: { borderRadius: radius.control, paddingHorizontal: 12, paddingVertical: 8, gap: 4 },
     checkFailed: { backgroundColor: colors.dangerSurface },
     checkHeader: { flexDirection: 'row', alignItems: 'center', gap: 8 },
     checkMark: { width: 16 },
-    checkLabel: { flex: 1, fontSize: 14, fontWeight: '500', color: colors.text },
-    checkPoints: { fontSize: 12, color: colors.textFaint },
-    hint: { fontSize: 13, color: colors.textMuted, lineHeight: 19, marginLeft: 24 },
+    checkLabel: { flex: 1, fontSize: fontSizes.body, fontWeight: '500', color: colors.text },
+    checkPoints: { fontSize: fontSizes.meta, color: colors.textFaint },
+    hint: {
+      fontSize: fontSizes.meta,
+      color: colors.textMuted,
+      lineHeight: lineHeights.meta,
+      marginLeft: 24,
+    },
     button: {
       alignSelf: 'flex-start',
       backgroundColor: colors.primary,
@@ -239,6 +249,6 @@ function createStyles(colors: ThemeColors) {
       minWidth: 100,
       alignItems: 'center',
     },
-    buttonText: { color: colors.onPrimary, fontSize: 13, fontWeight: '500' },
+    buttonText: { color: colors.onPrimary, fontSize: fontSizes.body, fontWeight: '500' },
   });
 }

@@ -25,6 +25,7 @@ import { OAuthProviderLogo } from '../../../screens/auth/OAuthProviderLogo';
 import { useTheme } from '../../../theme/ThemeContext';
 import type { ThemeColors } from '../../../theme/colors';
 import { radius } from '../../../theme/spacing';
+import { fontSizes } from '../../../theme/typography';
 
 const OAUTH_PROVIDERS: OAuthProvider[] = ['google', 'github'];
 
@@ -294,22 +295,27 @@ function createStyles(colors: ThemeColors) {
       alignItems: 'center',
       justifyContent: 'space-between',
     },
-    sectionTitle: { fontSize: 16, fontWeight: '500', color: colors.text },
-    fieldLabel: { fontSize: 13, fontWeight: '500', color: colors.textMuted, marginTop: 4 },
-    link: { color: colors.primary, fontSize: 13, fontWeight: '500' },
+    sectionTitle: { fontSize: fontSizes.title, fontWeight: '500', color: colors.text },
+    fieldLabel: {
+      fontSize: fontSizes.body,
+      fontWeight: '500',
+      color: colors.textMuted,
+      marginTop: 4,
+    },
+    link: { color: colors.primary, fontSize: fontSizes.body, fontWeight: '500' },
     error: {
       color: colors.danger,
       backgroundColor: colors.dangerSurface,
       borderRadius: radius.control,
       padding: 12,
-      fontSize: 14,
+      fontSize: fontSizes.body,
     },
     success: {
       color: colors.success,
       backgroundColor: colors.successSurface,
       borderRadius: radius.control,
       padding: 12,
-      fontSize: 14,
+      fontSize: fontSizes.body,
     },
     sessionRow: {
       flexDirection: 'row',
@@ -335,16 +341,16 @@ function createStyles(colors: ThemeColors) {
       gap: 8,
     },
     oauthRowMain: { flexDirection: 'row', alignItems: 'center', gap: 8, flex: 1 },
-    sessionTitle: { fontSize: 14, fontWeight: '500', color: colors.text },
-    sessionMeta: { fontSize: 12, color: colors.textSubtle },
-    linkDanger: { color: colors.danger, fontSize: 13, fontWeight: '500' },
+    sessionTitle: { fontSize: fontSizes.body, fontWeight: '500', color: colors.text },
+    sessionMeta: { fontSize: fontSizes.meta, color: colors.textSubtle },
+    linkDanger: { color: colors.danger, fontSize: fontSizes.body, fontWeight: '500' },
     input: {
       borderWidth: 1,
       borderColor: colors.borderStrong,
       borderRadius: radius.control,
       paddingHorizontal: 16,
       paddingVertical: 12,
-      fontSize: 15,
+      fontSize: fontSizes.title,
       backgroundColor: colors.surface,
       color: colors.text,
     },
@@ -357,6 +363,6 @@ function createStyles(colors: ThemeColors) {
       marginTop: 8,
     },
     saveButtonDisabled: { opacity: 0.6 },
-    saveButtonText: { color: colors.onPrimary, fontSize: 16, fontWeight: '500' },
+    saveButtonText: { color: colors.onPrimary, fontSize: fontSizes.title, fontWeight: '500' },
   });
 }

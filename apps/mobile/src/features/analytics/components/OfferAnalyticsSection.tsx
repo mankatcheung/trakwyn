@@ -6,6 +6,7 @@ import { AnalyticsCard } from './AnalyticsCard';
 import { useTheme } from '../../../theme/ThemeContext';
 import type { ThemeColors } from '../../../theme/colors';
 import { useLanguage } from '../../../i18n/LanguageContext';
+import { fontSizes, tabularNums } from '../../../theme/typography';
 
 function formatCurrency(amount: number, currency: string, locale: string): string {
   try {
@@ -87,12 +88,17 @@ export function OfferAnalyticsSection() {
 
 function createStyles(colors: ThemeColors) {
   return StyleSheet.create({
-    empty: { fontSize: 12, color: colors.textFaint },
+    empty: { fontSize: fontSizes.meta, color: colors.textFaint },
     currencyGrid: { flexDirection: 'row', flexWrap: 'wrap', gap: 16 },
     currencyCol: { minWidth: 120, gap: 2 },
-    currencyLabel: { fontSize: 12, color: colors.textFaint },
-    currencyValue: { fontSize: 15, fontWeight: '500', color: colors.text },
-    currencyRange: { fontSize: 12, color: colors.textFaint },
+    currencyLabel: { fontSize: fontSizes.meta, color: colors.textFaint },
+    currencyValue: {
+      fontVariant: tabularNums,
+      fontSize: fontSizes.title,
+      fontWeight: '500',
+      color: colors.text,
+    },
+    currencyRange: { fontSize: fontSizes.meta, color: colors.textFaint },
     trendRow: {
       flexDirection: 'row',
       alignItems: 'center',
@@ -101,8 +107,18 @@ function createStyles(colors: ThemeColors) {
       borderTopColor: colors.surfaceAlt,
       paddingTop: 8,
     },
-    trendDate: { width: 52, fontSize: 12, color: colors.textFaint },
-    trendCompany: { flex: 1, fontSize: 12, color: colors.text },
-    trendSalary: { fontSize: 12, fontWeight: '500', color: colors.textMuted },
+    trendDate: {
+      fontVariant: tabularNums,
+      width: 52,
+      fontSize: fontSizes.meta,
+      color: colors.textFaint,
+    },
+    trendCompany: { flex: 1, fontSize: fontSizes.meta, color: colors.text },
+    trendSalary: {
+      fontVariant: tabularNums,
+      fontSize: fontSizes.meta,
+      fontWeight: '500',
+      color: colors.textMuted,
+    },
   });
 }

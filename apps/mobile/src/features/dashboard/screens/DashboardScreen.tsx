@@ -21,6 +21,7 @@ import type { ThemeColors } from '../../../theme/colors';
 import { radius } from '../../../theme/spacing';
 import { Star, TriangleAlert } from 'lucide-react-native';
 import { Icon, ICON_SIZE_SMALL } from '../../../components/Icon';
+import { fontSizes, tabularNums } from '../../../theme/typography';
 
 function formatEventDate(iso: string): string {
   return new Date(iso).toLocaleDateString(undefined, { month: 'short', day: 'numeric' });
@@ -222,9 +223,14 @@ function createStyles(colors: ThemeColors) {
     },
     goalHeaderRow: { flexDirection: 'row', justifyContent: 'space-between', gap: 12 },
     goalHeaderText: { flex: 1, gap: 2 },
-    goalTitle: { fontSize: 16, fontWeight: '500', color: colors.text },
-    goalProgress: { fontSize: 13, color: colors.textMuted },
-    goalStreak: { fontSize: 13, fontWeight: '500', color: colors.primary },
+    goalTitle: { fontSize: fontSizes.title, fontWeight: '500', color: colors.text },
+    goalProgress: { fontVariant: tabularNums, fontSize: fontSizes.meta, color: colors.textMuted },
+    goalStreak: {
+      fontVariant: tabularNums,
+      fontSize: fontSizes.meta,
+      fontWeight: '500',
+      color: colors.primary,
+    },
     progressTrack: {
       height: 8,
       borderRadius: radius.chip,
@@ -240,7 +246,7 @@ function createStyles(colors: ThemeColors) {
       padding: 16,
       alignItems: 'center',
     },
-    offersLinkText: { fontSize: 15, fontWeight: '500', color: colors.primary },
+    offersLinkText: { fontSize: fontSizes.body, fontWeight: '500', color: colors.primary },
     analyticsLinkCard: {
       flexDirection: 'row',
       alignItems: 'center',
@@ -253,16 +259,16 @@ function createStyles(colors: ThemeColors) {
       gap: 12,
     },
     analyticsLinkTextGroup: { flex: 1, gap: 2 },
-    analyticsLinkTitle: { fontSize: 15, fontWeight: '500', color: colors.text },
-    analyticsLinkSubtitle: { fontSize: 13, color: colors.textMuted },
+    analyticsLinkTitle: { fontSize: fontSizes.title, fontWeight: '500', color: colors.text },
+    analyticsLinkSubtitle: { fontSize: fontSizes.meta, color: colors.textMuted },
     section: { gap: 8 },
     sectionHeaderRow: {
       flexDirection: 'row',
       justifyContent: 'space-between',
       alignItems: 'center',
     },
-    sectionTitle: { fontSize: 18, fontWeight: '500', color: colors.text },
-    link: { color: colors.primary, fontSize: 13, fontWeight: '500' },
+    sectionTitle: { fontSize: fontSizes.heading, fontWeight: '500', color: colors.text },
+    link: { color: colors.primary, fontSize: fontSizes.body, fontWeight: '500' },
     eventCard: {
       borderRadius: radius.card,
       backgroundColor: colors.primarySurface,
@@ -271,11 +277,11 @@ function createStyles(colors: ThemeColors) {
       padding: 16,
       gap: 4,
     },
-    eventHeadline: { fontSize: 16, fontWeight: '500', color: colors.text },
-    eventSubtext: { fontSize: 13, color: colors.textMuted },
+    eventHeadline: { fontSize: fontSizes.title, fontWeight: '500', color: colors.text },
+    eventSubtext: { fontSize: fontSizes.meta, color: colors.textMuted },
     loading: { marginTop: 16 },
-    error: { color: colors.danger, fontSize: 13 },
-    emptyText: { color: colors.primary, fontSize: 13 },
+    error: { color: colors.danger, fontSize: fontSizes.body },
+    emptyText: { color: colors.primary, fontSize: fontSizes.body },
     appRow: {
       flexDirection: 'row',
       alignItems: 'center',
@@ -296,10 +302,10 @@ function createStyles(colors: ThemeColors) {
       backgroundColor: colors.surfaceAlt,
       flexShrink: 0,
     },
-    appLogoText: { fontSize: 12, fontWeight: '500', color: colors.textMuted },
+    appLogoText: { fontSize: fontSizes.meta, fontWeight: '500', color: colors.textMuted },
     appRowText: { flex: 1, gap: 2 },
     appTitleRow: { flexDirection: 'row', alignItems: 'center', gap: 4 },
-    appTitle: { flexShrink: 1, fontSize: 15, fontWeight: '500', color: colors.text },
-    appSubtitle: { fontSize: 13, color: colors.textSubtle },
+    appTitle: { flexShrink: 1, fontSize: fontSizes.title, fontWeight: '500', color: colors.text },
+    appSubtitle: { fontSize: fontSizes.meta, color: colors.textSubtle },
   });
 }

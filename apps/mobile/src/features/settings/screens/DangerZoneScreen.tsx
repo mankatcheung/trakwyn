@@ -16,6 +16,7 @@ import { useRequestAccountDeletion } from '../hooks/useRequestAccountDeletion';
 import { useTheme } from '../../../theme/ThemeContext';
 import type { ThemeColors } from '../../../theme/colors';
 import { radius } from '../../../theme/spacing';
+import { fontSizes } from '../../../theme/typography';
 
 /**
  * Account deletion, on its own screen rather than bundled with Export/Import
@@ -114,16 +115,16 @@ function createStyles(colors: ThemeColors) {
       padding: 16,
       gap: 12,
     },
-    title: { fontSize: 16, fontWeight: '500', color: colors.danger },
-    description: { fontSize: 13, color: colors.danger },
-    fieldLabel: { fontSize: 13, fontWeight: '500', color: colors.text, marginTop: 4 },
+    title: { fontSize: fontSizes.title, fontWeight: '500', color: colors.danger },
+    description: { fontSize: fontSizes.meta, color: colors.danger },
+    fieldLabel: { fontSize: fontSizes.body, fontWeight: '500', color: colors.text, marginTop: 4 },
     input: {
       borderWidth: 1,
       borderColor: colors.borderStrong,
       borderRadius: radius.control,
       paddingHorizontal: 16,
       paddingVertical: 12,
-      fontSize: 15,
+      fontSize: fontSizes.title,
       backgroundColor: colors.surface,
       color: colors.text,
     },
@@ -132,14 +133,14 @@ function createStyles(colors: ThemeColors) {
       backgroundColor: colors.surface,
       borderRadius: radius.control,
       padding: 12,
-      fontSize: 13,
+      fontSize: fontSizes.body,
     },
     success: {
       color: colors.text,
       backgroundColor: colors.surface,
       borderRadius: radius.control,
       padding: 12,
-      fontSize: 14,
+      fontSize: fontSizes.body,
     },
     deleteButton: {
       minHeight: 44,
@@ -151,6 +152,6 @@ function createStyles(colors: ThemeColors) {
       marginTop: 4,
     },
     deleteButtonDisabled: { opacity: 0.6 },
-    deleteButtonText: { color: colors.onDanger, fontSize: 14, fontWeight: '500' },
+    deleteButtonText: { color: colors.onDanger, fontSize: fontSizes.body, fontWeight: '500' },
   });
 }

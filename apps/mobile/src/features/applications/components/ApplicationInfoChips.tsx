@@ -5,6 +5,7 @@ import type { Application } from '../types';
 import { useTheme } from '../../../theme/ThemeContext';
 import type { ThemeColors } from '../../../theme/colors';
 import { radius } from '../../../theme/spacing';
+import { fontSizes, tabularNums } from '../../../theme/typography';
 
 /**
  * Tags plus a follow-up reminder chip, matching web's `ApplicationInfoChips`
@@ -49,7 +50,12 @@ function createStyles(colors: ThemeColors) {
     chip: { borderRadius: radius.control, paddingHorizontal: 8, paddingVertical: 4 },
     chipNeutral: { backgroundColor: colors.surfaceAlt },
     chipWarning: { backgroundColor: colors.warningSurface },
-    chipText: { fontSize: 12, color: colors.textMuted, fontWeight: '500' },
+    chipText: {
+      fontVariant: tabularNums,
+      fontSize: fontSizes.meta,
+      color: colors.textMuted,
+      fontWeight: '500',
+    },
     chipTextWarning: { color: colors.warning },
     tagChip: {
       borderRadius: radius.control,
@@ -57,6 +63,6 @@ function createStyles(colors: ThemeColors) {
       paddingVertical: 4,
       backgroundColor: colors.primarySurface,
     },
-    tagChipText: { fontSize: 12, fontWeight: '500', color: colors.primary },
+    tagChipText: { fontSize: fontSizes.meta, fontWeight: '500', color: colors.primary },
   });
 }

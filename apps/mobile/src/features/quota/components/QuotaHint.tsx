@@ -4,6 +4,7 @@ import { useTranslation } from 'react-i18next';
 import { useTheme } from '../../../theme/ThemeContext';
 import type { ThemeColors } from '../../../theme/colors';
 import { useQuotaState, type QuotaResource } from '../hooks/useQuotaState';
+import { fontSizes, tabularNums } from '../../../theme/typography';
 
 interface QuotaHintProps {
   resource: QuotaResource;
@@ -40,7 +41,12 @@ export function QuotaHint({ resource, used }: QuotaHintProps) {
 
 function createStyles(colors: ThemeColors) {
   return StyleSheet.create({
-    text: { fontSize: 12, paddingHorizontal: 16, paddingVertical: 4 },
+    text: {
+      fontVariant: tabularNums,
+      fontSize: fontSizes.meta,
+      paddingHorizontal: 16,
+      paddingVertical: 4,
+    },
     warning: { color: colors.warning },
     full: { color: colors.danger },
   });

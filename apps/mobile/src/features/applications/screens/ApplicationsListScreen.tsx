@@ -25,6 +25,7 @@ import { useTheme } from '../../../theme/ThemeContext';
 import type { ThemeColors } from '../../../theme/colors';
 import { useApplicationDisplayFields } from '../lib/applicationDisplayFields';
 import { radius } from '../../../theme/spacing';
+import { fontSizes } from '../../../theme/typography';
 
 type StatusFilter = 'all' | ApplicationStatus;
 type ViewMode = 'list' | 'board';
@@ -246,7 +247,7 @@ function createStyles(colors: ThemeColors) {
     },
     viewToggleOption: { paddingHorizontal: 16, paddingVertical: 8, borderRadius: radius.control },
     viewToggleOptionActive: { backgroundColor: colors.surface },
-    viewToggleText: { fontSize: 13, color: colors.textSubtle, fontWeight: '500' },
+    viewToggleText: { fontSize: fontSizes.body, color: colors.textSubtle, fontWeight: '500' },
     viewToggleTextActive: { color: colors.text, fontWeight: '500' },
     headerActions: { flexDirection: 'row', alignItems: 'center', gap: 8 },
     trashButton: {
@@ -302,7 +303,7 @@ function createStyles(colors: ThemeColors) {
     search: {
       flex: 1,
       paddingVertical: 12,
-      fontSize: 15,
+      fontSize: fontSizes.title,
       color: colors.text,
     },
     list: { paddingHorizontal: 16, paddingBottom: 96 },
@@ -318,9 +319,9 @@ function createStyles(colors: ThemeColors) {
       borderColor: colors.border,
       backgroundColor: colors.surface,
     },
-    retryText: { fontSize: 14, color: colors.text, fontWeight: '500' },
+    retryText: { fontSize: fontSizes.body, color: colors.text, fontWeight: '500' },
     centered: { flex: 1, alignItems: 'center', justifyContent: 'center', padding: 24 },
-    emptyText: { fontSize: 14, color: colors.textSubtle },
-    error: { fontSize: 14, color: colors.danger, textAlign: 'center' },
+    emptyText: { fontSize: fontSizes.body, color: colors.textSubtle },
+    error: { fontSize: fontSizes.body, color: colors.danger, textAlign: 'center' },
   });
 }
