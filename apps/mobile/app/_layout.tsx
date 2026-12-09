@@ -14,6 +14,7 @@ import { ScreenErrorBoundary } from '../src/components/ScreenErrorBoundary';
 import { HangWatchdog } from '../src/components/HangWatchdog';
 import { initAnalytics, reportAppStarted } from '../src/lib/analytics';
 import i18n from '../src/i18n';
+import { RESUME_RESET_AFTER_MS } from '../src/constants';
 
 const queryClient = new QueryClient();
 
@@ -31,21 +32,26 @@ export function RootNavigator() {
   const pathname = usePathname();
   const lastAppPath = useRef<string | null>(null);
   const returnTo = useRef<string | null>(null);
-  // A freshly launched app is always in the foreground, so this doesn't
-  // need to read AppState.currentState at mount.
-  const appState = useRef<AppStateStatus>('active');
+  // When the app last went to the background, or null while it is in front.
+  const backgroundedAt = useRef<number | null>(null);
   const initialAuthResolved = useRef(false);
 
-  // Bringing the app back to the foreground should always land on the
-  // dashboard tab, not wherever the tab navigator happened to be left —
-  // React Navigation keeps its state across backgrounding, it doesn't
-  // remount on resume.
+  // Coming back after a long absence starts again on the dashboard tab —
+  // React Navigation keeps its state across backgrounding, it doesn't remount
+  // on resume. A short trip away keeps the user where they were (JEF-750):
+  // `inactive` alone (Control Center, a permission prompt, Face ID, the app
+  // switcher) never counts, and a real background only after
+  // RESUME_RESET_AFTER_MS.
   useEffect(() => {
-    const subscription = AppState.addEventListener('change', (nextState) => {
-      const cameToForeground =
-        appState.current.match(/inactive|background/) && nextState === 'active';
-      appState.current = nextState;
-      if (cameToForeground && isAuthenticated) {
+    const subscription = AppState.addEventListener('change', (nextState: AppStateStatus) => {
+      if (nextState === 'background') {
+        backgroundedAt.current = Date.now();
+        return;
+      }
+      if (nextState !== 'active') return;
+      const since = backgroundedAt.current;
+      backgroundedAt.current = null;
+      if (isAuthenticated && since !== null && Date.now() - since >= RESUME_RESET_AFTER_MS) {
         router.replace('/(tabs)/(home)' as Href);
       }
     });

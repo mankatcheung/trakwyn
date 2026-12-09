@@ -15,11 +15,12 @@ jest.mock('../../hooks/useOfferQueries', () => ({
 jest.mock('expo-router', () => ({
   useRouter: jest.fn(),
   useLocalSearchParams: jest.fn(),
+  useSegments: jest.fn(),
 }));
 
 jest.mock('../../../../theme/ThemeContext', () => ({ useTheme: jest.fn() }));
 jest.mock('../../../../i18n/LanguageContext', () => ({ useLanguage: jest.fn() }));
-import { useLocalSearchParams, useRouter } from 'expo-router';
+import { useLocalSearchParams, useRouter, useSegments } from 'expo-router';
 import { useDeleteOffer, useOffers } from '../../hooks/useOfferQueries';
 import { OffersScreen } from '../OffersScreen';
 import type { Offer } from '../../types';
@@ -31,6 +32,7 @@ const mockedUseOffers = jest.mocked(useOffers);
 const mockedUseDeleteOffer = jest.mocked(useDeleteOffer);
 const mockedUseLocalSearchParams = jest.mocked(useLocalSearchParams);
 const mockedUseRouter = jest.mocked(useRouter);
+const mockedUseSegments = jest.mocked(useSegments);
 const mockedUseTheme = jest.mocked(useTheme);
 const mockedUseLanguage = jest.mocked(useLanguage);
 
@@ -51,7 +53,11 @@ const offers: Offer[] = [
   },
 ];
 
-function renderScreen(push = jest.fn()) {
+// The Offers screen is mounted under the Applications tab unless a test says otherwise.
+const APPLICATIONS_TAB = ['(app)', '(tabs)', 'applications', '[id]', 'offers'];
+
+function renderScreen(push = jest.fn(), segments: string[] = APPLICATIONS_TAB) {
+  mockedUseSegments.mockReturnValue(segments as never);
   mockedUseLocalSearchParams.mockReturnValue({ id: 'app-1' } as never);
   mockedUseRouter.mockReturnValue({ push } as never);
   return render(<OffersScreen />);
@@ -102,7 +108,7 @@ describe('OffersScreen', () => {
     const { getByTestId } = await renderScreen(push);
 
     await fireEvent.press(getByTestId('add-offer-button'));
-    expect(push).toHaveBeenCalledWith('/applications/app-1/offers/new');
+    expect(push).toHaveBeenCalledWith('/(tabs)/applications/app-1/offers/new');
   });
 
   it('navigates to the edit-offer screen when the edit icon is pressed', async () => {
@@ -112,8 +118,34 @@ describe('OffersScreen', () => {
     const { getByTestId } = await renderScreen(push);
 
     await fireEvent.press(getByTestId('edit-offer-offer-1'));
-    expect(push).toHaveBeenCalledWith('/applications/app-1/offers/offer-1/edit');
+    expect(push).toHaveBeenCalledWith('/(tabs)/applications/app-1/offers/offer-1/edit');
   });
+
+  // JEF-750: a bare /applications/… path opened the Home tab's copy, so these
+  // links jumped tabs and Back landed on the dashboard.
+  it.each([
+    [
+      ['(app)', '(tabs)', 'calendar', 'applications', '[id]', 'offers'],
+      '/(tabs)/calendar/applications',
+    ],
+    [
+      ['(app)', '(tabs)', '(home)', 'applications', '[id]', 'offers'],
+      '/(tabs)/(home)/dashboard/applications',
+    ],
+  ])(
+    'keeps New offer and Edit offer in the tab it was opened from (%j)',
+    async (segments, base) => {
+      mockedUseOffers.mockReturnValue({ data: offers, isLoading: false, isError: false } as never);
+      const push = jest.fn();
+
+      const { getByTestId } = await renderScreen(push, segments);
+
+      await fireEvent.press(getByTestId('add-offer-button'));
+      await fireEvent.press(getByTestId('edit-offer-offer-1'));
+      expect(push).toHaveBeenNthCalledWith(1, `${base}/app-1/offers/new`);
+      expect(push).toHaveBeenNthCalledWith(2, `${base}/app-1/offers/offer-1/edit`);
+    },
+  );
 
   it('does not show a compare action even with 2+ offers — compare lives on the all-offers page now', async () => {
     mockedUseOffers.mockReturnValue({

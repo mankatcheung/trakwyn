@@ -29,6 +29,12 @@ export const OAUTH_MOBILE_CALLBACK_URL = 'trakwyn://oauth-callback';
  */
 export const CHAT_MESSAGE_MAX_CHARS = 8000;
 
+/**
+ * How long the app must sit in the background before coming back resets it to
+ * the dashboard tab (JEF-750). A shorter trip away keeps the user's place.
+ */
+export const RESUME_RESET_AFTER_MS = 30 * 60 * 1000;
+
 /** The chat composer grows with its content up to this many lines, then scrolls (JEF-481). */
 export const CHAT_INPUT_MAX_LINES = 10;
 

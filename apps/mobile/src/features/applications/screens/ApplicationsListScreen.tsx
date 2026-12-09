@@ -10,6 +10,7 @@ import {
   View,
 } from 'react-native';
 import { useRouter } from 'expo-router';
+import { applicationRoute } from '../../../components/navigation/applicationRoute';
 import { useTranslation } from 'react-i18next';
 import { FloatingActionButton } from '../../../components/FloatingActionButton';
 import { useDebouncedValue } from '../../../hooks/useDebouncedValue';
@@ -112,7 +113,7 @@ export function ApplicationsListScreen() {
         <View style={styles.headerActions}>
           <Pressable
             style={styles.trashButton}
-            onPress={() => router.push('/applications/trash')}
+            onPress={() => router.push(applicationRoute('applications', 'trash'))}
             accessibilityLabel={t('list.trashAria')}
             testID="applications-trash-button"
           >
@@ -210,7 +211,7 @@ export function ApplicationsListScreen() {
               renderItem={({ item }) => (
                 <ApplicationListItem
                   application={item}
-                  onPress={() => router.push(`/applications/${item.id}`)}
+                  onPress={() => router.push(applicationRoute('applications', item.id))}
                   displayFields={displayFields}
                 />
               )}
@@ -219,7 +220,7 @@ export function ApplicationsListScreen() {
           )}
 
           <FloatingActionButton
-            onPress={() => router.push('/applications/new')}
+            onPress={() => router.push(applicationRoute('applications', 'new'))}
             testID="add-application-button"
           />
         </>

@@ -30,8 +30,8 @@ appId: com.trakwyn.app
 - waitForAnimationToEnd
 - tapOn:
     id: 'application-detail-star-button'
-# Back from the detail screen lands on the dashboard (the detail route
-# resolves to (home)'s copy), so go to the Applications tab explicitly.
+# Back to the list. The tab bar is tapped rather than the header's back
+# button, which is BackButton on iOS and a hardware back press on Android.
 - tapOn:
     id: 'tab-applications'
 

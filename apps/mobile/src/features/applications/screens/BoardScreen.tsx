@@ -9,6 +9,7 @@ import {
   View,
 } from 'react-native';
 import { useRouter } from 'expo-router';
+import { applicationRoute } from '../../../components/navigation/applicationRoute';
 import { useTranslation } from 'react-i18next';
 import { FloatingActionButton } from '../../../components/FloatingActionButton';
 import { useApplications } from '../hooks/useApplicationQueries';
@@ -109,7 +110,7 @@ export function BoardScreen({ displayFields }: Props) {
                   <Pressable
                     key={id}
                     style={styles.card}
-                    onPress={() => router.push(`/applications/${id}`)}
+                    onPress={() => router.push(applicationRoute('applications', id))}
                     onLongPress={() => setMovingApp(app)}
                     testID={`board-card-${id}`}
                   >
@@ -171,7 +172,7 @@ export function BoardScreen({ displayFields }: Props) {
       </ScrollView>
 
       <FloatingActionButton
-        onPress={() => router.push('/applications/new')}
+        onPress={() => router.push(applicationRoute('applications', 'new'))}
         testID="board-new-application-button"
       />
 

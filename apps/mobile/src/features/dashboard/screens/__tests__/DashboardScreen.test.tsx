@@ -218,7 +218,7 @@ describe('DashboardScreen', () => {
     const row = await findByTestId('upcoming-event-evt-1');
     await fireEvent.press(row);
 
-    await waitFor(() => expect(push).toHaveBeenCalledWith('./applications/app-1'));
+    await waitFor(() => expect(push).toHaveBeenCalledWith('./dashboard/applications/app-1'));
   });
 
   it('navigates to the Calendar tab from the upcoming section', async () => {

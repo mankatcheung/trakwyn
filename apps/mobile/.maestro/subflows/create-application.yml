@@ -36,8 +36,7 @@ appId: com.trakwyn.app
 - waitForAnimationToEnd
 - tapOn:
     id: 'form-submit-button'
-# Saving pops back to wherever the form was pushed from, and a bare
-# `/applications/new` resolves to (home)'s copy of the route, so that is the
-# dashboard, not the list. Go to the Applications tab explicitly.
+# Saving pops back to the list the form was pushed from (JEF-750). Tapping
+# the tab anyway keeps the subflow's end state certain for every caller.
 - tapOn:
     id: 'tab-applications'

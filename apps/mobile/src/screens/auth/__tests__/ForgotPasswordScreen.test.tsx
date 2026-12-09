@@ -1,5 +1,5 @@
 import React from 'react';
-import { fireEvent, render, waitFor } from '@testing-library/react-native';
+import { fireEvent, render } from '@testing-library/react-native';
 import '../../../i18n';
 
 jest.mock('../../../graphql/client', () => ({ gqlRequest: jest.fn() }));
@@ -75,12 +75,34 @@ describe('ForgotPasswordScreen', () => {
     );
   });
 
-  it('navigates back to sign in', async () => {
-    const push = jest.fn();
-    const { getByText } = await renderScreen(push);
+  // JEF-750: both links pushed /login, stacking a second Login on the first.
+  it.each(['forgot-password-back-button', 'Back to sign in'])(
+    'goes back to the Login it came from from %s',
+    async (target) => {
+      const router = {
+        push: jest.fn(),
+        back: jest.fn(),
+        replace: jest.fn(),
+        canGoBack: () => true,
+      };
+      mockedUseRouter.mockReturnValue(router as never);
+      const { getByTestId, getByText } = await render(<ForgotPasswordScreen />);
 
-    await fireEvent.press(getByText('Back to sign in'));
+      await fireEvent.press(target.startsWith('forgot-') ? getByTestId(target) : getByText(target));
 
-    await waitFor(() => expect(push).toHaveBeenCalledWith('/login'));
+      expect(router.back).toHaveBeenCalled();
+      expect(router.push).not.toHaveBeenCalled();
+    },
+  );
+
+  it('replaces itself with Login when there is no screen to go back to', async () => {
+    const router = { push: jest.fn(), back: jest.fn(), replace: jest.fn(), canGoBack: () => false };
+    mockedUseRouter.mockReturnValue(router as never);
+    const { getByTestId } = await render(<ForgotPasswordScreen />);
+
+    await fireEvent.press(getByTestId('forgot-password-back-button'));
+
+    expect(router.replace).toHaveBeenCalledWith('/login');
+    expect(router.back).not.toHaveBeenCalled();
   });
 });

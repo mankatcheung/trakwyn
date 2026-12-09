@@ -146,7 +146,7 @@ export function DashboardScreen() {
             <Pressable
               key={event.id}
               style={styles.eventCard}
-              onPress={() => router.push(`./applications/${event.applicationId}`)}
+              onPress={() => router.push(`./dashboard/applications/${event.applicationId}`)}
               testID={`upcoming-event-${event.id}`}
             >
               <Text style={styles.eventHeadline}>
@@ -167,7 +167,7 @@ export function DashboardScreen() {
         ) : isError ? (
           <Text style={styles.error}>{getErrorMessage(error)}</Text>
         ) : recentApps.length === 0 ? (
-          <Pressable onPress={() => router.push('./applications/new')}>
+          <Pressable onPress={() => router.push('./dashboard/applications/new')}>
             <Text style={styles.emptyText}>{t('recent.empty')}</Text>
           </Pressable>
         ) : (
@@ -177,7 +177,7 @@ export function DashboardScreen() {
               <Pressable
                 key={app.id}
                 style={styles.appRow}
-                onPress={() => router.push(`./applications/${app.id}`)}
+                onPress={() => router.push(`./dashboard/applications/${app.id}`)}
                 testID={`recent-application-${app.id}`}
               >
                 <View style={styles.appLogo}>
