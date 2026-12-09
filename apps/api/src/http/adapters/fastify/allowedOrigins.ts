@@ -9,7 +9,9 @@ const DEFAULT_ORIGINS = ['http://localhost:3000'];
 /**
  * A preview pattern from `CORS_PREVIEW_ORIGIN_PATTERN`, anchored so it must
  * match the whole origin. Ignored in production: previews should point at a
- * non-production API, and a wildcard there is what JEF-746 removed.
+ * non-production API, and a wildcard there is what JEF-746 removed. A pattern
+ * that does not compile fails startup, so a typo is not mistaken for a CORS
+ * bug.
  */
 function previewPattern(env: NodeJS.ProcessEnv): RegExp | null {
   if (env[ENV.NODE_ENV] === NODE_ENV.PRODUCTION) return null;
@@ -17,9 +19,26 @@ function previewPattern(env: NodeJS.ProcessEnv): RegExp | null {
   if (!raw) return null;
   try {
     return new RegExp(`^(?:${raw})$`);
-  } catch {
-    return null;
+  } catch (err) {
+    const reason = err instanceof Error ? err.message : String(err);
+    throw new Error(
+      `${ENV.CORS_PREVIEW_ORIGIN_PATTERN} is not a valid regular expression: ${reason}`,
+    );
   }
+}
+
+/**
+ * A Safari or Firefox extension origin. Their hosts are per-install UUIDs, so
+ * they are admitted by scheme, which admits every extension in that browser.
+ * The Clipper sends Bearer tokens and never the API's cookies (its `fetch`
+ * keeps the default `same-origin` credentials), so the origin guard refuses a
+ * cookie-carrying write from one of these: any such request is not the Clipper.
+ */
+export function isSchemeOnlyExtensionOrigin(origin: string): boolean {
+  return (
+    origin.startsWith(EXTENSION_ORIGIN_SCHEME.SAFARI) ||
+    origin.startsWith(EXTENSION_ORIGIN_SCHEME.FIREFOX)
+  );
 }
 
 /**
@@ -49,7 +68,6 @@ export function buildOriginPredicate(env: NodeJS.ProcessEnv = process.env): Orig
   return (origin) =>
     listed.has(origin) ||
     chromeOrigins.has(origin) ||
-    origin.startsWith(EXTENSION_ORIGIN_SCHEME.SAFARI) ||
-    origin.startsWith(EXTENSION_ORIGIN_SCHEME.FIREFOX) ||
+    isSchemeOnlyExtensionOrigin(origin) ||
     (preview?.test(origin) ?? false);
 }

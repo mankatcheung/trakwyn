@@ -383,11 +383,11 @@ describe('mcp integration', () => {
 
     // The session cookie is SameSite=None in production, so the browser would
     // attach it here. Origin is what stops the request: the global origin
-    // guard for an unknown site, and the exact web-app match for an origin the
-    // global policy admits (the Clipper's).
+    // guard refuses an unknown site, and a scheme-matched extension origin
+    // carrying a cookie. The route's own exact web-app match is the next test.
     for (const [origin, error] of [
       ['https://attacker.vercel.app', 'forbidden_origin'],
-      ['safari-web-extension://0F2A6B1C-3D4E-4F50-8A9B-C0D1E2F3A4B5', 'invalid_request'],
+      ['safari-web-extension://0F2A6B1C-3D4E-4F50-8A9B-C0D1E2F3A4B5', 'forbidden_origin'],
     ] as const) {
       const res = await testApp.app.inject({
         remoteAddress: clientIp,

@@ -46,6 +46,8 @@ describe('originGuard', () => {
       'https://evil.vercel.app',
       'null',
       `chrome-extension://${'b'.repeat(32)}`,
+      'safari-web-extension://6f1c0d2e-0000-4000-8000-000000000000',
+      'moz-extension://6f1c0d2e-0000-4000-8000-000000000000',
     ]) {
       const res = await app.inject({
         method: 'POST',
@@ -75,6 +77,22 @@ describe('originGuard', () => {
         method: 'POST',
         url: '/graphql',
         headers: { ...withCookie, origin },
+        payload: {},
+      });
+      expect(res.statusCode).toBe(200);
+    }
+  });
+
+  it('lets a Safari or Firefox extension through with a Bearer token and no cookie', async () => {
+    app = await buildApp();
+    for (const origin of [
+      'safari-web-extension://6f1c0d2e-0000-4000-8000-000000000000',
+      'moz-extension://6f1c0d2e-0000-4000-8000-000000000000',
+    ]) {
+      const res = await app.inject({
+        method: 'POST',
+        url: '/graphql',
+        headers: { authorization: 'Bearer x', origin },
         payload: {},
       });
       expect(res.statusCode).toBe(200);

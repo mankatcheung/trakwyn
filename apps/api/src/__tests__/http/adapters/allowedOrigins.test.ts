@@ -48,7 +48,7 @@ describe('buildOriginPredicate', () => {
     expect(allowed('https://trakwyn-abc123-other.vercel.app')).toBe(false);
   });
 
-  it('ignores the preview pattern in production, and a malformed one', () => {
+  it('ignores the preview pattern in production', () => {
     const pattern = 'https://trakwyn-[a-z0-9]+-myteam\\.vercel\\.app';
     const origin = 'https://trakwyn-abc123-myteam.vercel.app';
     expect(
@@ -56,6 +56,15 @@ describe('buildOriginPredicate', () => {
         origin,
       ),
     ).toBe(false);
-    expect(buildOriginPredicate({ CORS_PREVIEW_ORIGIN_PATTERN: '(' })(origin)).toBe(false);
+  });
+
+  it('fails at startup on a preview pattern that does not compile', () => {
+    expect(() => buildOriginPredicate({ CORS_PREVIEW_ORIGIN_PATTERN: '(' })).toThrow(
+      'CORS_PREVIEW_ORIGIN_PATTERN',
+    );
+    // Production ignores the variable, so a stale value there cannot take the API down.
+    expect(() =>
+      buildOriginPredicate({ NODE_ENV: 'production', CORS_PREVIEW_ORIGIN_PATTERN: '(' }),
+    ).not.toThrow();
   });
 });
