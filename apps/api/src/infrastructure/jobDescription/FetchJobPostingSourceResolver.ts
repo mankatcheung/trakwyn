@@ -1,3 +1,4 @@
+import { pinnedFetchInit } from '#src/infrastructure/net/pinnedDispatcher.js';
 import type {
   IJobPostingSourceResolver,
   JobPostingSource,
@@ -62,6 +63,8 @@ export class FetchJobPostingSourceResolver implements IJobPostingSourceResolver 
         },
         signal: AbortSignal.timeout(JOB_POSTING_FETCH.TIMEOUT_MS),
         redirect: 'manual',
+        // Connect to the address that was checked (JEF-748).
+        ...pinnedFetchInit(),
       });
 
       if (this.isRedirect(response.status)) {

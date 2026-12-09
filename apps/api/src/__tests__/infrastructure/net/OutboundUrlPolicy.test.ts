@@ -70,8 +70,59 @@ describe('classifyAddress', () => {
     ['8.8.8.8', 'public'],
     ['2606:4700::1111', 'public'],
     ['not-an-ip', 'not_an_ip'],
+    // JEF-748: the forms Node's URL rewrites to, and ranges the old string
+    // prefixes missed.
+    ['::ffff:7f00:1', 'loopback'],
+    ['::ffff:a9fe:a9fe', 'link_local'],
+    ['::ffff:a00:1', 'rfc1918'],
+    ['0:0:0:0:0:ffff:7f00:1', 'loopback'],
+    ['::ffff:808:808', 'public'],
+    ['::7f00:1', 'loopback'],
+    ['64:ff9b::7f00:1', 'loopback'],
+    ['64:ff9b::a00:1', 'rfc1918'],
+    ['2002:7f00:1::1', 'loopback'],
+    ['fe90::1', 'link_local'],
+    ['febf::1', 'link_local'],
+    ['fe80::1%eth0', 'link_local'],
+    ['fec0::1', 'link_local'],
+    ['fdff::1', 'ula'],
+    ['192.0.0.1', 'reserved'],
+    ['198.18.0.1', 'reserved'],
+    ['198.19.255.255', 'reserved'],
+    ['198.20.0.1', 'public'],
+    ['2001:db8::1', 'public'],
   ])('classifies %s as %s', (ip, expected) => {
     expect(classifyAddress(ip)).toBe(expected);
+  });
+});
+
+describe('OutboundUrlPolicy IPv6 literals (JEF-748)', () => {
+  it.each([
+    ['http://[::ffff:7f00:1]/', 'loopback'],
+    ['http://[::ffff:127.0.0.1]/', 'loopback'],
+    ['http://[::ffff:a9fe:a9fe]/', 'link_local'],
+    ['http://[::ffff:a00:1]/', 'rfc1918'],
+    ['http://[::7f00:1]/', 'loopback'],
+    ['http://[64:ff9b::7f00:1]/', 'loopback'],
+    ['http://[fe90::1]/', 'link_local'],
+    ['http://[fec0::1]/', 'link_local'],
+  ])('refuses %s as %s in strict mode', async (url, addressClass) => {
+    const logger = makeLogger();
+    const policy = new OutboundUrlPolicy({ strict: true, logger, metrics: makeFakeMetrics() });
+
+    await expect(policy.assertAllowed(url, 'job-posting')).rejects.toMatchObject({
+      code: 'VALIDATION',
+    });
+    expect(vi.mocked(logger.warn).mock.calls[0]?.[2]).toMatchObject({
+      reason: 'private_address',
+      addressClass,
+    });
+  });
+
+  it('still allows a public IPv6 address', async () => {
+    await expect(
+      strict().assertAllowed('https://[2606:4700::1111]/', 'job-posting'),
+    ).resolves.toBeUndefined();
   });
 });
 

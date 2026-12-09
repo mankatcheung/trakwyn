@@ -117,6 +117,8 @@ cp apps/web/.env.example apps/web/.env
   - It is strict only when `NODE_ENV=production`, because dev and CI point at the local fake provider (`LLM_PROVIDER_MODE=fake`). `OUTBOUND_URL_POLICY=strict|permissive` overrides that.
   - Check at save time (`SaveLlmApiKeyUseCase`, `TestLlmApiKeyUseCase`) _and_ on every call or redirect hop (`OpenAICompatibleLLMProvider`, `FetchJobPostingSourceResolver`), since DNS can be re-pointed.
   - Register it with `asFunction`, not `asClass`.
+  - Addresses are classified by numeric value (`infrastructure/net/addressClassification.ts`), so IPv4-mapped, NAT64, 6to4 and the wider link-local forms count as the IPv4 or range they wrap (JEF-748).
+  - A strict `fetch` also connects through `pinnedFetchInit()` (`infrastructure/net/pinnedDispatcher.ts`), whose lookup refuses a private address at connect time, so DNS rebinding between the check and the connect fails. A new server-side fetch of a user URL spreads it into its init.
 - **Plans are decided by `IEntitlementService` (JEF-344), never by a constant in a use case.**
   - A Pro feature calls `assertFeature(userId, feature)` first; a per-user cap is passed to the repository (`applicationLimit`, `storageLimitBytes`) instead of being read from `CONTENT_LIMITS` there.
   - `PLANS_ENFORCED` is off by default, and then every feature is on but the caps that already existed stay. Only `EntitlementService` reads it.

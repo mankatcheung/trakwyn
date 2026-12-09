@@ -1,3 +1,4 @@
+import { pinnedFetchInit } from '#src/infrastructure/net/pinnedDispatcher.js';
 import type {
   CompanyResearch,
   CompanyResearchPage,
@@ -78,6 +79,8 @@ export class FetchCompanySiteResearchSource implements ICompanyResearchSource {
         headers: { 'User-Agent': COMPANY_RESEARCH.USER_AGENT, Accept: 'text/html;q=1' },
         signal: AbortSignal.timeout(COMPANY_RESEARCH.TIMEOUT_MS),
         redirect: 'manual',
+        // Connect to the address that was checked (JEF-748).
+        ...pinnedFetchInit(),
       });
 
       if (response.status >= 300 && response.status < 400 && response.status !== 304) {
