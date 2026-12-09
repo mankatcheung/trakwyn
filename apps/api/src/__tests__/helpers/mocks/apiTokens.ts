@@ -33,6 +33,7 @@ export const makeApiTokenRepository = (
   create: vi.fn(),
   updateLastUsed: vi.fn(),
   delete: vi.fn(),
+  deleteAllForUser: vi.fn(),
   ...overrides,
 });
 

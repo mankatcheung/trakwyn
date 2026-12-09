@@ -95,4 +95,15 @@ export class CachedMcpOAuthTokenRepository implements IMcpOAuthTokenRepository {
     });
     return revokedHashes;
   }
+
+  /** Same cache rule as `revokeFamily`: drop exactly the hashes that were revoked. */
+  async revokeAllForUser(userId: string, revokedAt: Date): Promise<string[]> {
+    const revokedHashes = await this.inner.revokeAllForUser(userId, revokedAt);
+    await runAfterCommit(async () => {
+      await Promise.all(
+        revokedHashes.map((hash) => this.cache.delete(CACHE_KEYS.mcpOAuthTokenByHash(hash))),
+      );
+    });
+    return revokedHashes;
+  }
 }

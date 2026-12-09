@@ -17,6 +17,7 @@ import { DrizzlePushSubscriptionRepository } from '#src/infrastructure/db/reposi
 import { DrizzleMcpOAuthClientRepository } from '#src/infrastructure/db/repositories/DrizzleMcpOAuthClientRepository.js';
 import { DrizzleMcpOAuthAuthorizationCodeRepository } from '#src/infrastructure/db/repositories/DrizzleMcpOAuthAuthorizationCodeRepository.js';
 import { DrizzleMcpOAuthRefreshTokenRepository } from '#src/infrastructure/db/repositories/DrizzleMcpOAuthRefreshTokenRepository.js';
+import { DrizzleApiTokenRepository } from '#src/infrastructure/db/repositories/DrizzleApiTokenRepository.js';
 import { DrizzleMcpOAuthTokenRepository } from '#src/infrastructure/db/repositories/DrizzleMcpOAuthTokenRepository.js';
 import { DrizzleWorkExperienceRepository } from '#src/infrastructure/db/repositories/DrizzleWorkExperienceRepository.js';
 import { DrizzleEducationRepository } from '#src/infrastructure/db/repositories/DrizzleEducationRepository.js';
@@ -122,6 +123,14 @@ describe('use-case transactions (JEF-427)', () => {
         userRepository: users,
         passwordResetTokenRepository: resetTokens,
         sessionRepository: failing(sessions, 'revokeAllForUser') as never,
+        apiTokenRepository: new DrizzleApiTokenRepository({ db: testDb.db }),
+        mcpOAuthTokenRepository: new DrizzleMcpOAuthTokenRepository({ db: testDb.db }),
+        mcpOAuthRefreshTokenRepository: new DrizzleMcpOAuthRefreshTokenRepository({
+          db: testDb.db,
+        }),
+        mcpOAuthAuthorizationCodeRepository: new DrizzleMcpOAuthAuthorizationCodeRepository({
+          db: testDb.db,
+        }),
         transactionManager: tm,
       });
 
@@ -133,17 +142,71 @@ describe('use-case transactions (JEF-427)', () => {
       expect((await resetTokens.findByTokenHash(sha256(raw)))!.usedAt).toBeNull();
     });
 
-    it('commits all three writes on success', async () => {
+    it('keeps the API tokens and sessions when the last revocation fails', async () => {
       const { userId, raw } = await seed();
+      const apiTokens = new DrizzleApiTokenRepository({ db: testDb.db });
+      await apiTokens.create({
+        id: nanoid(),
+        userId,
+        name: 'CLI',
+        tokenHash: sha256(nanoid()),
+        scope: 'full',
+      });
       const useCase = new ResetPasswordUseCase({
         passwordHasher,
         userRepository: users,
         passwordResetTokenRepository: resetTokens,
         sessionRepository: sessions,
+        apiTokenRepository: apiTokens,
+        mcpOAuthTokenRepository: new DrizzleMcpOAuthTokenRepository({ db: testDb.db }),
+        mcpOAuthRefreshTokenRepository: new DrizzleMcpOAuthRefreshTokenRepository({
+          db: testDb.db,
+        }),
+        mcpOAuthAuthorizationCodeRepository: failing(
+          new DrizzleMcpOAuthAuthorizationCodeRepository({ db: testDb.db }),
+          'expirePendingForUser',
+        ),
         transactionManager: tm,
       });
 
+      await expect(
+        useCase.execute({ token: raw, newPassword: 'Str0ng!Passw0rd#1' }),
+      ).rejects.toThrow('simulated failure');
+
+      expect(await apiTokens.findAllByUserId(userId)).toHaveLength(1);
+      expect(await sessions.findActiveByUserId(userId)).toHaveLength(1);
+      expect((await users.findById(userId))!.passwordHash).toBe('old-hash');
+      expect((await resetTokens.findByTokenHash(sha256(raw)))!.usedAt).toBeNull();
+    });
+
+    it('commits all the writes on success', async () => {
+      const { userId, raw } = await seed();
+      const apiTokens = new DrizzleApiTokenRepository({ db: testDb.db });
+      const useCase = new ResetPasswordUseCase({
+        passwordHasher,
+        userRepository: users,
+        passwordResetTokenRepository: resetTokens,
+        sessionRepository: sessions,
+        apiTokenRepository: apiTokens,
+        mcpOAuthTokenRepository: new DrizzleMcpOAuthTokenRepository({ db: testDb.db }),
+        mcpOAuthRefreshTokenRepository: new DrizzleMcpOAuthRefreshTokenRepository({
+          db: testDb.db,
+        }),
+        mcpOAuthAuthorizationCodeRepository: new DrizzleMcpOAuthAuthorizationCodeRepository({
+          db: testDb.db,
+        }),
+        transactionManager: tm,
+      });
+      await apiTokens.create({
+        id: nanoid(),
+        userId,
+        name: 'CLI',
+        tokenHash: sha256(nanoid()),
+        scope: 'full',
+      });
+
       await useCase.execute({ token: raw, newPassword: 'Str0ng!Passw0rd#1' });
+      expect(await apiTokens.findAllByUserId(userId)).toHaveLength(0);
 
       expect((await users.findById(userId))!.passwordHash).not.toBe('old-hash');
       expect((await resetTokens.findByTokenHash(sha256(raw)))!.usedAt).not.toBeNull();

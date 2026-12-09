@@ -95,4 +95,20 @@ export class CachedApiTokenRepository implements IApiTokenRepository {
       }
     });
   }
+
+  async deleteAllForUser(userId: string): Promise<void> {
+    // Read from the database, not the cached list: the eviction below has to
+    // name every token that is about to go, and a stale list would miss one.
+    const existing = await this.inner.findAllByUserId(userId);
+    await this.inner.deleteAllForUser(userId);
+    await runAfterCommit(async () => {
+      await Promise.all([
+        this.cache.delete(CACHE_KEYS.apiTokenList(userId)),
+        ...existing.flatMap((token) => [
+          this.cache.delete(CACHE_KEYS.apiTokenById(token.id)),
+          this.cache.delete(CACHE_KEYS.apiTokenByHash(token.tokenHash)),
+        ]),
+      ]);
+    });
+  }
 }

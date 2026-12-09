@@ -26,7 +26,11 @@ export class VerifyEmailUseCase implements IVerifyEmailUseCase {
     if (
       !verificationToken ||
       verificationToken.usedAt ||
-      verificationToken.expiresAt < new Date()
+      verificationToken.expiresAt < new Date() ||
+      // An email-change link proves its *new* address, which is not the one the
+      // account holds. Accepting it here verifies an address nobody has proved
+      // they own (JEF-747). `confirmEmailChange` is its only consumer.
+      verificationToken.newEmail
     ) {
       throw new UnauthorizedError('Invalid or expired verification link');
     }

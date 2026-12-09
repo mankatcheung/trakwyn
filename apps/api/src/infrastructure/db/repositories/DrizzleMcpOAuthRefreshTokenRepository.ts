@@ -51,6 +51,13 @@ export class DrizzleMcpOAuthRefreshTokenRepository implements IMcpOAuthRefreshTo
       );
   }
 
+  async revokeAllForUser(userId: string, revokedAt: Date): Promise<void> {
+    await this.db
+      .update(mcpOAuthRefreshToken)
+      .set({ revokedAt })
+      .where(and(eq(mcpOAuthRefreshToken.userId, userId), isNull(mcpOAuthRefreshToken.revokedAt)));
+  }
+
   private toEntity(row: typeof mcpOAuthRefreshToken.$inferSelect): McpOAuthRefreshToken {
     return {
       id: row.id,

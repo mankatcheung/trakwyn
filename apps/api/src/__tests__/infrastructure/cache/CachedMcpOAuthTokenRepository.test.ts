@@ -32,6 +32,7 @@ describe('CachedMcpOAuthTokenRepository', () => {
       updateLastUsed: vi.fn().mockResolvedValue(undefined),
       revoke: vi.fn().mockResolvedValue(undefined),
       revokeFamily: vi.fn().mockResolvedValue([HASH]),
+      revokeAllForUser: vi.fn().mockResolvedValue([HASH]),
     };
     repository = new CachedMcpOAuthTokenRepository({
       drizzleMcpOAuthTokenRepository: inner,
@@ -73,6 +74,15 @@ describe('CachedMcpOAuthTokenRepository', () => {
       CACHE_KEYS.mcpOAuthTokenByHash('hash-b'),
       CACHE_KEYS.mcpOAuthTokenByHash('hash-c'),
     ]);
+  });
+
+  it('drops the cached rows when every token of a user is revoked (JEF-747)', async () => {
+    await repository.findByTokenHash(HASH);
+
+    await repository.revokeAllForUser('user-1', new Date());
+
+    await repository.findByTokenHash(HASH);
+    expect(inner.findByTokenHash).toHaveBeenCalledTimes(2);
   });
 
   it('invalidates exactly what the write says it revoked', async () => {
