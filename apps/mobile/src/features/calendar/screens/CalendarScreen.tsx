@@ -11,6 +11,11 @@ import type { ThemeColors } from '../../../theme/colors';
 import { fixedColors } from '../../../theme/colors';
 import { useLanguage } from '../../../i18n/LanguageContext';
 
+/** How far the period title may shrink to fit on one line, for narrow screens and long locales. */
+const TITLE_MIN_FONT_SCALE = 0.7;
+/** The most system text size may enlarge the title: past this even the shrunk date is cut off. */
+const TITLE_MAX_FONT_SIZE_MULTIPLIER = 1.3;
+
 function eventDotColor(colors: ThemeColors): Record<CalendarEventKind, string> {
   return {
     applied: colors.primary,
@@ -44,9 +49,10 @@ function periodLabel(
     });
     return `${start} – ${end}`;
   }
+  // Short names: the long form does not fit beside the arrows on a phone.
   return anchor.toLocaleDateString(locale, {
-    weekday: 'long',
-    month: 'long',
+    weekday: 'short',
+    month: 'short',
     day: 'numeric',
     year: 'numeric',
   });
@@ -126,7 +132,14 @@ export function CalendarScreen() {
   return (
     <View style={styles.container}>
       <View style={styles.header}>
-        <Text style={styles.headerTitle} numberOfLines={1}>
+        <Text
+          style={styles.headerTitle}
+          numberOfLines={1}
+          adjustsFontSizeToFit
+          minimumFontScale={TITLE_MIN_FONT_SCALE}
+          maxFontSizeMultiplier={TITLE_MAX_FONT_SIZE_MULTIPLIER}
+          testID="calendar-period-title"
+        >
           {periodLabel(viewMode, anchorDate, grid, resolvedLanguage)}
         </Text>
         <View style={styles.periodNav}>

@@ -17,10 +17,12 @@ import { dayKey } from '../../lib/calendarGrid';
 import type { CalendarEvent } from '../../types';
 import { useTheme } from '../../../../theme/ThemeContext';
 import { lightColors } from '../../../../theme/colors';
+import { useLanguage } from '../../../../i18n/LanguageContext';
 
 const mockedUseCalendarEvents = jest.mocked(useCalendarEvents);
 const mockedUseRouter = jest.mocked(useRouter);
 const mockedUseTheme = jest.mocked(useTheme);
+const mockedUseLanguage = jest.mocked(useLanguage);
 
 const today = new Date();
 const todayKey = dayKey(today);
@@ -51,6 +53,11 @@ describe('CalendarScreen', () => {
       setMode: jest.fn(),
     } as never);
     jest.clearAllMocks();
+    mockedUseLanguage.mockReturnValue({
+      mode: 'system',
+      resolvedLanguage: 'en',
+      setMode: jest.fn(),
+    } as never);
     mockedUseCalendarEvents.mockReturnValue({
       data: events,
       isLoading: false,
@@ -94,6 +101,47 @@ describe('CalendarScreen', () => {
     await fireEvent.press(getByTestId('calendar-view-day'));
 
     await findByText('Interview (Onsite) — Stripe');
+  });
+
+  describe('day-mode title (JEF-740)', () => {
+    beforeEach(() => {
+      // A long weekday and month name, which is what used to be cut off.
+      jest.useFakeTimers({ advanceTimers: true, now: new Date(2026, 8, 30, 12) });
+    });
+    afterEach(() => {
+      jest.useRealTimers();
+    });
+
+    it.each([
+      ['en', 'Wed, Sep 30, 2026'],
+      ['en-GB', 'Wed, 30 Sept 2026'],
+      ['zh-HK', '2026年9月30日週三'],
+    ])('uses the short date in %s', async (language, expected) => {
+      mockedUseLanguage.mockReturnValue({
+        mode: 'system',
+        resolvedLanguage: language,
+        setMode: jest.fn(),
+      } as never);
+      const { getByTestId } = await renderScreen();
+
+      await fireEvent.press(getByTestId('calendar-view-day'));
+
+      expect(getByTestId('calendar-period-title').props.children).toBe(expected);
+    });
+
+    it('shrinks a title that still does not fit instead of cutting it off', async () => {
+      const { getByTestId } = await renderScreen();
+
+      await fireEvent.press(getByTestId('calendar-view-day'));
+
+      expect(getByTestId('calendar-period-title').props).toMatchObject({
+        numberOfLines: 1,
+        adjustsFontSizeToFit: true,
+        minimumFontScale: 0.7,
+        // Caps large system text, which the shrink alone cannot absorb.
+        maxFontSizeMultiplier: 1.3,
+      });
+    });
   });
 
   it('shows a no-events message for a selected day with nothing scheduled', async () => {
