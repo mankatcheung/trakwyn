@@ -1,7 +1,11 @@
-import { buildSchema, parse, validate } from 'graphql';
+import { createRequire } from 'node:module';
 import { describe, expect, it } from 'vitest';
 import { graphqlValidationRules } from '#src/http/graphqlValidationRules.js';
 
+// The same graphql copy the rule and Mercurius use (see graphqlValidationRules.ts).
+const { buildSchema, parse, validate } = createRequire(import.meta.url)(
+  'graphql',
+) as typeof import('graphql');
 const schema = buildSchema('type Query { hello: String }');
 const errorsFor = (query: string, env: NodeJS.ProcessEnv) =>
   validate(schema, parse(query), graphqlValidationRules(env)).map((error) => error.message);
