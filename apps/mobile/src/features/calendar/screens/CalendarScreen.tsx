@@ -10,6 +10,8 @@ import { useTheme } from '../../../theme/ThemeContext';
 import type { ThemeColors } from '../../../theme/colors';
 import { fixedColors } from '../../../theme/colors';
 import { useLanguage } from '../../../i18n/LanguageContext';
+import { ChevronLeft, ChevronRight } from 'lucide-react-native';
+import { Icon } from '../../../components/Icon';
 
 /** How far the period title may shrink to fit on one line, for narrow screens and long locales. */
 const TITLE_MIN_FONT_SCALE = 0.7;
@@ -149,7 +151,7 @@ export function CalendarScreen() {
             testID="calendar-previous-period"
             hitSlop={8}
           >
-            <Text style={styles.periodArrow}>‹</Text>
+            <Icon icon={ChevronLeft} color={colors.textMuted} />
           </Pressable>
           <Pressable
             style={styles.periodArrowButton}
@@ -157,7 +159,7 @@ export function CalendarScreen() {
             testID="calendar-next-period"
             hitSlop={8}
           >
-            <Text style={styles.periodArrow}>›</Text>
+            <Icon icon={ChevronRight} color={colors.textMuted} />
           </Pressable>
         </View>
       </View>
@@ -321,7 +323,6 @@ function createStyles(colors: ThemeColors) {
       borderWidth: 1,
       borderColor: colors.border,
     },
-    periodArrow: { fontSize: 18, color: colors.textMuted, lineHeight: 20 },
     periodLabel: {
       fontSize: 14,
       fontWeight: '500',

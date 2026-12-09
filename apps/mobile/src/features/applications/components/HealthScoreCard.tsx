@@ -4,6 +4,8 @@ import { useTranslation } from 'react-i18next';
 import type { ApplicationHealthScore } from '../types';
 import { useTheme } from '../../../theme/ThemeContext';
 import type { ThemeColors } from '../../../theme/colors';
+import { ChevronDown, ChevronRight } from 'lucide-react-native';
+import { Icon, ICON_SIZE_SMALL } from '../../../components/Icon';
 
 function healthScoreTone(colors: ThemeColors, score: number): string {
   if (score >= 71) return colors.primary;
@@ -38,9 +40,13 @@ export function HealthScoreCard({ healthScore }: Props) {
         <Text style={styles.cardLabel}>{t('detail.healthScoreLabel')}</Text>
         <View style={styles.headerRight}>
           <Text style={[styles.healthScoreValue, { color: tone }]}>{healthScore.score} / 100</Text>
-          <Text style={styles.chevron} testID="health-score-chevron">
-            {expanded ? '▾' : '▸'}
-          </Text>
+          <View testID="health-score-chevron">
+            <Icon
+              icon={expanded ? ChevronDown : ChevronRight}
+              color={colors.textFaint}
+              size={ICON_SIZE_SMALL}
+            />
+          </View>
         </View>
       </View>
       <View style={styles.progressTrack}>
@@ -92,7 +98,6 @@ function createStyles(colors: ThemeColors) {
     headerRight: { flexDirection: 'row', alignItems: 'center', gap: 8 },
     cardLabel: { fontSize: 14, fontWeight: '500', color: colors.text },
     healthScoreValue: { fontSize: 16, fontWeight: '500' },
-    chevron: { fontSize: 13, color: colors.textFaint },
     progressTrack: {
       height: 8,
       borderRadius: 4,

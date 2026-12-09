@@ -18,6 +18,8 @@ import { initialsOf } from '../../../lib/initials';
 import type { CalendarEvent, CalendarEventKind } from '../types';
 import { useTheme } from '../../../theme/ThemeContext';
 import type { ThemeColors } from '../../../theme/colors';
+import { Star, TriangleAlert } from 'lucide-react-native';
+import { Icon, ICON_SIZE_SMALL } from '../../../components/Icon';
 
 function formatEventDate(iso: string): string {
   return new Date(iso).toLocaleDateString(undefined, { month: 'short', day: 'numeric' });
@@ -180,11 +182,19 @@ export function DashboardScreen() {
                   <Text style={styles.appLogoText}>{initialsOf(app.company).slice(0, 2)}</Text>
                 </View>
                 <View style={styles.appRowText}>
-                  <Text style={styles.appTitle}>
-                    {app.starred ? '★ ' : ''}
-                    {isOverdue ? '⚠ ' : ''}
-                    {app.role}
-                  </Text>
+                  <View style={styles.appTitleRow}>
+                    {app.starred ? (
+                      <View testID={`recent-application-starred-${app.id}`}>
+                        <Icon icon={Star} color={colors.textMuted} size={ICON_SIZE_SMALL} />
+                      </View>
+                    ) : null}
+                    {isOverdue ? (
+                      <View testID={`recent-application-overdue-${app.id}`}>
+                        <Icon icon={TriangleAlert} color={colors.danger} size={ICON_SIZE_SMALL} />
+                      </View>
+                    ) : null}
+                    <Text style={styles.appTitle}>{app.role}</Text>
+                  </View>
                   <Text style={styles.appSubtitle}>{app.company}</Text>
                 </View>
                 <StatusBadge status={app.status} />
@@ -287,7 +297,8 @@ function createStyles(colors: ThemeColors) {
     },
     appLogoText: { fontSize: 12, fontWeight: '500', color: colors.textMuted },
     appRowText: { flex: 1, gap: 2 },
-    appTitle: { fontSize: 15, fontWeight: '500', color: colors.text },
+    appTitleRow: { flexDirection: 'row', alignItems: 'center', gap: 4 },
+    appTitle: { flexShrink: 1, fontSize: 15, fontWeight: '500', color: colors.text },
     appSubtitle: { fontSize: 13, color: colors.textSubtle },
   });
 }

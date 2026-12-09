@@ -22,6 +22,12 @@ const base = {
   preset: 'jest-expo',
   // Shared teardown — see the file for what leaks without it.
   setupFilesAfterEnv: ['<rootDir>/src/__tests__/setupAfterEnv.ts'],
+  // lucide-react-native's `module` entry is ESM, which Jest's CommonJS runtime
+  // cannot load from node_modules. Its CommonJS build is the same code (JEF-742).
+  moduleNameMapper: {
+    '^lucide-react-native$':
+      '<rootDir>/node_modules/lucide-react-native/dist/cjs/lucide-react-native.js',
+  },
 };
 
 // testPathIgnorePatterns entries are regular expressions matched against the

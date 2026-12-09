@@ -18,6 +18,8 @@ import { forgotPasswordSchema } from './forgotPasswordSchema';
 import { useTheme } from '../../theme/ThemeContext';
 import type { ThemeColors } from '../../theme/colors';
 import { fixedColors } from '../../theme/colors';
+import { ChevronLeft } from 'lucide-react-native';
+import { Icon } from '../../components/Icon';
 
 const REQUEST_PASSWORD_RESET_MUTATION = `
   mutation RequestPasswordResetMobile($email: String!) {
@@ -84,7 +86,7 @@ export function ForgotPasswordScreen() {
           hitSlop={12}
           testID="forgot-password-back-button"
         >
-          <Text style={styles.backChevron}>‹</Text>
+          <Icon icon={ChevronLeft} color={colors.text} />
         </Pressable>
 
         <View style={styles.card}>
@@ -171,7 +173,6 @@ function createStyles(colors: ThemeColors) {
       alignItems: 'center',
       justifyContent: 'center',
     },
-    backChevron: { fontSize: 26, color: colors.text, fontWeight: '500' },
     card: {
       backgroundColor: colors.surface,
       borderRadius: 16,

@@ -107,9 +107,12 @@ describe('DashboardScreen', () => {
       refetch: jest.fn(),
     } as never);
 
-    const { findByText, getByTestId } = await renderScreen();
+    const { findByText, getByTestId, queryByTestId } = await renderScreen();
 
-    await findByText('★ Backend Engineer');
+    // The title is plain text; a starred application is marked by an icon, not a typed ★ (JEF-742).
+    await findByText('Backend Engineer');
+    expect(getByTestId('recent-application-starred-1')).toBeTruthy();
+    expect(queryByTestId('recent-application-overdue-1')).toBeNull();
     expect(getByTestId('stat-card-Total')).toBeTruthy();
   });
 
