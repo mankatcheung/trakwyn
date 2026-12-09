@@ -66,6 +66,45 @@ describe('ConfirmDocumentUseCase', () => {
     expect((err as { code: string }).code).toBe('FORBIDDEN');
   });
 
+  it.each([
+    ['another user', 'users/user-2/applications/app-1/upload.pdf'],
+    ['another application', 'users/user-1/applications/app-2/upload.pdf'],
+    ['a traversal', 'users/user-1/applications/app-1/../../user-2/applications/app-1/x.pdf'],
+    ['a bare key', 'key'],
+  ])(
+    'refuses a storage key from %s and touches neither storage nor the database (JEF-749)',
+    async (_label, storageKey) => {
+      const documentRepository = makeDocumentRepository();
+      const storageProvider = makeStorageProvider();
+      const useCase = new ConfirmDocumentUseCase({
+        entitlementService: makeEntitlementService(),
+        applicationRepository: makeApplicationRepository({
+          findById: vi.fn().mockResolvedValue(makeApplication()),
+        }),
+        documentRepository,
+        storageProvider,
+        generateId: vi.fn(),
+      });
+
+      const err = await useCase
+        .execute({
+          userId: 'user-1',
+          applicationId: 'app-1',
+          storageKey,
+          name: 'file.pdf',
+          mimeType: 'application/pdf',
+          sizeBytes: 1000,
+        })
+        .catch((e) => e);
+
+      expect((err as { code: string }).code).toBe('VALIDATION');
+      expect(documentRepository.create).not.toHaveBeenCalled();
+      expect(storageProvider.headObject).not.toHaveBeenCalled();
+      // Not the caller's object, so the failure cleanup must not delete it either.
+      expect(storageProvider.delete).not.toHaveBeenCalled();
+    },
+  );
+
   it('throws VALIDATION when the mimeType is not allowed', async () => {
     const applicationRepository = makeApplicationRepository({
       findById: vi.fn().mockResolvedValue(makeApplication()),

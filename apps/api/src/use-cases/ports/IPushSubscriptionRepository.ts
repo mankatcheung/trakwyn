@@ -7,5 +7,7 @@ export interface IPushSubscriptionRepository {
     subscription: Omit<PushSubscription, 'createdAt' | 'updatedAt'>,
   ): Promise<PushSubscription>;
   deleteByEndpoint(endpoint: string): Promise<void>;
+  /** Deletes the endpoint only if it is this user's (JEF-749). */
+  deleteByUserIdAndEndpoint(userId: string, endpoint: string): Promise<void>;
   deleteByUserId(userId: string): Promise<void>;
 }

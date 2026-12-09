@@ -50,6 +50,13 @@ export class ConfirmDocumentUseCase implements IConfirmDocumentUseCase {
         throw new ForbiddenError('Forbidden');
       }
 
+      // The key comes from the client. Without this a user could attach another
+      // user's stored file to their own application, and the failure cleanup
+      // below deliberately skips a key that is not theirs (JEF-749).
+      if (!isOwnedUploadKey(input.storageKey, input.userId, input.applicationId)) {
+        throw new ValidationError('Invalid storage key');
+      }
+
       // The client says how big the file is, but only storage knows. A client
       // that under-reports would otherwise slip past the storage limit.
       if (this.deps.storageProvider) {

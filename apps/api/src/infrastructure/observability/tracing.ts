@@ -19,7 +19,7 @@ import { FastifyOtelInstrumentation } from '@fastify/otel';
 import {
   AUTH_HEADER,
   AXIOM,
-  DOCUMENT_FILE_ROUTE,
+  REDACTED_QUERY_PARAMS,
   ENV,
   NODE_ENV,
 } from '#src/infrastructure/config/constants.js';
@@ -204,9 +204,10 @@ export function startObservability(): void {
           applyCustomAttributesOnSpan: applyOperationSpanName,
           startIncomingSpanHook: incomingSpanAttributes,
           // The token in a document file link (JEF-51) is that file's
-          // credential until it expires; keep it out of url.query and
+          // credential until it expires, and an OAuth callback's code and state
+          // are credentials until spent (JEF-749); keep them out of url.query and
           // url.full. Fastify's log serializer does the same (index.ts).
-          redactedQueryParams: [DOCUMENT_FILE_ROUTE.TOKEN_PARAM],
+          redactedQueryParams: [...REDACTED_QUERY_PARAMS],
         },
         '@opentelemetry/instrumentation-graphql': {
           ignoreTrivialResolveSpans: true,

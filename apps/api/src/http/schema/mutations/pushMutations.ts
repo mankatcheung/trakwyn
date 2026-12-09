@@ -52,7 +52,7 @@ builder.mutationField('registerExpoPushToken', (t) =>
 );
 
 // Mobile reuses this mutation as-is to unregister an Expo push token: it
-// deletes by endpoint regardless of provider, and an Expo token is stored
+// deletes the caller's own subscription by endpoint regardless of provider, and an Expo token is stored
 // as the endpoint (see RegisterExpoPushTokenUseCase).
 builder.mutationField('unregisterPushSubscription', (t) =>
   t.boolean({
@@ -64,7 +64,10 @@ builder.mutationField('unregisterPushSubscription', (t) =>
         throw new GraphQLError('Unauthorized', { extensions: { code: ERROR_CODES.UNAUTHORIZED } });
       const { unregisterPushSubscriptionUseCase } = ctx.diScope.cradle;
       try {
-        await unregisterPushSubscriptionUseCase.execute({ endpoint: args.endpoint });
+        await unregisterPushSubscriptionUseCase.execute({
+          userId: ctx.user.sub,
+          endpoint: args.endpoint,
+        });
         return true;
       } catch (err) {
         throw fromCodedError(err);
