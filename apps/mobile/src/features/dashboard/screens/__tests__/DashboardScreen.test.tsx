@@ -1,5 +1,4 @@
 import React from 'react';
-import { StyleSheet } from 'react-native';
 import { fireEvent, render, waitFor } from '@testing-library/react-native';
 import '../../../../i18n';
 
@@ -38,6 +37,7 @@ import { DashboardScreen } from '../DashboardScreen';
 import type { Application } from '../../../applications/types';
 import { useTheme } from '../../../../theme/ThemeContext';
 import { lightColors } from '../../../../theme/colors';
+import { StyleSheet } from 'react-native';
 
 const mockedUseApplications = jest.mocked(useApplications);
 const mockedUseCalendarEvents = jest.mocked(useDashboardCalendarEvents);
