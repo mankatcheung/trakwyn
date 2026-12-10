@@ -239,6 +239,13 @@
       "when": 1796591791345,
       "tag": "0033_sharp_shaman",
       "breakpoints": true
+    },
+    {
+      "idx": 34,
+      "version": "7",
+      "when": 1796928004739,
+      "tag": "0034_mute_green_goblin",
+      "breakpoints": true
     }
   ]
 }

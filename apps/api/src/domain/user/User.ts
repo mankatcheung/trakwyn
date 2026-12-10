@@ -1,10 +1,13 @@
 import type { Plan, PlanSource } from '#src/domain/plan/Plan.js';
 import type { AiSource } from '#src/domain/user/AiSource.js';
 import type { OnboardingGoal } from '#src/domain/user/OnboardingGoal.js';
+import type { UserRole } from '#src/domain/user/UserRole.js';
 
 export interface User {
   id: string;
   email: string;
+  /** Account role (`'user'` or `'admin'`, JEF-196). */
+  role: UserRole;
   /** Null for accounts created via OAuth sign-up that never set a password. */
   passwordHash: string | null;
   name: string | null;

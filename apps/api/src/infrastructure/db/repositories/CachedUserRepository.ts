@@ -1,6 +1,10 @@
 import type { User } from '#src/domain/user/User.js';
 import { normalizeEmail } from '#src/domain/user/normalizeEmail.js';
-import type { IUserRepository } from '#src/use-cases/ports/IUserRepository.js';
+import type {
+  FindUsersPagePagination,
+  IUserRepository,
+  UsersPage,
+} from '#src/use-cases/ports/IUserRepository.js';
 import type { ICache } from '#src/infrastructure/cache/ICache.js';
 import { BoundedMap } from '#src/infrastructure/cache/BoundedMap.js';
 import { CACHE, CACHE_KEYS } from '#src/infrastructure/config/constants.js';
@@ -45,6 +49,11 @@ export class CachedUserRepository implements IUserRepository {
   // for a query that runs once a week, so it passes straight through.
   findAll(): Promise<User[]> {
     return this.inner.findAll();
+  }
+
+  // Not cached: admin user list is low-frequency and must reflect new sign-ups immediately (JEF-196).
+  findPage(pagination: FindUsersPagePagination): Promise<UsersPage> {
+    return this.inner.findPage(pagination);
   }
 
   // Not cached: only two low-frequency, already-rate-limited call sites

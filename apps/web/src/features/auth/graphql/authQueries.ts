@@ -8,6 +8,7 @@ export const SESSION_GATE_QUERY = graphql(`
   query SessionGate {
     me {
       email
+      role
       emailVerified
       deletionScheduledAt
       onboardingCompletedAt

@@ -1,4 +1,4 @@
-import { and, eq, asc, lte, sql } from 'drizzle-orm';
+import { and, eq, asc, desc, lt, lte, or, sql } from 'drizzle-orm';
 import type { DrizzleDb, DrizzleClient } from '../client.js';
 import { user } from '../schema.js';
 import type { User } from '#src/domain/user/User.js';
@@ -6,7 +6,12 @@ import { normalizeEmail } from '#src/domain/user/normalizeEmail.js';
 import type { Plan, PlanSource } from '#src/domain/plan/Plan.js';
 import type { AiSource } from '#src/domain/user/AiSource.js';
 import type { OnboardingGoal } from '#src/domain/user/OnboardingGoal.js';
-import type { IUserRepository } from '#src/use-cases/ports/IUserRepository.js';
+import type { UserRole } from '#src/domain/user/UserRole.js';
+import type {
+  FindUsersPagePagination,
+  IUserRepository,
+  UsersPage,
+} from '#src/use-cases/ports/IUserRepository.js';
 import { getClient } from '../transactionContext.js';
 import { ConflictError } from '#src/use-cases/errors/DomainError.js';
 import { DATABASE } from '#src/infrastructure/config/constants.js';
@@ -87,6 +92,39 @@ export class DrizzleUserRepository implements IUserRepository {
     return rows.map((r) => this.toEntity(r));
   }
 
+  async findPage(pagination: FindUsersPagePagination): Promise<UsersPage> {
+    const { cursor, limit } = pagination;
+    const [countRow] = await this.db.select({ count: sql<number>`count(*)::int` }).from(user);
+    const totalCount = countRow?.count ?? 0;
+
+    const conditions = [];
+    if (cursor) {
+      const [cursorRow] = await this.db
+        .select({ createdAt: user.createdAt, id: user.id })
+        .from(user)
+        .where(eq(user.id, cursor))
+        .limit(1);
+      if (!cursorRow) {
+        return { items: [], hasNextPage: false, totalCount };
+      }
+      conditions.push(
+        or(
+          lt(user.createdAt, cursorRow.createdAt),
+          and(eq(user.createdAt, cursorRow.createdAt), lt(user.id, cursorRow.id)),
+        )!,
+      );
+    }
+
+    const baseQuery = this.db.select().from(user);
+    const rows = await (conditions.length > 0 ? baseQuery.where(and(...conditions)) : baseQuery)
+      .orderBy(desc(user.createdAt), desc(user.id))
+      .limit(limit + 1);
+
+    const hasNextPage = rows.length > limit;
+    const items = hasNextPage ? rows.slice(0, limit) : rows;
+    return { items: items.map((r) => this.toEntity(r)), hasNextPage, totalCount };
+  }
+
   async findScheduledForDeletionBefore(cutoff: Date): Promise<User[]> {
     const rows = await this.db
       .select()
@@ -115,6 +153,7 @@ export class DrizzleUserRepository implements IUserRepository {
     id: string,
     data: {
       email?: string;
+      role?: UserRole;
       passwordHash?: string | null;
       name?: string | null;
       timezone?: string | null;
@@ -198,6 +237,7 @@ export class DrizzleUserRepository implements IUserRepository {
     return {
       id: row.id,
       email: row.email,
+      role: row.role as UserRole,
       passwordHash: row.passwordHash,
       name: row.name,
       timezone: row.timezone,

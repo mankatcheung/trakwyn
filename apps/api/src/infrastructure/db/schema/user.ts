@@ -15,6 +15,8 @@ export const user = pgTable(
   {
     id: text('id').primaryKey(),
     email: text('email').notNull(),
+    /** Account role: `user` or `admin` (JEF-196). */
+    role: text('role').notNull().default('user'),
     passwordHash: text('passwordHash'),
     name: text('name'),
     timezone: text('timezone'),

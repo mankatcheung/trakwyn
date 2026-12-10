@@ -45,6 +45,22 @@ export type ActivityLogConnection = {
   nextCursor?: Maybe<Scalars['String']['output']>;
 };
 
+export type AdminUser = {
+  __typename?: 'AdminUser';
+  createdAt?: Maybe<Scalars['String']['output']>;
+  email?: Maybe<Scalars['String']['output']>;
+  id?: Maybe<Scalars['ID']['output']>;
+  name?: Maybe<Scalars['String']['output']>;
+};
+
+export type AdminUserConnection = {
+  __typename?: 'AdminUserConnection';
+  hasNextPage?: Maybe<Scalars['Boolean']['output']>;
+  items?: Maybe<Array<AdminUser>>;
+  nextCursor?: Maybe<Scalars['String']['output']>;
+  totalCount?: Maybe<Scalars['Int']['output']>;
+};
+
 /** What one hosted AI action costs, in credits. */
 export type AiCreditCost = {
   __typename?: 'AiCreditCost';
@@ -1883,6 +1899,7 @@ export type Query = {
   /** @deprecated Use activityLogsPage, which returns the log a page at a time. */
   activityLogs?: Maybe<Array<ActivityLog>>;
   activityLogsPage?: Maybe<ActivityLogConnection>;
+  adminUsers?: Maybe<AdminUserConnection>;
   apiTokens?: Maybe<Array<ApiToken>>;
   application?: Maybe<JobApplication>;
   applicationChannelAnalytics?: Maybe<ApplicationChannelAnalytics>;
@@ -1953,6 +1970,11 @@ export type QueryActivityLogsArgs = {
 
 export type QueryActivityLogsPageArgs = {
   applicationId: Scalars['ID']['input'];
+  cursor?: InputMaybe<Scalars['String']['input']>;
+  limit?: InputMaybe<Scalars['Int']['input']>;
+};
+
+export type QueryAdminUsersArgs = {
   cursor?: InputMaybe<Scalars['String']['input']>;
   limit?: InputMaybe<Scalars['Int']['input']>;
 };
@@ -2351,6 +2373,7 @@ export type User = {
   onboardingGoals?: Maybe<Array<OnboardingGoal>>;
   phone?: Maybe<Scalars['String']['output']>;
   profileLinks?: Maybe<Array<Scalars['String']['output']>>;
+  role?: Maybe<UserRole>;
   /** How this user confirms it is them before a sensitive change, in the order to offer them (JEF-463). */
   stepUpMethods?: Maybe<Array<StepUpMethod>>;
   storageLimitBytes?: Maybe<Scalars['Float']['output']>;
@@ -2359,6 +2382,8 @@ export type User = {
   timezone?: Maybe<Scalars['String']['output']>;
   useCrossApplicationContext?: Maybe<Scalars['Boolean']['output']>;
 };
+
+export type UserRole = 'admin' | 'user';
 
 export type WeeklyApplicationGoal = {
   __typename?: 'WeeklyApplicationGoal';
@@ -2405,6 +2430,28 @@ export type CancelAccountDeletionMutationVariables = Exact<{
 export type CancelAccountDeletionMutation = {
   __typename?: 'Mutation';
   cancelAccountDeletion?: boolean | null;
+};
+
+export type AdminUsersQueryVariables = Exact<{
+  cursor?: InputMaybe<Scalars['String']['input']>;
+  limit?: InputMaybe<Scalars['Int']['input']>;
+}>;
+
+export type AdminUsersQuery = {
+  __typename?: 'Query';
+  adminUsers?: {
+    __typename?: 'AdminUserConnection';
+    nextCursor?: string | null;
+    hasNextPage?: boolean | null;
+    totalCount?: number | null;
+    items?: Array<{
+      __typename?: 'AdminUser';
+      id?: string | null;
+      email?: string | null;
+      name?: string | null;
+      createdAt?: string | null;
+    }> | null;
+  } | null;
 };
 
 export type RateAiOutputMutationVariables = Exact<{
@@ -2573,7 +2620,7 @@ export type AccountAvatarQueryVariables = Exact<{ [key: string]: never }>;
 
 export type AccountAvatarQuery = {
   __typename?: 'Query';
-  me?: { __typename?: 'User'; avatarUrl?: string | null } | null;
+  me?: { __typename?: 'User'; avatarUrl?: string | null; role?: UserRole | null } | null;
 };
 
 export type UpdateApplicationMutationVariables = Exact<{
@@ -2992,6 +3039,7 @@ export type SessionGateQuery = {
   me?: {
     __typename?: 'User';
     email?: string | null;
+    role?: UserRole | null;
     emailVerified?: boolean | null;
     deletionScheduledAt?: string | null;
     onboardingCompletedAt?: string | null;
@@ -5525,6 +5573,70 @@ export const CancelAccountDeletionDocument = {
     },
   ],
 } as unknown as DocumentNode<CancelAccountDeletionMutation, CancelAccountDeletionMutationVariables>;
+export const AdminUsersDocument = {
+  kind: 'Document',
+  definitions: [
+    {
+      kind: 'OperationDefinition',
+      operation: 'query',
+      name: { kind: 'Name', value: 'AdminUsers' },
+      variableDefinitions: [
+        {
+          kind: 'VariableDefinition',
+          variable: { kind: 'Variable', name: { kind: 'Name', value: 'cursor' } },
+          type: { kind: 'NamedType', name: { kind: 'Name', value: 'String' } },
+        },
+        {
+          kind: 'VariableDefinition',
+          variable: { kind: 'Variable', name: { kind: 'Name', value: 'limit' } },
+          type: { kind: 'NamedType', name: { kind: 'Name', value: 'Int' } },
+        },
+      ],
+      selectionSet: {
+        kind: 'SelectionSet',
+        selections: [
+          {
+            kind: 'Field',
+            name: { kind: 'Name', value: 'adminUsers' },
+            arguments: [
+              {
+                kind: 'Argument',
+                name: { kind: 'Name', value: 'cursor' },
+                value: { kind: 'Variable', name: { kind: 'Name', value: 'cursor' } },
+              },
+              {
+                kind: 'Argument',
+                name: { kind: 'Name', value: 'limit' },
+                value: { kind: 'Variable', name: { kind: 'Name', value: 'limit' } },
+              },
+            ],
+            selectionSet: {
+              kind: 'SelectionSet',
+              selections: [
+                {
+                  kind: 'Field',
+                  name: { kind: 'Name', value: 'items' },
+                  selectionSet: {
+                    kind: 'SelectionSet',
+                    selections: [
+                      { kind: 'Field', name: { kind: 'Name', value: 'id' } },
+                      { kind: 'Field', name: { kind: 'Name', value: 'email' } },
+                      { kind: 'Field', name: { kind: 'Name', value: 'name' } },
+                      { kind: 'Field', name: { kind: 'Name', value: 'createdAt' } },
+                    ],
+                  },
+                },
+                { kind: 'Field', name: { kind: 'Name', value: 'nextCursor' } },
+                { kind: 'Field', name: { kind: 'Name', value: 'hasNextPage' } },
+                { kind: 'Field', name: { kind: 'Name', value: 'totalCount' } },
+              ],
+            },
+          },
+        ],
+      },
+    },
+  ],
+} as unknown as DocumentNode<AdminUsersQuery, AdminUsersQueryVariables>;
 export const RateAiOutputDocument = {
   kind: 'Document',
   definitions: [
@@ -5951,7 +6063,10 @@ export const AccountAvatarDocument = {
             name: { kind: 'Name', value: 'me' },
             selectionSet: {
               kind: 'SelectionSet',
-              selections: [{ kind: 'Field', name: { kind: 'Name', value: 'avatarUrl' } }],
+              selections: [
+                { kind: 'Field', name: { kind: 'Name', value: 'avatarUrl' } },
+                { kind: 'Field', name: { kind: 'Name', value: 'role' } },
+              ],
             },
           },
         ],
@@ -7337,6 +7452,7 @@ export const SessionGateDocument = {
               kind: 'SelectionSet',
               selections: [
                 { kind: 'Field', name: { kind: 'Name', value: 'email' } },
+                { kind: 'Field', name: { kind: 'Name', value: 'role' } },
                 { kind: 'Field', name: { kind: 'Name', value: 'emailVerified' } },
                 { kind: 'Field', name: { kind: 'Name', value: 'deletionScheduledAt' } },
                 { kind: 'Field', name: { kind: 'Name', value: 'onboardingCompletedAt' } },

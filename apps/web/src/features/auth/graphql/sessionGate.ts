@@ -16,8 +16,12 @@ import {
  * flow (JEF-460). One request answers all three, so the guard costs a single
  * round trip instead of two in a row.
  */
+export type UserRole = 'user' | 'admin';
+
+export const USER_ROLE_KEY = ['me', 'role'] as const;
+
 type SessionGateResponse = {
-  me: (EmailVerificationState & OnboardingState) | null;
+  me: (EmailVerificationState & OnboardingState & { role: UserRole }) | null;
 };
 
 /** How long an unfinished answer is trusted: the user may finish it in another tab or app. */
@@ -26,6 +30,7 @@ const UNFINISHED_STALE_MS = 10_000;
 export interface SessionGate {
   verification: EmailVerificationState | null;
   onboarding: OnboardingState | null;
+  role: UserRole | null;
 }
 
 function verificationStaleMs(state: EmailVerificationState): number {
@@ -67,21 +72,30 @@ async function readSessionGate(): Promise<SessionGate> {
     verificationStaleMs,
   );
   const onboarding = freshData<OnboardingState>(ONBOARDING_STATE_KEY, onboardingStaleMs);
-  if (verification && onboarding) return { verification, onboarding };
+  const role = freshData<UserRole>(USER_ROLE_KEY, () => Infinity);
+  if (verification && onboarding && role) return { verification, onboarding, role };
 
   try {
     const data = (await gqlClient.request(SESSION_GATE_QUERY)) as SessionGateResponse;
-    if (!data.me) return { verification: null, onboarding: null };
-    const { email, emailVerified, deletionScheduledAt, onboardingCompletedAt, onboardingGoals } =
-      data.me;
+    if (!data.me) return { verification: null, onboarding: null, role: null };
+    const {
+      email,
+      role: freshRole,
+      emailVerified,
+      deletionScheduledAt,
+      onboardingCompletedAt,
+      onboardingGoals,
+    } = data.me;
     const fresh: SessionGate = {
       verification: { email, emailVerified, deletionScheduledAt },
       onboarding: { onboardingCompletedAt, onboardingGoals },
+      role: freshRole,
     };
     queryClient.setQueryData(EMAIL_VERIFICATION_KEY, fresh.verification);
     queryClient.setQueryData(ONBOARDING_STATE_KEY, fresh.onboarding);
+    queryClient.setQueryData(USER_ROLE_KEY, fresh.role);
     return fresh;
   } catch {
-    return { verification: null, onboarding: null };
+    return { verification: null, onboarding: null, role: null };
   }
 }

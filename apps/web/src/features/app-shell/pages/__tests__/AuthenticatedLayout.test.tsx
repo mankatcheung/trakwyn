@@ -212,7 +212,7 @@ describe('AuthenticatedLayout', () => {
       mockSearch.mockReturnValue({ conversation: 'conv-1' });
       mockGql(mockGqlRequest, [
         respond(RECENT_CONVERSATIONS_QUERY, recent),
-        respond(AVATAR_QUERY, { me: { avatarUrl: null } }),
+        respond(AVATAR_QUERY, { me: { avatarUrl: null, role: 'user' } }),
       ]);
       render(<AuthenticatedLayout />, { wrapper: Wrapper });
 
@@ -233,12 +233,29 @@ describe('AuthenticatedLayout', () => {
     it('does not render conversation subitems outside the assistant section', () => {
       mockGql(mockGqlRequest, [
         respond(RECENT_CONVERSATIONS_QUERY, recent),
-        respond(AVATAR_QUERY, { me: { avatarUrl: null } }),
+        respond(AVATAR_QUERY, { me: { avatarUrl: null, role: 'user' } }),
       ]);
       render(<AuthenticatedLayout />, { wrapper: Wrapper });
 
       expect(screen.queryByText('Stripe prep')).not.toBeInTheDocument();
       expect(screen.queryByText('All chats')).not.toBeInTheDocument();
+    });
+  });
+
+  describe('admin navigation link (JEF-196)', () => {
+    it('hides the Admin link for regular users', async () => {
+      mockGql(mockGqlRequest, [respond(AVATAR_QUERY, { me: { avatarUrl: null, role: 'user' } })]);
+      render(<AuthenticatedLayout />, { wrapper: Wrapper });
+
+      await waitFor(() => expect(mockGqlRequest).toHaveBeenCalled());
+      expect(screen.queryByText('Admin')).not.toBeInTheDocument();
+    });
+
+    it('shows the Admin link for admin users', async () => {
+      mockGql(mockGqlRequest, [respond(AVATAR_QUERY, { me: { avatarUrl: null, role: 'admin' } })]);
+      render(<AuthenticatedLayout />, { wrapper: Wrapper });
+
+      await waitFor(() => expect(screen.getByText('Admin')).toBeInTheDocument());
     });
   });
 });

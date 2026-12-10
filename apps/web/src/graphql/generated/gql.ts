@@ -17,6 +17,7 @@ type Documents = {
   '\n  mutation RequestAccountDeletion {\n    requestAccountDeletion\n  }\n': typeof types.RequestAccountDeletionDocument;
   '\n  mutation ConfirmAccountDeletion($token: String!) {\n    confirmAccountDeletion(token: $token)\n  }\n': typeof types.ConfirmAccountDeletionDocument;
   '\n  mutation CancelAccountDeletion($token: String) {\n    cancelAccountDeletion(token: $token)\n  }\n': typeof types.CancelAccountDeletionDocument;
+  '\n  query AdminUsers($cursor: String, $limit: Int) {\n    adminUsers(cursor: $cursor, limit: $limit) {\n      items {\n        id\n        email\n        name\n        createdAt\n      }\n      nextCursor\n      hasNextPage\n      totalCount\n    }\n  }\n': typeof types.AdminUsersDocument;
   '\n  mutation RateAiOutput(\n    $targetKind: AiFeedbackTarget!\n    $targetId: ID!\n    $rating: AiFeedbackRating!\n    $reason: AiFeedbackReason\n  ) {\n    rateAiOutput(targetKind: $targetKind, targetId: $targetId, rating: $rating, reason: $reason) {\n      rating\n      reason\n    }\n  }\n': typeof types.RateAiOutputDocument;
   '\n  mutation ClearAiOutputRating($targetKind: AiFeedbackTarget!, $targetId: ID!) {\n    clearAiOutputRating(targetKind: $targetKind, targetId: $targetId)\n  }\n': typeof types.ClearAiOutputRatingDocument;
   '\n  query AnalyticsApplications {\n    applications {\n      id\n      company\n      role\n      status\n      appliedAt\n      createdAt\n      likelyGhosted\n    }\n  }\n': typeof types.AnalyticsApplicationsDocument;
@@ -25,7 +26,7 @@ type Documents = {
   '\n  query InterviewRoundAnalytics {\n    interviewRoundAnalytics {\n      byType {\n        type\n        passed\n        failed\n        pending\n        cancelled\n      }\n      roundsToOffer {\n        average\n        median\n        sampleSize\n      }\n      roundsToRejection {\n        average\n        median\n        sampleSize\n      }\n    }\n  }\n': typeof types.InterviewRoundAnalyticsDocument;
   '\n  query OfferAnalytics {\n    offerAnalytics {\n      trend {\n        offerId\n        applicationId\n        company\n        role\n        createdAt\n        currency\n        normalizedYearlySalary\n      }\n      byCurrency {\n        currency\n        count\n        minYearlySalary\n        maxYearlySalary\n        medianYearlySalary\n        averageYearlySalary\n      }\n    }\n  }\n': typeof types.OfferAnalyticsDocument;
   '\n  query ResponseTimeAnalytics {\n    responseTimeAnalytics {\n      timeInStage {\n        status\n        averageDays\n        medianDays\n        sampleSize\n      }\n      timeToFirstResponse {\n        averageDays\n        medianDays\n        sampleSize\n      }\n    }\n  }\n': typeof types.ResponseTimeAnalyticsDocument;
-  '\n  query AccountAvatar {\n    me {\n      avatarUrl\n    }\n  }\n': typeof types.AccountAvatarDocument;
+  '\n  query AccountAvatar {\n    me {\n      avatarUrl\n      role\n    }\n  }\n': typeof types.AccountAvatarDocument;
   '\n  mutation UpdateApplication($id: ID!, $input: UpdateApplicationInput!) {\n    updateApplication(id: $id, input: $input) {\n      id\n    }\n  }\n': typeof types.UpdateApplicationDocument;
   '\n  mutation UpdateApplicationFlags($id: ID!, $input: UpdateApplicationInput!) {\n    updateApplication(id: $id, input: $input) {\n      id\n      starred\n      status\n    }\n  }\n': typeof types.UpdateApplicationFlagsDocument;
   '\n  query ApplicationHealthScore($applicationId: ID!) {\n    applicationHealthScore(applicationId: $applicationId) {\n      score\n      label\n      criteria {\n        key\n        label\n        points\n        earned\n        met\n      }\n    }\n  }\n': typeof types.ApplicationHealthScoreDocument;
@@ -50,7 +51,7 @@ type Documents = {
   '\n  mutation PermanentlyDeleteApplication($id: ID!) {\n    permanentlyDeleteApplication(id: $id)\n  }\n': typeof types.PermanentlyDeleteApplicationDocument;
   '\n  mutation BulkRestoreApplications($ids: [ID!]!) {\n    bulkRestoreApplications(ids: $ids) {\n      restored\n    }\n  }\n': typeof types.BulkRestoreApplicationsDocument;
   '\n  mutation EmptyTrash {\n    emptyTrash {\n      deleted\n      failed\n    }\n  }\n': typeof types.EmptyTrashDocument;
-  '\n  query SessionGate {\n    me {\n      email\n      emailVerified\n      deletionScheduledAt\n      onboardingCompletedAt\n      onboardingGoals\n    }\n  }\n': typeof types.SessionGateDocument;
+  '\n  query SessionGate {\n    me {\n      email\n      role\n      emailVerified\n      deletionScheduledAt\n      onboardingCompletedAt\n      onboardingGoals\n    }\n  }\n': typeof types.SessionGateDocument;
   '\n  mutation Login($email: String!, $password: String!, $captchaToken: String) {\n    login(email: $email, password: $password, captchaToken: $captchaToken) {\n      success\n      totpRequired\n      accessToken\n    }\n  }\n': typeof types.LoginDocument;
   '\n  mutation LoginWithTotp($email: String!, $password: String!, $code: String!) {\n    loginWithTotp(email: $email, password: $password, code: $code)\n  }\n': typeof types.LoginWithTotpDocument;
   '\n  mutation Register($email: String!, $password: String!, $captchaToken: String) {\n    register(email: $email, password: $password, captchaToken: $captchaToken)\n  }\n': typeof types.RegisterDocument;
@@ -226,6 +227,8 @@ const documents: Documents = {
     types.ConfirmAccountDeletionDocument,
   '\n  mutation CancelAccountDeletion($token: String) {\n    cancelAccountDeletion(token: $token)\n  }\n':
     types.CancelAccountDeletionDocument,
+  '\n  query AdminUsers($cursor: String, $limit: Int) {\n    adminUsers(cursor: $cursor, limit: $limit) {\n      items {\n        id\n        email\n        name\n        createdAt\n      }\n      nextCursor\n      hasNextPage\n      totalCount\n    }\n  }\n':
+    types.AdminUsersDocument,
   '\n  mutation RateAiOutput(\n    $targetKind: AiFeedbackTarget!\n    $targetId: ID!\n    $rating: AiFeedbackRating!\n    $reason: AiFeedbackReason\n  ) {\n    rateAiOutput(targetKind: $targetKind, targetId: $targetId, rating: $rating, reason: $reason) {\n      rating\n      reason\n    }\n  }\n':
     types.RateAiOutputDocument,
   '\n  mutation ClearAiOutputRating($targetKind: AiFeedbackTarget!, $targetId: ID!) {\n    clearAiOutputRating(targetKind: $targetKind, targetId: $targetId)\n  }\n':
@@ -242,7 +245,8 @@ const documents: Documents = {
     types.OfferAnalyticsDocument,
   '\n  query ResponseTimeAnalytics {\n    responseTimeAnalytics {\n      timeInStage {\n        status\n        averageDays\n        medianDays\n        sampleSize\n      }\n      timeToFirstResponse {\n        averageDays\n        medianDays\n        sampleSize\n      }\n    }\n  }\n':
     types.ResponseTimeAnalyticsDocument,
-  '\n  query AccountAvatar {\n    me {\n      avatarUrl\n    }\n  }\n': types.AccountAvatarDocument,
+  '\n  query AccountAvatar {\n    me {\n      avatarUrl\n      role\n    }\n  }\n':
+    types.AccountAvatarDocument,
   '\n  mutation UpdateApplication($id: ID!, $input: UpdateApplicationInput!) {\n    updateApplication(id: $id, input: $input) {\n      id\n    }\n  }\n':
     types.UpdateApplicationDocument,
   '\n  mutation UpdateApplicationFlags($id: ID!, $input: UpdateApplicationInput!) {\n    updateApplication(id: $id, input: $input) {\n      id\n      starred\n      status\n    }\n  }\n':
@@ -291,7 +295,7 @@ const documents: Documents = {
     types.BulkRestoreApplicationsDocument,
   '\n  mutation EmptyTrash {\n    emptyTrash {\n      deleted\n      failed\n    }\n  }\n':
     types.EmptyTrashDocument,
-  '\n  query SessionGate {\n    me {\n      email\n      emailVerified\n      deletionScheduledAt\n      onboardingCompletedAt\n      onboardingGoals\n    }\n  }\n':
+  '\n  query SessionGate {\n    me {\n      email\n      role\n      emailVerified\n      deletionScheduledAt\n      onboardingCompletedAt\n      onboardingGoals\n    }\n  }\n':
     types.SessionGateDocument,
   '\n  mutation Login($email: String!, $password: String!, $captchaToken: String) {\n    login(email: $email, password: $password, captchaToken: $captchaToken) {\n      success\n      totpRequired\n      accessToken\n    }\n  }\n':
     types.LoginDocument,
@@ -658,6 +662,12 @@ export function graphql(
  * The graphql function is used to parse GraphQL queries into a document that can be used by GraphQL clients.
  */
 export function graphql(
+  source: '\n  query AdminUsers($cursor: String, $limit: Int) {\n    adminUsers(cursor: $cursor, limit: $limit) {\n      items {\n        id\n        email\n        name\n        createdAt\n      }\n      nextCursor\n      hasNextPage\n      totalCount\n    }\n  }\n',
+): (typeof documents)['\n  query AdminUsers($cursor: String, $limit: Int) {\n    adminUsers(cursor: $cursor, limit: $limit) {\n      items {\n        id\n        email\n        name\n        createdAt\n      }\n      nextCursor\n      hasNextPage\n      totalCount\n    }\n  }\n'];
+/**
+ * The graphql function is used to parse GraphQL queries into a document that can be used by GraphQL clients.
+ */
+export function graphql(
   source: '\n  mutation RateAiOutput(\n    $targetKind: AiFeedbackTarget!\n    $targetId: ID!\n    $rating: AiFeedbackRating!\n    $reason: AiFeedbackReason\n  ) {\n    rateAiOutput(targetKind: $targetKind, targetId: $targetId, rating: $rating, reason: $reason) {\n      rating\n      reason\n    }\n  }\n',
 ): (typeof documents)['\n  mutation RateAiOutput(\n    $targetKind: AiFeedbackTarget!\n    $targetId: ID!\n    $rating: AiFeedbackRating!\n    $reason: AiFeedbackReason\n  ) {\n    rateAiOutput(targetKind: $targetKind, targetId: $targetId, rating: $rating, reason: $reason) {\n      rating\n      reason\n    }\n  }\n'];
 /**
@@ -706,8 +716,8 @@ export function graphql(
  * The graphql function is used to parse GraphQL queries into a document that can be used by GraphQL clients.
  */
 export function graphql(
-  source: '\n  query AccountAvatar {\n    me {\n      avatarUrl\n    }\n  }\n',
-): (typeof documents)['\n  query AccountAvatar {\n    me {\n      avatarUrl\n    }\n  }\n'];
+  source: '\n  query AccountAvatar {\n    me {\n      avatarUrl\n      role\n    }\n  }\n',
+): (typeof documents)['\n  query AccountAvatar {\n    me {\n      avatarUrl\n      role\n    }\n  }\n'];
 /**
  * The graphql function is used to parse GraphQL queries into a document that can be used by GraphQL clients.
  */
@@ -856,8 +866,8 @@ export function graphql(
  * The graphql function is used to parse GraphQL queries into a document that can be used by GraphQL clients.
  */
 export function graphql(
-  source: '\n  query SessionGate {\n    me {\n      email\n      emailVerified\n      deletionScheduledAt\n      onboardingCompletedAt\n      onboardingGoals\n    }\n  }\n',
-): (typeof documents)['\n  query SessionGate {\n    me {\n      email\n      emailVerified\n      deletionScheduledAt\n      onboardingCompletedAt\n      onboardingGoals\n    }\n  }\n'];
+  source: '\n  query SessionGate {\n    me {\n      email\n      role\n      emailVerified\n      deletionScheduledAt\n      onboardingCompletedAt\n      onboardingGoals\n    }\n  }\n',
+): (typeof documents)['\n  query SessionGate {\n    me {\n      email\n      role\n      emailVerified\n      deletionScheduledAt\n      onboardingCompletedAt\n      onboardingGoals\n    }\n  }\n'];
 /**
  * The graphql function is used to parse GraphQL queries into a document that can be used by GraphQL clients.
  */

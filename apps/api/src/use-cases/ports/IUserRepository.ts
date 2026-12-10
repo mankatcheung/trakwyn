@@ -2,6 +2,18 @@ import type { User } from '#src/domain/user/User.js';
 import type { Plan, PlanSource } from '#src/domain/plan/Plan.js';
 import type { AiSource } from '#src/domain/user/AiSource.js';
 import type { OnboardingGoal } from '#src/domain/user/OnboardingGoal.js';
+import type { UserRole } from '#src/domain/user/UserRole.js';
+
+export interface FindUsersPagePagination {
+  cursor?: string;
+  limit: number;
+}
+
+export interface UsersPage {
+  items: User[];
+  hasNextPage: boolean;
+  totalCount: number;
+}
 
 export interface IUserRepository {
   findById(id: string): Promise<User | null>;
@@ -17,6 +29,8 @@ export interface IUserRepository {
   /** `findByBillingCustomerId` with the row locked, as `findByIdForUpdate` (JEF-701). */
   findByBillingCustomerIdForUpdate(customerId: string): Promise<User | null>;
   findAll(): Promise<User[]>;
+  /** Paginated users for the admin portal (JEF-196), newest first (`createdAt DESC, id DESC`). */
+  findPage(pagination: FindUsersPagePagination): Promise<UsersPage>;
   /** Accounts whose scheduled deletion date is at or before `cutoff` (JEF-463), oldest first. */
   findScheduledForDeletionBefore(cutoff: Date): Promise<User[]>;
   create(data: {
@@ -30,6 +44,7 @@ export interface IUserRepository {
     id: string,
     data: {
       email?: string;
+      role?: UserRole;
       passwordHash?: string | null;
       name?: string | null;
       timezone?: string | null;

@@ -1,0 +1,1 @@
+ALTER TABLE "User" ADD COLUMN "role" text DEFAULT 'user' NOT NULL;
