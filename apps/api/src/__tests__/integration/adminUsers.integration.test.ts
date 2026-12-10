@@ -17,10 +17,24 @@ const ME_ROLE_QUERY = `
 const ADMIN_USERS_QUERY = `
   query AdminUsers($cursor: String, $limit: Int) {
     adminUsers(cursor: $cursor, limit: $limit) {
-      items { id email name createdAt }
+      items { id email name plan planSource planExpiresAt createdAt }
       nextCursor
       hasNextPage
       totalCount
+    }
+  }
+`;
+
+const ADMIN_SET_USER_PLAN_MUTATION = `
+  mutation AdminSetUserPlan($userId: ID!, $plan: Plan!) {
+    adminSetUserPlan(userId: $userId, plan: $plan) {
+      id
+      email
+      name
+      plan
+      planSource
+      planExpiresAt
+      createdAt
     }
   }
 `;
@@ -108,7 +122,15 @@ describe('adminUsers GraphQL integration', () => {
   it('returns paginated registered users for an admin session', async () => {
     const page1 = await gql<{
       adminUsers: {
-        items: Array<{ id: string; email: string; name: string | null; createdAt: string }>;
+        items: Array<{
+          id: string;
+          email: string;
+          name: string | null;
+          plan: string;
+          planSource: string | null;
+          planExpiresAt: string | null;
+          createdAt: string;
+        }>;
         nextCursor: string | null;
         hasNextPage: boolean;
         totalCount: number;
@@ -123,7 +145,15 @@ describe('adminUsers GraphQL integration', () => {
 
     const page2 = await gql<{
       adminUsers: {
-        items: Array<{ id: string; email: string; name: string | null; createdAt: string }>;
+        items: Array<{
+          id: string;
+          email: string;
+          name: string | null;
+          plan: string;
+          planSource: string | null;
+          planExpiresAt: string | null;
+          createdAt: string;
+        }>;
         nextCursor: string | null;
         hasNextPage: boolean;
         totalCount: number;
@@ -137,5 +167,100 @@ describe('adminUsers GraphQL integration', () => {
 
     const emails = [page1.data!.adminUsers.items[0].email, page2.data!.adminUsers.items[0].email];
     expect(emails.sort()).toEqual(['admin@example.com', 'regular@example.com']);
+    expect(page1.data?.adminUsers.items[0].plan).toBe('free');
+  });
+
+  it('rejects adminSetUserPlan for unauthenticated, non-admin, and admin API token callers', async () => {
+    const cradle = testApp.app.diContainer.cradle as unknown as Cradle;
+    const regularUser = await cradle.userRepository.findByEmail('regular@example.com');
+
+    const unauth = await gql(ADMIN_SET_USER_PLAN_MUTATION, {
+      userId: regularUser!.id,
+      plan: 'pro',
+    });
+    expect(unauth.errors?.[0]?.extensions?.code).toBe('UNAUTHORIZED');
+
+    const nonAdmin = await gql(
+      ADMIN_SET_USER_PLAN_MUTATION,
+      { userId: regularUser!.id, plan: 'pro' },
+      userToken,
+    );
+    expect(nonAdmin.errors?.[0]?.extensions?.code).toBe('FORBIDDEN');
+
+    const createRes = await gql<{ createApiToken: { token: string } }>(
+      `mutation CreateApiToken { createApiToken(name: "cli-plan", scope: full) { token } }`,
+      undefined,
+      adminToken,
+    );
+    const apiToken = createRes.data!.createApiToken.token;
+    const viaApiToken = await gql(
+      ADMIN_SET_USER_PLAN_MUTATION,
+      { userId: regularUser!.id, plan: 'pro' },
+      apiToken,
+    );
+    expect(viaApiToken.errors?.[0]?.extensions?.code).toBe('FORBIDDEN');
+  });
+
+  it('allows an admin to grant Pro and revert to Free, and refuses active paid subscriptions', async () => {
+    const cradle = testApp.app.diContainer.cradle as unknown as Cradle;
+    const regularUser = await cradle.userRepository.findByEmail('regular@example.com');
+
+    // Upgrade Free -> Pro (grant)
+    const upgradeRes = await gql<{
+      adminSetUserPlan: {
+        id: string;
+        plan: string;
+        planSource: string | null;
+        planExpiresAt: string | null;
+      };
+    }>(ADMIN_SET_USER_PLAN_MUTATION, { userId: regularUser!.id, plan: 'pro' }, adminToken);
+
+    expect(upgradeRes.errors).toBeUndefined();
+    expect(upgradeRes.data?.adminSetUserPlan).toMatchObject({
+      id: regularUser!.id,
+      plan: 'pro',
+      planSource: 'grant',
+      planExpiresAt: null,
+    });
+
+    // Revert Pro (grant) -> Free
+    const revertRes = await gql<{
+      adminSetUserPlan: {
+        id: string;
+        plan: string;
+        planSource: string | null;
+        planExpiresAt: string | null;
+      };
+    }>(ADMIN_SET_USER_PLAN_MUTATION, { userId: regularUser!.id, plan: 'free' }, adminToken);
+
+    expect(revertRes.errors).toBeUndefined();
+    expect(revertRes.data?.adminSetUserPlan).toMatchObject({
+      id: regularUser!.id,
+      plan: 'free',
+      planSource: null,
+      planExpiresAt: null,
+    });
+
+    // Simulate active paid Polar subscription and verify CONFLICT leaves billing fields untouched
+    await cradle.userRepository.update(regularUser!.id, {
+      plan: 'pro',
+      planSource: 'subscription',
+      planExpiresAt: null,
+      billingCustomerId: 'cus_paid_1',
+      billingSubscriptionId: 'sub_paid_1',
+    });
+
+    const conflictRes = await gql(
+      ADMIN_SET_USER_PLAN_MUTATION,
+      { userId: regularUser!.id, plan: 'free' },
+      adminToken,
+    );
+    expect(conflictRes.errors?.[0]?.extensions?.code).toBe('CONFLICT');
+
+    const persisted = await cradle.userRepository.findById(regularUser!.id);
+    expect(persisted?.plan).toBe('pro');
+    expect(persisted?.planSource).toBe('subscription');
+    expect(persisted?.billingCustomerId).toBe('cus_paid_1');
+    expect(persisted?.billingSubscriptionId).toBe('sub_paid_1');
   });
 });

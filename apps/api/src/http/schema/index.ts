@@ -112,6 +112,7 @@ import './mutations/documentMutations.js';
 import './mutations/documentDraftMutations.js';
 import './mutations/draftHistoryMutations.js';
 import './mutations/userMutations.js';
+import './mutations/adminMutations.js';
 import './mutations/interviewRoundMutations.js';
 import './mutations/interviewQuestionMutations.js';
 import './mutations/mockInterviewQuestionMutations.js';

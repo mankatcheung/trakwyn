@@ -11,8 +11,25 @@ vi.mock('#/graphql/client', () => ({
   gqlClient: { request: mockGqlRequest },
 }));
 
-import { ADMIN_USERS_QUERY } from '#/features/admin/graphql/adminQueries';
+import {
+  ADMIN_SET_USER_PLAN_MUTATION,
+  ADMIN_USERS_QUERY,
+  type AdminUserItem,
+} from '#/features/admin/graphql/adminQueries';
 import { AdminUsersPage } from '../AdminUsersPage';
+
+function makeAdminUser(overrides: Partial<AdminUserItem> = {}): AdminUserItem {
+  return {
+    id: 'u1',
+    email: 'alice@example.com',
+    name: 'Alice Chen',
+    plan: 'free',
+    planSource: null,
+    planExpiresAt: null,
+    createdAt: '2026-05-02T10:30:00.000Z',
+    ...overrides,
+  };
+}
 
 function createWrapper() {
   const queryClient = new QueryClient({
@@ -27,32 +44,43 @@ function createWrapper() {
   };
 }
 
-describe('AdminUsersPage (JEF-196)', () => {
+describe('AdminUsersPage (JEF-196, JEF-753)', () => {
   beforeEach(() => {
     vi.clearAllMocks();
   });
 
-  it('renders registered users with name, email, created date, and total count', async () => {
+  it('renders registered users with name, email, plan tier, created date, and total count', async () => {
     mockGql(mockGqlRequest, [
       respond(ADMIN_USERS_QUERY, {
         adminUsers: {
           items: [
-            {
+            makeAdminUser({
               id: 'u1',
               email: 'alice@example.com',
               name: 'Alice Chen',
-              createdAt: '2026-05-02T10:30:00.000Z',
-            },
-            {
+              plan: 'free',
+              planSource: null,
+            }),
+            makeAdminUser({
               id: 'u2',
               email: 'bob@example.com',
               name: null,
+              plan: 'pro',
+              planSource: 'subscription',
               createdAt: '2026-05-01T08:00:00.000Z',
-            },
+            }),
+            makeAdminUser({
+              id: 'u3',
+              email: 'carol@example.com',
+              name: 'Carol Grant',
+              plan: 'pro',
+              planSource: 'grant',
+              createdAt: '2026-05-01T07:00:00.000Z',
+            }),
           ],
           nextCursor: null,
           hasNextPage: false,
-          totalCount: 2,
+          totalCount: 3,
         },
       }),
     ]);
@@ -65,8 +93,143 @@ describe('AdminUsersPage (JEF-196)', () => {
     expect(screen.getAllByText('Alice Chen').length).toBeGreaterThanOrEqual(1);
     expect(screen.getAllByText('bob@example.com').length).toBeGreaterThanOrEqual(1);
     expect(screen.getAllByText('No name').length).toBeGreaterThanOrEqual(1);
-    expect(screen.getByTestId('admin-users-count')).toHaveTextContent('2 users');
+    expect(screen.getAllByTestId('admin-user-plan-u1')[0]).toHaveTextContent('Free');
+    expect(screen.getAllByTestId('admin-user-plan-u2')[0]).toHaveTextContent('Pro');
+    expect(screen.getAllByText('Subscription').length).toBeGreaterThanOrEqual(1);
+    expect(screen.getAllByText('Grant').length).toBeGreaterThanOrEqual(1);
+    expect(screen.getAllByText('Managed by billing').length).toBeGreaterThanOrEqual(1);
+    expect(screen.getByTestId('admin-users-count')).toHaveTextContent('3 users');
     expect(screen.queryByRole('button', { name: 'Load more' })).not.toBeInTheDocument();
+  });
+
+  it('upgrades a free user to Pro and downgrades a granted Pro user to Free', async () => {
+    const user = userEvent.setup();
+    let u1Plan: 'free' | 'pro' = 'free';
+    let u1Source: 'grant' | null = null;
+    const mutationCalls: Array<{ userId: string; plan: string }> = [];
+
+    mockGql(mockGqlRequest, [
+      respond(ADMIN_USERS_QUERY, () => ({
+        adminUsers: {
+          items: [
+            makeAdminUser({
+              id: 'u1',
+              email: 'alice@example.com',
+              name: 'Alice Chen',
+              plan: u1Plan,
+              planSource: u1Source,
+            }),
+          ],
+          nextCursor: null,
+          hasNextPage: false,
+          totalCount: 1,
+        },
+      })),
+      respond(ADMIN_SET_USER_PLAN_MUTATION, (vars) => {
+        mutationCalls.push({ userId: vars.userId, plan: vars.plan });
+        u1Plan = vars.plan;
+        u1Source = vars.plan === 'pro' ? 'grant' : null;
+        return {
+          adminSetUserPlan: makeAdminUser({
+            id: vars.userId,
+            email: 'alice@example.com',
+            name: 'Alice Chen',
+            plan: u1Plan,
+            planSource: u1Source,
+          }),
+        };
+      }),
+    ]);
+
+    render(<AdminUsersPage />, { wrapper: createWrapper() });
+
+    await waitFor(() => {
+      expect(screen.getAllByRole('button', { name: 'Upgrade to Pro' }).length).toBeGreaterThan(0);
+    });
+
+    await user.click(screen.getAllByRole('button', { name: 'Upgrade to Pro' })[0]);
+
+    await waitFor(() => {
+      expect(screen.getAllByTestId('admin-user-plan-u1')[0]).toHaveTextContent('Pro');
+    });
+    expect(mutationCalls[0]).toEqual({ userId: 'u1', plan: 'pro' });
+
+    await user.click(screen.getAllByRole('button', { name: 'Set to Free' })[0]);
+
+    await waitFor(() => {
+      expect(screen.getAllByTestId('admin-user-plan-u1')[0]).toHaveTextContent('Free');
+    });
+    expect(mutationCalls[1]).toEqual({ userId: 'u1', plan: 'free' });
+  });
+
+  it('does not render plan change buttons for active paid subscriptions or passes', async () => {
+    mockGql(mockGqlRequest, [
+      respond(ADMIN_USERS_QUERY, {
+        adminUsers: {
+          items: [
+            makeAdminUser({
+              id: 'sub-1',
+              email: 'sub@example.com',
+              name: 'Paid Sub',
+              plan: 'pro',
+              planSource: 'subscription',
+            }),
+            makeAdminUser({
+              id: 'pass-1',
+              email: 'pass@example.com',
+              name: 'Paid Pass',
+              plan: 'pro',
+              planSource: 'pass',
+              planExpiresAt: '2026-09-01T00:00:00.000Z',
+            }),
+          ],
+          nextCursor: null,
+          hasNextPage: false,
+          totalCount: 2,
+        },
+      }),
+    ]);
+
+    render(<AdminUsersPage />, { wrapper: createWrapper() });
+
+    await waitFor(() => {
+      expect(screen.getAllByText('sub@example.com').length).toBeGreaterThanOrEqual(1);
+    });
+    expect(screen.queryByRole('button', { name: 'Upgrade to Pro' })).not.toBeInTheDocument();
+    expect(screen.queryByRole('button', { name: 'Set to Free' })).not.toBeInTheDocument();
+    expect(screen.getAllByText('Managed by billing').length).toBeGreaterThanOrEqual(2);
+  });
+
+  it('shows a dismissible error alert when updating a user plan fails', async () => {
+    const user = userEvent.setup();
+    mockGql(mockGqlRequest, [
+      respond(ADMIN_USERS_QUERY, {
+        adminUsers: {
+          items: [makeAdminUser({ id: 'u1', plan: 'free', planSource: null })],
+          nextCursor: null,
+          hasNextPage: false,
+          totalCount: 1,
+        },
+      }),
+      respondError(ADMIN_SET_USER_PLAN_MUTATION, new Error('Conflict')),
+    ]);
+
+    render(<AdminUsersPage />, { wrapper: createWrapper() });
+
+    await waitFor(() => {
+      expect(screen.getAllByRole('button', { name: 'Upgrade to Pro' }).length).toBeGreaterThan(0);
+    });
+
+    await user.click(screen.getAllByRole('button', { name: 'Upgrade to Pro' })[0]);
+
+    await waitFor(() => {
+      expect(screen.getByRole('alert')).toHaveTextContent(
+        "Couldn't update the user's plan. Please try again.",
+      );
+    });
+
+    await user.click(screen.getByRole('button', { name: 'Close' }));
+    expect(screen.queryByRole('alert')).not.toBeInTheDocument();
   });
 
   it('loads the next page when Load more is clicked', async () => {
@@ -77,12 +240,12 @@ describe('AdminUsersPage (JEF-196)', () => {
           ? {
               adminUsers: {
                 items: [
-                  {
+                  makeAdminUser({
                     id: 'u2',
                     email: 'second@example.com',
                     name: 'Second User',
                     createdAt: '2026-05-01T08:00:00.000Z',
-                  },
+                  }),
                 ],
                 nextCursor: null,
                 hasNextPage: false,
@@ -92,12 +255,12 @@ describe('AdminUsersPage (JEF-196)', () => {
           : {
               adminUsers: {
                 items: [
-                  {
+                  makeAdminUser({
                     id: 'u1',
                     email: 'first@example.com',
                     name: 'First User',
                     createdAt: '2026-05-02T10:30:00.000Z',
-                  },
+                  }),
                 ],
                 nextCursor: 'u1',
                 hasNextPage: true,
@@ -160,12 +323,12 @@ describe('AdminUsersPage (JEF-196)', () => {
           return {
             adminUsers: {
               items: [
-                {
+                makeAdminUser({
                   id: 'u2',
                   email: 'second@example.com',
                   name: 'Second User',
                   createdAt: '2026-05-01T08:00:00.000Z',
-                },
+                }),
               ],
               nextCursor: null,
               hasNextPage: false,
@@ -176,12 +339,12 @@ describe('AdminUsersPage (JEF-196)', () => {
         return {
           adminUsers: {
             items: [
-              {
+              makeAdminUser({
                 id: 'u1',
                 email: 'first@example.com',
                 name: 'First User',
                 createdAt: '2026-05-02T10:30:00.000Z',
-              },
+              }),
             ],
             nextCursor: 'u1',
             hasNextPage: true,

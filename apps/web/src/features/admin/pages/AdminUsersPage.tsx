@@ -1,6 +1,16 @@
-import { useInfiniteQuery } from '@tanstack/react-query';
+import { useInfiniteQuery, useMutation, useQueryClient } from '@tanstack/react-query';
 import { ShieldCheckIcon, UsersIcon } from 'lucide-react';
-import { adminUsersQueryOptions } from '#/features/admin/graphql/adminQueries';
+import {
+  AdminUserPlanAction,
+  AdminUserPlanBadge,
+} from '#/features/admin/components/AdminUserPlanCell';
+import {
+  ADMIN_SET_USER_PLAN_MUTATION,
+  adminUsersQueryOptions,
+  type AdminSetUserPlanResponse,
+  type AdminUserPlan,
+} from '#/features/admin/graphql/adminQueries';
+import { gqlClient } from '#/graphql/client';
 import { useLocale } from '#/lib/i18n';
 
 function formatCreatedAt(iso: string, locale: string): string {
@@ -17,6 +27,7 @@ function formatCreatedAt(iso: string, locale: string): string {
 
 export function AdminUsersPage() {
   const { t, locale } = useLocale();
+  const queryClient = useQueryClient();
   const {
     data,
     isLoading,
@@ -28,8 +39,24 @@ export function AdminUsersPage() {
     fetchNextPage,
   } = useInfiniteQuery(adminUsersQueryOptions);
 
+  const planMutation = useMutation({
+    mutationFn: async ({ userId, plan }: { userId: string; plan: AdminUserPlan }) =>
+      (await gqlClient.request(ADMIN_SET_USER_PLAN_MUTATION, {
+        userId,
+        plan,
+      })) as AdminSetUserPlanResponse,
+    onSuccess: async () => {
+      await queryClient.invalidateQueries({ queryKey: adminUsersQueryOptions.queryKey });
+    },
+  });
+
   const users = data?.pages.flatMap((page) => page.adminUsers.items) ?? [];
   const totalCount = data?.pages[0]?.adminUsers.totalCount ?? 0;
+  const updatingUserId = planMutation.isPending ? planMutation.variables?.userId : null;
+
+  function handleChangePlan(userId: string, plan: AdminUserPlan) {
+    planMutation.mutate({ userId, plan });
+  }
 
   return (
     <div className="mx-auto max-w-5xl px-4 py-6 sm:px-6 lg:px-8">
@@ -55,6 +82,22 @@ export function AdminUsersPage() {
           </span>
         )}
       </div>
+
+      {planMutation.isError && (
+        <div
+          role="alert"
+          className="mb-4 flex items-center justify-between gap-3 rounded-xl border border-red-200 bg-red-50 px-4 py-3 text-sm text-red-700 dark:border-red-900/50 dark:bg-red-950/30 dark:text-red-300"
+        >
+          <span>{t('admin.planUpdateError')}</span>
+          <button
+            type="button"
+            onClick={() => planMutation.reset()}
+            className="text-xs font-medium underline hover:no-underline"
+          >
+            {t('common.close')}
+          </button>
+        </div>
+      )}
 
       {isLoading ? (
         <div
@@ -100,7 +143,13 @@ export function AdminUsersPage() {
                     {t('admin.columnEmail')}
                   </th>
                   <th scope="col" className="px-4 py-3">
+                    {t('admin.columnPlan')}
+                  </th>
+                  <th scope="col" className="px-4 py-3">
                     {t('admin.columnCreated')}
+                  </th>
+                  <th scope="col" className="px-4 py-3 text-right">
+                    {t('admin.columnActions')}
                   </th>
                 </tr>
               </thead>
@@ -118,8 +167,18 @@ export function AdminUsersPage() {
                       )}
                     </td>
                     <td className="px-4 py-3 text-stone-700 dark:text-stone-300">{user.email}</td>
+                    <td className="px-4 py-3 whitespace-nowrap">
+                      <AdminUserPlanBadge user={user} />
+                    </td>
                     <td className="px-4 py-3 whitespace-nowrap text-stone-500 dark:text-stone-400">
                       {formatCreatedAt(user.createdAt, locale)}
+                    </td>
+                    <td className="px-4 py-3 text-right whitespace-nowrap">
+                      <AdminUserPlanAction
+                        user={user}
+                        isUpdating={updatingUserId === user.id}
+                        onChangePlan={handleChangePlan}
+                      />
                     </td>
                   </tr>
                 ))}
@@ -130,19 +189,31 @@ export function AdminUsersPage() {
           {/* Narrow / mobile stacked list */}
           <ul className="divide-y divide-stone-200 sm:hidden dark:divide-stone-700">
             {users.map((user) => (
-              <li key={user.id} className="space-y-1 px-4 py-3">
-                <div className="font-medium text-stone-900 dark:text-stone-100">
-                  {user.name?.trim() || (
-                    <span className="font-normal text-stone-400 dark:text-stone-500">
-                      {t('admin.unnamedUser')}
-                    </span>
-                  )}
+              <li key={user.id} className="space-y-2 px-4 py-3">
+                <div className="flex items-start justify-between gap-2">
+                  <div className="min-w-0">
+                    <div className="font-medium text-stone-900 dark:text-stone-100">
+                      {user.name?.trim() || (
+                        <span className="font-normal text-stone-400 dark:text-stone-500">
+                          {t('admin.unnamedUser')}
+                        </span>
+                      )}
+                    </div>
+                    <div className="truncate text-sm text-stone-700 dark:text-stone-300">
+                      {user.email}
+                    </div>
+                  </div>
+                  <AdminUserPlanBadge user={user} />
                 </div>
-                <div className="truncate text-sm text-stone-700 dark:text-stone-300">
-                  {user.email}
-                </div>
-                <div className="text-xs text-stone-500 dark:text-stone-400">
-                  {formatCreatedAt(user.createdAt, locale)}
+                <div className="flex items-center justify-between gap-2">
+                  <div className="text-xs text-stone-500 dark:text-stone-400">
+                    {formatCreatedAt(user.createdAt, locale)}
+                  </div>
+                  <AdminUserPlanAction
+                    user={user}
+                    isUpdating={updatingUserId === user.id}
+                    onChangePlan={handleChangePlan}
+                  />
                 </div>
               </li>
             ))}

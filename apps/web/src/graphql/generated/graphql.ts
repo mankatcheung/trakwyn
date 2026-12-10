@@ -51,6 +51,9 @@ export type AdminUser = {
   email?: Maybe<Scalars['String']['output']>;
   id?: Maybe<Scalars['ID']['output']>;
   name?: Maybe<Scalars['String']['output']>;
+  plan?: Maybe<Plan>;
+  planExpiresAt?: Maybe<Scalars['String']['output']>;
+  planSource?: Maybe<PlanSource>;
 };
 
 export type AdminUserConnection = {
@@ -880,6 +883,8 @@ export type MoveApplicationOnBoardInput = {
 
 export type Mutation = {
   __typename?: 'Mutation';
+  /** Grants Pro or reverts a non-paid Pro user to Free from the admin portal (JEF-753). Refuses accounts with an active paid subscription or pass. */
+  adminSetUserPlan?: Maybe<AdminUser>;
   beginTotpSetup?: Maybe<TotpSetup>;
   bulkAddTagToApplications?: Maybe<Array<JobApplication>>;
   bulkDeleteApplications?: Maybe<Scalars['Boolean']['output']>;
@@ -1052,6 +1057,11 @@ export type Mutation = {
   verifyStepUpCode?: Maybe<Scalars['Boolean']['output']>;
   /** `verifyStepUpCode` for clients with no cookie jar: the tokens come in the body. */
   verifyStepUpCodeMobile?: Maybe<MobileAuthPayload>;
+};
+
+export type MutationAdminSetUserPlanArgs = {
+  plan: Plan;
+  userId: Scalars['ID']['input'];
 };
 
 export type MutationBeginTotpSetupArgs = {
@@ -2449,8 +2459,30 @@ export type AdminUsersQuery = {
       id?: string | null;
       email?: string | null;
       name?: string | null;
+      plan?: Plan | null;
+      planSource?: PlanSource | null;
+      planExpiresAt?: string | null;
       createdAt?: string | null;
     }> | null;
+  } | null;
+};
+
+export type AdminSetUserPlanMutationVariables = Exact<{
+  userId: Scalars['ID']['input'];
+  plan: Plan;
+}>;
+
+export type AdminSetUserPlanMutation = {
+  __typename?: 'Mutation';
+  adminSetUserPlan?: {
+    __typename?: 'AdminUser';
+    id?: string | null;
+    email?: string | null;
+    name?: string | null;
+    plan?: Plan | null;
+    planSource?: PlanSource | null;
+    planExpiresAt?: string | null;
+    createdAt?: string | null;
   } | null;
 };
 
@@ -5622,6 +5654,9 @@ export const AdminUsersDocument = {
                       { kind: 'Field', name: { kind: 'Name', value: 'id' } },
                       { kind: 'Field', name: { kind: 'Name', value: 'email' } },
                       { kind: 'Field', name: { kind: 'Name', value: 'name' } },
+                      { kind: 'Field', name: { kind: 'Name', value: 'plan' } },
+                      { kind: 'Field', name: { kind: 'Name', value: 'planSource' } },
+                      { kind: 'Field', name: { kind: 'Name', value: 'planExpiresAt' } },
                       { kind: 'Field', name: { kind: 'Name', value: 'createdAt' } },
                     ],
                   },
@@ -5637,6 +5672,67 @@ export const AdminUsersDocument = {
     },
   ],
 } as unknown as DocumentNode<AdminUsersQuery, AdminUsersQueryVariables>;
+export const AdminSetUserPlanDocument = {
+  kind: 'Document',
+  definitions: [
+    {
+      kind: 'OperationDefinition',
+      operation: 'mutation',
+      name: { kind: 'Name', value: 'AdminSetUserPlan' },
+      variableDefinitions: [
+        {
+          kind: 'VariableDefinition',
+          variable: { kind: 'Variable', name: { kind: 'Name', value: 'userId' } },
+          type: {
+            kind: 'NonNullType',
+            type: { kind: 'NamedType', name: { kind: 'Name', value: 'ID' } },
+          },
+        },
+        {
+          kind: 'VariableDefinition',
+          variable: { kind: 'Variable', name: { kind: 'Name', value: 'plan' } },
+          type: {
+            kind: 'NonNullType',
+            type: { kind: 'NamedType', name: { kind: 'Name', value: 'Plan' } },
+          },
+        },
+      ],
+      selectionSet: {
+        kind: 'SelectionSet',
+        selections: [
+          {
+            kind: 'Field',
+            name: { kind: 'Name', value: 'adminSetUserPlan' },
+            arguments: [
+              {
+                kind: 'Argument',
+                name: { kind: 'Name', value: 'userId' },
+                value: { kind: 'Variable', name: { kind: 'Name', value: 'userId' } },
+              },
+              {
+                kind: 'Argument',
+                name: { kind: 'Name', value: 'plan' },
+                value: { kind: 'Variable', name: { kind: 'Name', value: 'plan' } },
+              },
+            ],
+            selectionSet: {
+              kind: 'SelectionSet',
+              selections: [
+                { kind: 'Field', name: { kind: 'Name', value: 'id' } },
+                { kind: 'Field', name: { kind: 'Name', value: 'email' } },
+                { kind: 'Field', name: { kind: 'Name', value: 'name' } },
+                { kind: 'Field', name: { kind: 'Name', value: 'plan' } },
+                { kind: 'Field', name: { kind: 'Name', value: 'planSource' } },
+                { kind: 'Field', name: { kind: 'Name', value: 'planExpiresAt' } },
+                { kind: 'Field', name: { kind: 'Name', value: 'createdAt' } },
+              ],
+            },
+          },
+        ],
+      },
+    },
+  ],
+} as unknown as DocumentNode<AdminSetUserPlanMutation, AdminSetUserPlanMutationVariables>;
 export const RateAiOutputDocument = {
   kind: 'Document',
   definitions: [

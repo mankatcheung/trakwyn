@@ -4,12 +4,15 @@ import { ForbiddenError } from '#src/use-cases/errors/DomainError.js';
 import { PAGINATION } from '#src/use-cases/constants.js';
 import { makeUser, makeUserRepository } from '#src/__tests__/helpers/mocks/user.js';
 
+const NOW = new Date('2026-06-01T00:00:00.000Z');
+const now = () => NOW;
+
 describe('ListAdminUsersUseCase', () => {
   it('rejects non-admin callers with ForbiddenError', async () => {
     const userRepository = makeUserRepository({
       findRoleById: vi.fn().mockResolvedValue('user'),
     });
-    const useCase = new ListAdminUsersUseCase({ userRepository });
+    const useCase = new ListAdminUsersUseCase({ userRepository, now });
 
     await expect(useCase.execute({ callerId: 'u1' })).rejects.toThrow(ForbiddenError);
     expect(userRepository.findPage).not.toHaveBeenCalled();
@@ -19,22 +22,30 @@ describe('ListAdminUsersUseCase', () => {
     const userRepository = makeUserRepository({
       findRoleById: vi.fn().mockResolvedValue(null),
     });
-    const useCase = new ListAdminUsersUseCase({ userRepository });
+    const useCase = new ListAdminUsersUseCase({ userRepository, now });
 
     await expect(useCase.execute({ callerId: 'missing' })).rejects.toThrow(ForbiddenError);
   });
 
-  it('returns paginated user summaries for admin callers', async () => {
+  it('returns paginated user summaries with effective plan details for admin callers', async () => {
+    const activePassEnd = new Date('2026-08-01T00:00:00.000Z');
+    const expiredTrialEnd = new Date('2026-05-15T00:00:00.000Z');
     const u1 = makeUser({
       id: 'u1',
       email: 'alice@example.com',
       name: 'Alice',
+      plan: 'pro',
+      planSource: 'pass',
+      planExpiresAt: activePassEnd,
       createdAt: new Date('2026-05-02T10:00:00Z'),
     });
     const u2 = makeUser({
       id: 'u2',
       email: 'bob@example.com',
       name: null,
+      plan: 'pro',
+      planSource: 'trial',
+      planExpiresAt: expiredTrialEnd,
       createdAt: new Date('2026-05-01T10:00:00Z'),
     });
     const userRepository = makeUserRepository({
@@ -46,14 +57,30 @@ describe('ListAdminUsersUseCase', () => {
       }),
     });
 
-    const useCase = new ListAdminUsersUseCase({ userRepository });
+    const useCase = new ListAdminUsersUseCase({ userRepository, now });
     const result = await useCase.execute({ callerId: 'admin-1', limit: 2 });
 
     expect(userRepository.findPage).toHaveBeenCalledWith({ cursor: undefined, limit: 2 });
     expect(result).toEqual({
       items: [
-        { id: 'u1', email: 'alice@example.com', name: 'Alice', createdAt: u1.createdAt },
-        { id: 'u2', email: 'bob@example.com', name: null, createdAt: u2.createdAt },
+        {
+          id: 'u1',
+          email: 'alice@example.com',
+          name: 'Alice',
+          plan: 'pro',
+          planSource: 'pass',
+          planExpiresAt: activePassEnd,
+          createdAt: u1.createdAt,
+        },
+        {
+          id: 'u2',
+          email: 'bob@example.com',
+          name: null,
+          plan: 'free',
+          planSource: null,
+          planExpiresAt: null,
+          createdAt: u2.createdAt,
+        },
       ],
       nextCursor: 'u2',
       hasNextPage: true,
@@ -67,7 +94,7 @@ describe('ListAdminUsersUseCase', () => {
       findRoleById: vi.fn().mockResolvedValue('admin'),
       findPage,
     });
-    const useCase = new ListAdminUsersUseCase({ userRepository });
+    const useCase = new ListAdminUsersUseCase({ userRepository, now });
 
     await useCase.execute({ callerId: 'admin-1' });
     expect(findPage).toHaveBeenLastCalledWith({
