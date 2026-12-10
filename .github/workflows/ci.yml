@@ -405,7 +405,9 @@ jobs:
     name: Playwright E2E (${{ matrix.shard }}/${{ strategy.job-total }})
     needs: changes
     if: needs.changes.outputs.e2e == 'true'
-    runs-on: ubuntu-latest
+    # Pinned to 24.04: Playwright's `--with-deps` package list does not yet
+    # support Ubuntu 26.04 (resolute), which `ubuntu-latest` is rolling onto.
+    runs-on: ubuntu-24.04
     timeout-minutes: 30
     env:
       # The one value the committed e2e templates do not decide (JEF-656): they
@@ -519,7 +521,9 @@ jobs:
     name: Guide scripts
     needs: changes
     if: needs.changes.outputs.e2e == 'true' || needs.changes.outputs.clipper == 'true'
-    runs-on: ubuntu-latest
+    # Pinned to 24.04: Playwright's `--with-deps` package list does not yet
+    # support Ubuntu 26.04 (resolute), which `ubuntu-latest` is rolling onto.
+    runs-on: ubuntu-24.04
     timeout-minutes: 20
     permissions:
       contents: read
