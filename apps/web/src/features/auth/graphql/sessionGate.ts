@@ -27,6 +27,9 @@ type SessionGateResponse = {
 /** How long an unfinished answer is trusted: the user may finish it in another tab or app. */
 const UNFINISHED_STALE_MS = 10_000;
 
+/** How long a cached role is trusted: matches queryClient's 60s default staleTime so CLI promotions/demotions do not drift from the sidebar. */
+const ROLE_STALE_MS = 60_000;
+
 export interface SessionGate {
   verification: EmailVerificationState | null;
   onboarding: OnboardingState | null;
@@ -72,7 +75,7 @@ async function readSessionGate(): Promise<SessionGate> {
     verificationStaleMs,
   );
   const onboarding = freshData<OnboardingState>(ONBOARDING_STATE_KEY, onboardingStaleMs);
-  const role = freshData<UserRole>(USER_ROLE_KEY, () => Infinity);
+  const role = freshData<UserRole>(USER_ROLE_KEY, () => ROLE_STALE_MS);
   if (verification && onboarding && role) return { verification, onboarding, role };
 
   try {

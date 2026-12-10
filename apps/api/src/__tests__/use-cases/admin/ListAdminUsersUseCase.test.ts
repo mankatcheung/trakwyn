@@ -7,7 +7,7 @@ import { makeUser, makeUserRepository } from '#src/__tests__/helpers/mocks/user.
 describe('ListAdminUsersUseCase', () => {
   it('rejects non-admin callers with ForbiddenError', async () => {
     const userRepository = makeUserRepository({
-      findById: vi.fn().mockResolvedValue(makeUser({ id: 'u1', role: 'user' })),
+      findRoleById: vi.fn().mockResolvedValue('user'),
     });
     const useCase = new ListAdminUsersUseCase({ userRepository });
 
@@ -17,7 +17,7 @@ describe('ListAdminUsersUseCase', () => {
 
   it('rejects unknown callers with ForbiddenError', async () => {
     const userRepository = makeUserRepository({
-      findById: vi.fn().mockResolvedValue(null),
+      findRoleById: vi.fn().mockResolvedValue(null),
     });
     const useCase = new ListAdminUsersUseCase({ userRepository });
 
@@ -25,7 +25,6 @@ describe('ListAdminUsersUseCase', () => {
   });
 
   it('returns paginated user summaries for admin callers', async () => {
-    const admin = makeUser({ id: 'admin-1', email: 'admin@example.com', role: 'admin' });
     const u1 = makeUser({
       id: 'u1',
       email: 'alice@example.com',
@@ -39,7 +38,7 @@ describe('ListAdminUsersUseCase', () => {
       createdAt: new Date('2026-05-01T10:00:00Z'),
     });
     const userRepository = makeUserRepository({
-      findById: vi.fn().mockResolvedValue(admin),
+      findRoleById: vi.fn().mockResolvedValue('admin'),
       findPage: vi.fn().mockResolvedValue({
         items: [u1, u2],
         hasNextPage: true,
@@ -63,10 +62,9 @@ describe('ListAdminUsersUseCase', () => {
   });
 
   it('clamps limit to [1, PAGINATION.MAX_LIMIT] and defaults to PAGINATION.DEFAULT_LIMIT', async () => {
-    const admin = makeUser({ id: 'admin-1', role: 'admin' });
     const findPage = vi.fn().mockResolvedValue({ items: [], hasNextPage: false, totalCount: 0 });
     const userRepository = makeUserRepository({
-      findById: vi.fn().mockResolvedValue(admin),
+      findRoleById: vi.fn().mockResolvedValue('admin'),
       findPage,
     });
     const useCase = new ListAdminUsersUseCase({ userRepository });

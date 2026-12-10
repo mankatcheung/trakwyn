@@ -1,4 +1,5 @@
 import type { User } from '#src/domain/user/User.js';
+import type { UserRole } from '#src/domain/user/UserRole.js';
 import { normalizeEmail } from '#src/domain/user/normalizeEmail.js';
 import type {
   FindUsersPagePagination,
@@ -32,6 +33,11 @@ export class CachedUserRepository implements IUserRepository {
     const result = await this.cache.getOrSet(key, () => this.inner.findById(id));
     if (result) this.emailByUserId.set(id, result.email);
     return result;
+  }
+
+  // Never cached (JEF-196): admin authorization must observe CLI role revocations immediately.
+  findRoleById(id: string): Promise<UserRole | null> {
+    return this.inner.findRoleById(id);
   }
 
   async findByEmail(rawEmail: string): Promise<User | null> {

@@ -17,8 +17,16 @@ function formatCreatedAt(iso: string, locale: string): string {
 
 export function AdminUsersPage() {
   const { t, locale } = useLocale();
-  const { data, isLoading, isError, refetch, hasNextPage, isFetchingNextPage, fetchNextPage } =
-    useInfiniteQuery(adminUsersQueryOptions);
+  const {
+    data,
+    isLoading,
+    isError,
+    isFetchNextPageError,
+    refetch,
+    hasNextPage,
+    isFetchingNextPage,
+    fetchNextPage,
+  } = useInfiniteQuery(adminUsersQueryOptions);
 
   const users = data?.pages.flatMap((page) => page.adminUsers.items) ?? [];
   const totalCount = data?.pages[0]?.adminUsers.totalCount ?? 0;
@@ -37,7 +45,7 @@ export function AdminUsersPage() {
             {t('admin.usersSubtitle')}
           </p>
         </div>
-        {!isLoading && !isError && (
+        {!isLoading && !(isError && users.length === 0) && (
           <span
             data-testid="admin-users-count"
             className="inline-flex items-center gap-1.5 rounded-full border border-stone-200 bg-stone-50 px-3 py-1 text-xs font-medium text-stone-700 dark:border-stone-700 dark:bg-stone-800 dark:text-stone-300"
@@ -60,7 +68,7 @@ export function AdminUsersPage() {
             />
           ))}
         </div>
-      ) : isError ? (
+      ) : isError && users.length === 0 ? (
         <div
           role="alert"
           className="rounded-xl border border-red-200 bg-red-50 p-6 text-center dark:border-red-900/50 dark:bg-red-950/30"
@@ -140,15 +148,24 @@ export function AdminUsersPage() {
             ))}
           </ul>
 
-          {hasNextPage && (
+          {(hasNextPage || isFetchNextPageError) && (
             <div className="border-t border-stone-200 bg-stone-50/60 px-4 py-3 text-center dark:border-stone-700 dark:bg-stone-900/30">
+              {isFetchNextPageError && (
+                <p role="alert" className="mb-2 text-xs text-red-600 dark:text-red-400">
+                  {t('admin.usersLoadError')}
+                </p>
+              )}
               <button
                 type="button"
                 disabled={isFetchingNextPage}
                 onClick={() => void fetchNextPage()}
                 className="rounded-lg border border-stone-300 bg-white px-4 py-1.5 text-sm font-medium text-stone-700 transition-colors hover:bg-stone-50 disabled:opacity-50 dark:border-stone-600 dark:bg-stone-800 dark:text-stone-200 dark:hover:bg-stone-700"
               >
-                {isFetchingNextPage ? t('common.loading') : t('admin.loadMore')}
+                {isFetchingNextPage
+                  ? t('common.loading')
+                  : isFetchNextPageError
+                    ? t('common.tryAgain')
+                    : t('admin.loadMore')}
               </button>
             </div>
           )}

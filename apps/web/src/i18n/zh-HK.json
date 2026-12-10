@@ -10,7 +10,7 @@
   "nav.admin": "管理後台",
   "admin.usersTitle": "已註冊用戶",
   "admin.usersSubtitle": "檢視已於 Trakwyn 註冊的帳戶。",
-  "admin.totalUsers": "{{count}} 位用戶",
+  "admin.totalUsers_other": "{{count}} 位用戶",
   "admin.usersLoadError": "無法載入已註冊用戶，請再試一次。",
   "admin.usersEmpty": "暫無已註冊用戶。",
   "admin.columnName": "姓名",

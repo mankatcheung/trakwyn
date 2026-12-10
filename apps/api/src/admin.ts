@@ -7,8 +7,9 @@
  *   pnpm --filter @trakwyn/api admin set --email a@b.com --role user
  *
  * Needs `DATABASE_URL`. Against production, point it at Neon's *direct* URL as
- * `db:migrate` does. It writes to the database directly, so a running API
- * serves the old role from its user cache for up to five minutes.
+ * `db:migrate` does. Admin authorization reads the role uncached so revocations
+ * take effect immediately; the cached `me` payload in the UI may lag up to five
+ * minutes.
  */
 import 'dotenv/config';
 import { ENV } from '#src/infrastructure/config/constants.js';

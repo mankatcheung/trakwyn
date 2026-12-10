@@ -74,6 +74,23 @@ describe('checkSessionGate (JEF-535)', () => {
     expect(mockRequest).toHaveBeenCalledTimes(1);
   });
 
+  it('re-checks role after the 60s role cache window expires', async () => {
+    vi.useFakeTimers();
+    try {
+      mockRequest.mockResolvedValue({ me: ME });
+      await checkSessionGate();
+
+      vi.advanceTimersByTime(61_000);
+      mockRequest.mockResolvedValue({ me: { ...ME, role: 'admin' } });
+      const gate = await checkSessionGate();
+
+      expect(mockRequest).toHaveBeenCalledTimes(2);
+      expect(gate.role).toBe('admin');
+    } finally {
+      vi.useRealTimers();
+    }
+  });
+
   it('asks again when the user is not yet verified and the answer is old', async () => {
     vi.useFakeTimers();
     try {

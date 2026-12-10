@@ -17,6 +17,8 @@ export interface UsersPage {
 
 export interface IUserRepository {
   findById(id: string): Promise<User | null>;
+  /** Uncached role lookup for admin authorization so role revocation takes effect immediately (JEF-196). */
+  findRoleById(id: string): Promise<UserRole | null>;
   findByEmail(email: string): Promise<User | null>;
   findByBackupEmail(email: string): Promise<User | null>;
   findByBillingCustomerId(customerId: string): Promise<User | null>;

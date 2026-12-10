@@ -63,7 +63,8 @@ export class UserMapper {
     return {
       id: user.id,
       email: user.email,
-      role: user.role,
+      // Default for pre-deploy Redis-cached User rows that predate the role column (JEF-196).
+      role: user.role ?? 'user',
       emailVerified: !this.emailVerificationRequired || user.emailVerifiedAt !== null,
       name: user.name,
       timezone: user.timezone,

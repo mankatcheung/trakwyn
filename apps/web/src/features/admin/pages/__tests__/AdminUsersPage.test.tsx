@@ -146,4 +146,70 @@ describe('AdminUsersPage (JEF-196)', () => {
       );
     });
   });
+
+  it('keeps loaded users visible and offers inline retry when Load more fails', async () => {
+    const user = userEvent.setup();
+    let failedOnce = false;
+    mockGql(mockGqlRequest, [
+      respond(ADMIN_USERS_QUERY, (vars) => {
+        if (vars?.cursor === 'u1') {
+          if (!failedOnce) {
+            failedOnce = true;
+            throw new Error('Network error');
+          }
+          return {
+            adminUsers: {
+              items: [
+                {
+                  id: 'u2',
+                  email: 'second@example.com',
+                  name: 'Second User',
+                  createdAt: '2026-05-01T08:00:00.000Z',
+                },
+              ],
+              nextCursor: null,
+              hasNextPage: false,
+              totalCount: 2,
+            },
+          };
+        }
+        return {
+          adminUsers: {
+            items: [
+              {
+                id: 'u1',
+                email: 'first@example.com',
+                name: 'First User',
+                createdAt: '2026-05-02T10:30:00.000Z',
+              },
+            ],
+            nextCursor: 'u1',
+            hasNextPage: true,
+            totalCount: 2,
+          },
+        };
+      }),
+    ]);
+
+    render(<AdminUsersPage />, { wrapper: createWrapper() });
+
+    await waitFor(() => {
+      expect(screen.getAllByText('first@example.com').length).toBeGreaterThanOrEqual(1);
+    });
+
+    await user.click(screen.getByRole('button', { name: 'Load more' }));
+
+    await waitFor(() => {
+      expect(screen.getByRole('alert')).toHaveTextContent(
+        "Couldn't load registered users. Please try again.",
+      );
+    });
+    expect(screen.getAllByText('first@example.com').length).toBeGreaterThanOrEqual(1);
+
+    await user.click(screen.getByRole('button', { name: 'Try again' }));
+
+    await waitFor(() => {
+      expect(screen.getAllByText('second@example.com').length).toBeGreaterThanOrEqual(1);
+    });
+  });
 });

@@ -50,14 +50,17 @@ describe('DrizzleUserRepository.findPage', () => {
     expect(page).toEqual({ items: [], hasNextPage: false, totalCount: 1 });
   });
 
-  it('persists role updates', async () => {
+  it('persists role updates and reads role via findRoleById', async () => {
     const created = await repo.create({ id: 'u1', email: 'one@example.com' });
     expect(created.role).toBe('user');
+    expect(await repo.findRoleById('u1')).toBe('user');
+    expect(await repo.findRoleById('missing')).toBeNull();
 
     const updated = await repo.update('u1', { role: 'admin' });
     expect(updated.role).toBe('admin');
 
     const reloaded = await repo.findById('u1');
     expect(reloaded?.role).toBe('admin');
+    expect(await repo.findRoleById('u1')).toBe('admin');
   });
 });

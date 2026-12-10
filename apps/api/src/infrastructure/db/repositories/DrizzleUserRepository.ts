@@ -45,6 +45,15 @@ export class DrizzleUserRepository implements IUserRepository {
     return row ? this.toEntity(row) : null;
   }
 
+  async findRoleById(id: string): Promise<UserRole | null> {
+    const [row] = await this.db
+      .select({ role: user.role })
+      .from(user)
+      .where(eq(user.id, id))
+      .limit(1);
+    return row ? (row.role as UserRole) : null;
+  }
+
   async findByEmail(email: string): Promise<User | null> {
     const [row] = await this.db
       .select()

@@ -12,6 +12,7 @@ import type { User } from '#src/domain/user/User.js';
 
 export const makeUserRepository = (overrides?: Partial<IUserRepository>): IUserRepository => ({
   findById: vi.fn(),
+  findRoleById: vi.fn(),
   findByEmail: vi.fn(),
   findByBackupEmail: vi.fn(),
   findByBillingCustomerId: vi.fn(),

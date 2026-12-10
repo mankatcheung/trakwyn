@@ -34,8 +34,8 @@ export class ListAdminUsersUseCase {
   constructor(private readonly deps: Deps) {}
 
   async execute(input: ListAdminUsersInput): Promise<ListAdminUsersOutput> {
-    const caller = await this.deps.userRepository.findById(input.callerId);
-    if (!caller || caller.role !== 'admin') {
+    const callerRole = await this.deps.userRepository.findRoleById(input.callerId);
+    if (callerRole !== 'admin') {
       throw new ForbiddenError('Admin access required');
     }
 
