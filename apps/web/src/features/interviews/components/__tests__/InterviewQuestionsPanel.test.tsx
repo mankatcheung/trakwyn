@@ -199,7 +199,7 @@ describe('InterviewQuestionsPanel', () => {
       expect(await screen.findByText('Enter a question')).toBeInTheDocument();
 
       fireEvent.change(screen.getByLabelText('Question'), { target: { value: '   ' } });
-      fireEvent.click(screen.getByRole('button', { name: 'Save' }));
+      fireEvent.click(await screen.findByRole('button', { name: 'Save' }));
       expect(await screen.findByText('Enter a question')).toBeInTheDocument();
       expect(mockGqlRequest).not.toHaveBeenCalled();
     });
