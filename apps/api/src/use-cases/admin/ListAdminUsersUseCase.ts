@@ -22,6 +22,7 @@ export interface AdminUserSummary {
   plan: Plan;
   planSource: PlanSource | null;
   planExpiresAt: Date | null;
+  planRenewsAt: Date | null;
   createdAt: Date;
 }
 
@@ -34,6 +35,10 @@ export function toAdminUserSummary(user: User, now: Date): AdminUserSummary {
     plan,
     planSource: plan === 'pro' ? user.planSource : null,
     planExpiresAt: plan === 'pro' ? user.planExpiresAt : null,
+    planRenewsAt:
+      plan === 'pro' && user.planSource === 'subscription' && user.planExpiresAt === null
+        ? (user.planRenewsAt ?? null)
+        : null,
     createdAt: user.createdAt,
   };
 }

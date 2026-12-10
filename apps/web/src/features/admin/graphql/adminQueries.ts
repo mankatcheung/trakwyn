@@ -14,6 +14,7 @@ export const ADMIN_USERS_QUERY = graphql(`
         plan
         planSource
         planExpiresAt
+        planRenewsAt
         createdAt
       }
       nextCursor
@@ -47,6 +48,7 @@ export interface AdminUserItem {
   plan: AdminUserPlan;
   planSource: AdminUserPlanSource | null;
   planExpiresAt: string | null;
+  planRenewsAt: string | null;
   createdAt: string;
 }
 

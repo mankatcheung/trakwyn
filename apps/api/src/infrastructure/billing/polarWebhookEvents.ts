@@ -16,6 +16,8 @@ const customerFields = {
 
 const subscriptionSchema = z.object({
   id: z.string(),
+  status: z.string().optional(),
+  cancel_at_period_end: z.boolean().nullish(),
   ends_at: z.coerce.date().nullish(),
   ended_at: z.coerce.date().nullish(),
   current_period_end: z.coerce.date().nullish(),
@@ -81,7 +83,31 @@ export function mapPolarEvent(
     case POLAR.EVENT.SUBSCRIPTION_ACTIVE:
     case POLAR.EVENT.SUBSCRIPTION_UNCANCELED: {
       const sub = parseData(subscriptionSchema, type, data);
-      return { id: eventId, ...ownerOf(sub), kind: 'subscription_started', subscriptionId: sub.id };
+      return {
+        id: eventId,
+        ...ownerOf(sub),
+        kind: 'subscription_started',
+        subscriptionId: sub.id,
+        renewsAt: sub.current_period_end ?? null,
+      };
+    }
+
+    case POLAR.EVENT.SUBSCRIPTION_UPDATED: {
+      const sub = parseData(subscriptionSchema, type, data);
+      if (
+        sub.status === POLAR.SUBSCRIPTION_STATUS_ACTIVE &&
+        !sub.cancel_at_period_end &&
+        sub.current_period_end
+      ) {
+        return {
+          id: eventId,
+          ...ownerOf(sub),
+          kind: 'subscription_renewed',
+          subscriptionId: sub.id,
+          renewsAt: sub.current_period_end,
+        };
+      }
+      return { id: eventId, ...ownerOf(sub), kind: 'ignored' };
     }
 
     case POLAR.EVENT.SUBSCRIPTION_CANCELED: {

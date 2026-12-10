@@ -17,7 +17,7 @@ const ME_ROLE_QUERY = `
 const ADMIN_USERS_QUERY = `
   query AdminUsers($cursor: String, $limit: Int) {
     adminUsers(cursor: $cursor, limit: $limit) {
-      items { id email name plan planSource planExpiresAt createdAt }
+      items { id email name plan planSource planExpiresAt planRenewsAt createdAt }
       nextCursor
       hasNextPage
       totalCount
@@ -34,6 +34,7 @@ const ADMIN_SET_USER_PLAN_MUTATION = `
       plan
       planSource
       planExpiresAt
+      planRenewsAt
       createdAt
     }
   }

@@ -13,25 +13,55 @@ const PLAN_SOURCE_LABEL_KEY = {
   grant: 'admin.planSourceGrant',
 } as const;
 
+function formatPlanDate(iso: string, locale: string): string {
+  const date = new Date(iso);
+  if (Number.isNaN(date.getTime())) return iso;
+  return new Intl.DateTimeFormat(locale, {
+    year: 'numeric',
+    month: 'short',
+    day: 'numeric',
+  }).format(date);
+}
+
 export function AdminUserPlanBadge({ user }: { user: AdminUserItem }) {
-  const { t } = useLocale();
+  const { t, locale } = useLocale();
   const isPro = user.plan === 'pro';
   const sourceKey = isPro && user.planSource ? PLAN_SOURCE_LABEL_KEY[user.planSource] : null;
 
+  let dateLabel: string | null = null;
+  if (isPro) {
+    if (user.planSource === 'subscription' && user.planRenewsAt) {
+      dateLabel = t('admin.planRenewsOn', { date: formatPlanDate(user.planRenewsAt, locale) });
+    } else if (user.planExpiresAt) {
+      const key = user.planSource === 'subscription' ? 'admin.planEndsOn' : 'admin.planExpiresOn';
+      dateLabel = t(key, { date: formatPlanDate(user.planExpiresAt, locale) });
+    }
+  }
+
   return (
-    <div className="inline-flex flex-wrap items-center gap-1.5">
-      <span
-        data-testid={`admin-user-plan-${user.id}`}
-        className={
-          isPro
-            ? 'inline-flex items-center rounded-full border border-blue-200 bg-blue-50 px-2.5 py-0.5 text-xs font-medium text-blue-700 dark:border-blue-800 dark:bg-blue-950/50 dark:text-blue-300'
-            : 'inline-flex items-center rounded-full border border-stone-200 bg-stone-100 px-2.5 py-0.5 text-xs font-medium text-stone-700 dark:border-stone-600 dark:bg-stone-700/70 dark:text-stone-300'
-        }
-      >
-        {isPro ? t('admin.planPro') : t('admin.planFree')}
-      </span>
-      {sourceKey && (
-        <span className="text-xs text-stone-500 dark:text-stone-400">{t(sourceKey)}</span>
+    <div className="inline-flex flex-col items-end gap-0.5 sm:items-start">
+      <div className="inline-flex flex-wrap items-center gap-1.5">
+        <span
+          data-testid={`admin-user-plan-${user.id}`}
+          className={
+            isPro
+              ? 'inline-flex items-center rounded-full border border-blue-200 bg-blue-50 px-2.5 py-0.5 text-xs font-medium text-blue-700 dark:border-blue-800 dark:bg-blue-950/50 dark:text-blue-300'
+              : 'inline-flex items-center rounded-full border border-stone-200 bg-stone-100 px-2.5 py-0.5 text-xs font-medium text-stone-700 dark:border-stone-600 dark:bg-stone-700/70 dark:text-stone-300'
+          }
+        >
+          {isPro ? t('admin.planPro') : t('admin.planFree')}
+        </span>
+        {sourceKey && (
+          <span className="text-xs text-stone-500 dark:text-stone-400">{t(sourceKey)}</span>
+        )}
+      </div>
+      {dateLabel && (
+        <span
+          data-testid={`admin-user-plan-date-${user.id}`}
+          className="text-xs text-stone-500 dark:text-stone-400"
+        >
+          {dateLabel}
+        </span>
       )}
     </div>
   );

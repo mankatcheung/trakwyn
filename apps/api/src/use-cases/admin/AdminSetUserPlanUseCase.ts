@@ -60,6 +60,7 @@ export class AdminSetUserPlanUseCase {
         plan: input.plan,
         planSource,
         planExpiresAt: null,
+        planRenewsAt: null,
       });
 
       return toAdminUserSummary(updated, now);

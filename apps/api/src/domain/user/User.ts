@@ -38,6 +38,8 @@ export interface User {
   plan: Plan;
   /** When a Pro pass or trial ends; null for Free and for an active subscription. */
   planExpiresAt: Date | null;
+  /** Next renewal date for an active subscription (JEF-753); null for passes, trials, grants, cancelled subscriptions, and Free. */
+  planRenewsAt: Date | null;
   planSource: PlanSource | null;
   /** The payment provider's customer id (JEF-426); null until the first payment. */
   billingCustomerId: string | null;

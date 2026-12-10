@@ -26,6 +26,7 @@ function makeAdminUser(overrides: Partial<AdminUserItem> = {}): AdminUserItem {
     plan: 'free',
     planSource: null,
     planExpiresAt: null,
+    planRenewsAt: null,
     createdAt: '2026-05-02T10:30:00.000Z',
     ...overrides,
   };
@@ -173,6 +174,7 @@ describe('AdminUsersPage (JEF-196, JEF-753)', () => {
               name: 'Paid Sub',
               plan: 'pro',
               planSource: 'subscription',
+              planRenewsAt: '2026-10-15T00:00:00.000Z',
             }),
             makeAdminUser({
               id: 'pass-1',
@@ -182,10 +184,19 @@ describe('AdminUsersPage (JEF-196, JEF-753)', () => {
               planSource: 'pass',
               planExpiresAt: '2026-09-01T00:00:00.000Z',
             }),
+            makeAdminUser({
+              id: 'cancel-1',
+              email: 'cancelling@example.com',
+              name: 'Cancelling Sub',
+              plan: 'pro',
+              planSource: 'subscription',
+              planExpiresAt: '2026-08-20T00:00:00.000Z',
+              planRenewsAt: null,
+            }),
           ],
           nextCursor: null,
           hasNextPage: false,
-          totalCount: 2,
+          totalCount: 3,
         },
       }),
     ]);
@@ -197,7 +208,16 @@ describe('AdminUsersPage (JEF-196, JEF-753)', () => {
     });
     expect(screen.queryByRole('button', { name: 'Upgrade to Pro' })).not.toBeInTheDocument();
     expect(screen.queryByRole('button', { name: 'Set to Free' })).not.toBeInTheDocument();
-    expect(screen.getAllByText('Managed by billing').length).toBeGreaterThanOrEqual(2);
+    expect(screen.getAllByText('Managed by billing').length).toBeGreaterThanOrEqual(3);
+    expect(screen.getAllByTestId('admin-user-plan-date-sub-1')[0]).toHaveTextContent(
+      /Renews .*2026/,
+    );
+    expect(screen.getAllByTestId('admin-user-plan-date-pass-1')[0]).toHaveTextContent(
+      /Expires .*2026/,
+    );
+    expect(screen.getAllByTestId('admin-user-plan-date-cancel-1')[0]).toHaveTextContent(
+      /Ends .*2026/,
+    );
   });
 
   it('disables all plan action buttons while a plan update is in flight', async () => {

@@ -304,6 +304,7 @@ describe('PolarBillingProvider.parseWebhook', () => {
       customerId: 'cus-1',
       kind: 'subscription_started',
       subscriptionId: 'sub-1',
+      renewsAt: null,
     });
   });
 

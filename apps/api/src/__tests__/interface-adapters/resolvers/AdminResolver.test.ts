@@ -18,6 +18,7 @@ describe('AdminResolver', () => {
           plan: 'free',
           planSource: null,
           planExpiresAt: null,
+          planRenewsAt: null,
           createdAt: new Date('2026-05-01T00:00:00.000Z'),
         },
       ],
@@ -46,6 +47,7 @@ describe('AdminResolver', () => {
       plan: 'pro',
       planSource: 'grant',
       planExpiresAt: null,
+      planRenewsAt: null,
       createdAt: new Date('2026-05-01T00:00:00.000Z'),
     };
     const listExecute = vi.fn();

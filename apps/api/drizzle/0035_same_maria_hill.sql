@@ -1,0 +1,1 @@
+ALTER TABLE "User" ADD COLUMN "planRenewsAt" timestamp (3) with time zone;

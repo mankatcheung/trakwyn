@@ -80,9 +80,21 @@ export class HandleBillingWebhookUseCase {
           plan: 'pro',
           planSource: 'subscription',
           planExpiresAt: null,
+          planRenewsAt: event.renewsAt ?? null,
           billingCustomerId: customer,
           billingSubscriptionId: event.subscriptionId,
         });
+        return true;
+
+      case 'subscription_renewed':
+        if (
+          user.planSource !== 'subscription' ||
+          user.billingSubscriptionId !== event.subscriptionId ||
+          user.planExpiresAt !== null
+        ) {
+          return false;
+        }
+        await this.deps.userRepository.update(user.id, { planRenewsAt: event.renewsAt });
         return true;
 
       case 'pass_purchased': {
@@ -97,6 +109,7 @@ export class HandleBillingWebhookUseCase {
           plan: 'pro',
           planSource: 'pass',
           planExpiresAt: addMonths(from, event.months),
+          planRenewsAt: null,
           billingCustomerId: customer,
           billingSubscriptionId: null,
         });
@@ -112,7 +125,10 @@ export class HandleBillingWebhookUseCase {
         ) {
           return false;
         }
-        await this.deps.userRepository.update(user.id, { planExpiresAt: event.endsAt });
+        await this.deps.userRepository.update(user.id, {
+          planExpiresAt: event.endsAt,
+          planRenewsAt: null,
+        });
         return true;
 
       case 'payment_reversed': {
@@ -126,6 +142,7 @@ export class HandleBillingWebhookUseCase {
           plan: 'free',
           planSource: null,
           planExpiresAt: null,
+          planRenewsAt: null,
           billingSubscriptionId: null,
         });
         return true;

@@ -55,6 +55,7 @@ export const makeUser = (overrides?: Partial<User>): User => ({
   aiCreditsPeriodStart: null,
   plan: 'free',
   planExpiresAt: null,
+  planRenewsAt: null,
   planSource: null,
   billingCustomerId: null,
   billingSubscriptionId: null,

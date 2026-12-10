@@ -69,6 +69,7 @@ describe('AdminSetUserPlanUseCase', () => {
       plan: 'pro',
       planSource: 'grant',
       planExpiresAt: null,
+      planRenewsAt: null,
     });
     expect(result).toEqual({
       id: 'u1',
@@ -77,6 +78,7 @@ describe('AdminSetUserPlanUseCase', () => {
       plan: 'pro',
       planSource: 'grant',
       planExpiresAt: null,
+      planRenewsAt: null,
       createdAt: target.createdAt,
     });
   });
@@ -103,6 +105,7 @@ describe('AdminSetUserPlanUseCase', () => {
       plan: 'free',
       planSource: null,
       planExpiresAt: null,
+      planRenewsAt: null,
     });
     expect(result.plan).toBe('free');
     expect(result.planSource).toBeNull();
@@ -130,6 +133,7 @@ describe('AdminSetUserPlanUseCase', () => {
       plan: 'free',
       planSource: null,
       planExpiresAt: null,
+      planRenewsAt: null,
     });
     expect(result.plan).toBe('free');
   });
@@ -210,6 +214,7 @@ describe('AdminSetUserPlanUseCase', () => {
       plan: 'pro',
       planSource: 'grant',
       planExpiresAt: null,
+      planRenewsAt: null,
     });
     expect(result.plan).toBe('pro');
     expect(result.planSource).toBe('grant');

@@ -82,9 +82,10 @@ describe('HandleBillingWebhookUseCase', () => {
     expect(billingEventRepository.tryRecord).toHaveBeenCalledWith('evt-1', 'user-1');
   });
 
-  it('puts a new subscriber on Pro with no end date', async () => {
+  it('puts a new subscriber on Pro with no end date and records renewsAt when given', async () => {
+    const renewsAt = new Date(NOW.getTime() + 30 * DAY);
     const { useCase, userRepository } = build(
-      event({ kind: 'subscription_started', subscriptionId: 'sub-1' }),
+      event({ kind: 'subscription_started', subscriptionId: 'sub-1', renewsAt }),
       {
         user: makeUser({
           plan: 'pro',
@@ -98,9 +99,33 @@ describe('HandleBillingWebhookUseCase', () => {
       plan: 'pro',
       planSource: 'subscription',
       planExpiresAt: null,
+      planRenewsAt: renewsAt,
       billingCustomerId: 'cus-1',
       billingSubscriptionId: 'sub-1',
     });
+  });
+
+  it('updates planRenewsAt on subscription_renewed for the active subscription only', async () => {
+    const nextRenew = new Date(NOW.getTime() + 60 * DAY);
+    const activeSub = makeUser({
+      plan: 'pro',
+      planSource: 'subscription',
+      planExpiresAt: null,
+      billingSubscriptionId: 'sub-1',
+    });
+    const { useCase, userRepository } = build(
+      event({ kind: 'subscription_renewed', subscriptionId: 'sub-1', renewsAt: nextRenew }),
+      { user: activeSub },
+    );
+    await expect(useCase.execute(INPUT)).resolves.toBe('applied');
+    expect(userRepository.update).toHaveBeenCalledWith('user-1', { planRenewsAt: nextRenew });
+
+    const cancelled = build(
+      event({ kind: 'subscription_renewed', subscriptionId: 'sub-1', renewsAt: nextRenew }),
+      { user: { ...activeSub, planExpiresAt: new Date(NOW.getTime() + 10 * DAY) } },
+    );
+    await expect(cancelled.useCase.execute(INPUT)).resolves.toBe('ignored');
+    expect(cancelled.userRepository.update).not.toHaveBeenCalled();
   });
 
   it('finds the user by customer id when the event carries no user id', async () => {
@@ -224,7 +249,10 @@ describe('HandleBillingWebhookUseCase', () => {
         { user: subscriber },
       );
       await expect(useCase.execute(INPUT)).resolves.toBe('applied');
-      expect(userRepository.update).toHaveBeenCalledWith('user-1', { planExpiresAt: endsAt });
+      expect(userRepository.update).toHaveBeenCalledWith('user-1', {
+        planExpiresAt: endsAt,
+        planRenewsAt: null,
+      });
     });
 
     it('ignores the cancellation of a subscription the user is no longer on', async () => {
@@ -254,6 +282,7 @@ describe('HandleBillingWebhookUseCase', () => {
         plan: 'free',
         planSource: null,
         planExpiresAt: null,
+        planRenewsAt: null,
         billingSubscriptionId: null,
       });
     });

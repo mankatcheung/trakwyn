@@ -50,6 +50,7 @@ describe('mapPolarEvent', () => {
         customerId: 'cus-1',
         kind: 'subscription_started',
         subscriptionId: 'sub-1',
+        renewsAt: new Date('2026-12-01T00:00:00Z'),
       });
     });
 
@@ -111,10 +112,33 @@ describe('mapPolarEvent', () => {
     });
   });
 
+  describe('subscription renewed', () => {
+    it('maps an active subscription.updated with current_period_end to subscription_renewed', () => {
+      expect(
+        map('subscription.updated', subscription({ current_period_end: '2027-01-01T00:00:00Z' })),
+      ).toEqual({
+        id: 'evt-1',
+        userId: 'user-1',
+        customerId: 'cus-1',
+        kind: 'subscription_renewed',
+        subscriptionId: 'sub-1',
+        renewsAt: new Date('2027-01-01T00:00:00Z'),
+      });
+    });
+
+    it('ignores subscription.updated when cancelling at period end or not active', () => {
+      expect(map('subscription.updated', subscription({ cancel_at_period_end: true })).kind).toBe(
+        'ignored',
+      );
+      expect(map('subscription.updated', subscription({ status: 'past_due' })).kind).toBe(
+        'ignored',
+      );
+    });
+  });
+
   describe('events that change nothing', () => {
     it.each([
       'subscription.created',
-      'subscription.updated',
       'subscription.cycled',
       'subscription.past_due',
       'refund.created',

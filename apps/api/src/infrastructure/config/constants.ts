@@ -279,12 +279,14 @@ export const POLAR = {
   METADATA_USER_ID: 'userId',
   EVENT: {
     SUBSCRIPTION_ACTIVE: 'subscription.active',
+    SUBSCRIPTION_UPDATED: 'subscription.updated',
     SUBSCRIPTION_UNCANCELED: 'subscription.uncanceled',
     SUBSCRIPTION_CANCELED: 'subscription.canceled',
     SUBSCRIPTION_REVOKED: 'subscription.revoked',
     ORDER_PAID: 'order.paid',
     ORDER_REFUNDED: 'order.refunded',
   },
+  SUBSCRIPTION_STATUS_ACTIVE: 'active',
   /** An order for a one-off product (a pass) is `purchase`; a subscription's first and later orders are not. */
   ORDER_BILLING_REASON_PURCHASE: 'purchase',
   ORDER_STATUS_REFUNDED: 'refunded',

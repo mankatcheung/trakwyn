@@ -53,6 +53,7 @@ export type AdminUser = {
   name?: Maybe<Scalars['String']['output']>;
   plan?: Maybe<Plan>;
   planExpiresAt?: Maybe<Scalars['String']['output']>;
+  planRenewsAt?: Maybe<Scalars['String']['output']>;
   planSource?: Maybe<PlanSource>;
 };
 
@@ -2462,6 +2463,7 @@ export type AdminUsersQuery = {
       plan?: Plan | null;
       planSource?: PlanSource | null;
       planExpiresAt?: string | null;
+      planRenewsAt?: string | null;
       createdAt?: string | null;
     }> | null;
   } | null;
@@ -5657,6 +5659,7 @@ export const AdminUsersDocument = {
                       { kind: 'Field', name: { kind: 'Name', value: 'plan' } },
                       { kind: 'Field', name: { kind: 'Name', value: 'planSource' } },
                       { kind: 'Field', name: { kind: 'Name', value: 'planExpiresAt' } },
+                      { kind: 'Field', name: { kind: 'Name', value: 'planRenewsAt' } },
                       { kind: 'Field', name: { kind: 'Name', value: 'createdAt' } },
                     ],
                   },

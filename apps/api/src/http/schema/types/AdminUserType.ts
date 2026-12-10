@@ -22,6 +22,11 @@ AdminUserRef.implement({
       nullable: true,
       resolve: (user) => user.planExpiresAt?.toISOString() ?? null,
     }),
+    planRenewsAt: t.field({
+      type: 'String',
+      nullable: true,
+      resolve: (user) => user.planRenewsAt?.toISOString() ?? null,
+    }),
     createdAt: t.field({
       type: 'String',
       resolve: (user) => user.createdAt.toISOString(),

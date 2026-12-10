@@ -21,7 +21,8 @@ export type BillingWebhookEvent = {
   userId: string | null;
   customerId: string | null;
 } & (
-  | { kind: 'subscription_started'; subscriptionId: string }
+  | { kind: 'subscription_started'; subscriptionId: string; renewsAt?: Date | null }
+  | { kind: 'subscription_renewed'; subscriptionId: string; renewsAt: Date }
   | { kind: 'pass_purchased'; months: 3 | 6 }
   | { kind: 'subscription_cancelled'; subscriptionId: string; endsAt: Date }
   | { kind: 'payment_reversed'; product: 'subscription' | 'pass'; subscriptionId: string | null }
