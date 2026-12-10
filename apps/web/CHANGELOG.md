@@ -1,5 +1,18 @@
 # Changelog
 
+## [0.25.0](https://github.com/mankatcheung/trakwyn/compare/web-v0.24.0...web-v0.25.0) (2026-12-10)
+
+
+### Features
+
+* **web:** add an MCP section with downloadable agent skills to the landing page (JEF-733) ([#1750](https://github.com/mankatcheung/trakwyn/issues/1750)) ([1da9d0c](https://github.com/mankatcheung/trakwyn/commit/1da9d0c0d21009127e87c5889fc2c201f729ae0b))
+* **web:** lead the landing hero and AI demo with tailored resumes (JEF-735) ([#1755](https://github.com/mankatcheung/trakwyn/issues/1755)) ([85bbbea](https://github.com/mankatcheung/trakwyn/commit/85bbbeafeca18952d9fe3b033ce524e9efb118c0))
+
+
+### Bug Fixes
+
+* **api:** one origin allowlist for CORS and a guard on cookie writes (JEF-746) ([#1782](https://github.com/mankatcheung/trakwyn/issues/1782)) ([5459196](https://github.com/mankatcheung/trakwyn/commit/5459196ab3b2e2ea2225627079b555461fc0eb23))
+
 ## [0.24.0](https://github.com/mankatcheung/trakwyn/compare/web-v0.23.0...web-v0.24.0) (2026-12-06)
 
 

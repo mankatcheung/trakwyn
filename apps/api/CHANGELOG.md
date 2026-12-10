@@ -1,5 +1,21 @@
 # Changelog
 
+## [0.25.0](https://github.com/mankatcheung/trakwyn/compare/api-v0.24.0...api-v0.25.0) (2026-12-10)
+
+
+### Features
+
+* **web:** add an MCP section with downloadable agent skills to the landing page (JEF-733) ([#1750](https://github.com/mankatcheung/trakwyn/issues/1750)) ([1da9d0c](https://github.com/mankatcheung/trakwyn/commit/1da9d0c0d21009127e87c5889fc2c201f729ae0b))
+
+
+### Bug Fixes
+
+* **api:** an email-change link no longer verifies the current address (JEF-747) ([#1783](https://github.com/mankatcheung/trakwyn/issues/1783)) ([91402f1](https://github.com/mankatcheung/trakwyn/commit/91402f1e64c2671250c33b050ba38d7d28cf3605))
+* **api:** classify IPv6 by value and pin the checked address when fetching (JEF-748) ([#1784](https://github.com/mankatcheung/trakwyn/issues/1784)) ([62d1556](https://github.com/mankatcheung/trakwyn/commit/62d1556540e75a82d28bd85143c66c281ea86d4f))
+* **api:** one origin allowlist for CORS and a guard on cookie writes (JEF-746) ([#1782](https://github.com/mankatcheung/trakwyn/issues/1782)) ([5459196](https://github.com/mankatcheung/trakwyn/commit/5459196ab3b2e2ea2225627079b555461fc0eb23))
+* **api:** raise gpt-oss's resume and cover letter pass rate from 6/17 to 15/17 (JEF-736) ([#1758](https://github.com/mankatcheung/trakwyn/issues/1758)) ([e5fb03b](https://github.com/mankatcheung/trakwyn/commit/e5fb03ba960ae7368cbc25931b39cd825b800157))
+* **api:** stop resumes and letters claiming what only the posting asks for (JEF-734) ([#1753](https://github.com/mankatcheung/trakwyn/issues/1753)) ([20647ab](https://github.com/mankatcheung/trakwyn/commit/20647abaff322fcc1419533475ef890817f35e72))
+
 ## [0.24.0](https://github.com/mankatcheung/trakwyn/compare/api-v0.23.0...api-v0.24.0) (2026-12-06)
 
 
