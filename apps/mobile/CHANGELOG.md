@@ -1,5 +1,26 @@
 # Changelog
 
+## [0.15.0](https://github.com/mankatcheung/trakwyn/compare/mobile-v0.14.0...mobile-v0.15.0) (2026-12-10)
+
+
+### Features
+
+* **mobile:** a five-step type scale, tabular figures and no emphasis italic (JEF-745) ([#1777](https://github.com/mankatcheung/trakwyn/issues/1777)) ([636dfa0](https://github.com/mankatcheung/trakwyn/commit/636dfa0d432471ca41fbc74869edb125de1b1623))
+* **mobile:** one colour per status, one backdrop, no rainbow charts (JEF-743) ([#1775](https://github.com/mankatcheung/trakwyn/issues/1775)) ([f9abe0f](https://github.com/mankatcheung/trakwyn/commit/f9abe0ff3035d6d707cb0500ba8990da1a48154d))
+* **mobile:** put spacing on the 4px grid and corners on one radius scale (JEF-744) ([#1776](https://github.com/mankatcheung/trakwyn/issues/1776)) ([695acac](https://github.com/mankatcheung/trakwyn/commit/695acac3a474c2d110cfe9ba3a921bbe7efcce2d))
+* **mobile:** replace emoji and typed symbols with one lucide icon set (JEF-742) ([#1774](https://github.com/mankatcheung/trakwyn/issues/1774)) ([d361bad](https://github.com/mankatcheung/trakwyn/commit/d361badfad933e1702be58747de2a98c49bfe52b))
+
+
+### Bug Fixes
+
+* **mobile:** drop the dashboard's duplicate in-page heading (JEF-737) ([#1763](https://github.com/mankatcheung/trakwyn/issues/1763)) ([26d0ef3](https://github.com/mankatcheung/trakwyn/commit/26d0ef3c0d496c64789b9e0f450121e8e9fd6b86))
+* **mobile:** hide the status badge on board cards (JEF-739) ([#1765](https://github.com/mankatcheung/trakwyn/issues/1765)) ([b42c779](https://github.com/mankatcheung/trakwyn/commit/b42c779c8cddfd04d979cb4b7a469f88c97492b8))
+* **mobile:** keep navigation in the tab you started in, so Back returns where you came from (JEF-750) ([#1788](https://github.com/mankatcheung/trakwyn/issues/1788)) ([a3a3c02](https://github.com/mankatcheung/trakwyn/commit/a3a3c026204f458e19926f07102e3dda6bac9547))
+* **mobile:** keep the Assistant chat input at the bottom and above the keyboard (JEF-752) ([#1792](https://github.com/mankatcheung/trakwyn/issues/1792)) ([c090b2a](https://github.com/mankatcheung/trakwyn/commit/c090b2afab4578d4bff93a8af947f6b5007af691))
+* **mobile:** show all five dashboard stat cards without sideways scrolling (JEF-738) ([#1764](https://github.com/mankatcheung/trakwyn/issues/1764)) ([3fc7d4a](https://github.com/mankatcheung/trakwyn/commit/3fc7d4afd9cf3e43576006f03f75bc2b01667495))
+* **mobile:** stop tags running under the date and status badge on application cards (JEF-751) ([#1791](https://github.com/mankatcheung/trakwyn/issues/1791)) ([a779639](https://github.com/mankatcheung/trakwyn/commit/a779639556fd3a3a06f60b2303a98dab40c160a8))
+* **mobile:** stop the calendar's day-mode title being cut off (JEF-740) ([#1766](https://github.com/mankatcheung/trakwyn/issues/1766)) ([5bb8c7c](https://github.com/mankatcheung/trakwyn/commit/5bb8c7cf2f8a6ee5168f14059e0e4a7115c5ab47))
+
 ## [0.14.0](https://github.com/mankatcheung/trakwyn/compare/mobile-v0.13.0...mobile-v0.14.0) (2026-12-06)
 
 
