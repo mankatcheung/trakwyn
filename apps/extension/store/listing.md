@@ -8,24 +8,27 @@ The copy and answers entered in the Chrome Web Store developer dashboard for the
 
 ### Title
 
-Trakwyn Clipper
+Trakwyn Clipper – Job Application Tracker
 
 ### Short description
 
-Save the job posting you're viewing to your Trakwyn job search tracker in one click.
+Save jobs in one click to a free job application tracker. Capture postings, track interviews, and organize your job search.
 
 ### Full description
 
-Trakwyn Clipper saves the job posting you are looking at to your Trakwyn account, so your job search stays in one place.
+Save jobs in one click to Trakwyn, your free job application tracker and job search organizer. Keep every posting, interview stage, and all your follow-ups in one place—no more messy spreadsheets or copying and pasting between tabs.
 
-Open the Clipper on a job posting and it reads the title, company, location and description. Check the details, fix anything that is off, and save it as an application in Trakwyn. No copying and pasting between tabs.
+Open the Clipper on a job posting and it reads the title, company, location and description. Review the details, edit anything that is off, and save it straight to your Trakwyn tracker.
 
 HOW IT WORKS
 • Works on job pages from supported job boards and company career sites.
 • Read with parser: the built-in reader fills in the posting instantly.
 • Read with AI: for a page the parser gets wrong, let your own AI provider read it instead. This needs an AI key saved in Trakwyn, and the page text is sent only when you press the button.
-• You review the posting before anything is saved.
+• Review the posting before anything is saved.
 • Sign in with your email, Google or GitHub.
+
+FREE PLAN
+• Start free at www.trakwyn.com to track your job applications, interviews, contacts and notes—no credit card required.
 
 PRIVACY
 • Reads a page only when you open the Clipper on a supported job site. Nothing is sent until you save.
