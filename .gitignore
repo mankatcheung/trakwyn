@@ -43,6 +43,7 @@ graphify-out/
 .agents/*
 !.agents/skills/
 .agents/skills/*
+!.agents/skills/cleanup-merged-worktrees
 !.agents/skills/create-ticket
 !.agents/skills/work-on-ticket
 
