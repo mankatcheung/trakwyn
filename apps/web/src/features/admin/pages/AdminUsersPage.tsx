@@ -45,7 +45,7 @@ export function AdminUsersPage() {
         userId,
         plan,
       })) as AdminSetUserPlanResponse,
-    onSuccess: async () => {
+    onSettled: async () => {
       await queryClient.invalidateQueries({ queryKey: adminUsersQueryOptions.queryKey });
     },
   });
@@ -177,6 +177,7 @@ export function AdminUsersPage() {
                       <AdminUserPlanAction
                         user={user}
                         isUpdating={updatingUserId === user.id}
+                        disabled={planMutation.isPending}
                         onChangePlan={handleChangePlan}
                       />
                     </td>
@@ -212,6 +213,7 @@ export function AdminUsersPage() {
                   <AdminUserPlanAction
                     user={user}
                     isUpdating={updatingUserId === user.id}
+                    disabled={planMutation.isPending}
                     onChangePlan={handleChangePlan}
                   />
                 </div>

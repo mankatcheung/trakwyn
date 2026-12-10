@@ -4,7 +4,7 @@ import userEvent from '@testing-library/user-event';
 import { QueryClient, QueryClientProvider } from '@tanstack/react-query';
 import type { ReactNode } from 'react';
 import { LocaleProvider } from '#/lib/i18n';
-import { mockGql, respond, respondError } from '#/__tests__/helpers/gqlMock';
+import { mockGql, respond, respondError, respondWith } from '#/__tests__/helpers/gqlMock';
 
 const { mockGqlRequest } = vi.hoisted(() => ({ mockGqlRequest: vi.fn() }));
 vi.mock('#/graphql/client', () => ({
@@ -200,16 +200,71 @@ describe('AdminUsersPage (JEF-196, JEF-753)', () => {
     expect(screen.getAllByText('Managed by billing').length).toBeGreaterThanOrEqual(2);
   });
 
-  it('shows a dismissible error alert when updating a user plan fails', async () => {
+  it('disables all plan action buttons while a plan update is in flight', async () => {
     const user = userEvent.setup();
+    let resolveMutation!: (value: { adminSetUserPlan: AdminUserItem }) => void;
+
     mockGql(mockGqlRequest, [
       respond(ADMIN_USERS_QUERY, {
         adminUsers: {
-          items: [makeAdminUser({ id: 'u1', plan: 'free', planSource: null })],
+          items: [
+            makeAdminUser({ id: 'u1', email: 'alice@example.com', plan: 'free', planSource: null }),
+            makeAdminUser({ id: 'u2', email: 'bob@example.com', plan: 'free', planSource: null }),
+          ],
           nextCursor: null,
           hasNextPage: false,
-          totalCount: 1,
+          totalCount: 2,
         },
+      }),
+      respondWith(
+        ADMIN_SET_USER_PLAN_MUTATION,
+        () =>
+          new Promise((resolve) => {
+            resolveMutation = resolve;
+          }),
+      ),
+    ]);
+
+    render(<AdminUsersPage />, { wrapper: createWrapper() });
+
+    await waitFor(() => {
+      expect(screen.getAllByRole('button', { name: 'Upgrade to Pro' }).length).toBeGreaterThan(1);
+    });
+
+    await user.click(screen.getAllByRole('button', { name: 'Upgrade to Pro' })[0]);
+
+    await waitFor(() => {
+      expect(screen.getAllByRole('button', { name: 'Updating…' })[0]).toBeDisabled();
+    });
+    for (const btn of screen.getAllByRole('button', { name: 'Upgrade to Pro' })) {
+      expect(btn).toBeDisabled();
+    }
+
+    resolveMutation({
+      adminSetUserPlan: makeAdminUser({ id: 'u1', plan: 'pro', planSource: 'grant' }),
+    });
+  });
+
+  it('shows a dismissible error alert and refreshes the user list when updating a user plan fails', async () => {
+    const user = userEvent.setup();
+    let listCalls = 0;
+    mockGql(mockGqlRequest, [
+      respond(ADMIN_USERS_QUERY, () => {
+        listCalls += 1;
+        return {
+          adminUsers: {
+            items: [
+              makeAdminUser({
+                id: 'u1',
+                plan: listCalls > 1 ? 'pro' : 'free',
+                planSource: listCalls > 1 ? 'subscription' : null,
+              }),
+            ],
+            nextCursor: null,
+            hasNextPage: false,
+            totalCount: 1,
+          },
+        };
       }),
       respondError(ADMIN_SET_USER_PLAN_MUTATION, new Error('Conflict')),
     ]);
@@ -226,6 +281,9 @@ describe('AdminUsersPage (JEF-196, JEF-753)', () => {
       expect(screen.getByRole('alert')).toHaveTextContent(
         "Couldn't update the user's plan. Please try again.",
       );
+    });
+    await waitFor(() => {
+      expect(screen.getAllByText('Managed by billing').length).toBeGreaterThanOrEqual(1);
     });
 
     await user.click(screen.getByRole('button', { name: 'Close' }));

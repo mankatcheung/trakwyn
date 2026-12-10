@@ -40,10 +40,16 @@ export function AdminUserPlanBadge({ user }: { user: AdminUserItem }) {
 interface AdminUserPlanActionProps {
   user: AdminUserItem;
   isUpdating: boolean;
+  disabled: boolean;
   onChangePlan: (userId: string, plan: AdminUserPlan) => void;
 }
 
-export function AdminUserPlanAction({ user, isUpdating, onChangePlan }: AdminUserPlanActionProps) {
+export function AdminUserPlanAction({
+  user,
+  isUpdating,
+  disabled,
+  onChangePlan,
+}: AdminUserPlanActionProps) {
   const { t } = useLocale();
 
   if (isPaidPlan(user)) {
@@ -64,7 +70,7 @@ export function AdminUserPlanAction({ user, isUpdating, onChangePlan }: AdminUse
   return (
     <button
       type="button"
-      disabled={isUpdating}
+      disabled={disabled || isUpdating}
       onClick={() => onChangePlan(user.id, nextPlan)}
       className={
         user.plan === 'free'
