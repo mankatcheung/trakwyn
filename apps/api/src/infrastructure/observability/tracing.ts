@@ -207,7 +207,10 @@ export function startObservability(): void {
           // credential until it expires, and an OAuth callback's code and state
           // are credentials until spent (JEF-749); keep them out of url.query and
           // url.full. Fastify's log serializer does the same (index.ts).
+          // `redactedQueryParams` only redacts outgoing client spans; incoming
+          // server spans need `redactedQueryParamsServer` (GHSA-3v2p-hm54-8qcq).
           redactedQueryParams: [...REDACTED_QUERY_PARAMS],
+          redactedQueryParamsServer: [...REDACTED_QUERY_PARAMS],
         },
         '@opentelemetry/instrumentation-graphql': {
           ignoreTrivialResolveSpans: true,

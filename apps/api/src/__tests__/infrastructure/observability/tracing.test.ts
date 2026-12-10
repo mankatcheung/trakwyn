@@ -1,5 +1,10 @@
 import { describe, it, expect, vi, beforeEach, afterEach } from 'vitest';
-import { AXIOM, ENV, NODE_ENV } from '#src/infrastructure/config/constants.js';
+import {
+  AXIOM,
+  ENV,
+  NODE_ENV,
+  REDACTED_QUERY_PARAMS,
+} from '#src/infrastructure/config/constants.js';
 import {
   ATTR_SERVICE_NAME,
   ATTR_SERVICE_VERSION,
@@ -415,6 +420,23 @@ describe('tracing', () => {
       // attributes must not ride on a call the API makes to Postgres or Redis.
       expect(httpConfig.startOutgoingSpanHook).toBeUndefined();
       expect(httpConfig.requestHook).toBeUndefined();
+    });
+
+    it('redacts sensitive query params on both outgoing and incoming HTTP spans', async () => {
+      process.env[ENV.AXIOM_TOKEN] = 'secret-token';
+      process.env[ENV.AXIOM_DATASET] = 'my-dataset';
+      const mod = await loadTracingModule();
+
+      mod.startObservability();
+
+      expect(getNodeAutoInstrumentationsMock).toHaveBeenCalledWith(
+        expect.objectContaining({
+          '@opentelemetry/instrumentation-http': expect.objectContaining({
+            redactedQueryParams: [...REDACTED_QUERY_PARAMS],
+            redactedQueryParamsServer: [...REDACTED_QUERY_PARAMS],
+          }),
+        }),
+      );
     });
 
     it('passes the BatchSpanProcessor via spanProcessors with a near-0 scheduled delay', async () => {
