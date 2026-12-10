@@ -1,5 +1,12 @@
 # Changelog
 
+## [1.7.0](https://github.com/mankatcheung/trakwyn/compare/clipper-v1.7.0...clipper-v1.7.0) (2026-12-10)
+
+
+### Bug Fixes
+
+* **api:** one origin allowlist for CORS and a guard on cookie writes (JEF-746) ([#1782](https://github.com/mankatcheung/trakwyn/issues/1782)) ([5459196](https://github.com/mankatcheung/trakwyn/commit/5459196ab3b2e2ea2225627079b555461fc0eb23))
+
 ## [1.7.0](https://github.com/mankatcheung/trakwyn/compare/clipper-v1.7.0...clipper-v1.7.0) (2026-12-09)
 
 
