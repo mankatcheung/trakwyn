@@ -12,12 +12,14 @@ import type { User } from '#src/domain/user/User.js';
 
 export const makeUserRepository = (overrides?: Partial<IUserRepository>): IUserRepository => ({
   findById: vi.fn(),
+  findRoleById: vi.fn(),
   findByEmail: vi.fn(),
   findByBackupEmail: vi.fn(),
   findByBillingCustomerId: vi.fn(),
   findByIdForUpdate: vi.fn(),
   findByBillingCustomerIdForUpdate: vi.fn(),
   findAll: vi.fn().mockResolvedValue([]),
+  findPage: vi.fn().mockResolvedValue({ items: [], hasNextPage: false, totalCount: 0 }),
   findScheduledForDeletionBefore: vi.fn().mockResolvedValue([]),
   create: vi.fn(),
   update: vi.fn(),
@@ -31,6 +33,7 @@ export const makeUserRepository = (overrides?: Partial<IUserRepository>): IUserR
 export const makeUser = (overrides?: Partial<User>): User => ({
   id: 'user-1',
   email: 'test@example.com',
+  role: 'user',
   passwordHash: 'hashed-pw',
   name: null,
   timezone: null,

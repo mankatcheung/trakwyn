@@ -3,12 +3,14 @@ import type { UserDTO } from '#src/interface-adapters/mappers/UserMapper.js';
 import { AiCreditsRef } from '#src/http/schema/types/BillingStatusType.js';
 import { OnboardingGoalEnum } from '#src/http/schema/types/enums/OnboardingGoalEnum.js';
 import { StepUpMethodEnum } from '#src/http/schema/types/enums/StepUpMethodEnum.js';
+import { UserRoleEnum } from '#src/http/schema/types/enums/UserRoleEnum.js';
 
 export const UserRef = builder.objectRef<UserDTO>('User');
 UserRef.implement({
   fields: (t) => ({
     id: t.exposeID('id'),
     email: t.exposeString('email'),
+    role: t.field({ type: UserRoleEnum, resolve: (user) => user.role }),
     emailVerified: t.exposeBoolean('emailVerified'),
     name: t.exposeString('name', { nullable: true }),
     timezone: t.exposeString('timezone', { nullable: true }),

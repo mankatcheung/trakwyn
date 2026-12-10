@@ -8,6 +8,7 @@ import { DocumentDraftResolver } from '#src/interface-adapters/resolvers/Documen
 import { DraftHistoryResolver } from '#src/interface-adapters/resolvers/DraftHistoryResolver.js';
 import { CompanyBriefingResolver } from '#src/interface-adapters/resolvers/CompanyBriefingResolver.js';
 import { UserResolver } from '#src/interface-adapters/resolvers/UserResolver.js';
+import { AdminResolver } from '#src/interface-adapters/resolvers/AdminResolver.js';
 import { AccountDeletionResolver } from '#src/interface-adapters/resolvers/AccountDeletionResolver.js';
 import { InterviewRoundResolver } from '#src/interface-adapters/resolvers/InterviewRoundResolver.js';
 import { InterviewQuestionResolver } from '#src/interface-adapters/resolvers/InterviewQuestionResolver.js';
@@ -46,6 +47,7 @@ export const resolvers = {
   documentDraftResolver: asClass(DocumentDraftResolver, { lifetime: Lifetime.SINGLETON }),
   draftHistoryResolver: asClass(DraftHistoryResolver, { lifetime: Lifetime.SINGLETON }),
   userResolver: asClass(UserResolver, { lifetime: Lifetime.SINGLETON }),
+  adminResolver: asClass(AdminResolver, { lifetime: Lifetime.SINGLETON }),
   accountDeletionResolver: asClass(AccountDeletionResolver, { lifetime: Lifetime.SINGLETON }),
   interviewRoundResolver: asClass(InterviewRoundResolver, { lifetime: Lifetime.SINGLETON }),
   interviewQuestionResolver: asClass(InterviewQuestionResolver, { lifetime: Lifetime.SINGLETON }),

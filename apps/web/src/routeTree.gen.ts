@@ -31,6 +31,7 @@ import { Route as TermsRouteImport } from './routes/terms';
 import { Route as VerifyEmailRouteImport } from './routes/verify-email';
 import { Route as VerifyEmailRequiredRouteImport } from './routes/verify-email-required';
 import { Route as AuthenticatedAccountRouteImport } from './routes/_authenticated/account';
+import { Route as AuthenticatedAdminRouteRouteImport } from './routes/_authenticated/admin/route';
 import { Route as AuthenticatedAnalyticsRouteImport } from './routes/_authenticated/analytics';
 import { Route as AuthenticatedCalendarRouteImport } from './routes/_authenticated/calendar';
 import { Route as AuthenticatedDashboardRouteImport } from './routes/_authenticated/dashboard';
@@ -48,6 +49,7 @@ import { Route as GuidesSlugRouteImport } from './routes/guides/$slug';
 import { Route as GuidesRssDotxmlRouteImport } from './routes/guides/rss[.]xml';
 import { Route as OauthAuthorizeRouteImport } from './routes/oauth/authorize';
 import { Route as SkillsFileRouteImport } from './routes/skills/$file';
+import { Route as AuthenticatedAdminIndexRouteImport } from './routes/_authenticated/admin/index';
 import { Route as AuthenticatedApplicationsIndexRouteImport } from './routes/_authenticated/applications/index';
 import { Route as AuthenticatedApplicationsBoardRouteImport } from './routes/_authenticated/applications/board';
 import { Route as AuthenticatedApplicationsNewRouteImport } from './routes/_authenticated/applications/new';
@@ -181,6 +183,11 @@ const AuthenticatedAccountRoute = AuthenticatedAccountRouteImport.update({
   path: '/account',
   getParentRoute: () => AuthenticatedRouteRoute,
 } as any);
+const AuthenticatedAdminRouteRoute = AuthenticatedAdminRouteRouteImport.update({
+  id: '/admin',
+  path: '/admin',
+  getParentRoute: () => AuthenticatedRouteRoute,
+} as any);
 const AuthenticatedAnalyticsRoute = AuthenticatedAnalyticsRouteImport.update({
   id: '/analytics',
   path: '/analytics',
@@ -268,6 +275,11 @@ const SkillsFileRoute = SkillsFileRouteImport.update({
   id: '/skills/$file',
   path: '/skills/$file',
   getParentRoute: () => rootRouteImport,
+} as any);
+const AuthenticatedAdminIndexRoute = AuthenticatedAdminIndexRouteImport.update({
+  id: '/',
+  path: '/',
+  getParentRoute: () => AuthenticatedAdminRouteRoute,
 } as any);
 const AuthenticatedApplicationsIndexRoute =
   AuthenticatedApplicationsIndexRouteImport.update({
@@ -422,6 +434,7 @@ export interface FileRoutesByFullPath {
   '/terms': typeof TermsRoute;
   '/verify-email': typeof VerifyEmailRoute;
   '/verify-email-required': typeof VerifyEmailRequiredRoute;
+  '/admin': typeof AuthenticatedAdminRouteRouteWithChildren;
   '/settings': typeof AuthenticatedSettingsRouteRouteWithChildren;
   '/account': typeof AuthenticatedAccountRoute;
   '/analytics': typeof AuthenticatedAnalyticsRoute;
@@ -453,6 +466,7 @@ export interface FileRoutesByFullPath {
   '/settings/plan': typeof AuthenticatedSettingsPlanRoute;
   '/settings/profile': typeof AuthenticatedSettingsProfileRoute;
   '/settings/security': typeof AuthenticatedSettingsSecurityRoute;
+  '/admin/': typeof AuthenticatedAdminIndexRoute;
   '/applications/': typeof AuthenticatedApplicationsIndexRoute;
   '/assistant/': typeof AuthenticatedAssistantIndexRoute;
   '/profile/': typeof AuthenticatedProfileIndexRoute;
@@ -514,6 +528,7 @@ export interface FileRoutesByTo {
   '/settings/plan': typeof AuthenticatedSettingsPlanRoute;
   '/settings/profile': typeof AuthenticatedSettingsProfileRoute;
   '/settings/security': typeof AuthenticatedSettingsSecurityRoute;
+  '/admin': typeof AuthenticatedAdminIndexRoute;
   '/applications': typeof AuthenticatedApplicationsIndexRoute;
   '/assistant': typeof AuthenticatedAssistantIndexRoute;
   '/profile': typeof AuthenticatedProfileIndexRoute;
@@ -547,6 +562,7 @@ export interface FileRoutesById {
   '/terms': typeof TermsRoute;
   '/verify-email': typeof VerifyEmailRoute;
   '/verify-email-required': typeof VerifyEmailRequiredRoute;
+  '/_authenticated/admin': typeof AuthenticatedAdminRouteRouteWithChildren;
   '/_authenticated/settings': typeof AuthenticatedSettingsRouteRouteWithChildren;
   '/_authenticated/account': typeof AuthenticatedAccountRoute;
   '/_authenticated/analytics': typeof AuthenticatedAnalyticsRoute;
@@ -578,6 +594,7 @@ export interface FileRoutesById {
   '/_authenticated/settings/plan': typeof AuthenticatedSettingsPlanRoute;
   '/_authenticated/settings/profile': typeof AuthenticatedSettingsProfileRoute;
   '/_authenticated/settings/security': typeof AuthenticatedSettingsSecurityRoute;
+  '/_authenticated/admin/': typeof AuthenticatedAdminIndexRoute;
   '/_authenticated/applications/': typeof AuthenticatedApplicationsIndexRoute;
   '/_authenticated/assistant/': typeof AuthenticatedAssistantIndexRoute;
   '/_authenticated/profile/': typeof AuthenticatedProfileIndexRoute;
@@ -611,6 +628,7 @@ export interface FileRouteTypes {
     | '/terms'
     | '/verify-email'
     | '/verify-email-required'
+    | '/admin'
     | '/settings'
     | '/account'
     | '/analytics'
@@ -642,6 +660,7 @@ export interface FileRouteTypes {
     | '/settings/plan'
     | '/settings/profile'
     | '/settings/security'
+    | '/admin/'
     | '/applications/'
     | '/assistant/'
     | '/profile/'
@@ -703,6 +722,7 @@ export interface FileRouteTypes {
     | '/settings/plan'
     | '/settings/profile'
     | '/settings/security'
+    | '/admin'
     | '/applications'
     | '/assistant'
     | '/profile'
@@ -735,6 +755,7 @@ export interface FileRouteTypes {
     | '/terms'
     | '/verify-email'
     | '/verify-email-required'
+    | '/_authenticated/admin'
     | '/_authenticated/settings'
     | '/_authenticated/account'
     | '/_authenticated/analytics'
@@ -766,6 +787,7 @@ export interface FileRouteTypes {
     | '/_authenticated/settings/plan'
     | '/_authenticated/settings/profile'
     | '/_authenticated/settings/security'
+    | '/_authenticated/admin/'
     | '/_authenticated/applications/'
     | '/_authenticated/assistant/'
     | '/_authenticated/profile/'
@@ -967,6 +989,13 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof AuthenticatedAccountRouteImport;
       parentRoute: typeof AuthenticatedRouteRoute;
     };
+    '/_authenticated/admin': {
+      id: '/_authenticated/admin';
+      path: '/admin';
+      fullPath: '/admin';
+      preLoaderRoute: typeof AuthenticatedAdminRouteRouteImport;
+      parentRoute: typeof AuthenticatedRouteRoute;
+    };
     '/_authenticated/analytics': {
       id: '/_authenticated/analytics';
       path: '/analytics';
@@ -1085,6 +1114,13 @@ declare module '@tanstack/react-router' {
       fullPath: '/skills/$file';
       preLoaderRoute: typeof SkillsFileRouteImport;
       parentRoute: typeof rootRouteImport;
+    };
+    '/_authenticated/admin/': {
+      id: '/_authenticated/admin/';
+      path: '/';
+      fullPath: '/admin/';
+      preLoaderRoute: typeof AuthenticatedAdminIndexRouteImport;
+      parentRoute: typeof AuthenticatedAdminRouteRoute;
     };
     '/_authenticated/applications/': {
       id: '/_authenticated/applications/';
@@ -1243,6 +1279,20 @@ declare module '@tanstack/react-router' {
   }
 }
 
+interface AuthenticatedAdminRouteRouteChildren {
+  AuthenticatedAdminIndexRoute: typeof AuthenticatedAdminIndexRoute;
+}
+
+const AuthenticatedAdminRouteRouteChildren: AuthenticatedAdminRouteRouteChildren =
+  {
+    AuthenticatedAdminIndexRoute: AuthenticatedAdminIndexRoute,
+  };
+
+const AuthenticatedAdminRouteRouteWithChildren =
+  AuthenticatedAdminRouteRoute._addFileChildren(
+    AuthenticatedAdminRouteRouteChildren,
+  );
+
 interface AuthenticatedSettingsRouteRouteChildren {
   AuthenticatedSettingsAiRoute: typeof AuthenticatedSettingsAiRoute;
   AuthenticatedSettingsDangerZoneRoute: typeof AuthenticatedSettingsDangerZoneRoute;
@@ -1278,6 +1328,7 @@ const AuthenticatedSettingsRouteRouteWithChildren =
   );
 
 interface AuthenticatedRouteRouteChildren {
+  AuthenticatedAdminRouteRoute: typeof AuthenticatedAdminRouteRouteWithChildren;
   AuthenticatedSettingsRouteRoute: typeof AuthenticatedSettingsRouteRouteWithChildren;
   AuthenticatedAccountRoute: typeof AuthenticatedAccountRoute;
   AuthenticatedAnalyticsRoute: typeof AuthenticatedAnalyticsRoute;
@@ -1301,6 +1352,7 @@ interface AuthenticatedRouteRouteChildren {
 }
 
 const AuthenticatedRouteRouteChildren: AuthenticatedRouteRouteChildren = {
+  AuthenticatedAdminRouteRoute: AuthenticatedAdminRouteRouteWithChildren,
   AuthenticatedSettingsRouteRoute: AuthenticatedSettingsRouteRouteWithChildren,
   AuthenticatedAccountRoute: AuthenticatedAccountRoute,
   AuthenticatedAnalyticsRoute: AuthenticatedAnalyticsRoute,

@@ -26,6 +26,7 @@ import { mcpOAuth } from './mcpOAuth.js';
 import { cookieConsent } from './cookieConsent.js';
 import { plans } from './plans.js';
 import { billing } from './billing.js';
+import { admin } from './admin.js';
 
 import type { Cradle } from '../types.js';
 
@@ -56,4 +57,5 @@ export const useCases = {
   ...cookieConsent,
   ...plans,
   ...billing,
+  ...admin,
 } satisfies NameAndRegistrationPair<Cradle>;

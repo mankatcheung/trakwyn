@@ -57,12 +57,14 @@ const FORBIDDEN: Array<{ layer: string; mayNotImport: string[] }> = [
 // copyFromTurso.ts is the one-off JEF-342 data copy; it goes when Turso is retired.
 // plan.ts is the operator's command for setting a plan by hand and granting the launch trial (JEF-344).
 // emailVerification.ts is the operator's command for marking pre-wall accounts verified (JEF-438).
+// admin.ts is the operator's command for promoting or demoting an account's admin role (JEF-196).
 const ROOT_ENTRYPOINTS = [
   'index.ts',
   'instrumentation.ts',
   'migrate.ts',
   'seed.ts',
   'plan.ts',
+  'admin.ts',
   'emailVerification.ts',
   'copyFromTurso.ts',
 ];

@@ -7,11 +7,12 @@ vi.mock('#/graphql/client', () => ({ gqlClient: { request: mockRequest } }));
 import { queryClient } from '#/lib/queryClient';
 import { EMAIL_VERIFICATION_KEY } from '#/features/verification/graphql/emailVerification';
 import { ONBOARDING_STATE_KEY } from '#/features/onboarding/graphql/onboardingQueries';
-import { checkSessionGate } from '#/features/auth/graphql/sessionGate';
+import { checkSessionGate, USER_ROLE_KEY } from '#/features/auth/graphql/sessionGate';
 import { SESSION_GATE_QUERY } from '#/features/auth/graphql/authQueries';
 
 const ME = {
   email: 'a@b.c',
+  role: 'user' as const,
   emailVerified: true,
   deletionScheduledAt: null,
   onboardingCompletedAt: '2026-10-01T00:00:00.000Z',
@@ -40,6 +41,7 @@ describe('checkSessionGate (JEF-535)', () => {
       onboardingCompletedAt: ME.onboardingCompletedAt,
       onboardingGoals: ['TRACK_APPLICATIONS'],
     });
+    expect(gate.role).toBe('user');
   });
 
   it('shares one request between guards running at the same moment', async () => {
@@ -60,6 +62,7 @@ describe('checkSessionGate (JEF-535)', () => {
     expect(queryClient.getQueryData(ONBOARDING_STATE_KEY)).toMatchObject({
       onboardingCompletedAt: ME.onboardingCompletedAt,
     });
+    expect(queryClient.getQueryData(USER_ROLE_KEY)).toBe('user');
   });
 
   it('makes no request on later navigations once verified and onboarded', async () => {
@@ -69,6 +72,23 @@ describe('checkSessionGate (JEF-535)', () => {
     await checkSessionGate();
 
     expect(mockRequest).toHaveBeenCalledTimes(1);
+  });
+
+  it('re-checks role after the 60s role cache window expires', async () => {
+    vi.useFakeTimers();
+    try {
+      mockRequest.mockResolvedValue({ me: ME });
+      await checkSessionGate();
+
+      vi.advanceTimersByTime(61_000);
+      mockRequest.mockResolvedValue({ me: { ...ME, role: 'admin' } });
+      const gate = await checkSessionGate();
+
+      expect(mockRequest).toHaveBeenCalledTimes(2);
+      expect(gate.role).toBe('admin');
+    } finally {
+      vi.useRealTimers();
+    }
   });
 
   it('asks again when the user is not yet verified and the answer is old', async () => {
@@ -105,12 +125,20 @@ describe('checkSessionGate (JEF-535)', () => {
   it('is "let them in" for both checks when the request fails', async () => {
     mockRequest.mockRejectedValue(new Error('network'));
 
-    await expect(checkSessionGate()).resolves.toEqual({ verification: null, onboarding: null });
+    await expect(checkSessionGate()).resolves.toEqual({
+      verification: null,
+      onboarding: null,
+      role: null,
+    });
   });
 
   it('is "let them in" when there is no signed-in user', async () => {
     mockRequest.mockResolvedValue({ me: null });
 
-    await expect(checkSessionGate()).resolves.toEqual({ verification: null, onboarding: null });
+    await expect(checkSessionGate()).resolves.toEqual({
+      verification: null,
+      onboarding: null,
+      role: null,
+    });
   });
 });

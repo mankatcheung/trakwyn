@@ -31,6 +31,7 @@ import {
   LogOutIcon,
   MenuIcon,
   MessageCircleIcon,
+  ShieldCheckIcon,
   XIcon,
 } from 'lucide-react';
 import {
@@ -99,9 +100,12 @@ export function AuthenticatedLayout() {
   const { data: avatarData } = useQuery({
     queryKey: ['me', 'avatarUrl'],
     queryFn: async () =>
-      (await gqlClient.request(AVATAR_QUERY)) as { me: { avatarUrl: string | null } | null },
+      (await gqlClient.request(AVATAR_QUERY)) as {
+        me: { avatarUrl: string | null; role: 'user' | 'admin' } | null;
+      },
   });
   const avatarUrl = avatarData?.me?.avatarUrl;
+  const isAdmin = avatarData?.me?.role === 'admin';
 
   const handleLogout = async () => {
     await gqlClient.request(LOGOUT_MUTATION);
@@ -205,6 +209,17 @@ export function AuthenticatedLayout() {
             >
               {renderMainNavItems()}
 
+              {isAdmin && (
+                <div className="mt-3 border-t border-stone-200 pt-3 dark:border-stone-700">
+                  <NavItem
+                    to="/admin"
+                    icon={<ShieldCheckIcon size={18} />}
+                    label={t('nav.admin')}
+                    active={pathname.startsWith('/admin')}
+                  />
+                </div>
+              )}
+
               <div className="mt-3 border-t border-stone-200 pt-3 dark:border-stone-700">
                 <div className="flex items-center gap-2 px-3 py-2 text-sm text-stone-500 dark:text-stone-400">
                   <AccountAvatarIcon avatarUrl={avatarUrl} size={18} />
@@ -276,6 +291,16 @@ export function AuthenticatedLayout() {
           </nav>
 
           <div className="space-y-1 px-3 pb-2">
+            {isAdmin && (
+              <div>
+                <NavItem
+                  to="/admin"
+                  icon={<ShieldCheckIcon size={18} />}
+                  label={t('nav.admin')}
+                  active={pathname.startsWith('/admin')}
+                />
+              </div>
+            )}
             <div>
               <NavItem
                 to="/settings/profile"

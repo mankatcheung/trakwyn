@@ -1,11 +1,14 @@
 import type { User } from '#src/domain/user/User.js';
 import type { OnboardingGoal } from '#src/domain/user/OnboardingGoal.js';
+import type { UserRole } from '#src/domain/user/UserRole.js';
 import type { AiCreditStanding, IAiCreditService } from '#src/use-cases/ports/IAiCreditService.js';
 import type { IEntitlementService } from '#src/use-cases/ports/IEntitlementService.js';
 
 export interface UserDTO {
   id: string;
   email: string;
+  /** Account role (`'user'` or `'admin'`, JEF-196). */
+  role: UserRole;
   /**
    * False until the address is verified (JEF-438); clients show the verification wall. True for
    * everyone while the wall is switched off, so it means "may use the app", not strictly "proved".
@@ -60,6 +63,8 @@ export class UserMapper {
     return {
       id: user.id,
       email: user.email,
+      // Default for pre-deploy Redis-cached User rows that predate the role column (JEF-196).
+      role: user.role ?? 'user',
       emailVerified: !this.emailVerificationRequired || user.emailVerifiedAt !== null,
       name: user.name,
       timezone: user.timezone,
