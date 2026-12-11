@@ -24,19 +24,49 @@ function stripCodeFences(markdown: string): string {
   return markdown.replace(/^```[\s\S]*?^```/gm, '');
 }
 
-/** Approximates GitHub's heading-anchor slug algorithm for `#`–`######` headings. */
+/**
+ * Matches GitHub's `github-slugger` rules for `#`–`######` headings:
+ * strips inline code backticks and non-word/space/hyphen punctuation, converts
+ * each space 1-for-1 into `-` (preserving `--` where punctuation sat between
+ * spaces), and appends `-1`, `-2`, … to duplicate slugs.
+ */
 function headingSlugs(markdown: string): Set<string> {
   const slugs = new Set<string>();
+  const occurrences = new Map<string, number>();
+
   for (const match of stripCodeFences(markdown).matchAll(/^#{1,6}\s+(.+)$/gm)) {
-    const slug = match[1]
+    const base = match[1]
       .trim()
       .toLowerCase()
       .replace(/`([^`]*)`/g, '$1')
-      .replace(/[^\w\s-]/g, '')
-      .replace(/\s+/g, '-');
-    slugs.add(slug);
+      .replace(/[^\w -]/g, '')
+      .replace(/ /g, '-');
+
+    const seen = occurrences.get(base) ?? 0;
+    occurrences.set(base, seen + 1);
+    slugs.add(seen === 0 ? base : `${base}-${seen}`);
   }
   return slugs;
+}
+
+/**
+ * Extracts Markdown image targets (`![alt](src)`) and link targets (`[text](href)`),
+ * stripping inner image spans first so badge links (`[![alt](img)](href)`) yield
+ * both `img` and the outer `href`.
+ */
+function markdownLinkTargets(prose: string): string[] {
+  const targets: string[] = [];
+  const imageRe = /!\[[^[\]]*\]\(([^)\s]+)(?:\s+"[^"]*")?\)/g;
+
+  for (const match of prose.matchAll(imageRe)) {
+    targets.push(match[1]);
+  }
+
+  const withoutImages = prose.replace(imageRe, 'img');
+  for (const match of withoutImages.matchAll(/\[[^[\]]*\]\(([^)\s]+)(?:\s+"[^"]*")?\)/g)) {
+    targets.push(match[1]);
+  }
+  return targets;
 }
 
 /** Extracts `<details>` block whose `<summary>` matches `summaryPattern`. */
@@ -73,14 +103,26 @@ describe('Root README.md parity (JEF-754)', () => {
     ).toEqual([]);
   });
 
+  it('slugifies punctuation-spaced and duplicate headings the way GitHub does', () => {
+    const sample = [
+      '### Application Pipeline & Views',
+      '### Grounded AI — Hosted & Bring-Your-Own-Key',
+      '## Notes',
+      '## Notes',
+    ].join('\n');
+    expect([...headingSlugs(sample)]).toEqual([
+      'application-pipeline--views',
+      'grounded-ai--hosted--bring-your-own-key',
+      'notes',
+      'notes-1',
+    ]);
+  });
+
   it('resolves every relative Markdown link, HTML href/src/srcset path, and heading anchor', () => {
     const prose = stripCodeFences(readme);
-    const slugs = headingSlugs(readme);
-    const targets: string[] = [];
+    const readmeSlugs = headingSlugs(readme);
+    const targets = markdownLinkTargets(prose);
 
-    for (const match of prose.matchAll(/!?\[[^\]]*\]\(([^)\s]+)(?:\s+"[^"]*")?\)/g)) {
-      targets.push(match[1]);
-    }
     for (const match of prose.matchAll(/\b(?:href|src|srcset)="([^"]+)"/g)) {
       for (const candidate of match[1].split(',')) {
         const url = candidate.trim().split(/\s+/)[0];
@@ -88,7 +130,7 @@ describe('Root README.md parity (JEF-754)', () => {
       }
     }
 
-    expect(targets.length).toBeGreaterThan(0);
+    expect(targets).toContain('./LICENSE');
 
     for (const target of targets) {
       if (/^(?:https?:|mailto:)/.test(target)) continue;
@@ -96,23 +138,38 @@ describe('Root README.md parity (JEF-754)', () => {
       if (target.startsWith('#')) {
         const anchor = target.slice(1);
         expect(
-          slugs.has(anchor),
-          `README.md anchor "${target}" does not match any heading slug (${[...slugs].join(', ')})`,
+          readmeSlugs.has(anchor),
+          `README.md anchor "${target}" does not match any heading slug (${[...readmeSlugs].join(', ')})`,
         ).toBe(true);
         continue;
       }
 
       const [rawPath, anchor] = target.split('#');
       const cleanPath = rawPath.replace(/^\.\//, '');
+      const resolvedPath = join(REPO_ROOT, cleanPath);
       expect(
-        existsSync(join(REPO_ROOT, cleanPath)),
+        existsSync(resolvedPath),
         `README.md references "${target}", which does not exist at ${cleanPath}`,
       ).toBe(true);
 
-      if (anchor && cleanPath === '') {
-        expect(slugs.has(anchor), `README.md anchor "#${anchor}" does not match any heading`).toBe(
-          true,
-        );
+      if (anchor) {
+        const mdPath =
+          cleanPath === ''
+            ? README_PATH
+            : statSync(resolvedPath).isDirectory()
+              ? join(resolvedPath, 'README.md')
+              : cleanPath.endsWith('.md')
+                ? resolvedPath
+                : null;
+
+        if (mdPath && existsSync(mdPath)) {
+          const targetSlugs =
+            mdPath === README_PATH ? readmeSlugs : headingSlugs(readFileSync(mdPath, 'utf8'));
+          expect(
+            targetSlugs.has(anchor),
+            `README.md anchor "#${anchor}" in "${target}" does not match any heading in ${cleanPath || 'README.md'}`,
+          ).toBe(true);
+        }
       }
     }
   });

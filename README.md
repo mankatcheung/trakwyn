@@ -135,7 +135,8 @@ Key engineering conventions (documented in full in [CLAUDE.md](./CLAUDE.md)):
    [`apps/api/.env.example`](./apps/api/.env.example) works out of the box for local development:
    - `DATABASE_URL` defaults to `pglite:./.pglite` — an in-process PostgreSQL instance stored in `apps/api/.pglite` (no Postgres server to install). You can also point it at any `postgres://…` database.
    - `JWT_SECRET`, `JWT_REFRESH_SECRET`, `TOTP_ENCRYPTION_KEY`, and `LLM_API_KEY_ENCRYPTION_KEY` ship with local placeholders; replace them with strong random values for any shared or production environment (production refuses to run AI features with placeholder secrets).
-   - Optional integrations (OAuth, Brevo email, Web Push VAPID, Upstash Redis, Polar billing, Tavily search, Hosted AI, Turnstile, Axiom, PostHog) can stay blank locally — disabled features degrade cleanly or use local fakes.
+   - If you do not have a Brevo API key locally, set `EMAIL_PROVIDER=console` in `apps/api/.env` so outbound emails (and confirmation/reset links) log to the terminal instead of calling Brevo with an empty key.
+   - Other optional integrations (OAuth, Web Push VAPID, Upstash Redis, Polar billing, Tavily search, Hosted AI, Turnstile, Axiom, PostHog) can stay blank locally — disabled features degrade cleanly or use local fakes.
 
 3. **Apply database migrations:**
 
@@ -152,7 +153,7 @@ Key engineering conventions (documented in full in [CLAUDE.md](./CLAUDE.md)):
    - **Web app:** `http://localhost:3000` (proxies `/graphql` to the API)
    - **GraphQL & MCP API:** `http://localhost:3001` (`/graphql`, `/mcp`)
 
-> **Running tests & E2E locally:** copy [`apps/api/.env.test.example`](./apps/api/.env.test.example) to `apps/api/.env.test` so local `.env` overrides (such as billing or plan flags) do not interfere with API integration suites, and copy `.env.e2e.example` to `.env.e2e` in `apps/api` and `apps/web` before running Playwright E2E. Inside a linked git worktree, `pnpm setup:worktree` copies these templates, assigns isolated dev ports, runs migrations, and seeds demo data automatically.
+> **Running tests & E2E locally:** copy [`apps/api/.env.test.example`](./apps/api/.env.test.example) to `apps/api/.env.test` so local `.env` overrides (such as billing or plan flags) do not interfere with API integration suites. Before running Playwright E2E, copy `.env.e2e.example` to `.env.e2e` in `apps/api` and `apps/web`, stop `pnpm dev`, and run `pnpm --filter @trakwyn/api db:migrate:e2e` to initialize `apps/api/.pglite-e2e`. Inside a linked git worktree, `pnpm setup:worktree` copies the env templates, assigns isolated dev ports, migrates the dev database, and seeds demo data automatically (still run `pnpm --filter @trakwyn/api db:migrate:e2e` before Playwright E2E).
 
 ### Common Commands
 
@@ -219,14 +220,14 @@ Register in Claude Code with a static bearer token:
 
 ```bash
 claude mcp add --transport http trakwyn https://api.trakwyn.com/mcp \
-  --header "Authorization: Bearer trakwyn_your_token_here"
+  --header "Authorization: Bearer <token>"
 ```
 
 List available tools:
 
 ```bash
 curl -s https://api.trakwyn.com/mcp \
-  -H "Authorization: Bearer trakwyn_your_token_here" \
+  -H "Authorization: Bearer <token>" \
   -H "Content-Type: application/json" \
   -d '{"jsonrpc":"2.0","id":1,"method":"tools/list"}'
 ```
@@ -235,7 +236,7 @@ Call a tool:
 
 ```bash
 curl -s https://api.trakwyn.com/mcp \
-  -H "Authorization: Bearer trakwyn_your_token_here" \
+  -H "Authorization: Bearer <token>" \
   -H "Content-Type: application/json" \
   -d '{"jsonrpc":"2.0","id":2,"method":"tools/call",
        "params":{"name":"list_applications","arguments":{"status":"interviewing"}}}'
