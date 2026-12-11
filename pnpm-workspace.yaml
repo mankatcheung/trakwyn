@@ -18,8 +18,10 @@ overrides:
   postcss-selector-parser@<7.1.6: 7.1.6
   source-map-js@<1.2.2: 1.2.2
   zod@<4.6.6: 4.6.6
-  minimatch@>=9.0.0 <11.0.8: 11.0.8
+  minimatch@>=9.0.0 <11.0.10: 11.0.10
   glob@>=9.0.0 <14.0.6: 14.0.6
+  css-what@<8.1.0: 8.1.0
+  test-exclude@<7.0.2: 7.0.2
   systeminformation@<5.33.16: 5.33.16
   '@graphql-tools/executor-legacy-ws@<1.1.36': 1.1.36
   '@opentelemetry/instrumentation-http@<0.222.0': 0.222.0
