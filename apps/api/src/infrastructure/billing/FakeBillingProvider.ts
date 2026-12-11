@@ -9,7 +9,16 @@ import type {
 import { BILLING_ADAPTER } from '#src/infrastructure/config/constants.js';
 
 const eventSchema = z.discriminatedUnion('kind', [
-  z.object({ kind: z.literal('subscription_started'), subscriptionId: z.string() }),
+  z.object({
+    kind: z.literal('subscription_started'),
+    subscriptionId: z.string(),
+    renewsAt: z.coerce.date().nullish(),
+  }),
+  z.object({
+    kind: z.literal('subscription_renewed'),
+    subscriptionId: z.string(),
+    renewsAt: z.coerce.date(),
+  }),
   z.object({ kind: z.literal('pass_purchased'), months: z.union([z.literal(3), z.literal(6)]) }),
   z.object({
     kind: z.literal('subscription_cancelled'),

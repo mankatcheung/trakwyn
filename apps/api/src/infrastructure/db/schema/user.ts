@@ -42,6 +42,8 @@ export const user = pgTable(
     plan: text('plan').notNull().default('free'),
     /** When a Pro pass or trial ends; null for a Free plan and for an active subscription. */
     planExpiresAt: timestamp('planExpiresAt', TIMESTAMP),
+    /** Next renewal date for an active subscription, from the payment provider's `current_period_end` (JEF-753). Null for passes, trials, grants, cancelled subscriptions, and Free. */
+    planRenewsAt: timestamp('planRenewsAt', TIMESTAMP),
     /** How the plan was obtained: `subscription`, `pass`, `trial` or `grant`. Null while on Free. */
     planSource: text('planSource'),
     /** The payment provider's customer id, set by the first webhook (JEF-426). Provider-neutral. */

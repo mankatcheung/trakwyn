@@ -11,6 +11,10 @@ export const ADMIN_USERS_QUERY = graphql(`
         id
         email
         name
+        plan
+        planSource
+        planExpiresAt
+        planRenewsAt
         createdAt
       }
       nextCursor
@@ -20,10 +24,31 @@ export const ADMIN_USERS_QUERY = graphql(`
   }
 `);
 
+export const ADMIN_SET_USER_PLAN_MUTATION = graphql(`
+  mutation AdminSetUserPlan($userId: ID!, $plan: Plan!) {
+    adminSetUserPlan(userId: $userId, plan: $plan) {
+      id
+      email
+      name
+      plan
+      planSource
+      planExpiresAt
+      createdAt
+    }
+  }
+`);
+
+export type AdminUserPlan = 'free' | 'pro';
+export type AdminUserPlanSource = 'subscription' | 'pass' | 'trial' | 'grant';
+
 export interface AdminUserItem {
   id: string;
   email: string;
   name: string | null;
+  plan: AdminUserPlan;
+  planSource: AdminUserPlanSource | null;
+  planExpiresAt: string | null;
+  planRenewsAt: string | null;
   createdAt: string;
 }
 
@@ -34,6 +59,10 @@ export interface AdminUsersPageResponse {
     hasNextPage: boolean;
     totalCount: number;
   };
+}
+
+export interface AdminSetUserPlanResponse {
+  adminSetUserPlan: AdminUserItem;
 }
 
 export const adminUsersQueryOptions = infiniteQueryOptions({

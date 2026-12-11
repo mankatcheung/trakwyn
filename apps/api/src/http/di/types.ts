@@ -1,4 +1,5 @@
 import type { RestoreApplicationUseCase } from '#src/use-cases/jobs/RestoreApplicationUseCase.js';
+import type { AdminSetUserPlanUseCase } from '#src/use-cases/admin/AdminSetUserPlanUseCase.js';
 import type { ListAdminUsersUseCase } from '#src/use-cases/admin/ListAdminUsersUseCase.js';
 import type { AdminResolver } from '#src/interface-adapters/resolvers/AdminResolver.js';
 import type { PermanentlyDeleteApplicationUseCase } from '#src/use-cases/jobs/PermanentlyDeleteApplicationUseCase.js';
@@ -871,5 +872,6 @@ export interface Cradle {
   getAllOffersUseCase: GetAllOffersUseCase;
   compareOffersUseCase: CompareOffersUseCase;
   listAdminUsersUseCase: ListAdminUsersUseCase;
+  adminSetUserPlanUseCase: AdminSetUserPlanUseCase;
   adminResolver: AdminResolver;
 }

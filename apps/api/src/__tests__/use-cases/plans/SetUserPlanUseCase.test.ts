@@ -27,6 +27,7 @@ describe('SetUserPlanUseCase', () => {
       plan: 'pro',
       planSource: 'grant',
       planExpiresAt: null,
+      planRenewsAt: null,
     });
   });
 
@@ -39,6 +40,7 @@ describe('SetUserPlanUseCase', () => {
       plan: 'pro',
       planSource: 'grant',
       planExpiresAt: new Date(NOW.getTime() + 30 * DAY_MS),
+      planRenewsAt: null,
     });
   });
 
@@ -53,6 +55,7 @@ describe('SetUserPlanUseCase', () => {
       plan: 'free',
       planSource: null,
       planExpiresAt: null,
+      planRenewsAt: null,
     });
   });
 

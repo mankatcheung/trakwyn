@@ -1,9 +1,12 @@
+import { effectivePlan, type Plan, type PlanSource } from '#src/domain/plan/Plan.js';
+import type { User } from '#src/domain/user/User.js';
 import { PAGINATION } from '#src/use-cases/constants.js';
 import { ForbiddenError } from '#src/use-cases/errors/DomainError.js';
 import type { IUserRepository } from '#src/use-cases/ports/IUserRepository.js';
 
 interface Deps {
   userRepository: IUserRepository;
+  now: () => Date;
 }
 
 export interface ListAdminUsersInput {
@@ -16,7 +19,28 @@ export interface AdminUserSummary {
   id: string;
   email: string;
   name: string | null;
+  plan: Plan;
+  planSource: PlanSource | null;
+  planExpiresAt: Date | null;
+  planRenewsAt: Date | null;
   createdAt: Date;
+}
+
+export function toAdminUserSummary(user: User, now: Date): AdminUserSummary {
+  const plan = effectivePlan(user.plan, user.planExpiresAt, now);
+  return {
+    id: user.id,
+    email: user.email,
+    name: user.name,
+    plan,
+    planSource: plan === 'pro' ? user.planSource : null,
+    planExpiresAt: plan === 'pro' ? user.planExpiresAt : null,
+    planRenewsAt:
+      plan === 'pro' && user.planSource === 'subscription' && user.planExpiresAt === null
+        ? (user.planRenewsAt ?? null)
+        : null,
+    createdAt: user.createdAt,
+  };
 }
 
 export interface ListAdminUsersOutput {
@@ -47,12 +71,8 @@ export class ListAdminUsersUseCase {
       limit,
     });
 
-    const items: AdminUserSummary[] = page.items.map((u) => ({
-      id: u.id,
-      email: u.email,
-      name: u.name,
-      createdAt: u.createdAt,
-    }));
+    const now = this.deps.now();
+    const items: AdminUserSummary[] = page.items.map((u) => toAdminUserSummary(u, now));
 
     return {
       items,

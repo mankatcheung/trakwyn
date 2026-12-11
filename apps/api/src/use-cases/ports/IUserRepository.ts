@@ -76,6 +76,7 @@ export interface IUserRepository {
       onboardingCompletedAt?: Date | null;
       plan?: Plan;
       planExpiresAt?: Date | null;
+      planRenewsAt?: Date | null;
       planSource?: PlanSource | null;
       billingCustomerId?: string | null;
       billingSubscriptionId?: string | null;

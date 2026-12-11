@@ -192,6 +192,7 @@ export class DrizzleUserRepository implements IUserRepository {
       onboardingCompletedAt?: Date | null;
       plan?: Plan;
       planExpiresAt?: Date | null;
+      planRenewsAt?: Date | null;
       planSource?: PlanSource | null;
       billingCustomerId?: string | null;
       billingSubscriptionId?: string | null;
@@ -268,6 +269,7 @@ export class DrizzleUserRepository implements IUserRepository {
       aiCreditsPeriodStart: row.aiCreditsPeriodStart,
       plan: row.plan as Plan,
       planExpiresAt: row.planExpiresAt,
+      planRenewsAt: row.planRenewsAt,
       planSource: row.planSource as PlanSource | null,
       billingCustomerId: row.billingCustomerId,
       billingSubscriptionId: row.billingSubscriptionId,

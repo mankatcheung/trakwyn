@@ -17,7 +17,8 @@ type Documents = {
   '\n  mutation RequestAccountDeletion {\n    requestAccountDeletion\n  }\n': typeof types.RequestAccountDeletionDocument;
   '\n  mutation ConfirmAccountDeletion($token: String!) {\n    confirmAccountDeletion(token: $token)\n  }\n': typeof types.ConfirmAccountDeletionDocument;
   '\n  mutation CancelAccountDeletion($token: String) {\n    cancelAccountDeletion(token: $token)\n  }\n': typeof types.CancelAccountDeletionDocument;
-  '\n  query AdminUsers($cursor: String, $limit: Int) {\n    adminUsers(cursor: $cursor, limit: $limit) {\n      items {\n        id\n        email\n        name\n        createdAt\n      }\n      nextCursor\n      hasNextPage\n      totalCount\n    }\n  }\n': typeof types.AdminUsersDocument;
+  '\n  query AdminUsers($cursor: String, $limit: Int) {\n    adminUsers(cursor: $cursor, limit: $limit) {\n      items {\n        id\n        email\n        name\n        plan\n        planSource\n        planExpiresAt\n        planRenewsAt\n        createdAt\n      }\n      nextCursor\n      hasNextPage\n      totalCount\n    }\n  }\n': typeof types.AdminUsersDocument;
+  '\n  mutation AdminSetUserPlan($userId: ID!, $plan: Plan!) {\n    adminSetUserPlan(userId: $userId, plan: $plan) {\n      id\n      email\n      name\n      plan\n      planSource\n      planExpiresAt\n      createdAt\n    }\n  }\n': typeof types.AdminSetUserPlanDocument;
   '\n  mutation RateAiOutput(\n    $targetKind: AiFeedbackTarget!\n    $targetId: ID!\n    $rating: AiFeedbackRating!\n    $reason: AiFeedbackReason\n  ) {\n    rateAiOutput(targetKind: $targetKind, targetId: $targetId, rating: $rating, reason: $reason) {\n      rating\n      reason\n    }\n  }\n': typeof types.RateAiOutputDocument;
   '\n  mutation ClearAiOutputRating($targetKind: AiFeedbackTarget!, $targetId: ID!) {\n    clearAiOutputRating(targetKind: $targetKind, targetId: $targetId)\n  }\n': typeof types.ClearAiOutputRatingDocument;
   '\n  query AnalyticsApplications {\n    applications {\n      id\n      company\n      role\n      status\n      appliedAt\n      createdAt\n      likelyGhosted\n    }\n  }\n': typeof types.AnalyticsApplicationsDocument;
@@ -227,8 +228,10 @@ const documents: Documents = {
     types.ConfirmAccountDeletionDocument,
   '\n  mutation CancelAccountDeletion($token: String) {\n    cancelAccountDeletion(token: $token)\n  }\n':
     types.CancelAccountDeletionDocument,
-  '\n  query AdminUsers($cursor: String, $limit: Int) {\n    adminUsers(cursor: $cursor, limit: $limit) {\n      items {\n        id\n        email\n        name\n        createdAt\n      }\n      nextCursor\n      hasNextPage\n      totalCount\n    }\n  }\n':
+  '\n  query AdminUsers($cursor: String, $limit: Int) {\n    adminUsers(cursor: $cursor, limit: $limit) {\n      items {\n        id\n        email\n        name\n        plan\n        planSource\n        planExpiresAt\n        planRenewsAt\n        createdAt\n      }\n      nextCursor\n      hasNextPage\n      totalCount\n    }\n  }\n':
     types.AdminUsersDocument,
+  '\n  mutation AdminSetUserPlan($userId: ID!, $plan: Plan!) {\n    adminSetUserPlan(userId: $userId, plan: $plan) {\n      id\n      email\n      name\n      plan\n      planSource\n      planExpiresAt\n      createdAt\n    }\n  }\n':
+    types.AdminSetUserPlanDocument,
   '\n  mutation RateAiOutput(\n    $targetKind: AiFeedbackTarget!\n    $targetId: ID!\n    $rating: AiFeedbackRating!\n    $reason: AiFeedbackReason\n  ) {\n    rateAiOutput(targetKind: $targetKind, targetId: $targetId, rating: $rating, reason: $reason) {\n      rating\n      reason\n    }\n  }\n':
     types.RateAiOutputDocument,
   '\n  mutation ClearAiOutputRating($targetKind: AiFeedbackTarget!, $targetId: ID!) {\n    clearAiOutputRating(targetKind: $targetKind, targetId: $targetId)\n  }\n':
@@ -662,8 +665,14 @@ export function graphql(
  * The graphql function is used to parse GraphQL queries into a document that can be used by GraphQL clients.
  */
 export function graphql(
-  source: '\n  query AdminUsers($cursor: String, $limit: Int) {\n    adminUsers(cursor: $cursor, limit: $limit) {\n      items {\n        id\n        email\n        name\n        createdAt\n      }\n      nextCursor\n      hasNextPage\n      totalCount\n    }\n  }\n',
-): (typeof documents)['\n  query AdminUsers($cursor: String, $limit: Int) {\n    adminUsers(cursor: $cursor, limit: $limit) {\n      items {\n        id\n        email\n        name\n        createdAt\n      }\n      nextCursor\n      hasNextPage\n      totalCount\n    }\n  }\n'];
+  source: '\n  query AdminUsers($cursor: String, $limit: Int) {\n    adminUsers(cursor: $cursor, limit: $limit) {\n      items {\n        id\n        email\n        name\n        plan\n        planSource\n        planExpiresAt\n        planRenewsAt\n        createdAt\n      }\n      nextCursor\n      hasNextPage\n      totalCount\n    }\n  }\n',
+): (typeof documents)['\n  query AdminUsers($cursor: String, $limit: Int) {\n    adminUsers(cursor: $cursor, limit: $limit) {\n      items {\n        id\n        email\n        name\n        plan\n        planSource\n        planExpiresAt\n        planRenewsAt\n        createdAt\n      }\n      nextCursor\n      hasNextPage\n      totalCount\n    }\n  }\n'];
+/**
+ * The graphql function is used to parse GraphQL queries into a document that can be used by GraphQL clients.
+ */
+export function graphql(
+  source: '\n  mutation AdminSetUserPlan($userId: ID!, $plan: Plan!) {\n    adminSetUserPlan(userId: $userId, plan: $plan) {\n      id\n      email\n      name\n      plan\n      planSource\n      planExpiresAt\n      createdAt\n    }\n  }\n',
+): (typeof documents)['\n  mutation AdminSetUserPlan($userId: ID!, $plan: Plan!) {\n    adminSetUserPlan(userId: $userId, plan: $plan) {\n      id\n      email\n      name\n      plan\n      planSource\n      planExpiresAt\n      createdAt\n    }\n  }\n'];
 /**
  * The graphql function is used to parse GraphQL queries into a document that can be used by GraphQL clients.
  */

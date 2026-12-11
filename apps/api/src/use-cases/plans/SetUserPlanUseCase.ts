@@ -56,6 +56,7 @@ export class SetUserPlanUseCase {
       plan: input.plan,
       planSource,
       planExpiresAt,
+      planRenewsAt: null,
     });
 
     return { userId: user.id, email: user.email, plan: input.plan, planSource, planExpiresAt };
