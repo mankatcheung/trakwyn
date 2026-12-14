@@ -50,6 +50,8 @@ graphify-out/
 # Sibling worktrees: out of every tool's view (Gemini CLI's context scan
 # included), not only through each machine's .git/info/exclude.
 .claude/worktrees/
+# Fallback store pnpm creates at the sandbox boundary when run inside a worktree
+.pnpm-store/
 
 # Terraform (infra/*) — state lives in GCS; tfvars hold per-install config
 .terraform/
