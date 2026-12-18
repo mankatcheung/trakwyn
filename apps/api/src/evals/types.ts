@@ -140,6 +140,11 @@ export const CLAUDE_CODE_DEFAULT_BIN = 'claude';
 /** One `claude -p` call, including its start-up. */
 export const CLAUDE_CODE_TIMEOUT_MS = 180_000;
 
+/** Runs a model through the Antigravity CLI (`agy -p`) on its own login, as `claudecode` does for Claude Code. */
+export const AGY_CLI_PROVIDER = 'agycli';
+export const AGY_CLI_DEFAULT_BIN = 'agy';
+export const AGY_CLI_TIMEOUT_MS = 180_000;
+
 /** One provider/model to run every case against. */
 export interface EvalTarget {
   provider: string;

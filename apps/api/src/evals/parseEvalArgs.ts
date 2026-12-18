@@ -6,7 +6,9 @@ import {
   claudeCodeSettings,
   type BinaryCheck,
 } from '#src/evals/claudeCodeProvider.js';
+import { agyCliSettings } from '#src/evals/agyCliProvider.js';
 import {
+  AGY_CLI_PROVIDER,
   CLAUDE_CODE_PROVIDER,
   WORKERS_AI_PROVIDER,
   type EvalConfig,
@@ -48,6 +50,7 @@ const PROVIDERS: string[] = [
   ...Object.values(LLM_PROVIDER),
   WORKERS_AI_PROVIDER,
   CLAUDE_CODE_PROVIDER,
+  AGY_CLI_PROVIDER,
 ];
 
 function isValueFlag(arg: string): arg is (typeof VALUE_FLAGS)[number] {
@@ -167,6 +170,16 @@ function parseTarget(
 
   if (provider === WORKERS_AI_PROVIDER) {
     return parseWorkersAiTarget(model, env, keyVariables !== undefined);
+  }
+
+  if (provider === AGY_CLI_PROVIDER) {
+    const { bin } = agyCliSettings(env);
+    if (!hasBinary(bin, env)) {
+      throw new Error(
+        `The agycli provider needs the Antigravity CLI: "${bin}" was not found on PATH. Install it or set EVAL_AGY_CLI_BIN`,
+      );
+    }
+    return { provider, model: model || null, apiKey: '', baseUrl: null };
   }
 
   if (provider === CLAUDE_CODE_PROVIDER) {
@@ -364,7 +377,7 @@ export function parseEvalArgs(
   const judge = parseJudge(env, hasBinary);
   if (flags.validateJudge && !judge) {
     throw new Error(
-      '--validate-judge needs a judge: set EVAL_JUDGE_PROVIDER, EVAL_JUDGE_MODEL and EVAL_JUDGE_API_KEY (not needed for claudecode)',
+      '--validate-judge needs a judge: set EVAL_JUDGE_PROVIDER, EVAL_JUDGE_MODEL and EVAL_JUDGE_API_KEY (not needed for claudecode or agycli)',
     );
   }
 
