@@ -172,28 +172,17 @@ function parseTarget(
     return parseWorkersAiTarget(model, env, keyVariables !== undefined);
   }
 
-  if (provider === AGY_CLI_PROVIDER) {
-    const { bin } = agyCliSettings(env);
+  if (provider === CLAUDE_CODE_PROVIDER || provider === AGY_CLI_PROVIDER) {
+    const agy = provider === AGY_CLI_PROVIDER;
+    const { bin } = (agy ? agyCliSettings : claudeCodeSettings)(env);
     if (!hasBinary(bin, env)) {
+      const [cli, name] = agy ? ['Antigravity', 'AGY_CLI'] : ['Claude Code', 'CLAUDE_CODE'];
       throw new Error(
-        `The agycli provider needs the Antigravity CLI: "${bin}" was not found on PATH. Install it or set EVAL_AGY_CLI_BIN`,
+        `The ${provider} provider needs the ${cli} CLI: "${bin}" was not found on PATH. Install it or set EVAL_${name}_BIN`,
       );
     }
     return { provider, model: model || null, apiKey: '', baseUrl: null };
   }
-
-  if (provider === CLAUDE_CODE_PROVIDER) {
-    // No key, no URL: it uses the CLI's own login. Checked here so a missing
-    // binary stops the run before any call.
-    const { bin } = claudeCodeSettings(env);
-    if (!hasBinary(bin, env)) {
-      throw new Error(
-        `The claudecode provider needs the Claude Code CLI: "${bin}" was not found on PATH. Install it or set EVAL_CLAUDE_CODE_BIN`,
-      );
-    }
-    return { provider, model: model || null, apiKey: '', baseUrl: null };
-  }
-
   const variables = keyVariables ?? [`EVAL_API_KEY_${provider.toUpperCase()}`, 'EVAL_API_KEY'];
   const apiKey = variables.map((name) => env[name]).find(Boolean);
   if (!apiKey) {

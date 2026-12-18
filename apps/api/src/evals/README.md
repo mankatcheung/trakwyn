@@ -183,6 +183,8 @@ EVAL_JUDGE_MODEL=gemini-4-neon-medium
 - **Chat cases cannot run on it**, for the same reason as `claudecode`; they end as `error`.
 - **`agy` is an agent.** It has no system-prompt, tool or turn-limit flags, so the system messages are put in front of the prompt, and each call adds about 13k input tokens of its own prompt (they show in the token columns). Each call runs from an empty temp directory, and `-p=<prompt>` carries the prompt as an argument. Temperature and max tokens cannot be set.
 - **Validate before trusting it.** `--validate-judge` must reach 90% on both checks. `gemini-4-neon-medium` scored 11/11 on both.
+- **Its tools stay on.** Unlike `claudecode`, `agy` has no flag that turns its tools off (`--mode plan` makes it write a plan file instead of answering), and it inherits your login and environment, so text planted in a fixture could in principle steer it. Run it only on the repo's invented fixtures and from a trusted machine, never on real user data.
+- **Long prompts can fail to start.** The prompt is one command-line argument, so a very long one fails with `E2BIG`, reported as a bad request.
 - **A full run is slow** (about 10 minutes for judge validation alone), since calls run one at a time by default.
 - **Read its score as a reference, not a gate**, and keep it local and manual, never CI.
 - It lives in `src/evals/` only and is not a product provider.

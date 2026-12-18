@@ -102,7 +102,11 @@ function parseOutput(stdout: string): AgyJson | null {
 
 /** Turns one finished run into a reply, or the provider error the report shows. */
 export function readAgyResult(run: SpawnResult, timeoutMs: number): LLMCompleteResult {
-  if (run.startError !== null) throw providerError('unreachable', run.startError);
+  if (run.startError !== null) {
+    // The prompt travels in argv, so one that is too long fails to start.
+    const tooLong = /E2BIG|argument list too long/i.test(run.startError);
+    throw providerError(tooLong ? 'bad_request' : 'unreachable', run.startError);
+  }
   if (run.timedOut) {
     throw providerError('unavailable', `agy -p did not finish within ${timeoutMs} ms`);
   }
@@ -111,7 +115,7 @@ export function readAgyResult(run: SpawnResult, timeoutMs: number): LLMCompleteR
   const text = typeof parsed?.response === 'string' ? parsed.response : '';
 
   if (run.code !== 0 || parsed === null || parsed.status !== 'SUCCESS') {
-    const detail = text || run.stderr || run.stdout || `exit code ${run.code}`;
+    const detail = run.stderr || text || run.stdout || `exit code ${run.code}`;
     throw providerError(failureKind(detail), detail);
   }
   if (typeof parsed.response !== 'string') {
