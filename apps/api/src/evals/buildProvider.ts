@@ -5,7 +5,13 @@ import { OutboundUrlPolicy } from '#src/infrastructure/net/OutboundUrlPolicy.js'
 import { cachingProvider } from '#src/evals/responseCache.js';
 import type { ILLMProvider } from '#src/use-cases/ports/ILLMProvider.js';
 import { createClaudeCodeProvider, claudeCodeSettings } from '#src/evals/claudeCodeProvider.js';
-import { CLAUDE_CODE_PROVIDER, WORKERS_AI_PROVIDER, type EvalTarget } from '#src/evals/types.js';
+import { createAgyCliProvider, agyCliSettings } from '#src/evals/agyCliProvider.js';
+import {
+  AGY_CLI_PROVIDER,
+  CLAUDE_CODE_PROVIDER,
+  WORKERS_AI_PROVIDER,
+  type EvalTarget,
+} from '#src/evals/types.js';
 
 export const targetLabel = (target: EvalTarget): string =>
   `${target.provider}:${target.model ?? 'default'}`;
@@ -47,6 +53,9 @@ function buildWorkersAi(target: EvalTarget): ILLMProvider {
 }
 
 function buildUncached(target: EvalTarget): ILLMProvider {
+  if (target.provider === AGY_CLI_PROVIDER) {
+    return createAgyCliProvider({ model: target.model, ...agyCliSettings(process.env) });
+  }
   if (target.provider === CLAUDE_CODE_PROVIDER) {
     return createClaudeCodeProvider({ model: target.model, ...claudeCodeSettings(process.env) });
   }

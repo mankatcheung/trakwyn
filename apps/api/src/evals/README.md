@@ -124,6 +124,8 @@ Read only when you pass `--publish` (see [Publishing to Langfuse](#publishing-to
 | `EVAL_REASONING`               | `off`, `low` or `default`: force that reasoning level on every call the model under test receives, to compare levels (see [Resume quality](#resume-quality-jef-599)). Unset leaves each use case's own setting. Any other value exits 2. |
 | `EVAL_CLAUDE_CODE_BIN`         | `claudecode` only. The `claude` binary, if it is not on `PATH`. A missing binary exits 2 before any call.                                                                                                                                |
 | `EVAL_CLAUDE_CODE_CONCURRENCY` | `claudecode` only. Calls at once. Default `1`, so a full run does not hit subscription limits in a burst.                                                                                                                                |
+| `EVAL_AGY_CLI_BIN`             | `agycli` only. The `agy` binary, if it is not on `PATH`. A missing binary exits 2 before any call.                                                                                                                                       |
+| `EVAL_AGY_CLI_CONCURRENCY`     | `agycli` only. Calls at once. Default `1`.                                                                                                                                                                                               |
 
 ## Targets: which model is tested
 
@@ -134,6 +136,7 @@ A target is written `provider:model`. Only the first colon splits it, so model n
 | `openai`, `anthropic`, `googleai`, `openrouter`, `mistral`, `groq`, `xai`, `deepseek`, `nvidia` | `anthropic:<model-id>`              | `EVAL_API_KEY_<PROVIDER>` or `EVAL_API_KEY`               |
 | `workersai` (Cloudflare Workers AI)                                                             | `workersai:@cf/openai/gpt-oss-120b` | `EVAL_CLOUDFLARE_ACCOUNT_ID`, `EVAL_CLOUDFLARE_API_TOKEN` |
 | `claudecode` (the Claude Code CLI)                                                              | `claudecode:sonnet`                 | the `claude` CLI, logged in; no key (see below)           |
+| `agycli` (the Antigravity CLI)                                                                  | `agycli:gemini-4-neon-medium`       | the `agy` CLI, logged in; no key (see below)              |
 | `custom` (any OpenAI-compatible endpoint)                                                       | `custom:my-model`                   | a key, `EVAL_BASE_URL`, and a model after the colon       |
 
 **Use `workersai` for Cloudflare, not `custom` with a Cloudflare URL.** `workersai` builds the provider the way hosted AI does. A use case's "reasoning off" setting then becomes `reasoning_effort: "low"` for gpt-oss and `chat_template_kwargs` for Gemma. On `custom` that setting is dropped, gpt-oss thinks at its default effort, uses up the 512-token budget and returns truncated replies. `workersai` also calls Workers AI directly, with no gateway headers, so a run adds nothing to production analytics.
@@ -166,6 +169,24 @@ EVAL_JUDGE_MODEL=sonnet
 - **Each call is isolated:** run from an empty temp directory with `--tools ""`, `--max-turns 1`, `--no-session-persistence` and `--setting-sources project`, so no `CLAUDE.md`, rules, hooks, skills or MCP config is loaded (a one-word reply otherwise cost about 185k input tokens).
 - **A usage-limit message** from the CLI stops the target like a provider quota (exit 3; `--cache` resumes the run). A plain rate limit is an `error` on that case.
 - **Subscription terms:** check Anthropic's current terms before relying on scripted `claude -p` use. Keep it local and manual, never CI.
+
+### Running the judge on the Antigravity CLI
+
+`agycli[:<model>]` calls `agy -p`, so the judge (and single-call targets) run on your Antigravity login, for people who have no API key for a model's provider. Model ids come from `agy models` (for example `gemini-4-neon-medium`). It works like `claudecode`: same cases, `--validate-judge`, `--cache`, saved runs, `--show` and `--publish`.
+
+```bash
+# apps/api/.env: no key needed
+EVAL_JUDGE_PROVIDER=agycli
+EVAL_JUDGE_MODEL=gemini-4-neon-medium
+```
+
+- **Chat cases cannot run on it**, for the same reason as `claudecode`; they end as `error`.
+- **`agy` is an agent.** It has no system-prompt, tool or turn-limit flags, so the system messages are put in front of the prompt, and each call adds about 13k input tokens of its own prompt (they show in the token columns). Each call runs from an empty temp directory, and `-p=<prompt>` carries the prompt as an argument. Temperature and max tokens cannot be set.
+- **Validate before trusting it.** `--validate-judge` must reach 90% on both checks. `gemini-4-neon-medium` scored 11/11 on both.
+- **Its tools stay on.** Unlike `claudecode`, `agy` has no flag that turns its tools off (`--mode plan` makes it write a plan file instead of answering), and it inherits your login and environment, so text planted in a fixture could in principle steer it. Run it only on the repo's invented fixtures and from a trusted machine, never on real user data.
+- **Long prompts can fail to start.** The prompt is one command-line argument, so a very long one fails with `E2BIG`, reported as a bad request.
+- **A full run is slow** (about 10 minutes for judge validation alone), since calls run one at a time by default.
+- **Read its score as a reference, not a gate**, and keep it local and manual, never CI.
 - It lives in `src/evals/` only and is not a product provider.
 
 ## Resume quality (JEF-599)
