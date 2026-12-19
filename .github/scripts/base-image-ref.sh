@@ -2,7 +2,7 @@
 # Prints the mirrored, digest-pinned reference for one base image (JEF-407):
 #
 #   base-image-ref.sh node europe-west1-docker.pkg.dev/<project>/base-images
-#   -> europe-west1-docker.pkg.dev/<project>/base-images/node:24-slim@sha256:...
+#   -> europe-west1-docker.pkg.dev/<project>/base-images/node:26-slim@sha256:...
 #
 # infra/base-images.txt is the one place the version lives. CI builds and
 # runs the image the mirror workflow copied, so a bump is one edit there.
