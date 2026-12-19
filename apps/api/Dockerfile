@@ -12,7 +12,7 @@
 # Migrations are not run here: CI's migrate-db job applies them before
 # deploy-api ships a new image.
 
-ARG NODE_VERSION=24
+ARG NODE_VERSION=26
 # Google's public cache of Docker Hub's official images: the same image and
 # digest, but without Docker Hub's anonymous rate limit, which took the Cloud
 # Run deploy down with `429 Too Many Requests` (run #1314). It is the default

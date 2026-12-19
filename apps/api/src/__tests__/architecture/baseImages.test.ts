@@ -70,6 +70,20 @@ describe('base image pins', () => {
     expect(node, 'no node pin').toBeTruthy();
     expect(node).toContain(`/node:${major}-`);
   });
+
+  it('runs local, CI and production on one Node major (JEF-755)', () => {
+    const dockerMajor = /^ARG NODE_VERSION=(\d+)$/m.exec(read('apps/api/Dockerfile'))?.[1];
+    const nvmrcMajor = /^v?(\d+)/.exec(read('.nvmrc').trim())?.[1];
+    expect(dockerMajor).toBeTruthy();
+    expect(nvmrcMajor).toBe(dockerMajor);
+    expect(read('.github/actions/setup-project/action.yml')).toMatch(
+      /node-version-file:\s*\.nvmrc/,
+    );
+    for (const pkg of ['package.json', 'apps/api/package.json']) {
+      const engines = JSON.parse(read(pkg)).engines?.node as string;
+      expect(engines, pkg).toBe(`>=${dockerMajor}.0.0`);
+    }
+  });
 });
 
 describe('mirror script', () => {
