@@ -94,7 +94,7 @@ AMO needs the source because the bundle is minified. Upload `trakwynextension-<v
 
 Build notes for the reviewer:
 
-1. Node 24 and pnpm 11 (`package.json` `packageManager`).
+1. Node 26 and pnpm 11 (`package.json` `packageManager`).
 2. `pnpm install --frozen-lockfile`
 3. `cd apps/extension`, with no `.env` file present.
 4. `VITE_API_URL=<the production /graphql URL> VITE_POSTHOG_KEY=<the public key> pnpm zip:firefox`

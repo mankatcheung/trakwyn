@@ -76,6 +76,7 @@ describe('base image pins', () => {
     const nvmrcMajor = /^v?(\d+)/.exec(read('.nvmrc').trim())?.[1];
     expect(dockerMajor).toBeTruthy();
     expect(nvmrcMajor).toBe(dockerMajor);
+    expect(pinLines().find((line) => /\/node:/.test(line))).toContain(`/node:${nvmrcMajor}-`);
     expect(read('.github/actions/setup-project/action.yml')).toMatch(
       /node-version-file:\s*\.nvmrc/,
     );
