@@ -23,11 +23,12 @@ ARG NODE_IMAGE=mirror.gcr.io/library/node:${NODE_VERSION}-slim
 
 FROM ${NODE_IMAGE} AS build
 WORKDIR /repo
-# corepack honours the root package.json's `packageManager` pin. HUSKY=0
-# skips the root `prepare` script's git hooks, which need a .git directory.
-ENV COREPACK_ENABLE_DOWNLOAD_PROMPT=0 \
-    HUSKY=0
-RUN corepack enable
+# Node 26 no longer bundles corepack; install the pinned pnpm from
+# package.json's `packageManager` field. HUSKY=0 skips the root `prepare`
+# script's git hooks, which need a .git directory.
+ENV HUSKY=0
+RUN --mount=type=bind,source=package.json,target=/tmp/package.json \
+    npm install -g "$(node -p "require('/tmp/package.json').packageManager.split('+')[0]")"
 
 # Manifests first, so the dependency layer is only rebuilt when they change.
 # Every workspace manifest is copied (not just the API's) because
