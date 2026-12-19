@@ -1,5 +1,20 @@
 # Changelog
 
+## [0.26.0](https://github.com/mankatcheung/trakwyn/compare/api-v0.25.0...api-v0.26.0) (2026-12-19)
+
+
+### Features
+
+* add stage 1 admin portal registered users list (JEF-196) ([#1799](https://github.com/mankatcheung/trakwyn/issues/1799)) ([96ed40f](https://github.com/mankatcheung/trakwyn/commit/96ed40fe5a6c5ff997da8db1b5f6cb92f5b10d60))
+* **admin:** display user plan tier and allow safe admin plan upgrades (JEF-753) ([#1804](https://github.com/mankatcheung/trakwyn/issues/1804)) ([4881413](https://github.com/mankatcheung/trakwyn/commit/4881413d1d792608fc800a8f8e5eea0a171e8e6b))
+* **evals:** agycli provider for the judge and targets ([#1811](https://github.com/mankatcheung/trakwyn/issues/1811)) ([5f3203d](https://github.com/mankatcheung/trakwyn/commit/5f3203dfa977b41003cf9a8d7095398fad47b7b2))
+
+
+### Bug Fixes
+
+* **api:** install pnpm via npm instead of corepack on Node 26 (JEF-755) ([#1815](https://github.com/mankatcheung/trakwyn/issues/1815)) ([0a5914e](https://github.com/mankatcheung/trakwyn/commit/0a5914e8aa573a1dc5aba46aad7a62442803d16c))
+* redact incoming HTTP span query params and bump security overrides ([#1802](https://github.com/mankatcheung/trakwyn/issues/1802)) ([3762db0](https://github.com/mankatcheung/trakwyn/commit/3762db00756259b98902c0494362db69b48f52e9))
+
 ## [0.25.0](https://github.com/mankatcheung/trakwyn/compare/api-v0.24.0...api-v0.25.0) (2026-12-10)
 
 
