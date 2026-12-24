@@ -13,7 +13,7 @@ Loaded when working under `apps/web/e2e`. The rest of the web notes are in `apps
 
 ## Marketing page checks (JEF-681)
 
-Two specs hold the public marketing pages (`/`, `/features`, the four `/features/*` pages, `/pricing`, `/ai-mcp-setup`, `/guides`) to a standard. A new marketing page goes in the `MARKETING_PAGES` list of `a11y.spec.ts` and the `PAGES` list of `marketing-responsive.spec.ts`.
+Two specs hold the public marketing pages (`/`, `/features`, the four `/features/*` pages, `/pricing`, `/ai-mcp-setup`, `/guides`, `/articles` and one article) to a standard. A new marketing page goes in the `MARKETING_PAGES` list of `a11y.spec.ts` and the `PAGES` list of `marketing-responsive.spec.ts`.
 
 - **`a11y.spec.ts`** runs axe on each page in light and dark. Failures print one line per node (rule, selector, reason) instead of axe's full result.
 - **`marketing-responsive.spec.ts`** checks no horizontal scroll at 390, 768 and 1440 in both schemes, alt text on every visible image, 44px header controls on a phone, and the keyboard path through the header, the mobile menu and the FAQ.

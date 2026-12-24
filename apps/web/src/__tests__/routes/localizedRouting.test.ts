@@ -126,6 +126,7 @@ describe('a URL that is not a localized page', () => {
     '/zh-hk/login',
     '/zh-hk/dashboard',
     '/zh-hk/guides/some-guide',
+    '/zh-hk/articles/some-article',
   ])('%s matches no route', async (href) => {
     const router = await open(href);
     expect(router.state.matches.map((m) => m.routeId)).toEqual(['__root__']);

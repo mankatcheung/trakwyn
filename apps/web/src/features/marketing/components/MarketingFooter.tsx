@@ -79,6 +79,12 @@ export function MarketingFooter() {
                 {t('marketing.footer.guidesLink')}
               </Link>
               <Link
+                to="/articles"
+                className="text-sm text-stone-600 hover:text-stone-900 dark:text-stone-400 dark:hover:text-stone-100"
+              >
+                {t('marketing.footer.articlesLink')}
+              </Link>
+              <Link
                 to="/ai-mcp-setup"
                 className="text-sm text-stone-600 hover:text-stone-900 dark:text-stone-400 dark:hover:text-stone-100"
               >

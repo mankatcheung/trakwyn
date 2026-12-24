@@ -34,8 +34,9 @@ export const OG_LOCALE: Readonly<Record<IndexedLocale, string>> = {
 };
 
 /**
- * The marketing pages that exist once per indexed locale. Guide articles are
- * left out: they are written in English only, so `/guides/<slug>` has one URL.
+ * The marketing pages that exist once per indexed locale. The guides and the
+ * articles themselves are left out: they are written in English only, so
+ * `/guides/<slug>` and `/articles/<slug>` have one URL each.
  * `marketingSsr.test.ts` holds this list equal to the prerendered pages.
  */
 export const LOCALIZED_PATHS: readonly string[] = [
@@ -51,6 +52,7 @@ export const LOCALIZED_PATHS: readonly string[] = [
   '/accessibility',
   '/ai-mcp-setup',
   '/guides',
+  '/articles',
 ];
 
 const PREFIX_TO_LOCALE: ReadonlyMap<string, PrefixedLocale> = new Map(

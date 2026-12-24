@@ -72,6 +72,8 @@ const MARKETING_PAGES = [
   '/pricing',
   '/ai-mcp-setup',
   '/guides',
+  '/articles',
+  '/articles/how-to-track-job-applications',
 ] as const;
 
 test.describe('Accessibility scans – marketing pages (JEF-681)', () => {

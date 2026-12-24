@@ -80,7 +80,7 @@ Trakwyn is an end-to-end job search platform that keeps your entire pipeline in 
 
 ### Everywhere You Work
 
-- **Web app** ([`apps/web`](./apps/web)) — available in 5 locales (`en`, `en-GB`, `zh-CN`, `zh-HK`, `zh-TW`), including localized marketing pages and guides.
+- **Web app** ([`apps/web`](./apps/web)) — available in 5 locales (`en`, `en-GB`, `zh-CN`, `zh-HK`, `zh-TW`), including localized marketing pages, guides and articles.
 - **Mobile app** ([`apps/mobile`](./apps/mobile)) — native iOS and Android client built with Expo Router.
 - **Trakwyn Clipper** ([`apps/extension`](./apps/extension)) — Manifest V3 browser extension (WXT) for **Chrome**, **Firefox**, and **Safari**, clipping postings straight from LinkedIn, Indeed, Glassdoor, Greenhouse, Lever, and Workday (with one-click AI parsing for arbitrary pages).
 - **CLI** ([`apps/cli`](./apps/cli)) — `tw` command-line client for authenticating and managing applications from the terminal.
@@ -99,7 +99,7 @@ Trakwyn is an end-to-end job search platform that keeps your entire pipeline in 
 | **CLI**            | [`apps/cli`](./apps/cli)                   | `@trakwyn/cli` (`tw`) Commander-based terminal client over GraphQL.                                                                              |
 | **UI Library**     | [`packages/ui`](./packages/ui)             | `@trakwyn/ui` shared React 19 + Tailwind CSS v4 component library developed in Storybook.                                                        |
 | **Infrastructure** | [`infra/`](./infra)                        | Terraform modules and runbooks for GCP Cloud Run, Neon Postgres, Vercel, Cloudflare, Upstash Redis, PostHog, Axiom, Brevo, and Polar.            |
-| **Docs & Guides**  | [`docs/`](./docs), [`content/`](./content) | MCP OAuth design, AI data-handling audit, OpenTelemetry observability guide, and marketing site guides.                                          |
+| **Docs & Guides**  | [`docs/`](./docs), [`content/`](./content) | MCP OAuth design, AI data-handling audit, OpenTelemetry observability guide, and marketing site guides and articles.                             |
 
 Key engineering conventions (documented in full in [CLAUDE.md](./CLAUDE.md)):
 
@@ -319,7 +319,7 @@ Required arguments are shown below; each write tool also accepts optional fields
 - **[docs/mcp-oauth.md](./docs/mcp-oauth.md)** — OAuth 2.1 + PKCE discovery, dynamic registration, consent, and token revocation for MCP clients.
 - **[docs/ai-data-handling.md](./docs/ai-data-handling.md)** — code-enforced audit of every outbound AI, web-search, and telemetry flow.
 - **[docs/observability.md](./docs/observability.md)** — signal ownership and trace correlation across Axiom, PostHog, and Langfuse.
-- **[content/README.md](./content/README.md)** — authoring and automated screenshot verification for marketing site guides.
+- **[content/README.md](./content/README.md)** — authoring marketing site guides and articles, and automated screenshot verification for the guides.
 - **[`infra/*/README.md`](./infra)** — Terraform and operational runbooks for Cloud Run, Neon, Vercel, Cloudflare, Upstash, PostHog, Axiom, Brevo, and Polar.
 
 ## Releases

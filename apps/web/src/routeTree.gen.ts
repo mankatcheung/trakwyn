@@ -39,6 +39,9 @@ import { Route as AuthenticatedNotificationsRouteImport } from './routes/_authen
 import { Route as AuthenticatedOffersRouteImport } from './routes/_authenticated/offers';
 import { Route as AuthenticatedSettingsRouteRouteImport } from './routes/_authenticated/settings/route';
 import { Route as AuthenticatedWelcomeRouteImport } from './routes/_authenticated/welcome';
+import { Route as ArticlesIndexRouteImport } from './routes/articles/index';
+import { Route as ArticlesSlugRouteImport } from './routes/articles/$slug';
+import { Route as ArticlesRssDotxmlRouteImport } from './routes/articles/rss[.]xml';
 import { Route as FeaturesIndexRouteImport } from './routes/features/index';
 import { Route as FeaturesAiAssistantRouteImport } from './routes/features/ai-assistant';
 import { Route as FeaturesAnalyticsRouteImport } from './routes/features/analytics';
@@ -224,6 +227,21 @@ const AuthenticatedWelcomeRoute = AuthenticatedWelcomeRouteImport.update({
   id: '/welcome',
   path: '/welcome',
   getParentRoute: () => AuthenticatedRouteRoute,
+} as any);
+const ArticlesIndexRoute = ArticlesIndexRouteImport.update({
+  id: '/articles/',
+  path: '/articles/',
+  getParentRoute: () => rootRouteImport,
+} as any);
+const ArticlesSlugRoute = ArticlesSlugRouteImport.update({
+  id: '/articles/$slug',
+  path: '/articles/$slug',
+  getParentRoute: () => rootRouteImport,
+} as any);
+const ArticlesRssDotxmlRoute = ArticlesRssDotxmlRouteImport.update({
+  id: '/articles/rss.xml',
+  path: '/articles/rss.xml',
+  getParentRoute: () => rootRouteImport,
 } as any);
 const FeaturesIndexRoute = FeaturesIndexRouteImport.update({
   id: '/features/',
@@ -443,6 +461,8 @@ export interface FileRoutesByFullPath {
   '/notifications': typeof AuthenticatedNotificationsRoute;
   '/offers': typeof AuthenticatedOffersRoute;
   '/welcome': typeof AuthenticatedWelcomeRoute;
+  '/articles/$slug': typeof ArticlesSlugRoute;
+  '/articles/rss.xml': typeof ArticlesRssDotxmlRoute;
   '/features/ai-assistant': typeof FeaturesAiAssistantRoute;
   '/features/analytics': typeof FeaturesAnalyticsRoute;
   '/features/resume-cover-letter': typeof FeaturesResumeCoverLetterRoute;
@@ -451,6 +471,7 @@ export interface FileRoutesByFullPath {
   '/guides/rss.xml': typeof GuidesRssDotxmlRoute;
   '/oauth/authorize': typeof OauthAuthorizeRoute;
   '/skills/$file': typeof SkillsFileRoute;
+  '/articles/': typeof ArticlesIndexRoute;
   '/features/': typeof FeaturesIndexRoute;
   '/guides/': typeof GuidesIndexRoute;
   '/applications/board': typeof AuthenticatedApplicationsBoardRoute;
@@ -505,6 +526,8 @@ export interface FileRoutesByTo {
   '/notifications': typeof AuthenticatedNotificationsRoute;
   '/offers': typeof AuthenticatedOffersRoute;
   '/welcome': typeof AuthenticatedWelcomeRoute;
+  '/articles/$slug': typeof ArticlesSlugRoute;
+  '/articles/rss.xml': typeof ArticlesRssDotxmlRoute;
   '/features/ai-assistant': typeof FeaturesAiAssistantRoute;
   '/features/analytics': typeof FeaturesAnalyticsRoute;
   '/features/resume-cover-letter': typeof FeaturesResumeCoverLetterRoute;
@@ -513,6 +536,7 @@ export interface FileRoutesByTo {
   '/guides/rss.xml': typeof GuidesRssDotxmlRoute;
   '/oauth/authorize': typeof OauthAuthorizeRoute;
   '/skills/$file': typeof SkillsFileRoute;
+  '/articles': typeof ArticlesIndexRoute;
   '/features': typeof FeaturesIndexRoute;
   '/guides': typeof GuidesIndexRoute;
   '/applications/board': typeof AuthenticatedApplicationsBoardRoute;
@@ -571,6 +595,8 @@ export interface FileRoutesById {
   '/_authenticated/notifications': typeof AuthenticatedNotificationsRoute;
   '/_authenticated/offers': typeof AuthenticatedOffersRoute;
   '/_authenticated/welcome': typeof AuthenticatedWelcomeRoute;
+  '/articles/$slug': typeof ArticlesSlugRoute;
+  '/articles/rss.xml': typeof ArticlesRssDotxmlRoute;
   '/features/ai-assistant': typeof FeaturesAiAssistantRoute;
   '/features/analytics': typeof FeaturesAnalyticsRoute;
   '/features/resume-cover-letter': typeof FeaturesResumeCoverLetterRoute;
@@ -579,6 +605,7 @@ export interface FileRoutesById {
   '/guides/rss.xml': typeof GuidesRssDotxmlRoute;
   '/oauth/authorize': typeof OauthAuthorizeRoute;
   '/skills/$file': typeof SkillsFileRoute;
+  '/articles/': typeof ArticlesIndexRoute;
   '/features/': typeof FeaturesIndexRoute;
   '/guides/': typeof GuidesIndexRoute;
   '/_authenticated/applications/board': typeof AuthenticatedApplicationsBoardRoute;
@@ -637,6 +664,8 @@ export interface FileRouteTypes {
     | '/notifications'
     | '/offers'
     | '/welcome'
+    | '/articles/$slug'
+    | '/articles/rss.xml'
     | '/features/ai-assistant'
     | '/features/analytics'
     | '/features/resume-cover-letter'
@@ -645,6 +674,7 @@ export interface FileRouteTypes {
     | '/guides/rss.xml'
     | '/oauth/authorize'
     | '/skills/$file'
+    | '/articles/'
     | '/features/'
     | '/guides/'
     | '/applications/board'
@@ -699,6 +729,8 @@ export interface FileRouteTypes {
     | '/notifications'
     | '/offers'
     | '/welcome'
+    | '/articles/$slug'
+    | '/articles/rss.xml'
     | '/features/ai-assistant'
     | '/features/analytics'
     | '/features/resume-cover-letter'
@@ -707,6 +739,7 @@ export interface FileRouteTypes {
     | '/guides/rss.xml'
     | '/oauth/authorize'
     | '/skills/$file'
+    | '/articles'
     | '/features'
     | '/guides'
     | '/applications/board'
@@ -764,6 +797,8 @@ export interface FileRouteTypes {
     | '/_authenticated/notifications'
     | '/_authenticated/offers'
     | '/_authenticated/welcome'
+    | '/articles/$slug'
+    | '/articles/rss.xml'
     | '/features/ai-assistant'
     | '/features/analytics'
     | '/features/resume-cover-letter'
@@ -772,6 +807,7 @@ export interface FileRouteTypes {
     | '/guides/rss.xml'
     | '/oauth/authorize'
     | '/skills/$file'
+    | '/articles/'
     | '/features/'
     | '/guides/'
     | '/_authenticated/applications/board'
@@ -821,6 +857,8 @@ export interface RootRouteChildren {
   TermsRoute: typeof TermsRoute;
   VerifyEmailRoute: typeof VerifyEmailRoute;
   VerifyEmailRequiredRoute: typeof VerifyEmailRequiredRoute;
+  ArticlesSlugRoute: typeof ArticlesSlugRoute;
+  ArticlesRssDotxmlRoute: typeof ArticlesRssDotxmlRoute;
   FeaturesAiAssistantRoute: typeof FeaturesAiAssistantRoute;
   FeaturesAnalyticsRoute: typeof FeaturesAnalyticsRoute;
   FeaturesResumeCoverLetterRoute: typeof FeaturesResumeCoverLetterRoute;
@@ -829,6 +867,7 @@ export interface RootRouteChildren {
   GuidesRssDotxmlRoute: typeof GuidesRssDotxmlRoute;
   OauthAuthorizeRoute: typeof OauthAuthorizeRoute;
   SkillsFileRoute: typeof SkillsFileRoute;
+  ArticlesIndexRoute: typeof ArticlesIndexRoute;
   FeaturesIndexRoute: typeof FeaturesIndexRoute;
   GuidesIndexRoute: typeof GuidesIndexRoute;
 }
@@ -1044,6 +1083,27 @@ declare module '@tanstack/react-router' {
       fullPath: '/welcome';
       preLoaderRoute: typeof AuthenticatedWelcomeRouteImport;
       parentRoute: typeof AuthenticatedRouteRoute;
+    };
+    '/articles/': {
+      id: '/articles/';
+      path: '/articles';
+      fullPath: '/articles/';
+      preLoaderRoute: typeof ArticlesIndexRouteImport;
+      parentRoute: typeof rootRouteImport;
+    };
+    '/articles/$slug': {
+      id: '/articles/$slug';
+      path: '/articles/$slug';
+      fullPath: '/articles/$slug';
+      preLoaderRoute: typeof ArticlesSlugRouteImport;
+      parentRoute: typeof rootRouteImport;
+    };
+    '/articles/rss.xml': {
+      id: '/articles/rss.xml';
+      path: '/articles/rss.xml';
+      fullPath: '/articles/rss.xml';
+      preLoaderRoute: typeof ArticlesRssDotxmlRouteImport;
+      parentRoute: typeof rootRouteImport;
     };
     '/features/': {
       id: '/features/';
@@ -1405,6 +1465,8 @@ const rootRouteChildren: RootRouteChildren = {
   TermsRoute: TermsRoute,
   VerifyEmailRoute: VerifyEmailRoute,
   VerifyEmailRequiredRoute: VerifyEmailRequiredRoute,
+  ArticlesSlugRoute: ArticlesSlugRoute,
+  ArticlesRssDotxmlRoute: ArticlesRssDotxmlRoute,
   FeaturesAiAssistantRoute: FeaturesAiAssistantRoute,
   FeaturesAnalyticsRoute: FeaturesAnalyticsRoute,
   FeaturesResumeCoverLetterRoute: FeaturesResumeCoverLetterRoute,
@@ -1413,6 +1475,7 @@ const rootRouteChildren: RootRouteChildren = {
   GuidesRssDotxmlRoute: GuidesRssDotxmlRoute,
   OauthAuthorizeRoute: OauthAuthorizeRoute,
   SkillsFileRoute: SkillsFileRoute,
+  ArticlesIndexRoute: ArticlesIndexRoute,
   FeaturesIndexRoute: FeaturesIndexRoute,
   GuidesIndexRoute: GuidesIndexRoute,
 };

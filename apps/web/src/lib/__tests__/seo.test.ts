@@ -74,6 +74,11 @@ describe('marketingMeta', () => {
     expect(content(meta, 'og:image')).toMatch(/^https:\/\//);
     expect(content(meta, 'og:url')).toMatch(/^https:\/\//);
   });
+
+  it('is a website unless the page says it is an article', () => {
+    expect(content(meta, 'og:type')).toBe('website');
+    expect(content(marketingMeta({ ...page, type: 'article' }), 'og:type')).toBe('article');
+  });
 });
 
 describe('marketingHead', () => {
@@ -101,6 +106,7 @@ const ALL_SEO_KEYS: SeoKey[] = [
   'analytics',
   'pricing',
   'guides',
+  'articles',
   'aiMcpSetup',
   'privacy',
   'terms',

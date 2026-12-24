@@ -48,6 +48,7 @@ describe('localizedPath', () => {
   it('leaves a page that is not localized alone', () => {
     expect(localizedPath('/login', 'zh-HK')).toBe('/login');
     expect(localizedPath('/guides/some-guide', 'zh-TW')).toBe('/guides/some-guide');
+    expect(localizedPath('/articles/some-article', 'zh-TW')).toBe('/articles/some-article');
   });
 });
 
@@ -59,6 +60,7 @@ describe('parseLocalizedPath', () => {
     ['/zh-cn/', 'zh-CN', '/'],
     ['/zh-hk/pricing/', 'zh-HK', '/pricing'],
     ['/zh-hk/guides', 'zh-HK', '/guides'],
+    ['/zh-hk/articles', 'zh-HK', '/articles'],
   ])('reads %s', (pathname, locale, path) => {
     expect(parseLocalizedPath(pathname)).toEqual({ locale, path });
   });
@@ -70,6 +72,7 @@ describe('parseLocalizedPath', () => {
     '/ZH-HK/pricing',
     '/zh-hk/login',
     '/zh-hk/guides/some-guide',
+    '/zh-hk/articles/some-article',
     '/zh-hk/zh-hk/pricing',
     '/constructor/pricing',
     '',

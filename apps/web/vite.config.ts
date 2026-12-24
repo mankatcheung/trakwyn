@@ -1,6 +1,6 @@
 import { defineConfig, searchForWorkspaceRoot } from 'vite';
 import { apiOrigin, webPort } from './devPorts.ts';
-import { guideRouteRules } from '../../content/src/node.ts';
+import { articleRouteRules, guideRouteRules } from '../../content/src/node.ts';
 import { localizedRouteRules } from './src/lib/localePaths.ts';
 import { DEFAULT_API_URL, POSTHOG_EU_HOST } from './src/constants.ts';
 import { securityHeaders } from './src/server/securityHeaders.ts';
@@ -102,14 +102,18 @@ const config = defineConfig(({ command }) => ({
               '/ai-mcp-setup': { prerender: true },
               '/guides': { prerender: true },
               '/guides/rss.xml': { prerender: true },
+              '/articles': { prerender: true },
+              '/articles/rss.xml': { prerender: true },
               '/sitemap.xml': { prerender: true },
               '/llms.txt': { prerender: true },
               // The same pages once more per non-English locale, `/zh-hk/pricing`
               // and so on (JEF-653). The router rewrite (lib/localeRewrite.ts)
               // maps each back to the route above, rendered in that language.
               ...localizedRouteRules(),
-              // One entry per published guide, read from content/ (JEF-531).
+              // One entry per published guide and article, read from content/
+              // (JEF-531, JEF-722).
               ...guideRouteRules(),
+              ...articleRouteRules(),
             },
           }),
         ]

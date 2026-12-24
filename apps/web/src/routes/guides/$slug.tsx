@@ -12,17 +12,12 @@ export const Route = createFileRoute('/guides/$slug')({
     const guide = getGuide(params.slug);
     if (!guide) return {};
     const { title, description } = guide.frontmatter;
-    const head = marketingHead({
+    return marketingHead({
       path: guidePath(guide.slug),
+      type: 'article',
       title: `${title} — Trakwyn`,
       description,
     });
-    return {
-      ...head,
-      meta: head.meta.map((tag) =>
-        'property' in tag && tag.property === 'og:type' ? { ...tag, content: 'article' } : tag,
-      ),
-    };
   },
   component: GuideRoute,
 });

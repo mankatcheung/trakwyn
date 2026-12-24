@@ -71,6 +71,13 @@ describe('MarketingFooter', () => {
     expect(screen.getByRole('link', { name: 'Guides' })).toHaveAttribute('href', '/guides');
   });
 
+  it('links the Product column to the articles (JEF-722)', () => {
+    mockHasSessionCookie.mockReturnValue(false);
+    render(<MarketingFooter />);
+
+    expect(screen.getByRole('link', { name: 'Articles' })).toHaveAttribute('href', '/articles');
+  });
+
   it('links the Product column to the setup guide (JEF-678)', () => {
     mockHasSessionCookie.mockReturnValue(false);
     render(<MarketingFooter />);

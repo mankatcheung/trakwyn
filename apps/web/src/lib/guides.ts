@@ -1,4 +1,4 @@
-import { extractImages, parseGuide, type Guide } from '@trakwyn/content';
+import { extractImages, newestFirst, parseGuide, tagsOf, type Guide } from '@trakwyn/content';
 
 /**
  * The guides (JEF-531): Markdown files under `content/guides/en/<slug>/`,
@@ -76,9 +76,7 @@ export function loadGuides(
     guides.push({ slug, ...parsed });
   }
 
-  guides.sort(
-    (a, b) => b.frontmatter.date.localeCompare(a.frontmatter.date) || a.slug.localeCompare(b.slug),
-  );
+  guides.sort(newestFirst);
   return { guides, images: imagesBySlug };
 }
 
@@ -96,5 +94,5 @@ export function guideImageUrl(slug: string, src: string): string | undefined {
 }
 
 export function allGuideTags(guides: readonly Guide[] = GUIDES): string[] {
-  return [...new Set(guides.flatMap((g) => g.frontmatter.tags))].sort();
+  return tagsOf(guides);
 }

@@ -3,87 +3,91 @@
   "routeChunks": [
     {
       "name": "_draftId",
-      "bytes": 745108
+      "bytes": 749664
     },
     {
       "name": "_slug",
-      "bytes": 6120
+      "bytes": 3689
+    },
+    {
+      "name": "_slug",
+      "bytes": 4405
     },
     {
       "name": "accessibility",
-      "bytes": 2668
+      "bytes": 2673
     },
     {
       "name": "account-deletion-scheduled",
-      "bytes": 2358
+      "bytes": 2446
     },
     {
       "name": "ai",
-      "bytes": 22041
+      "bytes": 22088
     },
     {
       "name": "ai-assistant",
-      "bytes": 4761
+      "bytes": 2230
     },
     {
       "name": "ai-mcp-setup",
-      "bytes": 25453
+      "bytes": 25707
     },
     {
       "name": "analytics",
-      "bytes": 3971
+      "bytes": 2157
     },
     {
       "name": "analytics",
-      "bytes": 377453
+      "bytes": 374625
     },
     {
       "name": "authorize",
-      "bytes": 2801
+      "bytes": 3200
     },
     {
       "name": "board",
-      "bytes": 63193
+      "bytes": 64797
     },
     {
       "name": "calendar",
-      "bytes": 8417
+      "bytes": 12889
     },
     {
       "name": "cancel-account-deletion",
-      "bytes": 1308
+      "bytes": 1386
     },
     {
       "name": "confirm-account-deletion",
-      "bytes": 1695
+      "bytes": 1837
     },
     {
       "name": "confirm-backup-email",
-      "bytes": 1966
+      "bytes": 1984
     },
     {
       "name": "confirm-email-change",
-      "bytes": 2235
+      "bytes": 2364
     },
     {
       "name": "danger-zone",
-      "bytes": 3219
+      "bytes": 3283
     },
     {
       "name": "dashboard",
-      "bytes": 15925
+      "bytes": 15441
     },
     {
       "name": "data",
-      "bytes": 4771
+      "bytes": 4891
     },
     {
       "name": "edit",
-      "bytes": 7173
+      "bytes": 7280
     },
     {
       "name": "forgot-password",
-      "bytes": 3719
+      "bytes": 3556
     },
     {
       "name": "history",
@@ -91,43 +95,43 @@
     },
     {
       "name": "history",
-      "bytes": 6224
+      "bytes": 6321
     },
     {
       "name": "integrations",
-      "bytes": 14049
+      "bytes": 14132
     },
     {
       "name": "login",
-      "bytes": 10171
+      "bytes": 10030
     },
     {
       "name": "new",
-      "bytes": 11635
+      "bytes": 11694
     },
     {
       "name": "notifications",
-      "bytes": 6106
+      "bytes": 6268
     },
     {
       "name": "notifications",
-      "bytes": 8676
+      "bytes": 8605
     },
     {
       "name": "offers",
-      "bytes": 5962
+      "bytes": 6131
     },
     {
       "name": "offers",
-      "bytes": 14940
+      "bytes": 15239
     },
     {
       "name": "plan",
-      "bytes": 14590
+      "bytes": 14536
     },
     {
       "name": "pricing",
-      "bytes": 13559
+      "bytes": 14743
     },
     {
       "name": "privacy",
@@ -135,11 +139,11 @@
     },
     {
       "name": "profile",
-      "bytes": 18868
+      "bytes": 13011
     },
     {
       "name": "profile",
-      "bytes": 48418
+      "bytes": 52987
     },
     {
       "name": "register",
@@ -147,27 +151,31 @@
     },
     {
       "name": "reset-password",
-      "bytes": 3349
+      "bytes": 3333
     },
     {
       "name": "resume-cover-letter",
-      "bytes": 5666
+      "bytes": 5807
     },
     {
       "name": "route",
-      "bytes": 2959
+      "bytes": 1783
     },
     {
       "name": "route",
-      "bytes": 27225
+      "bytes": 3842
+    },
+    {
+      "name": "route",
+      "bytes": 25144
     },
     {
       "name": "security",
-      "bytes": 25093
+      "bytes": 33927
     },
     {
       "name": "share",
-      "bytes": 3765
+      "bytes": 5410
     },
     {
       "name": "terms",
@@ -175,7 +183,7 @@
     },
     {
       "name": "tracking",
-      "bytes": 5109
+      "bytes": 2154
     },
     {
       "name": "trash",
@@ -183,19 +191,19 @@
     },
     {
       "name": "trash",
-      "bytes": 11413
+      "bytes": 11594
     },
     {
       "name": "verify-email",
-      "bytes": 2325
+      "bytes": 2373
     },
     {
       "name": "verify-email-required",
-      "bytes": 6423
+      "bytes": 6530
     },
     {
       "name": "welcome",
-      "bytes": 10847
+      "bytes": 11371
     }
   ]
 }
