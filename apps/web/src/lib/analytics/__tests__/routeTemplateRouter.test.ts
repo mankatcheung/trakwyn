@@ -37,10 +37,14 @@ describe('route templating against the real router', () => {
     ['/applications', '/applications'],
     ['/dashboard', '/dashboard'],
     ['/', '/'],
+    // Every article is reported as one route, as guides are (JEF-722).
+    ['/articles/how-to-track-job-applications', '/articles/$slug'],
+    ['/articles', '/articles'],
     // A localized marketing page is reported as the route it is, not as a
     // second route per language (JEF-653).
     ['/zh-hk/pricing', '/pricing'],
     ['/zh-tw/features/tracking', '/features/tracking'],
+    ['/zh-hk/articles', '/articles'],
     ['/zh-cn', '/'],
   ])('reports %s as %s', (pathname, template) => {
     expect(templatePath(pathname)).toBe(template);

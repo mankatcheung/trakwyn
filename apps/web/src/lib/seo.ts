@@ -39,6 +39,7 @@ export type SeoKey =
   | 'analytics'
   | 'pricing'
   | 'guides'
+  | 'articles'
   | 'aiMcpSetup'
   | 'privacy'
   | 'terms'
@@ -52,6 +53,8 @@ export interface SeoText {
 export type MarketingPage = {
   /** Path from the site root without a locale prefix, e.g. `/pricing`; `/` for the home page. */
   path: string;
+  /** The Open Graph type: `article` for one guide or article, `website` for the rest. */
+  type?: 'website' | 'article';
 } & ({ seo: SeoKey } | SeoText);
 
 export type MetaTag =
@@ -128,7 +131,7 @@ export function marketingMeta(page: MarketingPage, locale: IndexedLocale = 'en')
   return [
     { title },
     { name: 'description', content: description },
-    { property: 'og:type', content: 'website' },
+    { property: 'og:type', content: page.type ?? 'website' },
     { property: 'og:site_name', content: SITE_NAME },
     { property: 'og:url', content: url },
     ...localeMeta(locale),

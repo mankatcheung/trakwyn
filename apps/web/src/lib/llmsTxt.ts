@@ -1,15 +1,18 @@
-import type { Guide } from '@trakwyn/content';
-import { guidePath } from '#/lib/guideFeeds';
+import type { ArticleSummary, Guide } from '@trakwyn/content';
+import { articlePath, guidePath } from '#/lib/guideFeeds';
 import { pageUrl, SITE_NAME } from '#/lib/seo';
 import { BYOK_NOTE, FEATURES, FREE_PLAN, PRO_PLAN, SITE_SUMMARY } from '#/lib/siteFacts';
 
 /**
  * `/llms.txt` (JEF-718): a plain-text, Markdown-shaped description of the site
  * for AI assistants. It is built from the same facts as the landing page's
- * JSON-LD and from the guide list, so a new feature, price or guide cannot
- * leave it behind.
+ * JSON-LD and from the guide and article lists, so a new feature, price, guide
+ * or article cannot leave it behind.
  */
-export function buildLlmsTxt(guides: readonly Guide[]): string {
+export function buildLlmsTxt(
+  guides: readonly Guide[],
+  articles: readonly ArticleSummary[] = [],
+): string {
   const link = (title: string, path: string, note?: string): string =>
     `- [${title}](${pageUrl(path)})${note ? `: ${note}` : ''}`;
 
@@ -37,6 +40,13 @@ export function buildLlmsTxt(guides: readonly Guide[]): string {
     '',
     link('Guides', '/guides'),
     ...guides.map((g) => link(g.frontmatter.title, guidePath(g.slug), g.frontmatter.description)),
+    '',
+    '## Articles',
+    '',
+    link('Articles', '/articles'),
+    ...articles.map((a) =>
+      link(a.frontmatter.title, articlePath(a.slug), a.frontmatter.description),
+    ),
     '',
     '## Connect your own AI and MCP',
     '',

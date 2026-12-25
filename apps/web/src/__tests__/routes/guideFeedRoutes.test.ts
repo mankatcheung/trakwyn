@@ -4,7 +4,7 @@ import { Route as SitemapRoute } from '#/routes/sitemap[.]xml';
 import { Route as LlmsRoute } from '#/routes/llms[.]txt';
 import { Route as RssRoute } from '#/routes/guides/rss[.]xml';
 
-type Handler = () => Response;
+type Handler = () => Response | Promise<Response>;
 function getHandler(route: unknown): Handler {
   const { options } = route as { options: { server: { handlers: { GET: Handler } } } };
   return options.server.handlers.GET;
@@ -12,7 +12,7 @@ function getHandler(route: unknown): Handler {
 
 describe('/sitemap.xml', () => {
   it('serves XML that lists every published guide', async () => {
-    const response = getHandler(SitemapRoute)();
+    const response = await getHandler(SitemapRoute)();
     expect(response.headers.get('Content-Type')).toContain('application/xml');
     const xml = await response.text();
     expect(GUIDES.length).toBeGreaterThan(0);
@@ -24,7 +24,7 @@ describe('/sitemap.xml', () => {
 
 describe('/guides/rss.xml', () => {
   it('serves RSS that lists every published guide', async () => {
-    const response = getHandler(RssRoute)();
+    const response = await getHandler(RssRoute)();
     expect(response.headers.get('Content-Type')).toContain('application/rss+xml');
     const xml = await response.text();
     for (const guide of GUIDES) {
@@ -35,7 +35,7 @@ describe('/guides/rss.xml', () => {
 
 describe('/llms.txt', () => {
   it('serves plain text that lists every feature page, guide and the pricing page', async () => {
-    const response = getHandler(LlmsRoute)();
+    const response = await getHandler(LlmsRoute)();
     expect(response.headers.get('Content-Type')).toContain('text/plain');
     const text = await response.text();
     for (const path of [

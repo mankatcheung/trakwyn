@@ -1,7 +1,12 @@
 import { readFileSync, readdirSync, statSync } from 'node:fs';
 import { join, relative } from 'node:path';
 import { describe, expect, it } from 'vitest';
-import { guideRouteRules, listGuides } from '@trakwyn/content/node';
+import {
+  articleRouteRules,
+  guideRouteRules,
+  listArticles,
+  listGuides,
+} from '@trakwyn/content/node';
 import { INDEXED_LOCALES, LOCALIZED_PATHS, localizedRouteRules } from '#/lib/localePaths';
 
 /**
@@ -39,6 +44,7 @@ const PRERENDERED_MARKETING: Record<string, string> = {
   '/accessibility': 'accessibility.tsx',
   '/ai-mcp-setup': 'ai-mcp-setup.tsx',
   '/guides': 'guides/index.tsx',
+  '/articles': 'articles/index.tsx',
 };
 
 /**
@@ -48,6 +54,7 @@ const PRERENDERED_MARKETING: Record<string, string> = {
  */
 const PRERENDERED_FEEDS: Record<string, string> = {
   '/guides/rss.xml': 'guides/rss[.]xml.ts',
+  '/articles/rss.xml': 'articles/rss[.]xml.ts',
   '/sitemap.xml': 'sitemap[.]xml.ts',
   '/llms.txt': 'llms[.]txt.ts',
 };
@@ -58,6 +65,9 @@ const PRERENDERED_FEEDS: Record<string, string> = {
  * `guideRouteRules()`, so a new guide needs no config change.
  */
 const GUIDE_ROUTE_FILE = 'guides/$slug.tsx';
+
+/** The same for `/articles/$slug`, from `articleRouteRules()` (JEF-722). */
+const ARTICLE_ROUTE_FILE = 'articles/$slug.tsx';
 
 /**
  * Every other route file outside `_authenticated/`, with the reason it is
@@ -195,8 +205,18 @@ describe('marketing page SSR/prerender invariant', () => {
     for (const draft of drafts) expect(rules).not.toHaveProperty(`/guides/${draft.slug}`);
   });
 
-  it('the guide page route SSRs and builds its head with marketingHead', () => {
-    const source = withoutComments(readFileSync(join(ROUTES_DIR, GUIDE_ROUTE_FILE), 'utf8'));
+  it('vite.config prerenders every published article and no draft (JEF-722)', () => {
+    expect(VITE_CONFIG).toContain('...articleRouteRules()');
+    const published = listArticles().map((a) => [`/articles/${a.slug}`, { prerender: true }]);
+    expect(published.length).toBeGreaterThan(0);
+    expect(articleRouteRules()).toEqual(Object.fromEntries(published));
+  });
+
+  it.each([
+    ['guide', GUIDE_ROUTE_FILE],
+    ['article', ARTICLE_ROUTE_FILE],
+  ])('the %s page route SSRs and builds its head with marketingHead', (_name, file) => {
+    const source = withoutComments(readFileSync(join(ROUTES_DIR, file), 'utf8'));
     expect(source).not.toMatch(/ssr:\s*false/);
     expect(source).toMatch(/marketingHead\(/);
   });
@@ -207,6 +227,7 @@ describe('marketing page SSR/prerender invariant', () => {
       ...Object.values(PRERENDERED_MARKETING),
       ...Object.values(PRERENDERED_FEEDS),
       GUIDE_ROUTE_FILE,
+      ARTICLE_ROUTE_FILE,
     ]);
 
     for (const file of files) {
@@ -225,6 +246,7 @@ describe('marketing page SSR/prerender invariant', () => {
       ...Object.values(PRERENDERED_MARKETING),
       ...Object.values(PRERENDERED_FEEDS),
       GUIDE_ROUTE_FILE,
+      ARTICLE_ROUTE_FILE,
     ]) {
       expect(files, `classified route points at missing file ${file}`).toContain(file);
     }

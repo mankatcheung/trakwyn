@@ -1,0 +1,41 @@
+# Topics worth an article, curated by a person (JEF-722). The drafting prompt
+# (content/prompts/draft-article.md) takes the next topic here; it never invents
+# one. Remove a topic once its article is merged.
+# Schema: articleBacklogEntrySchema in content/src/index.ts.
+- slug: job-application-tracker-spreadsheet-template
+  title: A free job application tracker spreadsheet template
+  related: /features/tracking
+  notes: Use the same columns and daily routine as how-to-track-job-applications. Wait for the template itself (JEF-724).
+- slug: follow-up-email-after-applying
+  title: How to write a follow-up email after applying
+  related: /features/tracking
+  notes: When to send it, what to say and when to stop. Agree with how-to-track-job-applications, which says two weeks and one email.
+- slug: how-many-jobs-to-apply-to-per-week
+  title: How many jobs should you apply to per week?
+  related: /features/analytics
+  notes: Give a way to work out your own number. Quote no average without a source.
+- slug: recruiter-ghosting-when-to-move-on
+  title: When a recruiter goes quiet, and when to move on
+  related: /features/analytics
+- slug: ai-cover-letter-without-making-things-up
+  title: How to write a cover letter with AI without making things up
+  related: /features/resume-cover-letter
+- slug: how-to-compare-job-offers
+  title: How to compare job offers
+  notes: Pay, time, commute, growth and the parts that are hard to put a number on. Not legal, tax or financial advice.
+- slug: manage-your-job-search-with-claude-mcp
+  title: Manage your job search from Claude with MCP
+  related: /features/ai-assistant
+  notes: Describe only what the MCP setup page documents.
+- slug: apply-on-workday-faster
+  title: How to apply on Workday faster
+  related: /features/tracking
+  notes: The browser extension saves a Workday posting. It does not fill in the form, so do not say that it does.
+- slug: job-search-reply-rate-benchmarks
+  title: What is a normal reply rate for job applications?
+  related: /features/analytics
+  notes: Needs published figures, each with a link to its source. Do not draft it without them.
+- slug: track-job-applications-zh
+  title: 求職進度管理
+  related: /features/tracking
+  notes: In Chinese, for later. Do not draft it until articles can be published in another language.

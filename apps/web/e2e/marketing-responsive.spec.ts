@@ -18,6 +18,8 @@ const PAGES = [
   '/pricing',
   '/ai-mcp-setup',
   '/guides',
+  '/articles',
+  '/articles/how-to-track-job-applications',
 ] as const;
 
 const VIEWPORTS = [
