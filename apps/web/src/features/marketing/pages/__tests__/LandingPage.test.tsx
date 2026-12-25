@@ -2,6 +2,7 @@ import { describe, expect, it, vi, beforeEach } from 'vitest';
 import { render, screen, within } from '@testing-library/react';
 import type { ReactNode } from 'react';
 import { CLIPPER_WEB_STORE_URL } from '#/constants';
+import type { Testimonial } from '#/features/marketing/lib/testimonials';
 
 const { mockHasSessionCookie, mockNavigate } = vi.hoisted(() => ({
   mockHasSessionCookie: vi.fn(),
@@ -27,6 +28,10 @@ vi.mock('#/lib/analytics/analytics', async (importOriginal) => ({
 vi.mock('#/graphql/client', () => ({
   hasSessionCookie: mockHasSessionCookie,
 }));
+
+// Empty unless a test adds an entry, so the page's tests do not depend on who is quoted.
+const { testimonials } = vi.hoisted(() => ({ testimonials: [] as Testimonial[] }));
+vi.mock('#/features/marketing/lib/testimonials', () => ({ TESTIMONIALS: testimonials }));
 
 vi.mock('#/lib/theme', () => ({
   useTheme: () => ({ theme: 'light', setTheme: vi.fn() }),
@@ -64,6 +69,7 @@ import userEvent from '@testing-library/user-event';
 describe('LandingPage', () => {
   beforeEach(() => {
     vi.clearAllMocks();
+    testimonials.length = 0;
   });
 
   it('shows dashboard links when rendered while a session exists', () => {
@@ -96,6 +102,38 @@ describe('LandingPage', () => {
       ['marketing_cta_clicked', { cta: 'start_free', location: 'ai_demo' }],
       ['marketing_cta_clicked', { cta: 'get_started_free', location: 'closing' }],
     ]);
+  });
+
+  it('puts what users say between the board and the resume sample (JEF-516)', () => {
+    mockHasSessionCookie.mockReturnValue(false);
+    testimonials.push({
+      id: 'one',
+      name: 'Test entry',
+      writtenIn: 'en',
+      source: 'message',
+      agreedOn: '2026-12-01',
+    });
+
+    render(<LandingPage />);
+
+    const board = screen.getAllByAltText('screenshots.board.alt')[0].closest('section')!;
+    const proof = screen.getByRole('region', { name: 'landing.proof.title' });
+    const demo = screen.getByRole('region', { name: 'landing.aiDemo.title' });
+    expect(within(proof).getByText('Test entry')).toBeVisible();
+    expect(board.nextElementSibling).toBe(proof);
+    expect(proof.nextElementSibling).toBe(demo);
+  });
+
+  it('goes straight from the board to the resume sample without a quote (JEF-516)', () => {
+    mockHasSessionCookie.mockReturnValue(false);
+
+    render(<LandingPage />);
+
+    const board = screen.getAllByAltText('screenshots.board.alt')[0].closest('section')!;
+    expect(screen.queryByRole('region', { name: 'landing.proof.title' })).not.toBeInTheDocument();
+    expect(board.nextElementSibling).toBe(
+      screen.getByRole('region', { name: 'landing.aiDemo.title' }),
+    );
   });
 
   it('shows the posting → resume sample after the board and before the feature cards (JEF-517)', () => {

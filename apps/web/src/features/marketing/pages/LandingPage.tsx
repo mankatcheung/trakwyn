@@ -11,6 +11,8 @@ import { McpSection } from '#/features/marketing/components/McpSection';
 import { FeatureRow, type FeatureRowProps } from '#/features/marketing/components/FeatureRow';
 import { ThemedScreenshot } from '#/features/marketing/components/ThemedScreenshot';
 import { FaqSection, type FaqItem } from '#/features/marketing/components/FaqSection';
+import { SocialProofSection } from '#/features/marketing/components/SocialProofSection';
+import { TESTIMONIALS } from '#/features/marketing/lib/testimonials';
 import { useLocale } from '#/lib/i18n';
 import { buildLandingStructuredData } from '#/lib/landingStructuredData';
 
@@ -134,6 +136,9 @@ export function LandingPage() {
             <ThemedScreenshot name="board" priority />
           </div>
         </section>
+
+        {/* What users say; nothing at all until there is a real quote (JEF-516) */}
+        <SocialProofSection testimonials={TESTIMONIALS} />
 
         {/* Static posting → cover letter sample (JEF-517) */}
         <AiDemoSection />
