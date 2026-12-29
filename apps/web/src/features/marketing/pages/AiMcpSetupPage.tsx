@@ -5,6 +5,7 @@ import { MarketingFooter } from '#/features/marketing/components/MarketingFooter
 import { MarketingClosingCta } from '#/features/marketing/components/MarketingClosingCta';
 import { ProviderKeyTabs } from '#/features/marketing/components/ProviderKeyTabs';
 import { CodeBlock } from '#/features/marketing/components/CodeBlock';
+import { McpClientGuides } from '#/features/marketing/components/McpClientGuides';
 import { SkillCards } from '#/features/marketing/components/SkillCards';
 import {
   CLAUDE_CODE_OAUTH_COMMAND,
@@ -91,6 +92,9 @@ export function AiMcpSetupPage() {
             <TocLink href="#connect-oauth">{t('guides.aiMcpSetup.tocMcpOauth')}</TocLink>
             <TocLink href="#manage-clients">{t('guides.aiMcpSetup.tocMcpManage')}</TocLink>
             <TocLink href="#client-configs">{t('guides.aiMcpSetup.tocMcpConfigs')}</TocLink>
+            <TocLink href="#claude-app">{t('guides.aiMcpSetup.tocClaudeApp')}</TocLink>
+            <TocLink href="#chatgpt-app">{t('guides.aiMcpSetup.tocChatgpt')}</TocLink>
+            <TocLink href="#gemini">{t('guides.aiMcpSetup.tocGemini')}</TocLink>
             <TocLink href="#api-token">{t('guides.aiMcpSetup.tocMcpToken')}</TocLink>
             <TocLink href="#skills">{t('guides.aiMcpSetup.tocMcpSkills')}</TocLink>
           </nav>
@@ -258,6 +262,7 @@ export function AiMcpSetupPage() {
                 <div className="mt-2">
                   <CodeBlock>{CLAUDE_CODE_OAUTH_COMMAND}</CodeBlock>
                 </div>
+                <McpClientGuides />
               </div>
 
               <div

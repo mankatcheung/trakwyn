@@ -26,6 +26,9 @@ vi.mock('#/lib/i18n', () => ({
 import { AiMcpSetupPage } from '#/features/marketing/pages/AiMcpSetupPage';
 import {
   CLAUDE_CODE_OAUTH_COMMAND,
+  GEMINI_CLI_AUTH_COMMAND,
+  GEMINI_CLI_CONFIG,
+  MCP_ENDPOINT,
   TOKEN_CURL_EXAMPLE,
 } from '#/features/marketing/lib/mcpSnippets';
 
@@ -96,6 +99,36 @@ describe('AiMcpSetupPage', () => {
     const exact = { normalizer: (text: string) => text };
     expect(screen.getByText(CLAUDE_CODE_OAUTH_COMMAND, exact)).toBeInTheDocument();
     expect(screen.getByText(TOKEN_CURL_EXAMPLE, exact)).toBeInTheDocument();
+  });
+
+  it('guides the Claude app, ChatGPT app and Gemini, each linked from the contents list (JEF-756)', () => {
+    const { container } = render(<AiMcpSetupPage />);
+
+    const guides = [
+      ['Claude app', '#claude-app', /^Claude app/],
+      ['ChatGPT app', '#chatgpt-app', /^ChatGPT app/],
+      ['Gemini', '#gemini', /^Gemini/],
+    ] as const;
+    for (const [tocName, anchor, headingName] of guides) {
+      expect(screen.getByRole('link', { name: tocName })).toHaveAttribute('href', anchor);
+      const section = container.querySelector(anchor) as HTMLElement;
+      expect(section).not.toBeNull();
+      expect(within(section).getByRole('heading', { name: headingName })).toBeInTheDocument();
+    }
+  });
+
+  it('puts the MCP endpoint in the Claude and ChatGPT steps, and the config in the Gemini one (JEF-756)', () => {
+    const { container } = render(<AiMcpSetupPage />);
+
+    for (const anchor of ['#claude-app', '#chatgpt-app']) {
+      const section = container.querySelector(anchor) as HTMLElement;
+      expect(within(section).getByText(MCP_ENDPOINT)).toBeInTheDocument();
+    }
+    const gemini = container.querySelector('#gemini') as HTMLElement;
+    const exact = { normalizer: (text: string) => text };
+    expect(within(gemini).getByText(GEMINI_CLI_CONFIG, exact)).toBeInTheDocument();
+    expect(within(gemini).getByText(GEMINI_CLI_AUTH_COMMAND)).toBeInTheDocument();
+    expect(GEMINI_CLI_CONFIG).toContain(`"httpUrl": "${MCP_ENDPOINT}"`);
   });
 
   it('links back to Settings for existing users', () => {
