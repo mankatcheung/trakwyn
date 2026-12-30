@@ -68,10 +68,9 @@ describe('AI data handling matches the privacy policy', () => {
       const regionalUrl = new URL(PLATFORM_LLM.chatCompletionsUrl('proj', 'us-central1'));
       expect(regionalUrl.protocol).toBe('https:');
       expect(
-        regionalUrl.hostname.endsWith('.aiplatform.googleapis.com') ||
-          regionalUrl.hostname.endsWith('-aiplatform.googleapis.com'),
+        regionalUrl.hostname,
         fail(key, row, 'Regional Vertex AI URL must target aiplatform.googleapis.com'),
-      ).toBe(true);
+      ).toBe('us-central1-aiplatform.googleapis.com');
     });
 
     it('only names Vertex AI MaaS models (google/ or openai/ ending in -maas)', () => {
