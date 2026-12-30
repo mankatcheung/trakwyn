@@ -467,9 +467,9 @@ describe('UsageTrackingLLMProvider', () => {
     });
   });
 
-  describe('neurons and reasoning output (JEF-497)', () => {
-    const GEMMA = '@cf/google/gemma-4-26b-a4b-it';
-    // 1M prompt + 1M completion tokens on Gemma is 400_000 micro-USD by the price table.
+  describe('platform reasoning output and Vertex AI pricing (JEF-497, JEF-757)', () => {
+    const GEMMA = 'google/gemma-4-31b-it-maas';
+    // 1M prompt + 1M completion tokens on Gemma 4 31B is 750_000 micro-USD by the price table.
     const usage = { promptTokens: 1_000_000, completionTokens: 1_000_000 };
 
     function build(opts: {
@@ -496,7 +496,7 @@ describe('UsageTrackingLLMProvider', () => {
         logger,
         generateId: () => 'evt',
         userId: 'user-1',
-        provider: opts.source === 'platform' ? 'workersai' : 'openai',
+        provider: opts.source === 'platform' ? 'vertexai' : 'openai',
         model: opts.model ?? GEMMA,
         feature: AI_FEATURE.CHAT,
         source: opts.source,
@@ -507,17 +507,32 @@ describe('UsageTrackingLLMProvider', () => {
 
     const msgs = [{ role: 'user' as const, content: 'hi' }];
 
-    it('stores neurons and reasoningReturned on a platform event', async () => {
-      const { provider, repo } = build({
+    it('stores vertexai provider, cached input cost, null neurons and reasoningReturned on a platform event', async () => {
+      const { provider, repo, metrics } = build({
         source: 'platform',
-        usage: { ...usage, neurons: 36_000, reasoningReturned: true },
+        usage: { ...usage, cacheReadTokens: 500_000, reasoningReturned: true },
       });
 
       await provider.complete(msgs);
 
       expect(repo.record).toHaveBeenCalledWith(
-        expect.objectContaining({ neurons: 36_000, reasoningReturned: true }),
+        expect.objectContaining({
+          provider: 'vertexai',
+          model: GEMMA,
+          cacheReadTokens: 500_000,
+          neurons: null,
+          reasoningReturned: true,
+          costMicros: 682_500,
+        }),
       );
+      expect(metrics.llmCosts).toEqual([
+        expect.objectContaining({
+          provider: 'vertexai',
+          model: GEMMA,
+          source: 'platform',
+          costMicros: 682_500,
+        }),
+      ]);
     });
 
     it('reads a finished platform call with no reasoning text as reasoningReturned = false', async () => {
@@ -552,76 +567,6 @@ describe('UsageTrackingLLMProvider', () => {
       expect(repo.record).toHaveBeenCalledWith(
         expect.objectContaining({ estimated: true, reasoningReturned: null }),
       );
-    });
-
-    it('counts the neurons-based cost and stays quiet when it agrees with the estimate', async () => {
-      // 400_000 micro-USD / 11 per neuron ≈ 36_364 neurons.
-      const { provider, metrics, logger } = build({
-        source: 'platform',
-        usage: { ...usage, neurons: 36_364 },
-      });
-
-      await provider.complete(msgs);
-
-      expect(metrics.llmNeuronCosts).toEqual([
-        { model: GEMMA, feature: 'chat', costMicros: 400_004 },
-      ]);
-      expect(metrics.llmCostMismatches).toEqual([]);
-      expect(logger.warn).not.toHaveBeenCalled();
-    });
-
-    it('flags a mismatch, with a direction, when Cloudflare billed far more than the table says', async () => {
-      const { provider, metrics, logger } = build({
-        source: 'platform',
-        usage: { ...usage, neurons: 72_000 },
-      });
-
-      await provider.complete(msgs);
-
-      expect(metrics.llmCostMismatches).toEqual([{ model: GEMMA, direction: 'under' }]);
-      expect(logger.warn).toHaveBeenCalledWith(
-        'llm.cost_mismatch',
-        undefined,
-        expect.objectContaining({ estimateMicros: 400_000, neuronMicros: 792_000 }),
-      );
-    });
-
-    it('flags the other direction when the table is the higher number', async () => {
-      const { provider, metrics } = build({
-        source: 'platform',
-        usage: { ...usage, neurons: 10_000 },
-      });
-
-      await provider.complete(msgs);
-
-      expect(metrics.llmCostMismatches).toEqual([{ model: GEMMA, direction: 'over' }]);
-    });
-
-    it('ignores a gap on a tiny call', async () => {
-      const { provider, metrics } = build({
-        source: 'platform',
-        usage: { promptTokens: 100, completionTokens: 100, neurons: 3 },
-      });
-
-      await provider.complete(msgs);
-
-      expect(metrics.llmCostMismatches).toEqual([]);
-    });
-
-    it('does no neuron accounting for a call with no neurons, or off the platform path', async () => {
-      const platform = build({ source: 'platform', usage });
-      const byok = build({
-        source: 'byok',
-        model: 'gpt-4o-mini',
-        usage: { promptTokens: 10, completionTokens: 5, neurons: 99_999 },
-      });
-
-      await platform.provider.complete(msgs);
-      await byok.provider.complete(msgs);
-
-      expect(platform.metrics.llmNeuronCosts).toEqual([]);
-      expect(byok.metrics.llmNeuronCosts).toEqual([]);
-      expect(byok.metrics.llmCostMismatches).toEqual([]);
     });
   });
 });

@@ -142,22 +142,17 @@ interface OpenAIStreamChunk {
 export class OpenAICompatibleLLMProvider implements ILLMProvider {
   /**
    * `outboundUrlPolicy` is set only for the "Custom" provider, whose base
-   * URL the user typed: the vendor endpoints are fixed constants and need no
-   * check. It runs on every call, not just at save time, because the name a
-   * user saved can be re-pointed at a private address afterwards.
+   * URL the user typed: vendor endpoints are fixed constants and need no
+   * check. `apiKey` accepts an async getter for short-lived OAuth2 tokens
+   * (Vertex AI MaaS, JEF-757) so tokens refresh without rebuilding providers.
    */
   constructor(
-    private readonly apiKey: string,
+    private readonly apiKey: string | (() => Promise<string>),
     private readonly baseUrl: string,
     private readonly model: string,
     private readonly outboundUrlPolicy?: IOutboundUrlPolicy,
-    /** Added to every request, e.g. the gateway's `cf-aig-authorization` (JEF-446). */
     private readonly extraHeaders: Record<string, string> = {},
-    /**
-     * Request fields that turn thinking off or down for this backend (JEF-453).
-     * Set by the platform path for Workers AI, whose controls differ from
-     * OpenAI's; when absent the OpenAI-only `reasoning_effort` rule applies.
-     */
+    /** Request fields that turn thinking off/down for this backend (JEF-453, JEF-757). */
     private readonly reasoningFields?: (reasoning: 'off' | 'low') => Record<string, unknown>,
   ) {}
 
@@ -167,7 +162,8 @@ export class OpenAICompatibleLLMProvider implements ILLMProvider {
     signal?: AbortSignal,
     options?: LLMCompleteOptions,
   ): Promise<LLMCompleteResult> {
-    if (!this.apiKey) throw new Error('API key is not set');
+    const apiKey = typeof this.apiKey === 'function' ? await this.apiKey() : this.apiKey;
+    if (!apiKey) throw new Error('API key is not set');
     await this.outboundUrlPolicy?.assertAllowed(this.baseUrl, 'llm-provider');
 
     const json = await this.post(
@@ -175,12 +171,11 @@ export class OpenAICompatibleLLMProvider implements ILLMProvider {
         model: this.model,
         messages: this.toWireMessages(messages),
         max_tokens: Math.min(maxTokens, LLM.MAX_OUTPUT_TOKENS_CAP),
-        // OpenAI's JSON mode (F6); requires the word "JSON" in the prompt,
-        // which every caller that asks for it already has. Compatible
-        // backends that do not know the field ignore it.
+        // OpenAI's JSON mode (F6); compatible backends that do not know it ignore it.
         ...(options?.json ? { response_format: { type: 'json_object' } } : {}),
         ...this.reasoningParams(options?.reasoning),
       },
+      apiKey,
       signal,
     );
 
@@ -201,7 +196,8 @@ export class OpenAICompatibleLLMProvider implements ILLMProvider {
     signal?: AbortSignal,
     options?: LLMStreamOptions,
   ): AsyncGenerator<LLMStreamEvent> {
-    if (!this.apiKey) throw new Error('API key is not set');
+    const apiKey = typeof this.apiKey === 'function' ? await this.apiKey() : this.apiKey;
+    if (!apiKey) throw new Error('API key is not set');
     await this.outboundUrlPolicy?.assertAllowed(this.baseUrl, 'llm-provider');
 
     const { body, onChunk, dispose } = await this.postStream(
@@ -217,6 +213,7 @@ export class OpenAICompatibleLLMProvider implements ILLMProvider {
           function: { name: t.name, description: t.description, parameters: t.parameters },
         })),
       },
+      apiKey,
       signal,
     );
 
@@ -332,6 +329,7 @@ export class OpenAICompatibleLLMProvider implements ILLMProvider {
 
   private async post(
     body: Record<string, unknown>,
+    apiKey: string,
     signal?: AbortSignal,
   ): Promise<OpenAIWireResponse> {
     const response = await fetchWithRetry(
@@ -341,7 +339,7 @@ export class OpenAICompatibleLLMProvider implements ILLMProvider {
         headers: {
           ...this.extraHeaders,
           'Content-Type': 'application/json',
-          Authorization: `${AUTH_HEADER.BEARER_PREFIX}${this.apiKey}`,
+          Authorization: `${AUTH_HEADER.BEARER_PREFIX}${apiKey}`,
         },
         body: JSON.stringify(body),
         // Only the user-supplied "Custom" URL carries a policy, and is pinned (JEF-748).
@@ -360,12 +358,9 @@ export class OpenAICompatibleLLMProvider implements ILLMProvider {
 
   private async postStream(
     body: Record<string, unknown>,
+    apiKey: string,
     signal?: AbortSignal,
   ): Promise<{ body: ReadableStream<Uint8Array>; onChunk: () => void; dispose: () => void }> {
-    // See `createIdleAbortController`'s doc comment: a streaming reply can
-    // legitimately run well past a normal request's timeout as long as bytes
-    // keep arriving, so this resets on every chunk instead of capping total
-    // duration.
     const idle = createIdleAbortController(LLM.STREAM_IDLE_TIMEOUT_MS, signal);
     const response = await fetchWithRetry(
       this.baseUrl,
@@ -374,7 +369,7 @@ export class OpenAICompatibleLLMProvider implements ILLMProvider {
         headers: {
           ...this.extraHeaders,
           'Content-Type': 'application/json',
-          Authorization: `${AUTH_HEADER.BEARER_PREFIX}${this.apiKey}`,
+          Authorization: `${AUTH_HEADER.BEARER_PREFIX}${apiKey}`,
         },
         body: JSON.stringify(body),
         // Only the user-supplied "Custom" URL carries a policy, and is pinned (JEF-748).

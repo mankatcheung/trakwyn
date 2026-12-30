@@ -1,15 +1,16 @@
 import { PROVIDER_REGISTRY } from '#src/infrastructure/llm/providerRegistry.js';
 import { OpenAICompatibleLLMProvider } from '#src/infrastructure/llm/OpenAICompatibleLLMProvider.js';
-import { workersAiReasoningFields } from '#src/infrastructure/llm/workersAiReasoning.js';
+import { vertexAiReasoningFields } from '#src/infrastructure/llm/vertexAiReasoning.js';
 import { OutboundUrlPolicy } from '#src/infrastructure/net/OutboundUrlPolicy.js';
 import { cachingProvider } from '#src/evals/responseCache.js';
 import type { ILLMProvider } from '#src/use-cases/ports/ILLMProvider.js';
 import { createClaudeCodeProvider, claudeCodeSettings } from '#src/evals/claudeCodeProvider.js';
 import { createAgyCliProvider, agyCliSettings } from '#src/evals/agyCliProvider.js';
+import { gcloudAccessTokenProvider } from '#src/evals/vertexAiTarget.js';
 import {
   AGY_CLI_PROVIDER,
   CLAUDE_CODE_PROVIDER,
-  WORKERS_AI_PROVIDER,
+  VERTEX_AI_PROVIDER,
   type EvalTarget,
 } from '#src/evals/types.js';
 
@@ -33,22 +34,23 @@ export function buildProvider(
 }
 
 /**
- * `workersai` mirrors `PlatformLLMProviderFactory`, so a use case's
+ * `vertexai` mirrors `PlatformLLMProviderFactory`, so a use case's
  * `reasoning: 'off'` reaches the model as it does in production; through
- * `custom` that setting is dropped. No gateway headers: the eval measures the
- * model and should not add to production analytics.
+ * `custom` that setting is dropped. When `apiKey` is empty, fetches short-lived
+ * bearer tokens from `gcloud auth print-access-token`.
  */
-function buildWorkersAi(target: EvalTarget): ILLMProvider {
+function buildVertexAi(target: EvalTarget): ILLMProvider {
   if (!target.model || !target.baseUrl) {
-    throw new Error('The workersai provider requires a model and an endpoint');
+    throw new Error('The vertexai provider requires a model and an endpoint');
   }
+  const auth = target.apiKey || gcloudAccessTokenProvider();
   return new OpenAICompatibleLLMProvider(
-    target.apiKey,
+    auth,
     target.baseUrl,
     target.model,
     undefined,
     {},
-    workersAiReasoningFields(target.model),
+    vertexAiReasoningFields(target.model),
   );
 }
 
@@ -59,7 +61,7 @@ function buildUncached(target: EvalTarget): ILLMProvider {
   if (target.provider === CLAUDE_CODE_PROVIDER) {
     return createClaudeCodeProvider({ model: target.model, ...claudeCodeSettings(process.env) });
   }
-  if (target.provider === WORKERS_AI_PROVIDER) return buildWorkersAi(target);
+  if (target.provider === VERTEX_AI_PROVIDER) return buildVertexAi(target);
 
   const entry = PROVIDER_REGISTRY[target.provider];
   if (!entry) {

@@ -1,5 +1,4 @@
 import { QUALITY_CRITERIA, meanQuality } from '#src/evals/judge/resumeQuality.js';
-import { CLOUDFLARE_DAILY_QUOTA } from '#src/evals/quotaStop.js';
 import type { CaseResult, EvalFeature } from '#src/evals/types.js';
 
 export interface RunSummary {
@@ -50,8 +49,8 @@ export function formatQuotaStops(runs: TargetRun[]): string[] {
     .filter(stoppedOnQuota)
     .map(
       (run) =>
-        `${run.label} stopped: daily quota used up after ${run.results.length} case${run.results.length === 1 ? '' : 's'}; ${run.skipped ?? 0} skipped. ` +
-        `Cloudflare resets its free allocation at ${CLOUDFLARE_DAILY_QUOTA.resetsAt}; other providers reset on their own schedule. ` +
+        `${run.label} stopped: quota exhausted after ${run.results.length} case${run.results.length === 1 ? '' : 's'}; ${run.skipped ?? 0} skipped. ` +
+        'Providers reset quota on their own schedule. ' +
         'Cases already answered are cached with --cache.',
     );
 }

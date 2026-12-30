@@ -1,5 +1,6 @@
 locals {
   services = toset([
+    "aiplatform.googleapis.com",
     "artifactregistry.googleapis.com",
     "chromewebstore.googleapis.com",
     "cloudscheduler.googleapis.com",

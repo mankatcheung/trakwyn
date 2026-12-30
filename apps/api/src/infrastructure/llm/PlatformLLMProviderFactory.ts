@@ -1,13 +1,15 @@
 import { AiNotConfiguredError } from '#src/use-cases/errors/DomainError.js';
 import { ENV, LLM_PROVIDER_MODE, PLATFORM_LLM } from '#src/infrastructure/config/constants.js';
 import { type AiModelTier } from '#src/use-cases/constants.js';
-import { buildGatewayMetadata } from '#src/infrastructure/llm/gatewayMetadata.js';
+import {
+  GcpMetadataAccessTokenProvider,
+  type IAccessTokenProvider,
+} from '#src/infrastructure/llm/GcpMetadataAccessTokenProvider.js';
 import { isInHostedAiRollout } from '#src/infrastructure/llm/hostedAiRollout.js';
 import { OpenAICompatibleLLMProvider } from '#src/infrastructure/llm/OpenAICompatibleLLMProvider.js';
-import { workersAiReasoningFields } from '#src/infrastructure/llm/workersAiReasoning.js';
+import { vertexAiReasoningFields } from '#src/infrastructure/llm/vertexAiReasoning.js';
 import type {
   IPlatformLLMProviderFactory,
-  PlatformCallContext,
   PlatformLLMLeg,
 } from '#src/use-cases/ports/IPlatformLLMProviderFactory.js';
 
@@ -15,21 +17,22 @@ type Env = Record<string, string | undefined>;
 
 /**
  * Builds the platform's providers from env, read on every call so a missing
- * credential fails on first use rather than at boot (register with `asFunction`).
+ * config fails on first use rather than at boot (register with `asFunction`).
  *
- * Every hosted call is a Cloudflare Workers AI model reached through AI
- * Gateway's OpenAI-compatible REST route (JEF-453): one Cloudflare API token as
- * the bearer, and `cf-aig-gateway-id` to pick the gateway. There is no Google or
- * OpenAI key and no direct provider call. With `LLM_PROVIDER_MODE=fake` both
- * legs point at this server's own fake completions route and need no
- * credentials.
- *
- * Each real gateway call also carries `cf-aig-metadata` (JEF-497): a hash of the
- * user, the feature and the tier, so gateway analytics can split spend. The
- * fake route is this server, not the gateway, and gets none.
+ * Every hosted call is a Google Cloud Vertex AI Model-as-a-Service (MaaS) model
+ * reached through Vertex AI's OpenAI-compatible `/endpoints/openapi/chat/completions`
+ * route (JEF-757), authenticated via short-lived OAuth2 access tokens from
+ * Cloud Run's runtime service account (`GcpMetadataAccessTokenProvider`). With
+ * `LLM_PROVIDER_MODE=fake` both legs point at this server's own fake completions
+ * route and need no GCP credentials.
  */
 export class PlatformLLMProviderFactory implements IPlatformLLMProviderFactory {
-  constructor(private readonly deps: { env?: Env } = {}) {}
+  private readonly tokenProvider: IAccessTokenProvider;
+
+  constructor(private readonly deps: { env?: Env; tokenProvider?: IAccessTokenProvider } = {}) {
+    this.tokenProvider =
+      deps.tokenProvider ?? new GcpMetadataAccessTokenProvider({ env: deps.env });
+  }
 
   private get env(): Env {
     return this.deps.env ?? process.env;
@@ -50,14 +53,14 @@ export class PlatformLLMProviderFactory implements IPlatformLLMProviderFactory {
     );
   }
 
-  legs(tier: AiModelTier, context: PlatformCallContext): PlatformLLMLeg[] {
+  legs(tier: AiModelTier): PlatformLLMLeg[] {
     if (!this.isEnabled()) return [];
-    return PLATFORM_LLM.MODELS[tier].map((model) => this.build(model, tier, context));
+    return PLATFORM_LLM.MODELS[tier].map((model) => this.build(model));
   }
 
-  private build(model: string, tier: AiModelTier, context: PlatformCallContext): PlatformLLMLeg {
+  private build(model: string): PlatformLLMLeg {
     const providerId = PLATFORM_LLM.PROVIDER_ID;
-    const reasoningFields = workersAiReasoningFields(model);
+    const reasoningFields = vertexAiReasoningFields(model);
 
     if (this.env[ENV.LLM_PROVIDER_MODE] === LLM_PROVIDER_MODE.FAKE) {
       const port = this.env[ENV.PORT] ?? 3001;
@@ -72,21 +75,23 @@ export class PlatformLLMProviderFactory implements IPlatformLLMProviderFactory {
       return { providerId, model, provider };
     }
 
-    const accountId = this.env[ENV.PLATFORM_CLOUDFLARE_ACCOUNT_ID]?.trim();
-    const token = this.env[ENV.PLATFORM_CLOUDFLARE_API_TOKEN]?.trim();
-    if (!accountId || !token) throw new AiNotConfiguredError('Hosted AI is not configured');
-    const gatewayId =
-      this.env[ENV.PLATFORM_CLOUDFLARE_GATEWAY_ID]?.trim() || PLATFORM_LLM.DEFAULT_GATEWAY_ID;
+    const projectId = this.env[ENV.PLATFORM_VERTEX_PROJECT_ID]?.trim();
+    if (!projectId) throw new AiNotConfiguredError('Hosted AI is not configured');
 
+    const location = (
+      this.env[ENV.PLATFORM_VERTEX_LOCATION]?.trim() || PLATFORM_LLM.DEFAULT_LOCATION
+    ).toLowerCase();
+    if (!PLATFORM_LLM.LOCATION_PATTERN.test(location)) {
+      throw new AiNotConfiguredError('Hosted AI is not configured');
+    }
+
+    const url = PLATFORM_LLM.chatCompletionsUrl(projectId, location);
     const provider = new OpenAICompatibleLLMProvider(
-      token,
-      `${PLATFORM_LLM.REST_BASE}/${encodeURIComponent(accountId)}/${PLATFORM_LLM.REST_PATH}`,
+      () => this.tokenProvider.getAccessToken(),
+      url,
       model,
       undefined,
-      {
-        [PLATFORM_LLM.GATEWAY_HEADER]: gatewayId,
-        [PLATFORM_LLM.METADATA_HEADER]: buildGatewayMetadata(context, tier),
-      },
+      {},
       reasoningFields,
     );
     return { providerId, model, provider };

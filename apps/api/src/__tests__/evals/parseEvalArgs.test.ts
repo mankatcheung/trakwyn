@@ -130,67 +130,121 @@ describe('parseEvalArgs', () => {
       /--case/,
     );
   });
-  describe('workersai (JEF-540)', () => {
-    const cloudflare = {
-      EVAL_CLOUDFLARE_ACCOUNT_ID: 'acct-1',
-      EVAL_CLOUDFLARE_API_TOKEN: 'cf-tok',
+  describe('vertexai (JEF-757)', () => {
+    const vertex = {
+      EVAL_VERTEX_PROJECT_ID: 'proj-1',
+      EVAL_VERTEX_ACCESS_TOKEN: 'ya29.tok',
     };
 
-    it('builds the REST endpoint from the account id and takes the token as the key', () => {
-      const config = parse(['--target', 'workersai:@cf/openai/gpt-oss-120b'], cloudflare);
+    it('builds the global OpenAPI endpoint by default and takes the token as the key', () => {
+      const config = parse(['--target', 'vertexai:google/gemma-4-31b-it-maas'], vertex);
 
       expect(config.targets).toEqual([
         {
-          provider: 'workersai',
-          model: '@cf/openai/gpt-oss-120b',
-          apiKey: 'cf-tok',
-          baseUrl: 'https://api.cloudflare.com/client/v4/accounts/acct-1/ai/v1/chat/completions',
+          provider: 'vertexai',
+          model: 'google/gemma-4-31b-it-maas',
+          apiKey: 'ya29.tok',
+          baseUrl:
+            'https://aiplatform.googleapis.com/v1/projects/proj-1/locations/global/endpoints/openapi/chat/completions',
         },
       ]);
     });
 
-    it('needs no EVAL_API_KEY, and names the missing Cloudflare variable (not the production one)', () => {
-      expect(() =>
-        parse(['--target', 'workersai:m'], { EVAL_CLOUDFLARE_API_TOKEN: 'cf-tok' }),
-      ).toThrow(/EVAL_CLOUDFLARE_ACCOUNT_ID/);
-      expect(() =>
-        parse(['--target', 'workersai:m'], { EVAL_CLOUDFLARE_ACCOUNT_ID: 'acct-1' }),
-      ).toThrow(/EVAL_CLOUDFLARE_API_TOKEN/);
+    it('uses the regional host when EVAL_VERTEX_LOCATION is set', () => {
+      const config = parse(['--target', 'vertexai:openai/gpt-oss-120b-maas'], {
+        ...vertex,
+        EVAL_VERTEX_LOCATION: 'us-central1',
+      });
+
+      expect(config.targets[0]?.baseUrl).toBe(
+        'https://us-central1-aiplatform.googleapis.com/v1/projects/proj-1/locations/us-central1/endpoints/openapi/chat/completions',
+      );
     });
 
-    it('ignores the production PLATFORM_CLOUDFLARE_* variables', () => {
+    it('allows omitting EVAL_VERTEX_ACCESS_TOKEN when gcloud is available on PATH', () => {
+      const config = parseEvalArgs(
+        ['--target', 'vertexai:google/gemma-4-31b-it-maas'],
+        { EVAL_VERTEX_PROJECT_ID: 'proj-1' },
+        (bin) => bin === 'gcloud',
+      );
+
+      expect(config.targets[0]).toMatchObject({
+        provider: 'vertexai',
+        model: 'google/gemma-4-31b-it-maas',
+        apiKey: '',
+      });
+    });
+
+    it('needs no EVAL_API_KEY, and names the missing Vertex variable (not the production one)', () => {
       expect(() =>
-        parse(['--target', 'workersai:m'], {
-          PLATFORM_CLOUDFLARE_ACCOUNT_ID: 'prod',
-          PLATFORM_CLOUDFLARE_API_TOKEN: 'prod-tok',
+        parse(['--target', 'vertexai:m'], { EVAL_VERTEX_ACCESS_TOKEN: 'ya29.tok' }),
+      ).toThrow(/EVAL_VERTEX_PROJECT_ID/);
+      expect(() =>
+        parseEvalArgs(
+          ['--target', 'vertexai:m'],
+          { EVAL_VERTEX_PROJECT_ID: 'proj-1' },
+          () => false,
+        ),
+      ).toThrow(/EVAL_VERTEX_ACCESS_TOKEN/);
+    });
+
+    it('ignores the production PLATFORM_VERTEX_* variables', () => {
+      expect(() =>
+        parse(['--target', 'vertexai:m'], {
+          PLATFORM_VERTEX_PROJECT_ID: 'prod',
+          PLATFORM_VERTEX_ACCESS_TOKEN: 'prod-tok',
         }),
-      ).toThrow(/EVAL_CLOUDFLARE_ACCOUNT_ID/);
+      ).toThrow(/EVAL_VERTEX_PROJECT_ID/);
+    });
+
+    it('normalizes uppercase location values and rejects malformed locations', () => {
+      expect(
+        parse(['--target', 'vertexai:m'], {
+          ...vertex,
+          EVAL_VERTEX_LOCATION: 'GLOBAL',
+        }).targets[0]?.baseUrl,
+      ).toBe(
+        'https://aiplatform.googleapis.com/v1/projects/proj-1/locations/global/endpoints/openapi/chat/completions',
+      );
+      expect(() =>
+        parse(['--target', 'vertexai:m'], {
+          ...vertex,
+          EVAL_VERTEX_LOCATION: 'evil.com/x',
+        }),
+      ).toThrow(/EVAL_VERTEX_LOCATION/);
+      expect(() =>
+        parse(['--target', 'vertexai:m'], {
+          ...vertex,
+          EVAL_VERTEX_LOCATION: '-',
+        }),
+      ).toThrow(/EVAL_VERTEX_LOCATION/);
     });
 
     it('requires a model', () => {
-      expect(() => parse(['--target', 'workersai'], cloudflare)).toThrow(/model/);
+      expect(() => parse(['--target', 'vertexai'], vertex)).toThrow(/model/);
     });
 
-    it('works as the judge, from its own EVAL_JUDGE_CLOUDFLARE_* variables', () => {
+    it('works as the judge, from its own EVAL_JUDGE_VERTEX_* variables', () => {
       const env = {
-        ...cloudflare,
+        ...vertex,
         EVAL_PROVIDER: 'openai',
         EVAL_API_KEY: 'k',
-        EVAL_JUDGE_PROVIDER: 'workersai',
-        EVAL_JUDGE_MODEL: '@cf/openai/gpt-oss-120b',
+        EVAL_JUDGE_PROVIDER: 'vertexai',
+        EVAL_JUDGE_MODEL: 'openai/gpt-oss-120b-maas',
       };
 
-      expect(() => parse([], env)).toThrow(/EVAL_JUDGE_CLOUDFLARE_ACCOUNT_ID/);
+      expect(() => parse([], env)).toThrow(/EVAL_JUDGE_VERTEX_PROJECT_ID/);
       expect(
         parse([], {
           ...env,
-          EVAL_JUDGE_CLOUDFLARE_ACCOUNT_ID: 'acct-2',
-          EVAL_JUDGE_CLOUDFLARE_API_TOKEN: 'judge-tok',
+          EVAL_JUDGE_VERTEX_PROJECT_ID: 'proj-2',
+          EVAL_JUDGE_VERTEX_LOCATION: 'us-central1',
+          EVAL_JUDGE_VERTEX_ACCESS_TOKEN: 'judge-tok',
         }).judge,
       ).toMatchObject({
-        provider: 'workersai',
+        provider: 'vertexai',
         apiKey: 'judge-tok',
-        baseUrl: expect.stringContaining('/accounts/acct-2/'),
+        baseUrl: expect.stringContaining('/projects/proj-2/locations/us-central1/'),
       });
     });
   });

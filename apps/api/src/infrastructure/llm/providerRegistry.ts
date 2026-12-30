@@ -19,7 +19,7 @@ export interface LLMProviderCreateParams {
    * `custom` keeps using the user's `baseUrl`.
    */
   endpointOverride?: string;
-  /** Sent on every request, e.g. the gateway's `cf-aig-authorization`. */
+  /** Optional extra headers sent on every request. */
   extraHeaders?: Record<string, string>;
 }
 

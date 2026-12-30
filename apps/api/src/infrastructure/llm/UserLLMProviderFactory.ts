@@ -133,7 +133,7 @@ export class UserLLMProviderFactory implements ILLMProviderFactory {
       ? effectivePlan(user.plan, user.planExpiresAt, (this.deps.now ?? (() => new Date()))())
       : 'free';
     const tier: AiModelTier = request.tier ?? aiModelTier(plan, feature);
-    const configured = this.deps.platformLlmProviderFactory!.legs(tier, { userId, feature });
+    const configured = this.deps.platformLlmProviderFactory!.legs(tier);
     if (configured.length === 0) throw new AiNotConfiguredError('Hosted AI is not configured');
     const circuits = this.deps.hostedAiCircuits;
     // A model whose circuit is open is left out, so the other one answers at once. Thrown

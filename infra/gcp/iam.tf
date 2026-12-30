@@ -1,7 +1,30 @@
-# The identity the API runs as. It can read its own secrets and nothing else.
+# The identity the API runs as. It can read its own secrets and call Vertex AI
+# MaaS for Hosted AI (JEF-757), and nothing else.
 resource "google_service_account" "api_runtime" {
   account_id   = "trakwyn-api"
   display_name = "trakwyn-api runtime"
+}
+
+# Minimal custom role for calling Vertex AI MaaS endpoints
+# (`/endpoints/openapi/chat/completions`, including streaming) without granting
+# broad project-wide Vertex AI resource management on a shared GCP project
+# (JEF-757). Gated on `var.hosted_ai` so disabling hosted AI revokes access.
+resource "google_project_iam_custom_role" "vertex_ai_predictor" {
+  count = var.hosted_ai ? 1 : 0
+
+  project     = var.project_id
+  role_id     = "trakwynVertexAiPredictor"
+  title       = "Trakwyn Vertex AI Predictor"
+  description = "Least-privilege role allowing trakwyn-api to invoke Vertex AI MaaS prediction endpoints."
+  permissions = ["aiplatform.endpoints.predict"]
+}
+
+resource "google_project_iam_member" "api_runtime_vertex_ai_predictor" {
+  count = var.hosted_ai ? 1 : 0
+
+  project = var.project_id
+  role    = google_project_iam_custom_role.vertex_ai_predictor[0].id
+  member  = google_service_account.api_runtime.member
 }
 
 # The identity the Cloud Scheduler jobs call the admin routes as (JEF-336).

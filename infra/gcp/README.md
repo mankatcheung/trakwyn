@@ -2,16 +2,16 @@
 
 Terraform for everything `apps/api` needs on Google Cloud (JEF-335). `apps/web` stays on Vercel. The database is Neon Postgres in `aws-eu-central-1` (Frankfurt) since JEF-342; it, Upstash, Vercel Blob, Brevo and Axiom are reached over the internet.
 
-| File                   | What it declares                                                                                       |
-| ---------------------- | ------------------------------------------------------------------------------------------------------ |
-| `apis.tf`              | The Google APIs the rest depends on                                                                    |
-| `artifact_registry.tf` | Docker repository `trakwyn`, keeping the five newest images                                            |
-| `secrets.tf`           | One Secret Manager secret per sensitive env var, containers only                                       |
-| `iam.tf`               | Runtime service account (reads its secrets), CI's deployer account, and the scheduler's `cron-invoker` |
-| `chrome_web_store.tf`  | The service account the Clipper release job uploads to the Chrome Web Store as (JEF-419)               |
-| `wif.tf`               | Workload Identity Federation: this repo's `main` branch may act as the deployer, and nothing else can  |
-| `cloud_run.tf`         | The `trakwyn-api` service, public invoker binding, and the `api.trakwyn.com` domain mapping            |
-| `scheduler.tf`         | The three daily `/admin/*` jobs that replaced Vercel Cron, authenticated by OIDC token                 |
+| File                   | What it declares                                                                                                           |
+| ---------------------- | -------------------------------------------------------------------------------------------------------------------------- |
+| `apis.tf`              | The Google APIs the rest depends on                                                                                        |
+| `artifact_registry.tf` | Docker repository `trakwyn`, keeping the five newest images                                                                |
+| `secrets.tf`           | One Secret Manager secret per sensitive env var, containers only                                                           |
+| `iam.tf`               | Runtime service account (reads its secrets and calls Vertex AI), CI's deployer account, and the scheduler's `cron-invoker` |
+| `chrome_web_store.tf`  | The service account the Clipper release job uploads to the Chrome Web Store as (JEF-419)                                   |
+| `wif.tf`               | Workload Identity Federation: this repo's `main` branch may act as the deployer, and nothing else can                      |
+| `cloud_run.tf`         | The `trakwyn-api` service, public invoker binding, and the `api.trakwyn.com` domain mapping                                |
+| `scheduler.tf`         | The three daily `/admin/*` jobs that replaced Vercel Cron, authenticated by OIDC token                                     |
 
 **Who owns what.** Terraform owns configuration; CI owns releases. After the first apply, the service's image is in `ignore_changes`, and every merge to `main` builds, pushes and rolls out a new image through `.github/workflows/ci.yml`'s `deploy-api` job. Change scaling, env vars or IAM here; never click them into the console, or the next `terraform apply` will revert them.
 
@@ -105,7 +105,6 @@ Secret IDs are the env var names in lower-kebab-case:
 | `turnstile-secret-key`          | Cloudflare Turnstile secret key (the widget's server half; `terraform output -raw turnstile_secret_key` in `infra/cloudflare`)              |
 | `polar-access-token`            | Polar organization access token for the environment `POLAR_SERVER` names. Added by hand, not by `load-secrets.sh` (`infra/polar/README.md`) |
 | `polar-webhook-secret`          | the `whsec_…` secret of that environment's Polar webhook endpoint. Added by hand, not by `load-secrets.sh` (`infra/polar/README.md`)        |
-| `platform-cloudflare-api-token` | hosted AI only (`hosted_ai = true`): the Cloudflare API token with AI Gateway Run and Workers AI (`infra/cloudflare/README.md`). By hand    |
 | `tavily-api-key`                | web search only (`web_search = true`): the Tavily API key (`tvly-…`). By hand                                                               |
 | `cron-secret`                   | a new random value (`openssl rand -hex 32`); only for triggering the admin routes by hand                                                   |
 | `digest-admin-secret`           | a new random value                                                                                                                          |
@@ -217,20 +216,18 @@ gcloud artifacts docker images list "$REGION-docker.pkg.dev/$PROJECT_ID/base-ima
 
 **If the mirror is unavailable:** there is no fallback to a public registry, so CI results stay reproducible. Re-run **Mirror base images**; copies are idempotent and keep their progress between attempts.
 
-### Hosted AI vendor settings (JEF-452)
+### Hosted AI vendor settings (JEF-452, JEF-757)
 
-The privacy policy (`PrivacyPage.tsx`, all five locale files) names Cloudflare (Workers AI and AI Gateway) as the only sub-processor of Trakwyn AI content, since hosted AI runs Gemma and gpt-oss on Cloudflare Workers AI (JEF-453). Nothing is sent to Google or OpenAI on that path; a user's own key is described separately. The statements in it are only true once every box below is ticked, so finish this **before rollout stage 2 (Hosted AI 10)**. Record the date and who did it next to each item; the console steps cannot be done from Terraform.
+The privacy policy (`PrivacyPage.tsx`, all five locale files) names Google Cloud (Vertex AI) as the only sub-processor of Trakwyn AI content, since hosted AI runs Gemma 4 31B (`google/gemma-4-31b-it-maas`) and `openai/gpt-oss-120b-maas` on Google Cloud Vertex AI Model-as-a-Service (MaaS) (JEF-757). Nothing is sent to OpenAI or consumer AI products on that path; a user's own key is described separately. The statements in it are only true once every box below is ticked, so finish this **before rollout stage 2 (Hosted AI 10)**. Record the date and who did it next to each item; the console steps cannot be done from Terraform.
 
-- [x] **Privacy policy and sub-processor list updated** to name Cloudflare Workers AI as the only processor of hosted AI content (JEF-453). The "last updated" date is in `PrivacyPage.tsx`. Counsel has not reviewed the wording.
-- [x] **Cloudflare's Workers AI data terms read and the policy checked against them (JEF-501, 4 November 2026).** Each claim in the policy's hosted AI section comes from one of these pages:
-  - Training: "Cloudflare does not use Customer Content processed by Workers AI to train AI models" ([Workers AI data usage](https://developers.cloudflare.com/workers-ai/platform/data-usage/), last updated 16 October 2026).
-  - Retention: Workers AI "does not retain inputs or outputs after they are no longer needed to process the request", except where a Cloudflare storage service is used or logging or caching is enabled in AI Gateway (same page). Cloudflare may keep operational metadata that "does not include Customer Content" (account and model identifiers, timestamps, sizes, token or neuron counts, latency, status codes).
-  - Sub-processors: Workers AI lists CoreWeave (United States) and Nebius (England) ([Cloudflare sub-processors](https://www.cloudflare.com/gdpr/subprocessors/cloudflare-services/), page dated 1 October 2025).
-  - Transfers: the [Cloudflare DPA](https://www.cloudflare.com/cloudflare-customer-dpa/) (version 6.4, April 2026) uses the EU standard contractual clauses, the UK Addendum and the Data Privacy Framework.
-  - The "Terms" link is the [Self-Serve Subscription Agreement](https://www.cloudflare.com/terms/), which governs a paid self-serve account. If the Cloudflare account is on an Enterprise agreement, link that instead.
-- [ ] **Cloudflare AI Gateway logging and caching are off in the dashboard** (Dashboard, AI, AI Gateway, the gateway, Settings, Logs). Cloudflare's docs say logs are on by default and do not say how Terraform's `collect_logs = false` maps to that setting, so check it after the apply, and check that caching is off (`cache_ttl = 0`). The policy says both are off. Cloudflare's DPA is accepted for the account. Date:
-- [ ] **Gaps the policy deliberately does not fill**, because Cloudflare's pages do not say: a numeric retention period; whether prompt content is reviewed for abuse; where inference runs or whether a region can be chosen; whether the prompt cache behind `x-session-affinity` is isolated per account; and Cloudflare's own training position for AI Gateway (its data-collection page returned a 404). Add a statement to all five locale files only after Cloudflare documents it or confirms it in writing. Date:
-- [ ] **For counsel (JEF-132):** the Self-Serve agreement lets Cloudflare use Customer Content "to the extent necessary to provide the Services" (section 2.5.1) and use "Network Data" to improve its services (section 2.5.5), and it does not say whether prompts count as Network Data. The DPA covers personal data only. Cloudflare's sub-processor page is dated 1 October 2025, so re-check that CoreWeave and Nebius are still listed before launch. Also cross-check the policy's "Last updated" date. Date:
+- [x] **Privacy policy and sub-processor list updated** to name Google Cloud (Vertex AI) as the only processor of hosted AI content (JEF-757). The "last updated" date is in `PrivacyPage.tsx`. Counsel has not reviewed the wording.
+- [ ] **Google Cloud Vertex AI data governance and Service Terms verified** ([Vertex AI data governance](https://cloud.google.com/vertex-ai/generative-ai/docs/data-governance), [Cloud Data Processing Addendum](https://cloud.google.com/terms/data-processing-addendum), and [Google Cloud Terms of Service](https://cloud.google.com/terms)):
+  - Training: Google Cloud does not use customer prompts or responses on Vertex AI to train foundation models without permission.
+  - Retention: Vertex AI processes requests in memory with zero data retention by default (no prompt/response logging or context caching enabled by Trakwyn). Operational metadata (billing/usage metrics, timestamps, error codes) may be retained by Google Cloud.
+  - Transfers: covered by Google Cloud's Cloud Data Processing Addendum (EU standard contractual clauses, UK addendum, and Data Privacy Framework).
+  - Verify both MaaS models (`google/gemma-4-31b-it-maas` and `openai/gpt-oss-120b-maas`) are enabled in Model Garden for the GCP project and confirm whether abuse-monitoring opt-out / zero-data-retention terms apply to partner MaaS models on the billing account. Date:
+- [ ] **Vertex AI request/response logging stays off** on the project (no Vertex AI request-response logging sink configured). Date:
+- [ ] **For counsel (JEF-132):** review the Vertex AI Service Terms and CDPA coverage for partner/open MaaS models (`openai/gpt-oss-120b-maas` hosted on Vertex AI infrastructure), and confirm the global endpoint transfer wording and "Last updated" date. Date:
 
 If a vendor is added or swapped, change `AI_SUBPROCESSORS` in `PrivacyPage.tsx` and its locale strings in the same PR, and bump `LAST_UPDATED`.
 
@@ -246,17 +243,11 @@ gcloud iam service-accounts keys list --iam-account="$SA"   # then delete the ol
 gcloud iam service-accounts keys delete <old-key-id> --iam-account="$SA"
 ```
 
-**Hosted AI (JEF-446, JEF-453):** Trakwyn AI answers for a Pro user with no key of their own (or who picked it), on Cloudflare Workers AI models called through the Cloudflare AI Gateway. It uses no Google or OpenAI key; users' own keys are a separate path and unaffected. The models are Gemma 4 26B (lite tier) and gpt-oss-120b (mid tier), each the other's failover (`PLATFORM_LLM` in `apps/api/src/infrastructure/config/constants.ts`). Off by default; with `hosted_ai` false nothing about the API changes and `AI_NOT_CONFIGURED` is still returned. To switch it on:
+**Hosted AI (JEF-446, JEF-757):** Trakwyn AI answers for a Pro user with no key of their own (or who picked it), on Google Cloud Vertex AI MaaS models (`google/gemma-4-31b-it-maas` on lite tier and `openai/gpt-oss-120b-maas` on mid tier, each the other's failover — `PLATFORM_LLM` in `apps/api/src/infrastructure/config/constants.ts`). Cloud Run authenticates via its runtime service account (`trakwyn-api`, granted a minimal custom role with only `aiplatform.endpoints.predict` while `hosted_ai = true`), so no static API key secret is required; users' own keys are a separate path and unaffected. Off by default; with `hosted_ai` false nothing about the API changes and `AI_NOT_CONFIGURED` is still returned. To switch it on:
 
-1. **Cloudflare:** apply `infra/cloudflare` (creates the gateway) and create the runtime token with AI Gateway Run and Workers AI (`infra/cloudflare/README.md`, "Hosted AI gateway").
-2. **Secret:** create the container on its own first, because Cloud Run refuses to start a revision that references a secret with no version: set `hosted_ai = true`, then `terraform apply -target='google_secret_manager_secret.api'` (add `-target='google_secret_manager_secret_iam_member.api_runtime'` to grant access in the same run). Then add a version by hand, so it never enters Terraform state or a CI log:
-
-   ```bash
-   printf '%s' "<token>" | gcloud secrets versions add platform-cloudflare-api-token --data-file=-
-   ```
-
-3. **Apply** (in full) with `hosted_ai = true` and, in `plain_env`, `PLATFORM_CLOUDFLARE_ACCOUNT_ID` (the account id) and `PLATFORM_CLOUDFLARE_GATEWAY_ID` (`terraform -chdir=../cloudflare output -raw ai_gateway_id`; it defaults to `trakwyn`).
-4. **Verify:** a Pro user with no key and `aiSource` `auto` gets an AI reply, and `LlmUsageEvent.source` is `platform` with `provider` `workersai` for it. A missing token or account id does not stop the API starting: it fails the first Trakwyn AI call with `AI_NOT_CONFIGURED`. If every call fails with an authentication error on a gateway that Terraform created, check the gateway's authentication setting in the dashboard.
+1. **Model Garden:** ensure both `google/gemma-4-31b-it-maas` and `openai/gpt-oss-120b-maas` are enabled in Vertex AI Model Garden on `$PROJECT_ID`.
+2. **Apply** with `hosted_ai = true` (and optional `hosted_ai_vertex_location`, default `"global"`). Terraform enables `aiplatform.googleapis.com`, grants the `trakwynVertexAiPredictor` custom role (`aiplatform.endpoints.predict`) to `trakwyn-api`, and injects `HOSTED_AI_ENABLED=true`, `PLATFORM_VERTEX_PROJECT_ID`, and `PLATFORM_VERTEX_LOCATION` onto Cloud Run.
+3. **Verify:** a Pro user with no key and `aiSource` `auto` gets an AI reply, and `LlmUsageEvent.source` is `platform` with `provider` `vertexai` for it. A missing project id does not stop the API starting: it fails the first Trakwyn AI call with `AI_NOT_CONFIGURED`. If every call fails with an authentication/permission error, confirm `trakwynVertexAiPredictor` (`aiplatform.endpoints.predict`) is bound to `trakwyn-api` and that both MaaS models are enabled in Model Garden.
 
 ### Web search (JEF-538)
 
@@ -275,15 +266,14 @@ A company briefing can add what others say about the company (news, funding, rev
 
 **Kill switch:** `web_search = false` and apply (a new revision, allow a minute); briefings go back to the company's own site alone. Lowering Tavily's usage cap works at once.
 
-### Hosted AI spend budgets (JEF-449)
+### Hosted AI spend budgets (JEF-449, JEF-757)
 
-The API stops hosted calls itself at `HOSTED_AI.DAILY_BUDGET_MICROS` ($10 a day, across all users; override with `HOSTED_AI_DAILY_BUDGET_USD` in `plain_env`). That counter is an estimate from list prices, and it only sees calls the API made, so Cloudflare gets its own ceiling as the second layer (JEF-453). It is not in Terraform. Record the date and who did it.
+The API stops hosted calls itself at `HOSTED_AI.DAILY_BUDGET_MICROS` ($10 a day, across all users; override with `HOSTED_AI_DAILY_BUDGET_USD` in `plain_env`). That counter is an estimate from list prices, and it only sees calls the API made, so GCP billing alerts and Vertex AI quotas act as the provider-side backstop. Record the date and who did it.
 
-- [ ] **Cloudflare gateway spend limit: $20 a month.** Workers AI is billed by Cloudflare, so the gateway is the provider-side ceiling. In the dashboard: the gateway, Settings, Spend limits, add a rule of $20 over a monthly window, with no model or metadata scope so all hosted calls share one budget. When it is reached the gateway answers 429 until the window resets, so hosted AI stops for everyone that month. It is a dashboard step because the Terraform provider's `spend_limits` block does not document its `window` unit or a monthly value. **Verify it counts:** Cloudflare's docs do not say whether Workers AI (`@cf/`) models count towards a spend limit, or whether it works with logging off. After the first staff calls, check in the gateway analytics that the rule's spend moves; if it does not, rely on the notification below and the API's own breaker. Date:
-- [ ] **Cloudflare billing or usage notification** on the account (dashboard, Notifications), at about $20 a month, and a weekly look at Workers AI usage during the rollout. The dashboard's notification names change, so confirm them against Cloudflare's current docs. Date:
-- [ ] **Gateway rate limit: 600 a minute** (`ai_gateway_rate_limit`, `ai_gateway_rate_limit_interval_s`), which is Workers AI's 300 a minute per model across the two models hosted AI uses. The gateway counts all models together. Whether Workers AI's 300 is per model or per account is not stated in its docs, so watch for 429s from Workers AI during stage 1. Date:
+- [ ] **GCP billing budget alert** on `$PROJECT_ID` (already created in Bootstrap, or add a Vertex AI service-filtered budget) at £20 / $25 a month with 50/90/100% email notifications, and review Vertex AI spend in Cloud Billing weekly during the rollout. Note that GCP budgets alert by default and do not automatically stop API traffic; the API's daily breaker is the hard stop. Date:
+- [ ] **Vertex AI MaaS quota check** in Cloud Console (IAM & Admin → Quotas, filter `aiplatform.googleapis.com`): confirm per-minute token/request quotas for `google/gemma-4-31b-it-maas` and `openai/gpt-oss-120b-maas` in `global` are high enough for launch traffic without excessive 429 failovers, and not unbounded. Date:
 - [ ] **Match the API's daily breaker to the monthly ceiling.** `HOSTED_AI.DAILY_BUDGET_MICROS` is $10 a day, so one busy day would use half of a $20 month and two would end it. Pick a daily figure that fits (about $1 a day for $20 a month), set it with `HOSTED_AI_DAILY_BUDGET_USD` in `plain_env`, and record it. Date:
-- [ ] **Axiom monitors applied** (`infra/axiom`): hourly platform cost, breaker open, failover, `AI_CREDITS_EXHAUSTED`. `terraform plan` shows four new monitors and `apply` leaves no diff. Trigger the breaker once on a staging revision with `HOSTED_AI_DAILY_BUDGET_USD=0` and confirm the "Hosted AI breaker open" email. Date:
+- [ ] **Axiom monitors applied** (`infra/axiom`): hourly platform cost, breaker open, model circuit open, failover, `AI_CREDITS_EXHAUSTED`. Trigger the breaker once on a staging revision with `HOSTED_AI_DAILY_BUDGET_USD=0` and confirm the "Hosted AI breaker open" email. Date:
 
 Raise the daily budget as Pro grows. The breaker **fails closed**: if Redis cannot be read, hosted calls are refused (`AI_TEMPORARILY_UNAVAILABLE`, 503) until it can, and the "breaker open" monitor reports `reason = store_error`. Own-key calls are never affected.
 
@@ -299,7 +289,7 @@ Record the date and the numbers next to each gate before moving on. Hosted AI 9 
 
 **Roll back a stage:** lower the percent (0 stops everyone but the allowlist; own-key users are never affected).
 
-**Kill switch:** `hosted_ai = false` and apply. It is a new revision, so allow a minute. Users on Trakwyn AI get `AI_NOT_CONFIGURED`; own-key users are untouched. The gateway's rate limit and token (`infra/cloudflare/README.md`) cut the spend faster than a deploy if you need it at once. A provider outage needs neither: the API retries once on the second provider before any output.
+**Kill switch:** `hosted_ai = false` and apply. It is a new revision, so allow a minute. Users on Trakwyn AI get `AI_NOT_CONFIGURED`; own-key users are untouched. A provider outage needs no manual intervention: the API retries once on the second model before any output.
 
 **Roll back:** send traffic to the previous revision. The next deploy moves traffic back to the newest revision.
 

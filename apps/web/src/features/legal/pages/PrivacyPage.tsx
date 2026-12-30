@@ -2,24 +2,24 @@ import { LegalPageLayout } from '#/features/legal/components/LegalPageLayout';
 import { CONTACT_EMAIL } from '#/constants';
 import { useLocale } from '#/lib/i18n';
 
-const LAST_UPDATED = 'November 11, 2026';
+const LAST_UPDATED = 'December 30, 2026';
 
 /**
- * AI sub-processors behind Trakwyn AI (JEF-452, JEF-453). Hosted AI runs on
- * Cloudflare Workers AI through AI Gateway, so Cloudflare is the only one; no
- * content goes to Google or OpenAI (a user's own key is a separate path, below).
- * Names are not translated. Every claim made about these flows is mapped to the
- * code that makes it true in docs/ai-data-handling.md (JEF-549); the
- * architecture test aiDataHandling.test.ts fails when one of them drifts.
+ * AI sub-processors behind Trakwyn AI (JEF-452, JEF-757). Hosted AI runs on
+ * Google Cloud Vertex AI Model-as-a-Service (MaaS), so Google Cloud is the only
+ * one; no content goes to OpenAI or consumer AI products (a user's own key is a
+ * separate path, below). Names are not translated. Every claim made about these
+ * flows is mapped to the code that makes it true in docs/ai-data-handling.md
+ * (JEF-549); the architecture test aiDataHandling.test.ts fails when one drifts.
  */
 const AI_SUBPROCESSORS = [
   {
-    name: 'Cloudflare (Workers AI and AI Gateway)',
-    purposeKey: 'legal.privacy.aiCloudflarePurpose',
-    /** The Self-Serve Subscription Agreement, which governs a paid self-serve account. */
-    href: 'https://www.cloudflare.com/terms/',
-    /** Cloudflare's statement on training, retention and logging for Workers AI content. */
-    dataUseHref: 'https://developers.cloudflare.com/workers-ai/platform/data-usage/',
+    name: 'Google Cloud (Vertex AI)',
+    purposeKey: 'legal.privacy.aiVertexPurpose',
+    /** Google Cloud Terms of Service, governing paid Google Cloud projects. */
+    href: 'https://cloud.google.com/terms',
+    /** Google Cloud's Vertex AI data governance statement on training and retention. */
+    dataUseHref: 'https://cloud.google.com/vertex-ai/generative-ai/docs/data-governance',
   },
 ] as const;
 

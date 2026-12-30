@@ -245,7 +245,7 @@ describe('outcomes (JEF-559)', () => {
 
 describe('quota stops (JEF-556)', () => {
   const stopped = {
-    label: 'workersai:@cf/google/gemma-4-26b-a4b-it',
+    label: 'vertexai:google/gemma-4-31b-it-maas',
     results: [
       result(),
       result({ outcome: 'error', passed: false, quotaStop: true, failures: ['error: 429'] }),
@@ -258,12 +258,12 @@ describe('quota stops (JEF-556)', () => {
     expect(stoppedOnQuota({ label: 't', results: [result()] })).toBe(false);
   });
 
-  it('says how many ran, how many were skipped and when it resets', () => {
+  it('says how many ran and how many were skipped', () => {
     const [line] = formatQuotaStops([stopped, { label: 'ok', results: [result()] }]);
 
-    expect(line).toContain('workersai:@cf/google/gemma-4-26b-a4b-it stopped');
+    expect(line).toContain('vertexai:google/gemma-4-31b-it-maas stopped');
     expect(line).toContain('after 2 cases; 52 skipped');
-    expect(line).toContain('00:00 UTC');
+    expect(line).toContain('reset quota on their own schedule');
   });
 
   it('shows the row as stopped instead of a pass rate', () => {
@@ -271,6 +271,6 @@ describe('quota stops (JEF-556)', () => {
 
     expect(report).toContain('stopped (quota)');
     expect(report).not.toContain('(50%)');
-    expect(report).toContain('daily quota used up');
+    expect(report).toContain('quota exhausted');
   });
 });

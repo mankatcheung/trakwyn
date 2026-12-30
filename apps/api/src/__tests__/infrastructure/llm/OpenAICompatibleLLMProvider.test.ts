@@ -850,4 +850,45 @@ describe('OpenAICompatibleLLMProvider', () => {
       expect(events[events.length - 1]).toMatchObject({ type: 'done', usage: null });
     });
   });
+
+  describe('async apiKey getter (JEF-757)', () => {
+    const msgs: LLMMessage[] = [{ role: 'user', content: 'hi' }];
+
+    it('resolves a fresh bearer token per complete() call', async () => {
+      vi.mocked(fetch).mockResolvedValue(
+        jsonResponse({ choices: [{ message: { content: 'ok' } }] }) as never,
+      );
+      const getToken = vi.fn().mockResolvedValueOnce('tok-a').mockResolvedValueOnce('tok-b');
+      const provider = new OpenAICompatibleLLMProvider(getToken, BASE_URL, MODEL);
+
+      await provider.complete(msgs);
+      await provider.complete(msgs);
+
+      const authHeaders = vi
+        .mocked(fetch)
+        .mock.calls.map(
+          ([, init]) => ((init as RequestInit).headers as Record<string, string>).Authorization,
+        );
+      expect(authHeaders).toEqual(['Bearer tok-a', 'Bearer tok-b']);
+    });
+
+    it('resolves the bearer token on completeWithToolsStream()', async () => {
+      vi.mocked(fetch).mockResolvedValue(streamResponse('data: [DONE]\n\n') as never);
+      const getToken = vi.fn().mockResolvedValue('tok-stream');
+      const provider = new OpenAICompatibleLLMProvider(getToken, BASE_URL, MODEL);
+
+      await collectStream(provider, msgs, []);
+
+      const [, init] = vi.mocked(fetch).mock.calls[0] as [string, RequestInit];
+      expect((init.headers as Record<string, string>).Authorization).toBe('Bearer tok-stream');
+    });
+
+    it('throws when the async getter resolves to an empty string', async () => {
+      const provider = new OpenAICompatibleLLMProvider(async () => '', BASE_URL, MODEL);
+
+      await expect(provider.complete(msgs)).rejects.toThrow('API key is not set');
+      await expect(collectStream(provider, msgs, [])).rejects.toThrow('API key is not set');
+      expect(fetch).not.toHaveBeenCalled();
+    });
+  });
 });

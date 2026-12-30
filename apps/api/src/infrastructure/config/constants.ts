@@ -91,12 +91,12 @@ export const ENV = {
   HOSTED_AI_ALLOWLIST: 'HOSTED_AI_ALLOWLIST',
   /** Overrides `HOSTED_AI.DAILY_BUDGET_MICROS` with a USD amount (JEF-449). */
   HOSTED_AI_DAILY_BUDGET_USD: 'HOSTED_AI_DAILY_BUDGET_USD',
-  /** The Cloudflare account whose Workers AI models answer hosted calls (JEF-453). Not secret. */
-  PLATFORM_CLOUDFLARE_ACCOUNT_ID: 'PLATFORM_CLOUDFLARE_ACCOUNT_ID',
-  /** Cloudflare API token (AI Gateway Run + Workers AI), sent as the bearer token. Secret. */
-  PLATFORM_CLOUDFLARE_API_TOKEN: 'PLATFORM_CLOUDFLARE_API_TOKEN',
-  /** The AI Gateway every hosted call is routed through. Defaults to `PLATFORM_LLM.DEFAULT_GATEWAY_ID`. */
-  PLATFORM_CLOUDFLARE_GATEWAY_ID: 'PLATFORM_CLOUDFLARE_GATEWAY_ID',
+  /** GCP project whose Vertex AI MaaS endpoints answer hosted calls (JEF-757). Not secret. */
+  PLATFORM_VERTEX_PROJECT_ID: 'PLATFORM_VERTEX_PROJECT_ID',
+  /** Vertex AI location for hosted MaaS calls (JEF-757). Defaults to `PLATFORM_LLM.DEFAULT_LOCATION`. */
+  PLATFORM_VERTEX_LOCATION: 'PLATFORM_VERTEX_LOCATION',
+  /** Optional OAuth2 access-token override for local dev/evals; Cloud Run uses the metadata server. */
+  PLATFORM_VERTEX_ACCESS_TOKEN: 'PLATFORM_VERTEX_ACCESS_TOKEN',
   /**
    * `'true'` makes the Free and Pro plans bite (JEF-344): Pro features are refused
    * to Free users and the Free AI allowance applies. Unset or anything else, every
@@ -506,13 +506,14 @@ export const LLM_PROVIDER_MODE = {
 } as const;
 
 /**
- * The platform-owned LLM path (Hosted AI, JEF-446).
+ * The platform-owned LLM path (Hosted AI, JEF-446, JEF-757).
  *
- * Since JEF-453 the platform runs only on Cloudflare Workers AI models, called
- * through AI Gateway's OpenAI-compatible REST route with one Cloudflare API
- * token; no Google or OpenAI key is involved (users' own keys are unaffected).
- * Each tier lists its primary model first and its failover second: a 429 or
- * 5xx on the first retries once on the other, through the same gateway.
+ * The platform runs on Google Cloud Vertex AI Model-as-a-Service (MaaS) via
+ * its OpenAI-compatible `/endpoints/openapi/chat/completions` route,
+ * authenticating with Cloud Run's runtime service account (no static API key
+ * secret; users' own keys are unaffected). Each tier lists its primary model
+ * first and its failover second: a 429 or 5xx on the first retries once on the
+ * other.
  */
 /**
  * The default `CircuitBreaker` shape (JEF-159, JEF-504): consecutive failures
@@ -547,40 +548,46 @@ export const LANGFUSE = {
   DATASET_NAME: 'trakwyn-evals',
 } as const;
 
-export const PLATFORM_LLM = {
-  /** The provider id recorded on `LlmUsageEvent` and the metrics. */
-  PROVIDER_ID: 'workersai',
-  DEFAULT_GATEWAY_ID: 'trakwyn',
-  MODELS: {
-    lite: ['@cf/google/gemma-4-26b-a4b-it', '@cf/openai/gpt-oss-120b'],
-    mid: ['@cf/openai/gpt-oss-120b', '@cf/google/gemma-4-26b-a4b-it'],
-  },
-  /** `https://api.cloudflare.com/client/v4/accounts/<account>/ai/v1/chat/completions` */
-  REST_BASE: 'https://api.cloudflare.com/client/v4/accounts',
-  REST_PATH: 'ai/v1/chat/completions',
-  /** Picks which AI Gateway a REST call is routed through. */
-  GATEWAY_HEADER: 'cf-aig-gateway-id',
-  /**
-   * Opaque request tags for gateway analytics (JEF-497): a JSON object of at
-   * most five string/number/boolean entries. Never an email or a raw user id.
-   */
-  METADATA_HEADER: 'cf-aig-metadata',
-  /** Where the fake provider's `/chat/completions` lives; `ROUTES.LLM_FAKE_COMPLETIONS` is this. */
-  FAKE_COMPLETIONS_PATH: '/llm-test/fake/chat/completions',
+/**
+ * GCE metadata server endpoint for short-lived OAuth2 access tokens on Cloud Run
+ * (JEF-757). The token is refreshed `EXPIRY_SKEW_MS` before its reported expiry.
+ */
+export const GCP_METADATA = {
+  TOKEN_URL:
+    'http://metadata.google.internal/computeMetadata/v1/instance/service-accounts/default/token',
+  FLAVOR_HEADER: 'Metadata-Flavor',
+  FLAVOR_VALUE: 'Google',
+  EXPIRY_SKEW_MS: 60_000,
+  TIMEOUT_MS: 5_000,
 } as const;
 
-/**
- * Workers AI bills in neurons (JEF-497). The estimate in `LLM_PRICES` and the
- * `neurons` figure a response carries should agree; a gap beyond the tolerance
- * means a price changed or the table is wrong.
- */
-export const WORKERS_AI_BILLING = {
-  /** $0.011 per 1,000 neurons is 11 micro-USD each. */
-  MICRO_USD_PER_NEURON: 11,
-  /** Relative gap between the estimate and the neurons-based cost that counts as a mismatch. */
-  MISMATCH_TOLERANCE: 0.25,
-  /** Gaps smaller than this are rounding on a tiny call, not a price change. */
-  MISMATCH_MIN_MICROS: 200,
+const VERTEX_DEFAULT_LOCATION = 'global';
+const VERTEX_API_HOST = 'aiplatform.googleapis.com';
+const VERTEX_LOCATION_PATTERN = /^[a-z0-9](?:[a-z0-9-]*[a-z0-9])?$/;
+
+export const PLATFORM_LLM = {
+  /** The provider id recorded on `LlmUsageEvent` and the metrics. */
+  PROVIDER_ID: 'vertexai',
+  DEFAULT_LOCATION: VERTEX_DEFAULT_LOCATION,
+  /** Host for Vertex AI MaaS endpoints (`global` uses this directly; regions prefix `<location>-`). */
+  API_HOST: VERTEX_API_HOST,
+  /** Allowed characters for a lowercase GCP location name (`global`, `us-central1`, `europe-west1`, …). */
+  LOCATION_PATTERN: VERTEX_LOCATION_PATTERN,
+  MODELS: {
+    lite: ['google/gemma-4-31b-it-maas', 'openai/gpt-oss-120b-maas'],
+    mid: ['openai/gpt-oss-120b-maas', 'google/gemma-4-31b-it-maas'],
+  },
+  /** Builds the Vertex AI MaaS OpenAI-compatible `/chat/completions` URL. */
+  chatCompletionsUrl(projectId: string, location: string = VERTEX_DEFAULT_LOCATION): string {
+    const loc = (location.trim() || VERTEX_DEFAULT_LOCATION).toLowerCase();
+    if (!VERTEX_LOCATION_PATTERN.test(loc)) {
+      throw new Error(`Invalid Vertex AI location: "${loc}"`);
+    }
+    const host = loc === VERTEX_DEFAULT_LOCATION ? VERTEX_API_HOST : `${loc}-${VERTEX_API_HOST}`;
+    return `https://${host}/v1/projects/${encodeURIComponent(projectId)}/locations/${encodeURIComponent(loc)}/endpoints/openapi/chat/completions`;
+  },
+  /** Where the fake provider's `/chat/completions` lives; `ROUTES.LLM_FAKE_COMPLETIONS` is this. */
+  FAKE_COMPLETIONS_PATH: '/llm-test/fake/chat/completions',
 } as const;
 
 /**
@@ -870,13 +877,11 @@ export const REASONING_CONTROL = {
     { pattern: /^gemini-2\.5-flash/i, off: 0, low: 1024 },
   ],
   /**
-   * Workers AI request fields (JEF-453), found by probing the models, not from
-   * Cloudflare's docs. Gemma 4 drops its thinking entirely with
-   * `chat_template_kwargs.enable_thinking = false` (4 completion tokens against
-   * 239); it ignores `reasoning_effort`. gpt-oss has no off switch: `low` is
-   * its floor and cut a probe from 58 to 21 completion tokens.
+   * Vertex AI MaaS request fields (JEF-757). Gemma 4 drops its thinking
+   * with `chat_template_kwargs.enable_thinking = false`. gpt-oss has no off
+   * switch: `reasoning_effort: 'low'` is its floor.
    */
-  WORKERS_AI_MODELS: [
+  VERTEX_AI_MODELS: [
     {
       pattern: /gemma-4/i,
       off: { chat_template_kwargs: { enable_thinking: false } },
@@ -935,10 +940,10 @@ export const LLM_PRICES: Readonly<Record<string, Readonly<Record<string, LlmPric
     'gemini-2.5-flash-lite': { input: 100_000, cachedInput: 10_000, output: 400_000 },
     'gemini-2.5-flash': { input: 300_000, cachedInput: 30_000, output: 2_500_000 },
   },
-  // Workers AI list prices from each model's page (JEF-453), no cached-input rate.
-  workersai: {
-    '@cf/google/gemma-4-26b-a4b-it': { input: 100_000, output: 300_000 },
-    '@cf/openai/gpt-oss-120b': { input: 350_000, output: 750_000 },
+  // Vertex AI MaaS list prices (JEF-757).
+  vertexai: {
+    'google/gemma-4-31b-it-maas': { input: 150_000, cachedInput: 15_000, output: 600_000 },
+    'openai/gpt-oss-120b-maas': { input: 90_000, output: 360_000 },
   },
   openrouter: {
     'openai/gpt-4o-mini': { input: 150_000, cachedInput: 75_000, output: 600_000 },
