@@ -78,8 +78,9 @@ export class PlatformLLMProviderFactory implements IPlatformLLMProviderFactory {
     const projectId = this.env[ENV.PLATFORM_VERTEX_PROJECT_ID]?.trim();
     if (!projectId) throw new AiNotConfiguredError('Hosted AI is not configured');
 
-    const location =
-      this.env[ENV.PLATFORM_VERTEX_LOCATION]?.trim() || PLATFORM_LLM.DEFAULT_LOCATION;
+    const location = (
+      this.env[ENV.PLATFORM_VERTEX_LOCATION]?.trim() || PLATFORM_LLM.DEFAULT_LOCATION
+    ).toLowerCase();
     if (!PLATFORM_LLM.LOCATION_PATTERN.test(location)) {
       throw new AiNotConfiguredError('Hosted AI is not configured');
     }

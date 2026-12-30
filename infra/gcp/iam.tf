@@ -5,11 +5,25 @@ resource "google_service_account" "api_runtime" {
   display_name = "trakwyn-api runtime"
 }
 
-# Lets the API invoke Google Cloud Vertex AI MaaS endpoints using its runtime
-# service account without a static API key secret (JEF-757).
-resource "google_project_iam_member" "api_runtime_aiplatform_user" {
+# Minimal custom role for calling Vertex AI MaaS endpoints
+# (`/endpoints/openapi/chat/completions`, including streaming) without granting
+# broad project-wide Vertex AI resource management on a shared GCP project
+# (JEF-757). Gated on `var.hosted_ai` so disabling hosted AI revokes access.
+resource "google_project_iam_custom_role" "vertex_ai_predictor" {
+  count = var.hosted_ai ? 1 : 0
+
+  project     = var.project_id
+  role_id     = "trakwynVertexAiPredictor"
+  title       = "Trakwyn Vertex AI Predictor"
+  description = "Least-privilege role allowing trakwyn-api to invoke Vertex AI MaaS prediction endpoints."
+  permissions = ["aiplatform.endpoints.predict"]
+}
+
+resource "google_project_iam_member" "api_runtime_vertex_ai_predictor" {
+  count = var.hosted_ai ? 1 : 0
+
   project = var.project_id
-  role    = "roles/aiplatform.user"
+  role    = google_project_iam_custom_role.vertex_ai_predictor[0].id
   member  = google_service_account.api_runtime.member
 }
 

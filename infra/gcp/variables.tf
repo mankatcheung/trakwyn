@@ -62,7 +62,7 @@ variable "plain_env" {
 }
 
 variable "hosted_ai" {
-  description = "Turn on hosted AI (Trakwyn AI, JEF-446, JEF-757): sets HOSTED_AI_ENABLED, PLATFORM_VERTEX_PROJECT_ID and PLATFORM_VERTEX_LOCATION so the API calls Google Cloud Vertex AI MaaS using its runtime service account (roles/aiplatform.user; no static API key secret). Off by default; set false again as the kill switch."
+  description = "Turn on hosted AI (Trakwyn AI, JEF-446, JEF-757): sets HOSTED_AI_ENABLED, PLATFORM_VERTEX_PROJECT_ID and PLATFORM_VERTEX_LOCATION and grants trakwyn-api a least-privilege Vertex AI predict role (aiplatform.endpoints.predict; no static API key secret). Off by default; set false again as the kill switch."
   type        = bool
   default     = false
 }
@@ -73,8 +73,8 @@ variable "hosted_ai_vertex_location" {
   default     = "global"
 
   validation {
-    condition     = can(regex("^[a-z0-9-]+$", var.hosted_ai_vertex_location))
-    error_message = "hosted_ai_vertex_location must be a valid GCP location name (e.g. global, us-central1, europe-west1)."
+    condition     = can(regex("^[a-z0-9](?:[a-z0-9-]*[a-z0-9])?$", var.hosted_ai_vertex_location))
+    error_message = "hosted_ai_vertex_location must be a valid lowercase GCP location name (e.g. global, us-central1, europe-west1)."
   }
 }
 

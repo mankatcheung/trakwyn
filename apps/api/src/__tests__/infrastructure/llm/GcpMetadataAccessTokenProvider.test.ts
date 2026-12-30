@@ -25,7 +25,7 @@ describe('GcpMetadataAccessTokenProvider (JEF-757)', () => {
     expect(fetchMock).not.toHaveBeenCalled();
   });
 
-  it('fetches from the GCE metadata server with Metadata-Flavor: Google and caches until skew', async () => {
+  it('fetches from the GCE metadata server with Metadata-Flavor: Google, redirect: error, and caches until skew', async () => {
     let now = 1_000_000;
     const fetchMock = vi
       .fn()
@@ -45,6 +45,7 @@ describe('GcpMetadataAccessTokenProvider (JEF-757)', () => {
       expect.objectContaining({
         method: 'GET',
         headers: { 'Metadata-Flavor': 'Google' },
+        redirect: 'error',
       }),
     );
 
@@ -55,6 +56,33 @@ describe('GcpMetadataAccessTokenProvider (JEF-757)', () => {
 
     // At the skew boundary, refreshes transparently.
     now += 1;
+    expect(await provider.getAccessToken()).toBe('tok-2');
+    expect(fetchMock).toHaveBeenCalledTimes(2);
+  });
+
+  it('anchors token expiry to the timestamp captured before the metadata fetch', async () => {
+    let now = 1_000_000;
+    const fetchMock = vi
+      .fn()
+      .mockImplementationOnce(async () => {
+        now += 4_000;
+        return tokenResponse({ access_token: 'tok-1', expires_in: 120 });
+      })
+      .mockResolvedValueOnce(tokenResponse({ access_token: 'tok-2', expires_in: 120 }));
+
+    const provider = new GcpMetadataAccessTokenProvider({
+      env: {},
+      fetch: fetchMock,
+      now: () => now,
+    });
+
+    expect(await provider.getAccessToken()).toBe('tok-1');
+    // 120s - 60s skew = 60s from 1_000_000 -> expires at 1_060_000.
+    now = 1_059_999;
+    expect(await provider.getAccessToken()).toBe('tok-1');
+    expect(fetchMock).toHaveBeenCalledTimes(1);
+
+    now = 1_060_000;
     expect(await provider.getAccessToken()).toBe('tok-2');
     expect(fetchMock).toHaveBeenCalledTimes(2);
   });
@@ -77,10 +105,10 @@ describe('GcpMetadataAccessTokenProvider (JEF-757)', () => {
     expect(fetchMock).toHaveBeenCalledTimes(1);
   });
 
-  it('does not cache tokens whose lifetime is shorter than the skew window', async () => {
+  it('does not cache tokens whose lifetime is shorter than or equal to the skew window', async () => {
     const fetchMock = vi
       .fn()
-      .mockResolvedValueOnce(tokenResponse({ access_token: 'short-1', expires_in: 30 }))
+      .mockResolvedValueOnce(tokenResponse({ access_token: 'short-1', expires_in: 60 }))
       .mockResolvedValueOnce(tokenResponse({ access_token: 'short-2', expires_in: 30 }));
     const provider = new GcpMetadataAccessTokenProvider({
       env: {},
@@ -102,13 +130,26 @@ describe('GcpMetadataAccessTokenProvider (JEF-757)', () => {
     );
   });
 
-  it('throws LlmProviderError(unavailable) on non-2xx responses', async () => {
-    const fetchMock = vi.fn().mockResolvedValue(tokenResponse({}, 403));
+  it.each([401, 403, 404])(
+    'maps HTTP %s from the metadata server to LlmProviderError(auth) so circuits and failover stay quiet',
+    async (status) => {
+      const fetchMock = vi.fn().mockResolvedValue(tokenResponse({}, status));
+      const provider = new GcpMetadataAccessTokenProvider({ env: {}, fetch: fetchMock });
+
+      await expect(provider.getAccessToken()).rejects.toSatisfy(
+        (err: unknown) =>
+          err instanceof LlmProviderError && err.kind === 'auth' && err.status === status,
+      );
+    },
+  );
+
+  it('maps 5xx responses from the metadata server to LlmProviderError(unavailable)', async () => {
+    const fetchMock = vi.fn().mockResolvedValue(tokenResponse({}, 503));
     const provider = new GcpMetadataAccessTokenProvider({ env: {}, fetch: fetchMock });
 
     await expect(provider.getAccessToken()).rejects.toSatisfy(
       (err: unknown) =>
-        err instanceof LlmProviderError && err.kind === 'unavailable' && err.status === 403,
+        err instanceof LlmProviderError && err.kind === 'unavailable' && err.status === 503,
     );
   });
 

@@ -561,25 +561,29 @@ export const GCP_METADATA = {
   TIMEOUT_MS: 5_000,
 } as const;
 
+const VERTEX_DEFAULT_LOCATION = 'global';
+const VERTEX_API_HOST = 'aiplatform.googleapis.com';
+const VERTEX_LOCATION_PATTERN = /^[a-z0-9](?:[a-z0-9-]*[a-z0-9])?$/;
+
 export const PLATFORM_LLM = {
   /** The provider id recorded on `LlmUsageEvent` and the metrics. */
   PROVIDER_ID: 'vertexai',
-  DEFAULT_LOCATION: 'global',
+  DEFAULT_LOCATION: VERTEX_DEFAULT_LOCATION,
   /** Host for Vertex AI MaaS endpoints (`global` uses this directly; regions prefix `<location>-`). */
-  API_HOST: 'aiplatform.googleapis.com',
-  /** Allowed characters for a GCP location name (`global`, `us-central1`, `europe-west1`, …). */
-  LOCATION_PATTERN: /^[a-z0-9-]+$/i,
+  API_HOST: VERTEX_API_HOST,
+  /** Allowed characters for a lowercase GCP location name (`global`, `us-central1`, `europe-west1`, …). */
+  LOCATION_PATTERN: VERTEX_LOCATION_PATTERN,
   MODELS: {
     lite: ['google/gemma-4-31b-it-maas', 'openai/gpt-oss-120b-maas'],
     mid: ['openai/gpt-oss-120b-maas', 'google/gemma-4-31b-it-maas'],
   },
   /** Builds the Vertex AI MaaS OpenAI-compatible `/chat/completions` URL. */
-  chatCompletionsUrl(projectId: string, location: string = 'global'): string {
-    const loc = location.trim() || 'global';
-    if (!PLATFORM_LLM.LOCATION_PATTERN.test(loc)) {
+  chatCompletionsUrl(projectId: string, location: string = VERTEX_DEFAULT_LOCATION): string {
+    const loc = (location.trim() || VERTEX_DEFAULT_LOCATION).toLowerCase();
+    if (!VERTEX_LOCATION_PATTERN.test(loc)) {
       throw new Error(`Invalid Vertex AI location: "${loc}"`);
     }
-    const host = loc === 'global' ? PLATFORM_LLM.API_HOST : `${loc}-${PLATFORM_LLM.API_HOST}`;
+    const host = loc === VERTEX_DEFAULT_LOCATION ? VERTEX_API_HOST : `${loc}-${VERTEX_API_HOST}`;
     return `https://${host}/v1/projects/${encodeURIComponent(projectId)}/locations/${encodeURIComponent(loc)}/endpoints/openapi/chat/completions`;
   },
   /** Where the fake provider's `/chat/completions` lives; `ROUTES.LLM_FAKE_COMPLETIONS` is this. */

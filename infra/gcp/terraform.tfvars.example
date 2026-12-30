@@ -50,9 +50,10 @@ plain_env = {
 }
 
 # Hosted AI (JEF-446, JEF-757). Uses Cloud Run's runtime service account
-# (`roles/aiplatform.user`) against Vertex AI MaaS — no static secret required.
-# Setting it back to false is the kill switch. Who gets it is
-# hosted_ai_rollout_percent (default 0) and hosted_ai_allowlist (README.md, "Hosted AI rollout").
+# (`aiplatform.endpoints.predict` custom role) against Vertex AI MaaS — no
+# static secret required. Setting it back to false revokes the IAM binding and
+# acts as the kill switch. Who gets it is hosted_ai_rollout_percent (default 0)
+# and hosted_ai_allowlist (README.md, "Hosted AI rollout").
 # hosted_ai = true
 # hosted_ai_vertex_location = "global"
 # hosted_ai_rollout_percent = 0

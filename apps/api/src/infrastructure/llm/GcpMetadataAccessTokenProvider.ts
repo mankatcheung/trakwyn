@@ -63,11 +63,13 @@ export class GcpMetadataAccessTokenProvider implements IAccessTokenProvider {
   private async fetchToken(): Promise<string> {
     const fetchFn = this.deps.fetch ?? globalThis.fetch;
     const timeoutMs = this.deps.timeoutMs ?? GCP_METADATA.TIMEOUT_MS;
+    const fetchedAtMs = this.now();
     let response: Response;
     try {
       response = await fetchFn(GCP_METADATA.TOKEN_URL, {
         method: 'GET',
         headers: { [GCP_METADATA.FLAVOR_HEADER]: GCP_METADATA.FLAVOR_VALUE },
+        redirect: 'error',
         signal: AbortSignal.timeout(timeoutMs),
       });
     } catch {
@@ -78,7 +80,11 @@ export class GcpMetadataAccessTokenProvider implements IAccessTokenProvider {
     }
 
     if (!response.ok) {
-      throw new LlmProviderError('unavailable', {
+      const kind =
+        response.status === 401 || response.status === 403 || response.status === 404
+          ? 'auth'
+          : 'unavailable';
+      throw new LlmProviderError(kind, {
         provider: 'Vertex AI',
         status: response.status,
         detail: `GCP metadata server returned HTTP ${response.status}`,
@@ -105,8 +111,10 @@ export class GcpMetadataAccessTokenProvider implements IAccessTokenProvider {
     }
 
     const ttlMs = Number.isFinite(expiresIn) && expiresIn > 0 ? expiresIn * 1000 : 0;
-    const expiresAtMs = this.now() + Math.max(0, ttlMs - GCP_METADATA.EXPIRY_SKEW_MS);
-    this.cached = expiresAtMs > this.now() ? { token, expiresAtMs } : null;
+    this.cached =
+      ttlMs > GCP_METADATA.EXPIRY_SKEW_MS
+        ? { token, expiresAtMs: fetchedAtMs + ttlMs - GCP_METADATA.EXPIRY_SKEW_MS }
+        : null;
 
     return token;
   }

@@ -36,10 +36,14 @@ describe('AI data handling matches the privacy policy', () => {
       ).toBe(true);
     });
 
-    it('grants roles/aiplatform.user to the runtime service account in infra/gcp/iam.tf', () => {
+    it('grants least-privilege aiplatform.endpoints.predict gated on var.hosted_ai in infra/gcp/iam.tf', () => {
       expect(
-        iamTf.includes('"roles/aiplatform.user"'),
-        fail(key, row, 'infra/gcp/iam.tf must grant roles/aiplatform.user to api_runtime'),
+        iamTf.includes('"aiplatform.endpoints.predict"'),
+        fail(key, row, 'infra/gcp/iam.tf must grant aiplatform.endpoints.predict to api_runtime'),
+      ).toBe(true);
+      expect(
+        iamTf.includes('count = var.hosted_ai ? 1 : 0'),
+        fail(key, row, 'infra/gcp/iam.tf must gate Vertex AI IAM access behind var.hosted_ai'),
       ).toBe(true);
     });
   });

@@ -197,11 +197,25 @@ describe('parseEvalArgs', () => {
       ).toThrow(/EVAL_VERTEX_PROJECT_ID/);
     });
 
-    it('rejects an invalid location', () => {
+    it('normalizes uppercase location values and rejects malformed locations', () => {
+      expect(
+        parse(['--target', 'vertexai:m'], {
+          ...vertex,
+          EVAL_VERTEX_LOCATION: 'GLOBAL',
+        }).targets[0]?.baseUrl,
+      ).toBe(
+        'https://aiplatform.googleapis.com/v1/projects/proj-1/locations/global/endpoints/openapi/chat/completions',
+      );
       expect(() =>
         parse(['--target', 'vertexai:m'], {
           ...vertex,
           EVAL_VERTEX_LOCATION: 'evil.com/x',
+        }),
+      ).toThrow(/EVAL_VERTEX_LOCATION/);
+      expect(() =>
+        parse(['--target', 'vertexai:m'], {
+          ...vertex,
+          EVAL_VERTEX_LOCATION: '-',
         }),
       ).toThrow(/EVAL_VERTEX_LOCATION/);
     });

@@ -75,6 +75,8 @@ describe('PlatformLLMProviderFactory (Vertex AI MaaS, JEF-757)', () => {
     ['project id', { PLATFORM_VERTEX_PROJECT_ID: undefined }],
     ['blank project id', { PLATFORM_VERTEX_PROJECT_ID: '  ' }],
     ['invalid location', { PLATFORM_VERTEX_LOCATION: 'evil.com/path' }],
+    ['hyphen-only location', { PLATFORM_VERTEX_LOCATION: '-' }],
+    ['leading-hyphen location', { PLATFORM_VERTEX_LOCATION: '-us-central1' }],
   ])('fails on first use, not at construction, with a missing or invalid %s', (_name, override) => {
     const factory = new PlatformLLMProviderFactory({ env: { ...enabledEnv, ...override } });
 
@@ -95,16 +97,22 @@ describe('PlatformLLMProviderFactory (Vertex AI MaaS, JEF-757)', () => {
     expect(body.model).toBe(GEMMA);
   });
 
-  it('uses the regional host when PLATFORM_VERTEX_LOCATION is a specific region', async () => {
-    vi.mocked(fetch).mockResolvedValueOnce(okCompletion as unknown as Response);
-    const [primary] = new PlatformLLMProviderFactory({
+  it('uses the regional host when PLATFORM_VERTEX_LOCATION is a specific region and normalizes uppercase GLOBAL', async () => {
+    vi.mocked(fetch).mockResolvedValue(okCompletion as unknown as Response);
+    const [regional] = new PlatformLLMProviderFactory({
       env: { ...enabledEnv, PLATFORM_VERTEX_LOCATION: 'us-central1' },
     }).legs('lite');
-
-    await primary!.provider.complete([{ role: 'user', content: 'x' }]);
-
+    await regional!.provider.complete([{ role: 'user', content: 'x' }]);
     expect((await lastRequest()).url).toBe(
       'https://us-central1-aiplatform.googleapis.com/v1/projects/trakwyn-prod/locations/us-central1/endpoints/openapi/chat/completions',
+    );
+
+    const [upperGlobal] = new PlatformLLMProviderFactory({
+      env: { ...enabledEnv, PLATFORM_VERTEX_LOCATION: 'GLOBAL' },
+    }).legs('lite');
+    await upperGlobal!.provider.complete([{ role: 'user', content: 'x' }]);
+    expect((await lastRequest()).url).toBe(
+      'https://aiplatform.googleapis.com/v1/projects/trakwyn-prod/locations/global/endpoints/openapi/chat/completions',
     );
   });
 

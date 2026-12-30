@@ -169,7 +169,7 @@ EVAL_JUDGE_MODEL=sonnet
 ```
 
 - **Chat cases cannot run on it.** `claude -p` takes no native tool schemas, and faking tool calls in the prompt would change what the cases measure. A `chat-*` case on a `claudecode` target ends as `error` with that explanation.
-- **Read its score as a reference, not a gate.** Claude Code wraps the prompt in its own, and temperature and max tokens cannot be set. Production runs Workers AI or the user's own key, so do not decide a production prompt change on a `claudecode` column.
+- **Read its score as a reference, not a gate.** Claude Code wraps the prompt in its own, and temperature and max tokens cannot be set. Production runs Vertex AI MaaS or the user's own key, so do not decide a production prompt change on a `claudecode` column.
 - **Each call is isolated:** run from an empty temp directory with `--tools ""`, `--max-turns 1`, `--no-session-persistence` and `--setting-sources project`, so no `CLAUDE.md`, rules, hooks, skills or MCP config is loaded (a one-word reply otherwise cost about 185k input tokens).
 - **A usage-limit message** from the CLI stops the target like a provider quota (exit 3; `--cache` resumes the run). A plain rate limit is an `error` on that case.
 - **Subscription terms:** check Anthropic's current terms before relying on scripted `claude -p` use. Keep it local and manual, never CI.

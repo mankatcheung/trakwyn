@@ -126,6 +126,7 @@ resource "google_cloud_run_v2_service" "api" {
   depends_on = [
     google_project_service.enabled,
     google_secret_manager_secret_iam_member.api_runtime,
+    google_project_iam_member.api_runtime_vertex_ai_predictor,
   ]
 }
 
