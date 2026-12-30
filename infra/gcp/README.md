@@ -2,16 +2,18 @@
 
 Terraform for everything `apps/api` needs on Google Cloud (JEF-335). `apps/web` stays on Vercel. The database is Neon Postgres in `aws-eu-central-1` (Frankfurt) since JEF-342; it, Upstash, Vercel Blob, Brevo and Axiom are reached over the internet.
 
-| File                   | What it declares                                                                                       |
-| ---------------------- | ------------------------------------------------------------------------------------------------------ |
-| `apis.tf`              | The Google APIs the rest depends on                                                                    |
-| `artifact_registry.tf` | Docker repository `trakwyn`, keeping the five newest images                                            |
-| `secrets.tf`           | One Secret Manager secret per sensitive env var, containers only                                       |
-| `iam.tf`               | Runtime service account (reads its secrets), CI's deployer account, and the scheduler's `cron-invoker` |
-| `chrome_web_store.tf`  | The service account the Clipper release job uploads to the Chrome Web Store as (JEF-419)               |
-| `wif.tf`               | Workload Identity Federation: this repo's `main` branch may act as the deployer, and nothing else can  |
-| `cloud_run.tf`         | The `trakwyn-api` service, public invoker binding, and the `api.trakwyn.com` domain mapping            |
-| `scheduler.tf`         | The three daily `/admin/*` jobs that replaced Vercel Cron, authenticated by OIDC token                 |
+| File                     | What it declares                                                                                       |
+| ------------------------ | ------------------------------------------------------------------------------------------------------ |
+| `apis.tf`                | The Google APIs the rest depends on                                                                    |
+| `artifact_registry.tf`   | Docker repository `trakwyn`, keeping the five newest images                                            |
+| `secrets.tf`             | One Secret Manager secret per sensitive env var, containers only                                       |
+| `iam.tf`                 | Runtime service account (reads its secrets), CI's deployer account, and the scheduler's `cron-invoker` |
+| `chrome_web_store.tf`    | The service account the Clipper release job uploads to the Chrome Web Store as (JEF-419)               |
+| `wif.tf`                 | Workload Identity Federation: this repo's `main` branch may act as the deployer, and nothing else can  |
+| `cloud_run.tf`           | The `trakwyn-api` service, public invoker binding, and the `api.trakwyn.com` domain mapping            |
+| `scheduler.tf`           | The three daily `/admin/*` jobs that replaced Vercel Cron, authenticated by OIDC token                 |
+| `billing_kill_switch.tf` | Monthly Cloud Billing budget, Pub/Sub alert topic, least-privilege IAM, and Gen 2 kill-switch function |
+| `billing-kill-switch/`   | Node.js 22 CloudEvent handler packaged by Terraform to detach billing when spend passes the threshold  |
 
 **Who owns what.** Terraform owns configuration; CI owns releases. After the first apply, the service's image is in `ignore_changes`, and every merge to `main` builds, pushes and rolls out a new image through `.github/workflows/ci.yml`'s `deploy-api` job. Change scaling, env vars or IAM here; never click them into the console, or the next `terraform apply` will revert them.
 
@@ -33,12 +35,11 @@ gcloud auth login
 gcloud config set project "$PROJECT_ID"
 gcloud billing projects describe "$PROJECT_ID" --format="value(billingEnabled)"   # must print True
 
-# Budget alert: emails billing admins at 50/90/100% of £20 a month. The
-# currency must match the billing account's own.
-gcloud billing budgets create --billing-account=<BILLING_ACCOUNT_ID> \
-  --display-name="trakwyn monthly" --budget-amount=20GBP \
-  --filter-projects="projects/$PROJECT_ID" \
-  --threshold-rule=percent=0.5 --threshold-rule=percent=0.9 --threshold-rule=percent=1.0
+# Budget alerts and the billing kill switch are now managed in Terraform
+# (billing_kill_switch.tf, JEF-758). If an older hand-created "trakwyn monthly"
+# budget exists from an earlier bootstrap, retire or delete it after applying
+# Terraform so notifications are not duplicated:
+#   gcloud billing budgets list --billing-account=<BILLING_ACCOUNT_ID>
 
 # Terraform state. Versioned, so a bad apply can be recovered from.
 gcloud storage buckets create "gs://$PROJECT_ID-tfstate" --location="$REGION" \
@@ -319,3 +320,67 @@ gcloud run services update-traffic trakwyn-api --region="$REGION" --to-revisions
 Production stays at `min_instances = 0` (JEF-457, decided 2026-10-27). The Clipper popup was the most visible cost of a cold start, because it held a spinner until the API answered. Since JEF-457 the popup shows the parsed clip before any request, so a cold start now delays only the header and the Save button. A warm request takes about 80 ms from the client. Revisit this if the popup's `popup:account-confirmed` timing (`apps/extension/src/entrypoints/popup/CLAUDE.md`) or web's first load after an idle spell is still slow enough to complain about.
 
 **Cost:** about $1–2 a month at 100 daily users with scale-to-zero. The breakdown is on JEF-335.
+
+### Billing kill switch & spend guardrails (JEF-758)
+
+`billing_kill_switch.tf` wires a Terraform-managed monthly Cloud Billing budget to a Cloud Run function (Gen 2) that detaches the billing account from the target project(s) if monthly spend passes the kill threshold. Google Cloud has no single account-wide hard spend cap; because billing data lags real-time usage, this setup reduces overrun exposure rather than guaranteeing a strict ceiling.
+
+**Thresholds and notification routing:**
+
+- **Budget:** `billing_budget_amount` (default `20`) in `billing_budget_currency` (default `GBP`, must match the billing account's own currency), calendar month, scoped to `billing_kill_switch_project_ids` (defaults to `[var.project_id]`).
+- **Threshold rules (`CURRENT_SPEND`):**
+  - `0.8` (`billing_budget_warning_threshold`, 80%) — logs a `WARNING` entry (`billing_budget_warning_threshold`) and sends email notifications to Billing Account Administrators and Billing Account Users (unless `billing_budget_disable_default_iam_recipients = true`). Keeps 20% headroom for billing reporting lag.
+  - `1.0` (`billing_budget_kill_threshold`, 100%) — triggers the kill-switch path when `costAmount / budgetAmount >= KILL_THRESHOLD_RATIO`.
+- **Routing:** `google_billing_budget.monthly_guardrail` → Pub/Sub topic `trakwyn-billing-budget-alerts` (published by `billing-budget-alert@system.gserviceaccount.com`) → Eventarc trigger (`billing-kill-switch-trigger` SA) → internal-only Cloud Run function `trakwyn-billing-kill-switch` (`billing-kill-switch` SA, `max_instance_count = 1`, `ALLOW_INTERNAL_ONLY`).
+- **Least-privilege IAM:** the runtime account `billing-kill-switch` holds only `roles/billing.projectManager` on the target project(s) — enough for `projects.getBillingInfo` and `projects.updateBillingInfo` (`billingAccountName = ""`), with no billing-account-level role and no access to secrets, images, or other projects. The separate trigger account `billing-kill-switch-trigger` holds only `roles/eventarc.eventReceiver` and `roles/run.invoker` on the single kill-switch service.
+- **Provider auth:** `versions.tf` defines an aliased `google.billing` provider with `billing_project = var.project_id` and `user_project_override = true` for `google_billing_budget`. The human/identity running `terraform apply` needs Billing Account Admin/User permissions on `billing_account_id` plus project IAM/Pub/Sub/Cloud Functions admin rights.
+- **State drift:** neither `google_project` nor `google_billing_project_info` is managed anywhere in `infra/gcp/` (enforced by `billingKillSwitch.test.ts`). After the kill switch detaches billing, a later `terraform apply` will not re-attach it.
+
+**Shared-project blast radius:** detaching billing immediately stops all billable services in the target project (Cloud Run, Artifact Registry pulls, Cloud Scheduler, GCS operations, Vertex/Gemini APIs) with no grace period. `job-finder-503217` hosts `trakwyn-api`, the CI base-image mirror, and the `job-finder-503217-tfstate` bucket. Confirm every workload in the target project before enabling live deactivation, or isolate high-variance APIs in a separate project and point `billing_kill_switch_project_ids` at it.
+
+**1. Dry-run verification (required before enabling live deactivation):**
+
+`billing_kill_switch_dry_run` defaults to `true`, so `DRY_RUN=true` on initial apply. Even in dry-run mode, the handler calls `projects.getBillingInfo` so the test proves both payload parsing and Cloud Billing IAM without `PERMISSION_DENIED`:
+
+```bash
+export PROJECT_ID=job-finder-503217
+export REGION=europe-west1
+TOPIC=$(terraform output -raw billing_budget_alerts_topic)
+FN=$(terraform output -raw billing_kill_switch_function_name)
+
+# Publish a synthetic 100% spend notification matching schemaVersion 1.0
+gcloud pubsub topics publish "$TOPIC" \
+  --project="$PROJECT_ID" \
+  --message='{"budgetDisplayName":"trakwyn monthly guardrail","alertThresholdExceeded":1.0,"costAmount":20.0,"budgetAmount":20.0,"currencyCode":"GBP","costIntervalStart":"2026-12-01T08:00:00Z"}'
+
+# Confirm billing_kill_switch_dry_run appears with billingEnabled: true and no PERMISSION_DENIED
+gcloud functions logs read "$FN" --gen2 --region="$REGION" --project="$PROJECT_ID" --limit=20
+```
+
+**2. Enable live deactivation (only after dry-run passes and blast radius is signed off):**
+
+Set `billing_kill_switch_dry_run = false` in `terraform.tfvars` and run `terraform apply`.
+
+**3. Manual recovery after a kill-switch trigger:**
+
+Recovery is deliberately manual so a runaway loop cannot immediately resume spending:
+
+1. Identify and stop the cause of the spend spike (check Cloud Billing reports, Cloud Logging, Axiom, or disable the offending feature flag/service before re-linking).
+2. Re-attach the billing account to the detached project:
+
+   ```bash
+   gcloud billing projects link "$PROJECT_ID" --billing-account="<BILLING_ACCOUNT_ID>"
+   gcloud billing projects describe "$PROJECT_ID" --format="value(billingEnabled)"   # must print True
+   ```
+
+3. Verify services came back cleanly:
+   - `curl -fsS https://api.trakwyn.com/health`
+   - Check Cloud Run revisions (`gcloud run services describe trakwyn-api --region="$REGION"`) and Cloud Scheduler jobs (`gcloud scheduler jobs list --location="$REGION"`).
+   - If the monthly spend is still above `billing_budget_kill_threshold`, raise `billing_budget_amount` or temporarily set `billing_kill_switch_dry_run = true` and apply before the next periodic budget notification (~20–30 minutes), or the handler will detach billing again.
+
+**Native per-service monthly spend caps (provider check):**
+
+Verified against the pinned `hashicorp/google` `8.3.0` provider schema: there is **no** Terraform resource for per-service monthly currency spend caps on Gemini, Vertex AI, or Cloud Run. Available complementary guardrails:
+
+- **Terraform-manageable rate/capacity caps:** `max_instances` on `google_cloud_run_v2_service.api` (already `3` in `variables.tf`) and `google_cloud_quotas_quota_preference` for API request/token rate quotas.
+- **Console / CLI follow-up:** configure per-API daily/per-minute quotas in GCP Console → **IAM & Admin → Quotas & System Limits** (for example, Vertex AI / Generative Language RPM/TPM limits) alongside this monthly billing guardrail.

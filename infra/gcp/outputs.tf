@@ -37,3 +37,23 @@ output "chrome_web_store_service_account" {
   description = "GitHub secret CHROME_SERVICE_ACCOUNT_CLIENT_EMAIL; also add it as a user in the Web Store dashboard (Account)."
   value       = google_service_account.chrome_web_store_publisher.email
 }
+
+output "billing_budget_name" {
+  description = "Resource name of the Terraform-managed monthly spend guardrail budget (JEF-758)."
+  value       = google_billing_budget.monthly_guardrail.name
+}
+
+output "billing_budget_alerts_topic" {
+  description = "Pub/Sub topic receiving Cloud Billing budget notifications (use for dry-run tests)."
+  value       = google_pubsub_topic.billing_budget_alerts.name
+}
+
+output "billing_kill_switch_function_name" {
+  description = "Cloud Run function (Gen 2) that evaluates budget payloads and detaches billing when DRY_RUN is false."
+  value       = google_cloudfunctions2_function.billing_kill_switch.name
+}
+
+output "billing_kill_switch_service_account" {
+  description = "Runtime service account for the billing kill-switch function (holds roles/billing.projectManager on target project(s) only)."
+  value       = google_service_account.billing_kill_switch.email
+}
