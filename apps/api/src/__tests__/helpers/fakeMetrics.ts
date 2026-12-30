@@ -1,6 +1,5 @@
 import type {
   BreakerOpenReason,
-  CostMismatchDirection,
   DatabasePoolState,
   DatabaseTimeoutKind,
   EmailOutcome,
@@ -89,8 +88,6 @@ export interface FakeMetrics extends IMetrics {
   llmCalls: LlmCallMetric[];
   llmTokens: LlmTokensEvent[];
   llmCosts: LlmCostMetric[];
-  llmNeuronCosts: Array<{ model: string | null; feature: string; costMicros: number }>;
-  llmCostMismatches: Array<{ model: string | null; direction: CostMismatchDirection }>;
   breakerOpens: BreakerOpenReason[];
   hostedCircuitTransitions: Array<{ model: string; from: string; to: string }>;
   hostedCircuitShortCircuits: string[];
@@ -120,8 +117,6 @@ export function makeFakeMetrics(): FakeMetrics {
     llmCalls: [],
     llmTokens: [],
     llmCosts: [],
-    llmNeuronCosts: [],
-    llmCostMismatches: [],
     breakerOpens: [],
     hostedCircuitTransitions: [],
     hostedCircuitShortCircuits: [],
@@ -175,12 +170,6 @@ export function makeFakeMetrics(): FakeMetrics {
     },
     recordLlmTokens: (provider, direction, count) => {
       fake.llmTokens.push({ provider, direction, count });
-    },
-    recordLlmNeuronCost: (model, feature, costMicros) => {
-      fake.llmNeuronCosts.push({ model, feature, costMicros });
-    },
-    recordLlmCostMismatch: (model, direction) => {
-      fake.llmCostMismatches.push({ model, direction });
     },
     recordLlmCost: (cost) => {
       fake.llmCosts.push(cost);

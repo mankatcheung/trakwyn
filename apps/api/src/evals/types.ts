@@ -125,11 +125,11 @@ export interface CaseResult {
 }
 
 /**
- * Workers AI built the way hosted AI builds it (JEF-540): same adapter, same
- * reasoning fields, direct to Cloudflare with no gateway headers. Not a user
- * provider, so it is not in `LLM_PROVIDER`.
+ * Google Cloud Vertex AI MaaS built the way hosted AI builds it (JEF-757):
+ * same adapter, same reasoning fields, pointing at the Vertex AI OpenAPI
+ * endpoint. Not a user provider, so it is not in `LLM_PROVIDER`.
  */
-export const WORKERS_AI_PROVIDER = 'workersai';
+export const VERTEX_AI_PROVIDER = 'vertexai';
 
 /**
  * Runs a model through the Claude Code CLI (`claude -p`) instead of an HTTP API

@@ -2,18 +2,14 @@ import { afterEach, beforeEach, describe, it, expect, vi } from 'vitest';
 import { PlatformLLMProviderFactory } from '#src/infrastructure/llm/PlatformLLMProviderFactory.js';
 import { OpenAICompatibleLLMProvider } from '#src/infrastructure/llm/OpenAICompatibleLLMProvider.js';
 import { estimateCostMicros } from '#src/infrastructure/llm/estimateCostMicros.js';
-import { AI_FEATURE } from '#src/use-cases/constants.js';
 
-const CALL = { userId: 'user-secret-id-123', feature: AI_FEATURE.COVER_LETTER };
-
-const GEMMA = '@cf/google/gemma-4-26b-a4b-it';
-const GPT_OSS = '@cf/openai/gpt-oss-120b';
+const GEMMA = 'google/gemma-4-31b-it-maas';
+const GPT_OSS = 'openai/gpt-oss-120b-maas';
 
 const enabledEnv = {
   HOSTED_AI_ENABLED: 'true',
-  PLATFORM_CLOUDFLARE_ACCOUNT_ID: 'acct-1',
-  PLATFORM_CLOUDFLARE_API_TOKEN: 'cf-token',
-  PLATFORM_CLOUDFLARE_GATEWAY_ID: 'gw-1',
+  PLATFORM_VERTEX_PROJECT_ID: 'trakwyn-prod',
+  PLATFORM_VERTEX_ACCESS_TOKEN: 'ya29.test-token',
 };
 
 const okCompletion = {
@@ -46,7 +42,7 @@ async function lastRequest(): Promise<{
   };
 }
 
-describe('PlatformLLMProviderFactory (Workers AI)', () => {
+describe('PlatformLLMProviderFactory (Vertex AI MaaS, JEF-757)', () => {
   beforeEach(() => {
     vi.stubGlobal('fetch', vi.fn());
   });
@@ -60,113 +56,91 @@ describe('PlatformLLMProviderFactory (Workers AI)', () => {
         env: { ...enabledEnv, HOSTED_AI_ENABLED: value },
       });
       expect(factory.isEnabled()).toBe(false);
-      expect(factory.legs('lite', CALL)).toEqual([]);
+      expect(factory.legs('lite')).toEqual([]);
     }
   });
 
-  it('builds Gemma then gpt-oss for lite, and the reverse for mid (failover order)', () => {
+  it('builds Gemma 4 31B then gpt-oss-120b for lite, and the reverse for mid (failover order)', () => {
     const factory = new PlatformLLMProviderFactory({ env: enabledEnv });
 
-    expect(factory.legs('lite', CALL).map((l) => l.model)).toEqual([GEMMA, GPT_OSS]);
-    expect(factory.legs('mid', CALL).map((l) => l.model)).toEqual([GPT_OSS, GEMMA]);
-    for (const leg of factory.legs('lite', CALL)) {
-      expect(leg.providerId).toBe('workersai');
+    expect(factory.legs('lite').map((l) => l.model)).toEqual([GEMMA, GPT_OSS]);
+    expect(factory.legs('mid').map((l) => l.model)).toEqual([GPT_OSS, GEMMA]);
+    for (const leg of factory.legs('lite')) {
+      expect(leg.providerId).toBe('vertexai');
       expect(leg.provider).toBeInstanceOf(OpenAICompatibleLLMProvider);
     }
   });
 
   it.each([
-    ['account id', { PLATFORM_CLOUDFLARE_ACCOUNT_ID: undefined }],
-    ['API token', { PLATFORM_CLOUDFLARE_API_TOKEN: undefined }],
-    ['blank token', { PLATFORM_CLOUDFLARE_API_TOKEN: '  ' }],
-  ])('fails on first use, not at construction, without the %s', (_name, override) => {
+    ['project id', { PLATFORM_VERTEX_PROJECT_ID: undefined }],
+    ['blank project id', { PLATFORM_VERTEX_PROJECT_ID: '  ' }],
+    ['invalid location', { PLATFORM_VERTEX_LOCATION: 'evil.com/path' }],
+  ])('fails on first use, not at construction, with a missing or invalid %s', (_name, override) => {
     const factory = new PlatformLLMProviderFactory({ env: { ...enabledEnv, ...override } });
 
-    expect(() => factory.legs('lite', CALL)).toThrowError(/not configured/i);
+    expect(() => factory.legs('lite')).toThrowError(/not configured/i);
   });
 
-  it('calls the Cloudflare REST route with the bearer token and the gateway header', async () => {
+  it('calls the global Vertex AI OpenAPI route by default with the bearer token', async () => {
     vi.mocked(fetch).mockResolvedValueOnce(okCompletion as unknown as Response);
-    const [primary] = new PlatformLLMProviderFactory({ env: enabledEnv }).legs('lite', CALL);
+    const [primary] = new PlatformLLMProviderFactory({ env: enabledEnv }).legs('lite');
 
     await primary!.provider.complete([{ role: 'user', content: 'x' }]);
 
     const { url, headers, body } = await lastRequest();
-    expect(url).toBe('https://api.cloudflare.com/client/v4/accounts/acct-1/ai/v1/chat/completions');
-    expect(headers.Authorization).toBe('Bearer cf-token');
-    expect(headers['cf-aig-gateway-id']).toBe('gw-1');
+    expect(url).toBe(
+      'https://aiplatform.googleapis.com/v1/projects/trakwyn-prod/locations/global/endpoints/openapi/chat/completions',
+    );
+    expect(headers.Authorization).toBe('Bearer ya29.test-token');
     expect(body.model).toBe(GEMMA);
   });
 
-  it('defaults the gateway id to trakwyn', async () => {
+  it('uses the regional host when PLATFORM_VERTEX_LOCATION is a specific region', async () => {
     vi.mocked(fetch).mockResolvedValueOnce(okCompletion as unknown as Response);
-    const env = { ...enabledEnv, PLATFORM_CLOUDFLARE_GATEWAY_ID: undefined };
-    const [primary] = new PlatformLLMProviderFactory({ env }).legs('lite', CALL);
+    const [primary] = new PlatformLLMProviderFactory({
+      env: { ...enabledEnv, PLATFORM_VERTEX_LOCATION: 'us-central1' },
+    }).legs('lite');
 
     await primary!.provider.complete([{ role: 'user', content: 'x' }]);
 
-    expect((await lastRequest()).headers['cf-aig-gateway-id']).toBe('trakwyn');
+    expect((await lastRequest()).url).toBe(
+      'https://us-central1-aiplatform.googleapis.com/v1/projects/trakwyn-prod/locations/us-central1/endpoints/openapi/chat/completions',
+    );
   });
 
-  describe('cf-aig-metadata (JEF-497)', () => {
-    it('tags a gateway call with a user hash, the feature and the tier, never the user id', async () => {
-      vi.mocked(fetch).mockResolvedValueOnce(okCompletion as unknown as Response);
-      const [primary] = new PlatformLLMProviderFactory({ env: enabledEnv }).legs('mid', CALL);
-
-      await primary!.provider.complete([{ role: 'user', content: 'x' }]);
-
-      const raw = (await lastRequest()).headers['cf-aig-metadata']!;
-      const metadata = JSON.parse(raw) as Record<string, unknown>;
-      expect(metadata).toEqual({
-        user: expect.stringMatching(/^[0-9a-f]{16}$/),
-        feature: 'coverLetter',
-        tier: 'mid',
-      });
-      expect(raw).not.toContain(CALL.userId);
-    });
-
-    it('gives the same user the same hash on both legs and different users different ones', async () => {
-      vi.mocked(fetch).mockResolvedValue(okCompletion as unknown as Response);
-      const factory = new PlatformLLMProviderFactory({ env: enabledEnv });
-      const hashOf = async (userId: string, leg: number): Promise<unknown> => {
-        await factory
-          .legs('lite', { ...CALL, userId })
-          [leg]!.provider.complete([{ role: 'user', content: 'x' }]);
-        return (JSON.parse((await lastRequest()).headers['cf-aig-metadata']!) as { user: string })
-          .user;
-      };
-
-      expect(await hashOf('user-a', 0)).toBe(await hashOf('user-a', 1));
-      expect(await hashOf('user-a', 0)).not.toBe(await hashOf('user-b', 0));
-    });
-
-    it('sends no metadata to the fake route, which is this server and not the gateway', async () => {
-      vi.mocked(fetch).mockResolvedValueOnce(okCompletion as unknown as Response);
-      const [primary] = new PlatformLLMProviderFactory({
-        env: { HOSTED_AI_ENABLED: 'true', LLM_PROVIDER_MODE: 'fake' },
-      }).legs('lite', CALL);
-
-      await primary!.provider.complete([{ role: 'user', content: 'x' }]);
-
-      expect((await lastRequest()).headers).not.toHaveProperty('cf-aig-metadata');
-    });
-  });
-
-  it('never calls a Google or OpenAI endpoint', async () => {
+  it('resolves tokens dynamically through the injected token provider', async () => {
     vi.mocked(fetch).mockResolvedValue(okCompletion as unknown as Response);
-    for (const leg of new PlatformLLMProviderFactory({ env: enabledEnv }).legs('mid', CALL)) {
+    const getAccessToken = vi
+      .fn()
+      .mockResolvedValueOnce('tok-first')
+      .mockResolvedValueOnce('tok-refreshed');
+    const [primary] = new PlatformLLMProviderFactory({
+      env: { HOSTED_AI_ENABLED: 'true', PLATFORM_VERTEX_PROJECT_ID: 'trakwyn-prod' },
+      tokenProvider: { getAccessToken },
+    }).legs('lite');
+
+    await primary!.provider.complete([{ role: 'user', content: 'x' }]);
+    expect((await lastRequest()).headers.Authorization).toBe('Bearer tok-first');
+
+    await primary!.provider.complete([{ role: 'user', content: 'y' }]);
+    expect((await lastRequest()).headers.Authorization).toBe('Bearer tok-refreshed');
+  });
+
+  it('targets only aiplatform.googleapis.com across both legs', async () => {
+    vi.mocked(fetch).mockResolvedValue(okCompletion as unknown as Response);
+    for (const leg of new PlatformLLMProviderFactory({ env: enabledEnv }).legs('mid')) {
       await leg.provider.complete([{ role: 'user', content: 'x' }]);
     }
 
     for (const [url] of vi.mocked(fetch).mock.calls) {
-      expect(new URL(String(url)).hostname).toBe('api.cloudflare.com');
+      expect(new URL(String(url)).hostname).toBe('aiplatform.googleapis.com');
     }
   });
 
-  describe('reasoning is turned off or down per model (JEF-445)', () => {
-    it('sends chat_template_kwargs.enable_thinking=false to Gemma', async () => {
+  describe('reasoning is turned off or down per model (JEF-445, JEF-757)', () => {
+    it('sends chat_template_kwargs.enable_thinking=false to Gemma 4 31B', async () => {
       vi.mocked(fetch).mockResolvedValueOnce(okCompletion as unknown as Response);
-      const [gemma] = new PlatformLLMProviderFactory({ env: enabledEnv }).legs('lite', CALL);
+      const [gemma] = new PlatformLLMProviderFactory({ env: enabledEnv }).legs('lite');
 
       await gemma!.provider.complete([{ role: 'user', content: 'x' }], 100, undefined, {
         reasoning: 'off',
@@ -177,9 +151,9 @@ describe('PlatformLLMProviderFactory (Workers AI)', () => {
       expect(body).not.toHaveProperty('reasoning_effort');
     });
 
-    it('sends reasoning_effort=low to gpt-oss, which has no off switch', async () => {
+    it('sends reasoning_effort=low to gpt-oss-120b, which has no off switch', async () => {
       vi.mocked(fetch).mockResolvedValueOnce(okCompletion as unknown as Response);
-      const [oss] = new PlatformLLMProviderFactory({ env: enabledEnv }).legs('mid', CALL);
+      const [oss] = new PlatformLLMProviderFactory({ env: enabledEnv }).legs('mid');
 
       await oss!.provider.complete([{ role: 'user', content: 'x' }], 100, undefined, {
         reasoning: 'off',
@@ -192,7 +166,7 @@ describe('PlatformLLMProviderFactory (Workers AI)', () => {
 
     it('sends neither when the caller leaves reasoning at default', async () => {
       vi.mocked(fetch).mockResolvedValueOnce(okCompletion as unknown as Response);
-      const [gemma] = new PlatformLLMProviderFactory({ env: enabledEnv }).legs('lite', CALL);
+      const [gemma] = new PlatformLLMProviderFactory({ env: enabledEnv }).legs('lite');
 
       await gemma!.provider.complete([{ role: 'user', content: 'x' }], 100, undefined, {
         reasoning: 'default',
@@ -204,18 +178,25 @@ describe('PlatformLLMProviderFactory (Workers AI)', () => {
     });
   });
 
-  it('prices every platform model, so the daily breaker counts its spend (JEF-449)', () => {
+  it('prices every platform model, including cached input on Gemma 4 31B (JEF-449, JEF-757)', () => {
     const usage = { promptTokens: 1_000_000, completionTokens: 1_000_000 };
+    const cachedUsage = {
+      promptTokens: 1_000_000,
+      cacheReadTokens: 500_000,
+      completionTokens: 1_000_000,
+    };
 
-    expect(estimateCostMicros(usage, 'workersai', GEMMA)).toBe(400_000);
-    expect(estimateCostMicros(usage, 'workersai', GPT_OSS)).toBe(1_100_000);
+    expect(estimateCostMicros(usage, 'vertexai', GEMMA)).toBe(750_000);
+    // 500k uncached * 150k + 500k cached * 15k + 1M output * 600k = 75k + 7.5k + 600k = 682_500
+    expect(estimateCostMicros(cachedUsage, 'vertexai', GEMMA)).toBe(682_500);
+    expect(estimateCostMicros(usage, 'vertexai', GPT_OSS)).toBe(450_000);
   });
 
-  it('points both legs at the fake completions route, with no credentials, in fake mode', async () => {
+  it('points both legs at the fake completions route, with no GCP credentials, in fake mode', async () => {
     vi.mocked(fetch).mockResolvedValueOnce(okCompletion as unknown as Response);
     const legs = new PlatformLLMProviderFactory({
       env: { HOSTED_AI_ENABLED: 'true', LLM_PROVIDER_MODE: 'fake', PORT: '4000' },
-    }).legs('lite', CALL);
+    }).legs('lite');
 
     expect(legs).toHaveLength(2);
     await legs[0]!.provider.complete([{ role: 'user', content: 'x' }]);

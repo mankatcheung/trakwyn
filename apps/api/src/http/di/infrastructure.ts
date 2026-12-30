@@ -47,6 +47,7 @@ import { DrizzleTransactionManager } from '#src/infrastructure/db/DrizzleTransac
 import { DrizzleOwnerLock } from '#src/infrastructure/db/DrizzleOwnerLock.js';
 import { LlmApiKeyCipher } from '#src/infrastructure/llm/LlmApiKeyCipher.js';
 import { OutboundUrlPolicy } from '#src/infrastructure/net/OutboundUrlPolicy.js';
+import { GcpMetadataAccessTokenProvider } from '#src/infrastructure/llm/GcpMetadataAccessTokenProvider.js';
 import { PlatformLLMProviderFactory } from '#src/infrastructure/llm/PlatformLLMProviderFactory.js';
 import { UserLLMProviderFactory } from '#src/infrastructure/llm/UserLLMProviderFactory.js';
 import { HostedAiCircuits } from '#src/infrastructure/llm/HostedAiCircuits.js';
@@ -244,11 +245,15 @@ export const infrastructure = {
     ({ logger }: Cradle) => new HostedAiCircuits({ logger, metrics: otelMetrics }),
     { lifetime: Lifetime.SINGLETON },
   ),
-  // asFunction so a missing platform key fails on first use, not at boot
-  // (JEF-446); it reads its env on every call.
-  platformLlmProviderFactory: asFunction(() => new PlatformLLMProviderFactory(), {
-    lifetime: Lifetime.SINGLETON,
-  }),
+  // asFunction so missing Vertex AI config fails on first use, not at boot
+  // (JEF-446, JEF-757); it reads env on every call and shares one token cache.
+  platformLlmProviderFactory: asFunction(
+    () =>
+      new PlatformLLMProviderFactory({
+        tokenProvider: new GcpMetadataAccessTokenProvider(),
+      }),
+    { lifetime: Lifetime.SINGLETON },
+  ),
   // asFunction for the same options-object reason as outboundUrlPolicy: the
   // factory's optional `traceLlmCalls`/`metrics` (JEF-113) are not
   // registrations, and proxy injection would try to resolve them.

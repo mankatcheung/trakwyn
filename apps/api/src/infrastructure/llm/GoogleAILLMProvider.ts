@@ -103,7 +103,7 @@ export class GoogleAILLMProvider implements ILLMProvider {
      * is not run through `IOutboundUrlPolicy`.
      */
     private readonly baseUrl: string = LLM.GOOGLEAI_API_URL,
-    /** Added to every request, e.g. the gateway's `cf-aig-authorization`. */
+    /** Optional extra headers sent on every request. */
     private readonly extraHeaders: Record<string, string> = {},
   ) {}
 

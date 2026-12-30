@@ -4,10 +4,9 @@ import { createHash } from 'node:crypto';
 const USER_HASH_LENGTH = 16;
 
 /**
- * A stable, one-way stand-in for a Trakwyn user id (JEF-497, JEF-566). Gateway
- * metadata and PostHog AI events both carry it, so a row in either can be
- * matched to the other, and Trakwyn can recompute it from a user id to find
- * whose row it is, while neither vendor holds an email or a real id.
+ * A stable, one-way stand-in for a Trakwyn user id (JEF-497, JEF-566). PostHog
+ * AI events carry it so Trakwyn can recompute it from a user id to find whose
+ * row it is, while the analytics vendor never holds an email or a real id.
  */
 export function pseudonymousUserId(userId: string): string {
   return createHash('sha256').update(userId).digest('hex').slice(0, USER_HASH_LENGTH);

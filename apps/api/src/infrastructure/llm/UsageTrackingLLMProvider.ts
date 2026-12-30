@@ -25,7 +25,6 @@ import {
 } from '#src/infrastructure/llm/estimateCostMicros.js';
 import type { IMetrics } from '#src/infrastructure/observability/metrics.js';
 import { estimatePromptTokens } from '#src/use-cases/shared/tokenEstimate.js';
-import { costMismatch, neuronsToMicros } from '#src/infrastructure/llm/neuronCost.js';
 
 interface Deps {
   inner: ILLMProvider;
@@ -149,7 +148,6 @@ export class UsageTrackingLLMProvider implements ILLMProvider {
     const { provider, model, feature, source, tier } = this.deps;
     const costMicros = estimateCostMicros(usage, provider, model);
     const isPlatform = source === LLM_USAGE_SOURCE.PLATFORM;
-    if (isPlatform && finished) this.compareWithNeurons(usage, costMicros);
     if (costMicros === null) {
       warnPriceUnknownOnce(this.deps.logger, provider, model);
     } else {
@@ -180,28 +178,5 @@ export class UsageTrackingLLMProvider implements ILLMProvider {
     } catch (err) {
       this.deps.logger.error('[llm-usage] failed to record usage event — continuing', err);
     }
-  }
-
-  /**
-   * Sets the neurons-based cost beside the price-table estimate (JEF-497) and
-   * flags a gap, so a Cloudflare price change shows up in Axiom. Both numbers
-   * are kept: neurons only check the estimate, they do not replace it.
-   */
-  private compareWithNeurons(usage: LLMUsage, costMicros: number | null): void {
-    if (typeof usage.neurons !== 'number') return;
-    const { model, feature } = this.deps;
-    const neuronMicros = neuronsToMicros(usage.neurons);
-    this.deps.metrics.recordLlmNeuronCost(model, feature, neuronMicros);
-    if (costMicros === null) return;
-    const direction = costMismatch(costMicros, neuronMicros);
-    if (!direction) return;
-    this.deps.metrics.recordLlmCostMismatch(model, direction);
-    this.deps.logger.warn('llm.cost_mismatch', undefined, {
-      model,
-      direction,
-      estimateMicros: costMicros,
-      neuronMicros,
-      neurons: usage.neurons,
-    });
   }
 }

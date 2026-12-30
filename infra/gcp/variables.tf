@@ -62,9 +62,20 @@ variable "plain_env" {
 }
 
 variable "hosted_ai" {
-  description = "Turn on hosted AI (Trakwyn AI, JEF-446): sets HOSTED_AI_ENABLED and serves the Cloudflare API token that Workers AI is called with from Secret Manager (hosted AI uses no Google or OpenAI key). The secret needs a version before the apply, or Cloud Run refuses to start the revision (README.md, 'Hosted AI'). Off by default; set false again as the kill switch."
+  description = "Turn on hosted AI (Trakwyn AI, JEF-446, JEF-757): sets HOSTED_AI_ENABLED, PLATFORM_VERTEX_PROJECT_ID and PLATFORM_VERTEX_LOCATION so the API calls Google Cloud Vertex AI MaaS using its runtime service account (roles/aiplatform.user; no static API key secret). Off by default; set false again as the kill switch."
   type        = bool
   default     = false
+}
+
+variable "hosted_ai_vertex_location" {
+  description = "Vertex AI location for hosted MaaS calls (PLATFORM_VERTEX_LOCATION, JEF-757). Defaults to global for better MaaS availability and quota across Gemma 4 31B and gpt-oss-120b."
+  type        = string
+  default     = "global"
+
+  validation {
+    condition     = can(regex("^[a-z0-9-]+$", var.hosted_ai_vertex_location))
+    error_message = "hosted_ai_vertex_location must be a valid GCP location name (e.g. global, us-central1, europe-west1)."
+  }
 }
 
 variable "web_search" {

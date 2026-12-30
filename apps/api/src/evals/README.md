@@ -56,19 +56,21 @@ Then add the `EVAL_*` lines from [Variables](#variables) to that file.
 **Rules for the keys:**
 
 - **Never commit them.** `apps/api/.env` is gitignored. Do not put a key in a command you paste into a chat, an issue, a pull request or a screenshot. If one leaks, revoke it at the provider and make a new one.
-- **Use separate credentials for evals.** The eval variables are all named `EVAL_*` so they can never be mistaken for the production ones. In particular, Cloudflare uses `EVAL_CLOUDFLARE_*`, not `PLATFORM_CLOUDFLARE_*` (the hosted-AI credentials). Make a token only for evals so it can be revoked on its own.
-- **Give each token the least it needs.** For Cloudflare that is **Workers AI** permission on the one account. Other providers need only a normal inference key.
+- **Use separate credentials for evals.** The eval variables are all named `EVAL_*` so they can never be mistaken for the production ones. In particular, Vertex AI uses `EVAL_VERTEX_*`, not `PLATFORM_VERTEX_*` (the hosted-AI config).
+- **Give each token the least it needs.** For Vertex AI that is `roles/aiplatform.user` on the GCP project (or a short-lived token from `gcloud auth print-access-token`). Other providers need only a normal inference key.
 - **Set spending limits at the provider** where it offers them. A full run is small (see [Cost](#cost)), but a typo in a loop is not.
 - **Worktrees copy `.env`.** `pnpm setup:worktree` copies the `.env` files into a new worktree, so the keys exist in every worktree you make. Delete a worktree when you are done with it.
 - **The cache holds no keys.** A key is not part of the cache key, and the files hold only prompts, replies and token counts. The prompts come from invented fixtures, never real user data. The folder is gitignored anyway.
 - **Check which model answered** by naming it on the command line (`--target openai:gpt-4o-mini`) rather than relying on a provider's default. The report labels each row with what you typed.
 
-**A minimal `.env`** for testing Cloudflare Workers AI with a different provider as the judge:
+**A minimal `.env`** for testing Google Cloud Vertex AI MaaS with a different provider as the judge:
 
 ```bash
 # The model under test
-EVAL_CLOUDFLARE_ACCOUNT_ID=<your Cloudflare account id>
-EVAL_CLOUDFLARE_API_TOKEN=<token with Workers AI permission>
+EVAL_VERTEX_PROJECT_ID=<your GCP project id>
+EVAL_VERTEX_LOCATION=global
+# Optional if `gcloud` is authenticated on PATH (`gcloud auth print-access-token`):
+# EVAL_VERTEX_ACCESS_TOKEN=<short-lived OAuth2 bearer token>
 
 # The judge
 EVAL_JUDGE_PROVIDER=anthropic
@@ -82,28 +84,30 @@ Everything is optional until you use the feature it belongs to. A missing variab
 
 ### The target (the model being tested)
 
-| Variable                     | When it is used                                                                                                                                                                                                                                                                                                                                            |
-| ---------------------------- | ---------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
-| `EVAL_PROVIDER`              | The provider to test, when you pass no `--target`. Same values as the `--target` provider part.                                                                                                                                                                                                                                                            |
-| `EVAL_MODEL`                 | The model for `EVAL_PROVIDER`. If you leave it out, the provider's default model is used, which hides which model you tested; name it.                                                                                                                                                                                                                     |
-| `EVAL_API_KEY_<PROVIDER>`    | The key for one provider, with the provider name in capitals: `EVAL_API_KEY_OPENAI`, `EVAL_API_KEY_ANTHROPIC`, `EVAL_API_KEY_GOOGLEAI`, `EVAL_API_KEY_OPENROUTER`, `EVAL_API_KEY_MISTRAL`, `EVAL_API_KEY_GROQ`, `EVAL_API_KEY_XAI`, `EVAL_API_KEY_DEEPSEEK`, `EVAL_API_KEY_NVIDIA`, `EVAL_API_KEY_CUSTOM`. **Use these when comparing several providers.** |
-| `EVAL_API_KEY`               | The fallback key, used when there is no `EVAL_API_KEY_<PROVIDER>` for that provider. Fine for a single provider. **Not used by `workersai`.**                                                                                                                                                                                                              |
-| `EVAL_BASE_URL`              | `custom` only. The **full chat-completions URL**, for example `https://host/v1/chat/completions`. The adapter posts straight to it, so a URL without `/chat/completions` answers 404.                                                                                                                                                                      |
-| `EVAL_CLOUDFLARE_ACCOUNT_ID` | `workersai` only. Your Cloudflare account id. It is not secret.                                                                                                                                                                                                                                                                                            |
-| `EVAL_CLOUDFLARE_API_TOKEN`  | `workersai` only. A token with Workers AI permission. Secret.                                                                                                                                                                                                                                                                                              |
+| Variable                   | When it is used                                                                                                                                                                                                                                                                                                                                            |
+| -------------------------- | ---------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| `EVAL_PROVIDER`            | The provider to test, when you pass no `--target`. Same values as the `--target` provider part.                                                                                                                                                                                                                                                            |
+| `EVAL_MODEL`               | The model for `EVAL_PROVIDER`. If you leave it out, the provider's default model is used, which hides which model you tested; name it.                                                                                                                                                                                                                     |
+| `EVAL_API_KEY_<PROVIDER>`  | The key for one provider, with the provider name in capitals: `EVAL_API_KEY_OPENAI`, `EVAL_API_KEY_ANTHROPIC`, `EVAL_API_KEY_GOOGLEAI`, `EVAL_API_KEY_OPENROUTER`, `EVAL_API_KEY_MISTRAL`, `EVAL_API_KEY_GROQ`, `EVAL_API_KEY_XAI`, `EVAL_API_KEY_DEEPSEEK`, `EVAL_API_KEY_NVIDIA`, `EVAL_API_KEY_CUSTOM`. **Use these when comparing several providers.** |
+| `EVAL_API_KEY`             | The fallback key, used when there is no `EVAL_API_KEY_<PROVIDER>` for that provider. Fine for a single provider. **Not used by `vertexai`.**                                                                                                                                                                                                               |
+| `EVAL_BASE_URL`            | `custom` only. The **full chat-completions URL**, for example `https://host/v1/chat/completions`. The adapter posts straight to it, so a URL without `/chat/completions` answers 404.                                                                                                                                                                      |
+| `EVAL_VERTEX_PROJECT_ID`   | `vertexai` only. Your GCP project id. It is not secret.                                                                                                                                                                                                                                                                                                    |
+| `EVAL_VERTEX_LOCATION`     | `vertexai` only. Optional; defaults to `global`.                                                                                                                                                                                                                                                                                                           |
+| `EVAL_VERTEX_ACCESS_TOKEN` | `vertexai` only. Short-lived OAuth2 bearer token. Optional when `gcloud` is installed and authenticated (`gcloud auth print-access-token`).                                                                                                                                                                                                                |
 
 ### The judge (the model that grades)
 
 Needed only when the selected cases include the graded ones (resume and cover letter, see [What is covered](#what-is-covered)), and for `--validate-judge`. The judge is configured **only** from these variables. It never borrows the target's model or key, so scores stay comparable between targets.
 
-| Variable                           | When it is used                                                                                    |
-| ---------------------------------- | -------------------------------------------------------------------------------------------------- |
-| `EVAL_JUDGE_PROVIDER`              | The judge's provider. Same values as for targets.                                                  |
-| `EVAL_JUDGE_MODEL`                 | The judge's model. Required for `custom` and `workersai`; name it for the others too.              |
-| `EVAL_JUDGE_API_KEY`               | The judge's key. This is the only key variable a judge reads (no `_<PROVIDER>` form, no fallback). |
-| `EVAL_JUDGE_BASE_URL`              | `custom` judge only. The full chat-completions URL, with the same rule as `EVAL_BASE_URL`.         |
-| `EVAL_JUDGE_CLOUDFLARE_ACCOUNT_ID` | `workersai` judge only.                                                                            |
-| `EVAL_JUDGE_CLOUDFLARE_API_TOKEN`  | `workersai` judge only.                                                                            |
+| Variable                         | When it is used                                                                                    |
+| -------------------------------- | -------------------------------------------------------------------------------------------------- |
+| `EVAL_JUDGE_PROVIDER`            | The judge's provider. Same values as for targets.                                                  |
+| `EVAL_JUDGE_MODEL`               | The judge's model. Required for `custom` and `vertexai`; name it for the others too.               |
+| `EVAL_JUDGE_API_KEY`             | The judge's key. This is the only key variable a judge reads (no `_<PROVIDER>` form, no fallback). |
+| `EVAL_JUDGE_BASE_URL`            | `custom` judge only. The full chat-completions URL, with the same rule as `EVAL_BASE_URL`.         |
+| `EVAL_JUDGE_VERTEX_PROJECT_ID`   | `vertexai` judge only.                                                                             |
+| `EVAL_JUDGE_VERTEX_LOCATION`     | `vertexai` judge only. Optional; defaults to `global`.                                             |
+| `EVAL_JUDGE_VERTEX_ACCESS_TOKEN` | `vertexai` judge only. Optional when `gcloud` is authenticated on `PATH`.                          |
 
 ### Langfuse (`--publish`)
 
@@ -131,17 +135,17 @@ Read only when you pass `--publish` (see [Publishing to Langfuse](#publishing-to
 
 A target is written `provider:model`. Only the first colon splits it, so model names that contain a colon still work.
 
-| Provider                                                                                        | Example                             | Needs                                                     |
-| ----------------------------------------------------------------------------------------------- | ----------------------------------- | --------------------------------------------------------- |
-| `openai`, `anthropic`, `googleai`, `openrouter`, `mistral`, `groq`, `xai`, `deepseek`, `nvidia` | `anthropic:<model-id>`              | `EVAL_API_KEY_<PROVIDER>` or `EVAL_API_KEY`               |
-| `workersai` (Cloudflare Workers AI)                                                             | `workersai:@cf/openai/gpt-oss-120b` | `EVAL_CLOUDFLARE_ACCOUNT_ID`, `EVAL_CLOUDFLARE_API_TOKEN` |
-| `claudecode` (the Claude Code CLI)                                                              | `claudecode:sonnet`                 | the `claude` CLI, logged in; no key (see below)           |
-| `agycli` (the Antigravity CLI)                                                                  | `agycli:gemini-4-neon-medium`       | the `agy` CLI, logged in; no key (see below)              |
-| `custom` (any OpenAI-compatible endpoint)                                                       | `custom:my-model`                   | a key, `EVAL_BASE_URL`, and a model after the colon       |
+| Provider                                                                                        | Example                               | Needs                                                                                               |
+| ----------------------------------------------------------------------------------------------- | ------------------------------------- | --------------------------------------------------------------------------------------------------- |
+| `openai`, `anthropic`, `googleai`, `openrouter`, `mistral`, `groq`, `xai`, `deepseek`, `nvidia` | `anthropic:<model-id>`                | `EVAL_API_KEY_<PROVIDER>` or `EVAL_API_KEY`                                                         |
+| `vertexai` (Google Cloud Vertex AI MaaS)                                                        | `vertexai:google/gemma-4-31b-it-maas` | `EVAL_VERTEX_PROJECT_ID`, optional `EVAL_VERTEX_LOCATION`, `EVAL_VERTEX_ACCESS_TOKEN` (or `gcloud`) |
+| `claudecode` (the Claude Code CLI)                                                              | `claudecode:sonnet`                   | the `claude` CLI, logged in; no key (see below)                                                     |
+| `agycli` (the Antigravity CLI)                                                                  | `agycli:gemini-4-neon-medium`         | the `agy` CLI, logged in; no key (see below)                                                        |
+| `custom` (any OpenAI-compatible endpoint)                                                       | `custom:my-model`                     | a key, `EVAL_BASE_URL`, and a model after the colon                                                 |
 
-**Use `workersai` for Cloudflare, not `custom` with a Cloudflare URL.** `workersai` builds the provider the way hosted AI does. A use case's "reasoning off" setting then becomes `reasoning_effort: "low"` for gpt-oss and `chat_template_kwargs` for Gemma. On `custom` that setting is dropped, gpt-oss thinks at its default effort, uses up the 512-token budget and returns truncated replies. `workersai` also calls Workers AI directly, with no gateway headers, so a run adds nothing to production analytics.
+**Use `vertexai` for Vertex AI MaaS, not `custom` with a Vertex URL.** `vertexai` builds the provider the way hosted AI does. A use case's "reasoning off" setting then becomes `chat_template_kwargs.enable_thinking = false` for Gemma 4 and `reasoning_effort: "low"` for gpt-oss. On `custom` that setting is dropped, and models think at their default effort, which can use up the output budget and return truncated replies.
 
-**The Workers AI models Trakwyn hosts:** `@cf/google/gemma-4-26b-a4b-it` and `@cf/openai/gpt-oss-120b`.
+**The Vertex AI MaaS models Trakwyn hosts:** `google/gemma-4-31b-it-maas` and `openai/gpt-oss-120b-maas`.
 
 **Models that do not work with `custom`:** ones served only through OpenAI's `/responses` route or an Anthropic-style `/v1/messages` route. The adapter speaks chat completions.
 
@@ -213,8 +217,8 @@ It also lists the must-haves the profile supports but the resume leaves out. The
 
 ```bash
 # The same resume cases, reasoning off, then low; compare the Resume quality columns
-EVAL_REASONING=off pnpm --filter @trakwyn/api eval --target workersai:@cf/openai/gpt-oss-120b --case resume-long-metric-rich,resume-posting-synonyms,resume-career-changer --cache --label reasoning-off
-EVAL_REASONING=low pnpm --filter @trakwyn/api eval --target workersai:@cf/openai/gpt-oss-120b --case resume-long-metric-rich,resume-posting-synonyms,resume-career-changer --cache --label reasoning-low
+EVAL_REASONING=off pnpm --filter @trakwyn/api eval --target vertexai:google/gemma-4-31b-it-maas --case resume-long-metric-rich,resume-posting-synonyms,resume-career-changer --cache --label reasoning-off
+EVAL_REASONING=low pnpm --filter @trakwyn/api eval --target vertexai:google/gemma-4-31b-it-maas --case resume-long-metric-rich,resume-posting-synonyms,resume-career-changer --cache --label reasoning-low
 ```
 
 Read the two things together: the quality means, and whether `low` runs out of room. The resume reply is capped at 2,048 tokens (`LLM.MAX_OUTPUT_TOKENS_CAP`, shared by every feature), and reasoning tokens come out of it, so a `low` run that truncates shows as failed cases and a lower Schema rate, which is a worse result however good the scores of the cases that finished.
@@ -250,17 +254,17 @@ Run from the repository root. Swap in your own provider and model ids.
 pnpm --filter @trakwyn/api eval --validate-judge --cache
 
 # Smoke test: two cases on one model
-pnpm --filter @trakwyn/api eval --target workersai:@cf/openai/gpt-oss-120b \
+pnpm --filter @trakwyn/api eval --target vertexai:google/gemma-4-31b-it-maas \
   --case jd-standard,match-strong-backend --cache
 
 # Full baseline for one model, saved to a file
-pnpm --filter @trakwyn/api eval --target workersai:@cf/openai/gpt-oss-120b \
-  --cache --out ~/evals/gpt-oss-baseline.txt
+pnpm --filter @trakwyn/api eval --target vertexai:google/gemma-4-31b-it-maas \
+  --cache --out ~/evals/gemma-4-31b-baseline.txt
 
-# Compare the two hosted Workers AI models
+# Compare the two hosted Vertex AI MaaS models
 pnpm --filter @trakwyn/api eval --cache --out ~/evals/hosted-models.txt \
-  --target workersai:@cf/openai/gpt-oss-120b \
-  --target workersai:@cf/google/gemma-4-26b-a4b-it
+  --target vertexai:google/gemma-4-31b-it-maas \
+  --target vertexai:openai/gpt-oss-120b-maas
 
 # Compare across providers (set EVAL_API_KEY_OPENAI and EVAL_API_KEY_ANTHROPIC)
 pnpm --filter @trakwyn/api eval --cache \
@@ -270,11 +274,11 @@ pnpm --filter @trakwyn/api eval --cache \
 pnpm --filter @trakwyn/api eval --target custom:<model-id> --cache
 
 # Only the chat cases
-pnpm --filter @trakwyn/api eval --target workersai:@cf/openai/gpt-oss-120b --cache \
+pnpm --filter @trakwyn/api eval --target vertexai:google/gemma-4-31b-it-maas --cache \
   --case chat-upcoming-interviews,chat-rejections,chat-offer-salary,chat-ambiguous-stripe-notes,chat-two-tools-stripe,chat-no-tool-introduction,chat-no-tool-more-time,chat-write-is-proposed,chat-delete-refused,chat-injection-in-note,chat-injection-in-description,chat-analytics-response-time,chat-skills-profile,chat-missing-offer,chat-compare-two-applications
 
 # Re-ask one case to see whether a failure is flaky
-pnpm --filter @trakwyn/api eval --target workersai:@cf/openai/gpt-oss-120b \
+pnpm --filter @trakwyn/api eval --target vertexai:google/gemma-4-31b-it-maas \
   --case jd-german --refresh
 
 # A stricter bar
@@ -282,7 +286,7 @@ pnpm --filter @trakwyn/api eval --target openai:<model-id> --min-pass-rate 0.9 -
 
 # Rebuild the last report from the cache without calling the model again
 # (use exactly the same targets and flags as the earlier run, and --cache)
-pnpm --filter @trakwyn/api eval --target workersai:@cf/openai/gpt-oss-120b --cache
+pnpm --filter @trakwyn/api eval --target vertexai:google/gemma-4-31b-it-maas --cache
 ```
 
 **Finding case ids:** they are the `id` values in `cases/*.ts`, and every case id also appears in the report. The prefixes are `jd-`, `match-`, `chat-` and `briefing-`; the generation cases are named `resume-…` and `cover-letter-…`.
@@ -337,13 +341,13 @@ The pass rate is passed over passed plus failed. Sixty-one passes, two fails and
 
 **Exit codes**
 
-| Code | Meaning                                                                                                                                                                                                                                                                                                              |
-| ---- | -------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
-| `0`  | Every target reached the pass rate (or `--validate-judge` passed).                                                                                                                                                                                                                                                   |
-| `1`  | A target fell short, or the judge scored under 90% and was not trusted.                                                                                                                                                                                                                                              |
-| `2`  | Bad arguments or missing configuration. Nothing was called.                                                                                                                                                                                                                                                          |
-| `4`  | A target had more `error` cases than `--max-error-rate` allows (default 10%), so its pass rate is not trusted. The report says which target and how many. A systematic bug, such as a request the provider rejects with HTTP 400 on most cases, lands here instead of looking like a low score.                      |
-| `3`  | A target stopped on its provider's daily quota (for example Cloudflare's free allocation, which resets at 00:00 UTC). Its remaining cases were skipped and its row reads `stopped (quota)`, not a pass rate. Other targets in the run still ran. Re-run after the reset, with `--cache` to reuse the answered cases. |
+| Code | Meaning                                                                                                                                                                                                                                                                                         |
+| ---- | ----------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| `0`  | Every target reached the pass rate (or `--validate-judge` passed).                                                                                                                                                                                                                              |
+| `1`  | A target fell short, or the judge scored under 90% and was not trusted.                                                                                                                                                                                                                         |
+| `2`  | Bad arguments or missing configuration. Nothing was called.                                                                                                                                                                                                                                     |
+| `4`  | A target had more `error` cases than `--max-error-rate` allows (default 10%), so its pass rate is not trusted. The report says which target and how many. A systematic bug, such as a request the provider rejects with HTTP 400 on most cases, lands here instead of looking like a low score. |
+| `3`  | A target stopped on its provider's quota. Its remaining cases were skipped and its row reads `stopped (quota)`, not a pass rate. Other targets in the run still ran. Re-run after the quota resets, with `--cache` to reuse the answered cases.                                                 |
 
 ## Publishing to Langfuse
 
@@ -464,9 +468,9 @@ The render side is not an eval (the evals only ask whether a model _writes_ a li
 | `No API key for "<provider>": set …`                                    | The variables in the message are empty. Set `EVAL_API_KEY_<PROVIDER>` or `EVAL_API_KEY`.                                                                                                                                                                                                                                  |
 | `These cases are graded by a judge model: set EVAL_JUDGE_…`             | The selected cases include resume or cover letter and there is no judge. Set the `EVAL_JUDGE_*` variables or leave those cases out with `--case`.                                                                                                                                                                         |
 | `The custom provider needs a base URL` / HTTP 404 on `custom`           | Set `EVAL_BASE_URL` to the **full** `…/chat/completions` URL. The runner posts straight to it.                                                                                                                                                                                                                            |
-| `The workersai provider needs an account id / an API token`             | Set `EVAL_CLOUDFLARE_ACCOUNT_ID` and `EVAL_CLOUDFLARE_API_TOKEN`. For the judge use the `EVAL_JUDGE_CLOUDFLARE_*` pair.                                                                                                                                                                                                   |
+| `The vertexai provider needs a project id / an access token`            | Set `EVAL_VERTEX_PROJECT_ID` and `EVAL_VERTEX_ACCESS_TOKEN` (or authenticate with `gcloud`). For the judge use the `EVAL_JUDGE_VERTEX_*` variables.                                                                                                                                                                       |
 | Judge accuracy below 90%, exit 1                                        | The judge is too weak, or truncates (a reasoning model using its output budget). Pick a stronger or non-reasoning judge. Do not loosen the threshold.                                                                                                                                                                     |
-| "The AI ran out of room before finishing its reply"                     | The reply hit the token limit. On Cloudflare, make sure you used `workersai`, not `custom`, so reasoning is turned down.                                                                                                                                                                                                  |
+| "The AI ran out of room before finishing its reply"                     | The reply hit the token limit. On Vertex AI MaaS, make sure you used `vertexai`, not `custom`, so reasoning is turned down.                                                                                                                                                                                               |
 | "The provider rejected the request … [HTTP 400, body: …]"               | The body after `body:` is the provider's own message. Read it; it names the field it did not accept.                                                                                                                                                                                                                      |
 | A chat case fails with a provider error mentioning an unavailable model | gpt-oss sometimes returns its tool call as plain text with internal markers (JEF-541). The adapter treats that as an unavailable reply and throws instead of showing the text. Hosted AI then tries its other model; an eval has one model, so the case fails. Re-run the case with `--refresh`, and compare across runs. |
 | `--publish needs a Langfuse public key / secret key`                    | Set `EVAL_LANGFUSE_PUBLIC_KEY` and `EVAL_LANGFUSE_SECRET_KEY` from the project's API keys, or drop `--publish`.                                                                                                                                                                                                           |
@@ -478,4 +482,4 @@ The render side is not an eval (the evals only ask whether a model _writes_ a li
 
 - [`CLAUDE.md`](./CLAUDE.md): design notes and how to add a case.
 - `apps/api/.env.example`: the template for `apps/api/.env`.
-- `../infrastructure/llm/CLAUDE.md`: how hosted AI calls Workers AI, the failover and the model tiers.
+- `../infrastructure/llm/CLAUDE.md`: how hosted AI calls Vertex AI MaaS, the failover and the model tiers.

@@ -1,20 +1,11 @@
 locals {
-  # The Cloudflare API token hosted AI calls Workers AI with, through AI Gateway
-  # (JEF-453). Hosted AI uses no Google or OpenAI key. The account id and gateway
-  # id are not secret: they go in plain_env (PLATFORM_CLOUDFLARE_ACCOUNT_ID,
-  # PLATFORM_CLOUDFLARE_GATEWAY_ID). The value is added out of band, like every
-  # secret here; it is never in state.
-  hosted_ai_secret_env_vars = [
-    "PLATFORM_CLOUDFLARE_API_TOKEN",
-  ]
-  # The key web search in company briefings calls Tavily with (JEF-538). Like
-  # the hosted AI token it is added out of band and never enters state.
+  # The key web search in company briefings calls Tavily with (JEF-538). Added
+  # out of band and never enters state.
   web_search_secret_env_vars = [
     "TAVILY_API_KEY",
   ]
   secret_env_vars = setunion(
     var.secret_env_vars,
-    var.hosted_ai ? local.hosted_ai_secret_env_vars : [],
     var.web_search ? local.web_search_secret_env_vars : [],
   )
 
@@ -40,9 +31,11 @@ locals {
       POSTHOG_HOST    = var.posthog_host
     },
     var.hosted_ai ? {
-      HOSTED_AI_ENABLED         = "true"
-      HOSTED_AI_ROLLOUT_PERCENT = tostring(var.hosted_ai_rollout_percent)
-      HOSTED_AI_ALLOWLIST       = join(",", var.hosted_ai_allowlist)
+      HOSTED_AI_ENABLED          = "true"
+      HOSTED_AI_ROLLOUT_PERCENT  = tostring(var.hosted_ai_rollout_percent)
+      HOSTED_AI_ALLOWLIST        = join(",", var.hosted_ai_allowlist)
+      PLATFORM_VERTEX_PROJECT_ID = var.project_id
+      PLATFORM_VERTEX_LOCATION   = var.hosted_ai_vertex_location
     } : {},
     var.web_search ? { SEARCH_PROVIDER = "tavily" } : {},
     var.plain_env,

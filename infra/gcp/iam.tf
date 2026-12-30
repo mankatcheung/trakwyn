@@ -1,7 +1,16 @@
-# The identity the API runs as. It can read its own secrets and nothing else.
+# The identity the API runs as. It can read its own secrets and call Vertex AI
+# MaaS for Hosted AI (JEF-757), and nothing else.
 resource "google_service_account" "api_runtime" {
   account_id   = "trakwyn-api"
   display_name = "trakwyn-api runtime"
+}
+
+# Lets the API invoke Google Cloud Vertex AI MaaS endpoints using its runtime
+# service account without a static API key secret (JEF-757).
+resource "google_project_iam_member" "api_runtime_aiplatform_user" {
+  project = var.project_id
+  role    = "roles/aiplatform.user"
+  member  = google_service_account.api_runtime.member
 }
 
 # The identity the Cloud Scheduler jobs call the admin routes as (JEF-336).

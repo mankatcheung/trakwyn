@@ -8,8 +8,3 @@ output "turnstile_secret_key" {
   value       = cloudflare_turnstile_widget.web.secret
   sensitive   = true
 }
-
-output "ai_gateway_id" {
-  description = "Id of the hosted-AI gateway (not secret). Goes into infra/gcp's plain_env as PLATFORM_CLOUDFLARE_GATEWAY_ID."
-  value       = cloudflare_ai_gateway.hosted_ai.id
-}

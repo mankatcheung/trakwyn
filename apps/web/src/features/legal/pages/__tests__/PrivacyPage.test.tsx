@@ -97,23 +97,23 @@ describe('PrivacyPage', () => {
     expect(body).toHaveTextContent(/up to three days/);
   });
 
-  it('names Cloudflare as the only AI sub-processor, with purpose, region and its terms', () => {
+  it('names Google Cloud (Vertex AI) as the only AI sub-processor, with purpose, region and its terms', () => {
     render(<PrivacyPage />);
 
     const table = screen.getByRole('table', { name: /ai sub-processors/i });
     expect(
-      within(table).getByRole('rowheader', { name: 'Cloudflare (Workers AI and AI Gateway)' }),
+      within(table).getByRole('rowheader', { name: 'Google Cloud (Vertex AI)' }),
     ).toBeInTheDocument();
     expect(within(table).getAllByRole('rowheader')).toHaveLength(1);
     expect(within(table).getByRole('link', { name: 'Terms' })).toHaveAttribute(
       'href',
-      'https://www.cloudflare.com/terms/',
+      'https://cloud.google.com/terms',
     );
     expect(within(table).getByRole('link', { name: 'Data use' })).toHaveAttribute(
       'href',
-      'https://developers.cloudflare.com/workers-ai/platform/data-usage/',
+      'https://cloud.google.com/vertex-ai/generative-ai/docs/data-governance',
     );
-    expect(within(table).queryByText(/Gemini|OpenAI/)).not.toBeInTheDocument();
+    expect(within(table).queryByText(/Cloudflare|OpenAI/)).not.toBeInTheDocument();
     expect(
       within(table).getByText(/transfers outside the UK and EEA rely on/i),
     ).toBeInTheDocument();
@@ -124,21 +124,18 @@ describe('PrivacyPage', () => {
     ).toEqual(['Vendor', 'Purpose', 'Region', 'Vendor terms']);
   });
 
-  it('attributes the training and retention claims to Cloudflare and names its sub-processors', () => {
+  it('attributes the training and retention claims to Google Cloud Vertex AI', () => {
     render(<PrivacyPage />);
 
     expect(screen.getByRole('heading', { name: 'Trakwyn AI (hosted)' })).toBeInTheDocument();
     expect(screen.getByText(/not used by us to train/i)).toBeInTheDocument();
     expect(
-      screen.getByText(/Cloudflare states that it does not use content processed by Workers AI/i),
+      screen.getByText(/Google Cloud states that it does not use customer prompts or replies/i),
     ).toBeInTheDocument();
     expect(
-      screen.getByText(/Cloudflare states that Workers AI does not keep your prompts/i),
+      screen.getByText(/Google Cloud states that Vertex AI processes requests in memory/i),
     ).toBeInTheDocument();
-    expect(
-      screen.getByText(/CoreWeave \(United States\) and Nebius \(England\)/),
-    ).toBeInTheDocument();
-    expect(screen.queryByText(/no other AI vendor receives your content/i)).not.toBeInTheDocument();
-    expect(screen.queryByText(/to detect abuse/i)).not.toBeInTheDocument();
+    expect(screen.queryByText(/Cloudflare Workers AI/i)).not.toBeInTheDocument();
+    expect(screen.queryByText(/CoreWeave|Nebius/)).not.toBeInTheDocument();
   });
 });

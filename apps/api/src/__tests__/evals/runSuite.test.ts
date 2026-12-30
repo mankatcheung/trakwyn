@@ -62,14 +62,16 @@ describe('runSuite', () => {
 });
 
 describe('runSuite quota stop (JEF-556)', () => {
-  const throwing = (id: string, detail: string | null): EvalCase => ({
+  const throwing = (
+    id: string,
+    kind: 'quota' | 'rate_limited',
+    detail: string | null,
+  ): EvalCase => ({
     ...stubCase(id),
     run: async () => {
-      throw new LlmProviderError('rate_limited', { provider: 'Workers AI', status: 429, detail });
+      throw new LlmProviderError(kind, { provider: 'Vertex AI', status: 429, detail });
     },
   });
-  const quota =
-    '{"errors":[{"code":4006,"message":"you have used up your daily free allocation"}]}';
 
   it('stops at the first quota error and leaves the rest unrun', async () => {
     const ran: string[] = [];
@@ -80,7 +82,7 @@ describe('runSuite quota stop (JEF-556)', () => {
         return [];
       },
     });
-    const second = throwing('b', quota);
+    const second = throwing('b', 'quota', '{"error":"quota exceeded"}');
 
     const results = await runSuite(makeLLMProvider(), [
       tracked('a'),
@@ -96,7 +98,7 @@ describe('runSuite quota stop (JEF-556)', () => {
 
   it('keeps going after an ordinary 429, failing only that case', async () => {
     const results = await runSuite(makeLLMProvider(), [
-      throwing('a', '{"error":"slow down"}'),
+      throwing('a', 'rate_limited', '{"error":"slow down"}'),
       stubCase('b'),
     ]);
 
@@ -150,12 +152,13 @@ describe('buildProvider', () => {
     expect(result.content).toBe('stored');
     expect(fetchSpy).not.toHaveBeenCalled();
   });
-  describe('workersai target (JEF-540)', () => {
-    const workersAi = (model: string): EvalTarget => ({
-      provider: 'workersai',
+  describe('vertexai target (JEF-757)', () => {
+    const vertexAi = (model: string): EvalTarget => ({
+      provider: 'vertexai',
       model,
-      apiKey: 'cf-tok',
-      baseUrl: 'https://api.cloudflare.com/client/v4/accounts/acct-1/ai/v1/chat/completions',
+      apiKey: 'ya29.tok',
+      baseUrl:
+        'https://aiplatform.googleapis.com/v1/projects/proj-1/locations/global/endpoints/openapi/chat/completions',
     });
     const okReply = {
       ok: true,
@@ -171,7 +174,7 @@ describe('buildProvider', () => {
       model: string,
     ): Promise<{ headers: Record<string, string>; body: Record<string, unknown>; url: string }> {
       const fetchSpy = vi.spyOn(globalThis, 'fetch').mockResolvedValue(okReply);
-      await buildProvider(workersAi(model), null).complete(
+      await buildProvider(vertexAi(model), null).complete(
         [{ role: 'user', content: 'x' }],
         100,
         undefined,
@@ -186,31 +189,25 @@ describe('buildProvider', () => {
       };
     }
 
-    it('sends reasoning_effort=low to gpt-oss, as hosted AI does', async () => {
-      const { body, url } = await requestFor('@cf/openai/gpt-oss-120b');
+    it('sends reasoning_effort=low to gpt-oss-120b, as hosted AI does', async () => {
+      const { body, url, headers } = await requestFor('openai/gpt-oss-120b-maas');
 
-      expect(url).toContain('/accounts/acct-1/ai/v1/chat/completions');
+      expect(url).toContain('/projects/proj-1/locations/global/endpoints/openapi/chat/completions');
+      expect(headers.Authorization).toBe('Bearer ya29.tok');
       expect(body.reasoning_effort).toBe('low');
       expect(body).not.toHaveProperty('chat_template_kwargs');
     });
 
-    it('sends chat_template_kwargs to Gemma, as hosted AI does', async () => {
-      const { body } = await requestFor('@cf/google/gemma-4-26b-a4b-it');
+    it('sends chat_template_kwargs to Gemma 4 31B, as hosted AI does', async () => {
+      const { body } = await requestFor('google/gemma-4-31b-it-maas');
 
       expect(body.chat_template_kwargs).toEqual({ enable_thinking: false });
       expect(body).not.toHaveProperty('reasoning_effort');
     });
 
-    it('adds no gateway headers', async () => {
-      const { headers } = await requestFor('@cf/openai/gpt-oss-120b');
-
-      expect(Object.keys(headers).filter((name) => name.startsWith('cf-aig'))).toEqual([]);
-      expect(headers.Authorization).toBe('Bearer cf-tok');
-    });
-
     it('labels the target by provider and model for the cache', () => {
-      expect(targetLabel(workersAi('@cf/openai/gpt-oss-120b'))).toBe(
-        'workersai:@cf/openai/gpt-oss-120b',
+      expect(targetLabel(vertexAi('google/gemma-4-31b-it-maas'))).toBe(
+        'vertexai:google/gemma-4-31b-it-maas',
       );
     });
   });

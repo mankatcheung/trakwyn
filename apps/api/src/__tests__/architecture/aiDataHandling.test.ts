@@ -23,26 +23,23 @@ const fail = (key: string, row: string, what: string) =>
   `${what}. Re-read the privacy key "${key}" and update the "${row}" row in docs/ai-data-handling.md.`;
 
 describe('AI data handling matches the privacy policy', () => {
-  describe('AI Gateway (legal.privacy.aiHostedRetentionBody)', () => {
-    const tf = read('infra/cloudflare/ai_gateway.tf');
-    const key = 'legal.privacy.aiHostedRetentionBody';
+  describe('Vertex AI GCP infrastructure (legal.privacy.aiHostedBody)', () => {
+    const apisTf = read('infra/gcp/apis.tf');
+    const iamTf = read('infra/gcp/iam.tf');
+    const key = 'legal.privacy.aiHostedBody';
     const row = 'Hosted LLM';
 
-    it('keeps gateway logging off', () => {
+    it('enables aiplatform.googleapis.com in infra/gcp/apis.tf', () => {
       expect(
-        /^\s*collect_logs\s*=\s*false\s*$/m.test(tf),
-        fail(
-          key,
-          row,
-          'ai_gateway.tf must set collect_logs = false ("We turn gateway logging off")',
-        ),
+        apisTf.includes('"aiplatform.googleapis.com"'),
+        fail(key, row, 'infra/gcp/apis.tf must enable aiplatform.googleapis.com'),
       ).toBe(true);
     });
 
-    it('keeps gateway caching off', () => {
+    it('grants roles/aiplatform.user to the runtime service account in infra/gcp/iam.tf', () => {
       expect(
-        /^\s*cache_ttl\s*=\s*0\s*$/m.test(tf),
-        fail(key, row, 'ai_gateway.tf must set cache_ttl = 0 ("We turn gateway caching off")'),
+        iamTf.includes('"roles/aiplatform.user"'),
+        fail(key, row, 'infra/gcp/iam.tf must grant roles/aiplatform.user to api_runtime'),
       ).toBe(true);
     });
   });
@@ -51,25 +48,39 @@ describe('AI data handling matches the privacy policy', () => {
     const key = 'legal.privacy.aiHostedBody';
     const row = 'Hosted LLM';
 
-    it('sends every hosted call to api.cloudflare.com', () => {
+    it('sends every hosted call to aiplatform.googleapis.com over https', () => {
       expect(
-        new URL(PLATFORM_LLM.REST_BASE).hostname,
-        fail(key, row, 'PLATFORM_LLM.REST_BASE must stay on api.cloudflare.com'),
-      ).toBe('api.cloudflare.com');
-      expect(new URL(PLATFORM_LLM.REST_BASE).protocol).toBe('https:');
+        PLATFORM_LLM.API_HOST,
+        fail(key, row, 'PLATFORM_LLM.API_HOST must stay on aiplatform.googleapis.com'),
+      ).toBe('aiplatform.googleapis.com');
+
+      const globalUrl = new URL(PLATFORM_LLM.chatCompletionsUrl('proj', 'global'));
+      expect(globalUrl.protocol).toBe('https:');
+      expect(
+        globalUrl.hostname,
+        fail(key, row, 'Global Vertex AI URL must point at aiplatform.googleapis.com'),
+      ).toBe('aiplatform.googleapis.com');
+
+      const regionalUrl = new URL(PLATFORM_LLM.chatCompletionsUrl('proj', 'us-central1'));
+      expect(regionalUrl.protocol).toBe('https:');
+      expect(
+        regionalUrl.hostname.endsWith('.aiplatform.googleapis.com') ||
+          regionalUrl.hostname.endsWith('-aiplatform.googleapis.com'),
+        fail(key, row, 'Regional Vertex AI URL must target aiplatform.googleapis.com'),
+      ).toBe(true);
     });
 
-    it('only names Workers AI models, never a vendor model id', () => {
+    it('only names Vertex AI MaaS models (google/ or openai/ ending in -maas)', () => {
       const models = [...PLATFORM_LLM.MODELS.lite, ...PLATFORM_LLM.MODELS.mid];
       for (const model of models) {
         expect(
-          model.startsWith('@cf/'),
-          fail(key, row, `${model} is not a Workers AI model, so content may leave Cloudflare`),
+          /^(google|openai)\/.+-maas$/.test(model),
+          fail(key, row, `${model} is not a Vertex AI MaaS model (google/…-maas or openai/…-maas)`),
         ).toBe(true);
       }
     });
 
-    it('builds legs from the Cloudflare base and nothing else but the local fake route', () => {
+    it('builds legs from PLATFORM_LLM.chatCompletionsUrl and nothing else but the local fake route', () => {
       const source = read('apps/api/src/infrastructure/llm/PlatformLLMProviderFactory.ts');
       // Strip comments, then every URL literal left must be the loopback fake route.
       const code = source.replace(/\/\*[\s\S]*?\*\//g, '').replace(/^\s*\/\/.*$/gm, '');
@@ -80,7 +91,7 @@ describe('AI data handling matches the privacy policy', () => {
           fail(key, row, `PlatformLLMProviderFactory builds a leg to ${url}`),
         ).toBe(true);
       }
-      expect(code).toContain('PLATFORM_LLM.REST_BASE');
+      expect(code).toContain('PLATFORM_LLM.chatCompletionsUrl');
     });
   });
 

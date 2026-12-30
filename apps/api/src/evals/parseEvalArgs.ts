@@ -1,16 +1,17 @@
 import { LLM_PROVIDER } from '#src/use-cases/constants.js';
 import { parseReasoning } from '#src/evals/reasoningOverride.js';
-import { LANGFUSE, PLATFORM_LLM } from '#src/infrastructure/config/constants.js';
+import { LANGFUSE } from '#src/infrastructure/config/constants.js';
 import {
   binaryExists,
   claudeCodeSettings,
   type BinaryCheck,
 } from '#src/evals/claudeCodeProvider.js';
 import { agyCliSettings } from '#src/evals/agyCliProvider.js';
+import { parseVertexAiTarget } from '#src/evals/vertexAiTarget.js';
 import {
   AGY_CLI_PROVIDER,
   CLAUDE_CODE_PROVIDER,
-  WORKERS_AI_PROVIDER,
+  VERTEX_AI_PROVIDER,
   type EvalConfig,
   type EvalTarget,
   type LangfuseConfig,
@@ -48,7 +49,7 @@ const SWITCH_KEYS = {
 } as const;
 const PROVIDERS: string[] = [
   ...Object.values(LLM_PROVIDER),
-  WORKERS_AI_PROVIDER,
+  VERTEX_AI_PROVIDER,
   CLAUDE_CODE_PROVIDER,
   AGY_CLI_PROVIDER,
 ];
@@ -126,33 +127,6 @@ function readFlags(argv: string[]): RawFlags {
 /** The variables a grader reads instead of the target's (JEF-470). */
 const JUDGE_KEY_VARIABLES = ['EVAL_JUDGE_API_KEY'];
 
-/** Cloudflare credentials for `workersai`, kept apart from the production `PLATFORM_CLOUDFLARE_*` ones (JEF-540). */
-const WORKERS_AI_VARIABLES = {
-  target: { accountId: 'EVAL_CLOUDFLARE_ACCOUNT_ID', token: 'EVAL_CLOUDFLARE_API_TOKEN' },
-  judge: {
-    accountId: 'EVAL_JUDGE_CLOUDFLARE_ACCOUNT_ID',
-    token: 'EVAL_JUDGE_CLOUDFLARE_API_TOKEN',
-  },
-} as const;
-
-function parseWorkersAiTarget(model: string, env: Env, isJudge: boolean): EvalTarget {
-  if (!model) {
-    throw new Error('The workersai provider needs a model: --target workersai:<model>');
-  }
-  const names = WORKERS_AI_VARIABLES[isJudge ? 'judge' : 'target'];
-  const accountId = env[names.accountId]?.trim();
-  const token = env[names.token]?.trim();
-  if (!accountId)
-    throw new Error(`The workersai provider needs an account id: set ${names.accountId}`);
-  if (!token) throw new Error(`The workersai provider needs an API token: set ${names.token}`);
-  return {
-    provider: WORKERS_AI_PROVIDER,
-    model,
-    apiKey: token,
-    baseUrl: `${PLATFORM_LLM.REST_BASE}/${encodeURIComponent(accountId)}/${PLATFORM_LLM.REST_PATH}`,
-  };
-}
-
 function parseTarget(
   spec: string,
   env: Env,
@@ -168,8 +142,8 @@ function parseTarget(
     throw new Error(`Unknown provider "${provider}"; expected one of: ${PROVIDERS.join(', ')}`);
   }
 
-  if (provider === WORKERS_AI_PROVIDER) {
-    return parseWorkersAiTarget(model, env, keyVariables !== undefined);
+  if (provider === VERTEX_AI_PROVIDER) {
+    return parseVertexAiTarget(model, env, keyVariables !== undefined, hasBinary);
   }
 
   if (provider === CLAUDE_CODE_PROVIDER || provider === AGY_CLI_PROVIDER) {

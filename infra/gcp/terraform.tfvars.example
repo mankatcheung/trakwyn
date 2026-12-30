@@ -36,11 +36,9 @@ plain_env = {
   # POLAR_PRODUCT_PASS_3M         = "<uuid>"
   # POLAR_PRODUCT_PASS_6M         = "<uuid>"
 
-  # Hosted AI (JEF-446, JEF-453), used with `hosted_ai = true` below. Required
-  # with it: the Cloudflare account whose Workers AI models answer, and the
-  # gateway they are routed through (`terraform -chdir=../cloudflare output -raw ai_gateway_id`).
-  # PLATFORM_CLOUDFLARE_ACCOUNT_ID = "<account id>"
-  # PLATFORM_CLOUDFLARE_GATEWAY_ID = "trakwyn"
+  # Hosted AI (JEF-446, JEF-757), used with `hosted_ai = true` below.
+  # PLATFORM_VERTEX_PROJECT_ID and PLATFORM_VERTEX_LOCATION are injected
+  # automatically when hosted_ai = true (using Cloud Run's runtime service account).
   # Optional: HOSTED_AI_DAILY_BUDGET_USD = "10"
 
   # Temporary diagnostic (JEF-353): one warn line per request carrying the
@@ -51,10 +49,11 @@ plain_env = {
   # LOG_INBOUND_TRACEPARENT = "true"
 }
 
-# Hosted AI (JEF-446). Add a version to platform-cloudflare-api-token first
-# (README.md, "Hosted AI"), then set true. Setting it back to false is the kill
-# switch. Who gets it is hosted_ai_rollout_percent (default 0) and
-# hosted_ai_allowlist (README.md, "Hosted AI rollout").
+# Hosted AI (JEF-446, JEF-757). Uses Cloud Run's runtime service account
+# (`roles/aiplatform.user`) against Vertex AI MaaS — no static secret required.
+# Setting it back to false is the kill switch. Who gets it is
+# hosted_ai_rollout_percent (default 0) and hosted_ai_allowlist (README.md, "Hosted AI rollout").
 # hosted_ai = true
+# hosted_ai_vertex_location = "global"
 # hosted_ai_rollout_percent = 0
 # hosted_ai_allowlist       = []
