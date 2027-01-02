@@ -133,3 +133,94 @@ variable "posthog_host" {
   type        = string
   default     = "https://eu.i.posthog.com"
 }
+
+variable "billing_account_id" {
+  description = "GCP Cloud Billing account ID (format XXXXXX-XXXXXX-XXXXXX) used by the monthly spend guardrail budget (JEF-758). Not a credential; kept in gitignored terraform.tfvars."
+  type        = string
+
+  validation {
+    condition     = can(regex("^[0-9A-F]{6}-[0-9A-F]{6}-[0-9A-F]{6}$", var.billing_account_id))
+    error_message = "billing_account_id must match GCP's XXXXXX-XXXXXX-XXXXXX uppercase hex format."
+  }
+}
+
+variable "billing_budget_display_name" {
+  description = "Display name for the Terraform-managed Cloud Billing budget (max 60 characters)."
+  type        = string
+  default     = "trakwyn monthly guardrail"
+
+  validation {
+    condition     = length(var.billing_budget_display_name) > 0 && length(var.billing_budget_display_name) <= 60
+    error_message = "billing_budget_display_name must be between 1 and 60 characters."
+  }
+}
+
+variable "billing_budget_amount" {
+  description = "Monthly budget ceiling in whole currency units (JEF-758). Because of GCP billing reporting lag, set below the maximum overrun you can tolerate."
+  type        = number
+  default     = 20
+
+  validation {
+    condition     = var.billing_budget_amount > 0 && floor(var.billing_budget_amount) == var.billing_budget_amount
+    error_message = "billing_budget_amount must be a positive whole number."
+  }
+}
+
+variable "billing_budget_currency" {
+  description = "ISO 4217 currency code matching the GCP billing account's currency."
+  type        = string
+  default     = "GBP"
+
+  validation {
+    condition     = can(regex("^[A-Z]{3}$", var.billing_budget_currency))
+    error_message = "billing_budget_currency must be a 3-letter uppercase ISO 4217 code (e.g. GBP, USD, EUR)."
+  }
+}
+
+variable "billing_budget_warning_threshold" {
+  description = "CURRENT_SPEND fraction (0 < x < 1) that logs a warning and sends a budget alert before the kill switch fires."
+  type        = number
+  default     = 0.8
+
+  validation {
+    condition     = var.billing_budget_warning_threshold > 0 && var.billing_budget_warning_threshold < 1
+    error_message = "billing_budget_warning_threshold must be strictly between 0 and 1."
+  }
+}
+
+variable "billing_budget_kill_threshold" {
+  description = "CURRENT_SPEND fraction at which the kill-switch handler detaches billing (when DRY_RUN is false)."
+  type        = number
+  default     = 1.0
+
+  validation {
+    condition     = var.billing_budget_kill_threshold > var.billing_budget_warning_threshold
+    error_message = "billing_budget_kill_threshold must be greater than billing_budget_warning_threshold."
+  }
+}
+
+variable "billing_kill_switch_dry_run" {
+  description = "Keep true until a dry-run Pub/Sub test confirms payload parsing, logging, and billing API read permissions without PERMISSION_DENIED (JEF-758). Set false only after signing off on the blast radius of detaching billing."
+  type        = bool
+  default     = true
+}
+
+variable "billing_kill_switch_project_ids" {
+  description = "Target GCP project ID(s) monitored by the budget and detached when the kill threshold is reached. Leave empty to target var.project_id."
+  type        = set(string)
+  default     = []
+
+  validation {
+    condition = alltrue([
+      for id in var.billing_kill_switch_project_ids :
+      can(regex("^[a-z][a-z0-9-]{4,28}[a-z0-9]$", id))
+    ])
+    error_message = "Every entry in billing_kill_switch_project_ids must be a valid GCP project ID."
+  }
+}
+
+variable "billing_budget_disable_default_iam_recipients" {
+  description = "When false (default), GCP continues emailing Billing Account Administrators and Users alongside publishing to Pub/Sub."
+  type        = bool
+  default     = false
+}

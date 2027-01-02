@@ -1,6 +1,7 @@
 # Copy to terraform.tfvars (gitignored) and fill in. Nothing here is secret;
 # secrets go to Secret Manager (README.md, "Secrets").
 project_id             = "job-finder-503217"
+billing_account_id     = "012345-6789AB-CDEF01" # gcloud billing accounts list --format="value(name.basename())"
 state_bucket           = "job-finder-503217-tfstate" # the bucket passed to terraform init; read for infra/posthog's key (JEF-566)
 initial_image          = "europe-west1-docker.pkg.dev/job-finder-503217/trakwyn/api:bootstrap"
 upstash_redis_rest_url = "https://<name>.upstash.io" # terraform -chdir=../upstash output -raw rest_url
@@ -58,3 +59,13 @@ plain_env = {
 # hosted_ai = true
 # hosted_ai_rollout_percent = 0
 # hosted_ai_allowlist       = []
+
+# Billing kill switch & spend guardrails (JEF-758). Keep dry-run enabled until
+# a test Pub/Sub message confirms logs and permissions without PERMISSION_DENIED
+# (README.md, "Billing kill switch & spend guardrails").
+# billing_budget_amount             = 20
+# billing_budget_currency           = "GBP"
+# billing_budget_warning_threshold  = 0.8
+# billing_budget_kill_threshold     = 1.0
+# billing_kill_switch_dry_run       = true
+# billing_kill_switch_project_ids   = [] # empty defaults to [var.project_id]
