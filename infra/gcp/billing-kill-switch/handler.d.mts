@@ -48,6 +48,7 @@ export interface HandleBillingBudgetResult {
   status:
     | 'ignored_invalid_payload'
     | 'ignored_billing_account_mismatch'
+    | 'ignored_budget_mismatch'
     | 'below_threshold'
     | 'warning'
     | 'dry_run'

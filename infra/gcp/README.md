@@ -332,7 +332,7 @@ Production stays at `min_instances = 0` (JEF-457, decided 2026-10-27). The Clipp
   - `0.8` (`billing_budget_warning_threshold`, 80%) — logs a `WARNING` entry (`billing_budget_warning_threshold`) and sends email notifications to Billing Account Administrators and Billing Account Users (unless `billing_budget_disable_default_iam_recipients = true`). Keeps 20% headroom for billing reporting lag.
   - `1.0` (`billing_budget_kill_threshold`, 100%) — triggers the kill-switch path when `costAmount / budgetAmount >= KILL_THRESHOLD_RATIO`.
 - **Routing:** `google_billing_budget.monthly_guardrail` → Pub/Sub topic `trakwyn-billing-budget-alerts` (published by `billing-budget-alert@system.gserviceaccount.com`) → Eventarc trigger (`billing-kill-switch-trigger` SA) → internal-only Cloud Run function `trakwyn-billing-kill-switch` (`billing-kill-switch` SA, `max_instance_count = 1`, `ALLOW_INTERNAL_ONLY`).
-- **Least-privilege IAM:** the runtime account `billing-kill-switch` holds only `roles/billing.projectManager` on the target project(s) — enough for `projects.getBillingInfo` and `projects.updateBillingInfo` (`billingAccountName = ""`), with no billing-account-level role and no access to secrets, images, or other projects. The separate trigger account `billing-kill-switch-trigger` holds only `roles/eventarc.eventReceiver` and `roles/run.invoker` on the single kill-switch service.
+- **Least-privilege IAM:** the runtime account `billing-kill-switch` holds only `roles/billing.projectManager` on the target project(s) — enough for `projects.getBillingInfo` and `projects.updateBillingInfo` (`billingAccountName = ""`), with no billing-account-level role and no access to secrets, images, or other projects. The separate trigger account `billing-kill-switch-trigger` holds only `roles/eventarc.eventReceiver` and `roles/run.invoker` on the single kill-switch service, and the dedicated build account `billing-kill-switch-builder` holds only `roles/logging.logWriter`, `roles/storage.objectViewer` on the function source bucket, and `roles/artifactregistry.writer` on the dedicated `billing-kill-switch` repository.
 - **Provider auth:** `versions.tf` defines an aliased `google.billing` provider with `billing_project = var.project_id` and `user_project_override = true` for `google_billing_budget`. The human/identity running `terraform apply` needs Billing Account Admin/User permissions on `billing_account_id` plus project IAM/Pub/Sub/Cloud Functions admin rights.
 - **State drift:** neither `google_project` nor `google_billing_project_info` is managed anywhere in `infra/gcp/` (enforced by `billingKillSwitch.test.ts`). After the kill switch detaches billing, a later `terraform apply` will not re-attach it.
 
@@ -345,12 +345,16 @@ Production stays at `min_instances = 0` (JEF-457, decided 2026-10-27). The Clipp
 ```bash
 export PROJECT_ID=job-finder-503217
 export REGION=europe-west1
+export BILLING_ACCOUNT_ID="<XXXXXX-XXXXXX-XXXXXX>"
 TOPIC=$(terraform output -raw billing_budget_alerts_topic)
 FN=$(terraform output -raw billing_kill_switch_function_name)
+BUDGET_ID=$(basename "$(terraform output -raw billing_budget_name)")
 
 # Publish a synthetic 100% spend notification matching schemaVersion 1.0
+# (attributes are required because the handler fails closed on billingAccountId and budgetId)
 gcloud pubsub topics publish "$TOPIC" \
   --project="$PROJECT_ID" \
+  --attribute="billingAccountId=$BILLING_ACCOUNT_ID,budgetId=$BUDGET_ID" \
   --message='{"budgetDisplayName":"trakwyn monthly guardrail","alertThresholdExceeded":1.0,"costAmount":20.0,"budgetAmount":20.0,"currencyCode":"GBP","costIntervalStart":"2026-12-01T08:00:00Z"}'
 
 # Confirm billing_kill_switch_dry_run appears with billingEnabled: true and no PERMISSION_DENIED

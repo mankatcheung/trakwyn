@@ -144,6 +144,7 @@ jobs:
               - 'packages/**'
               - 'content/**'
               - 'infra/base-images.txt'
+              - 'infra/gcp/**'
               - '.github/actions/**'
               - '.github/scripts/**'
               - '.github/workflows/ci.yml'

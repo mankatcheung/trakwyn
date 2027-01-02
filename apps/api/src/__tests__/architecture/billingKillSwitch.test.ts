@@ -16,6 +16,11 @@ import {
 const REPO = join(process.cwd(), '..', '..');
 const read = (relPath: string) => readFileSync(join(REPO, relPath), 'utf8');
 
+const VALID_ATTRIBUTES = {
+  billingAccountId: '012345-6789AB-CDEF01',
+  budgetId: 'budget-123',
+};
+
 function makeCloudEvent(
   payload: unknown,
   attributes?: Record<string, string>,
@@ -86,10 +91,7 @@ describe('GCP billing kill-switch handler (JEF-758)', () => {
           currencyCode: 'GBP',
           costIntervalStart: '2026-12-01T08:00:00Z',
         },
-        {
-          billingAccountId: '012345-6789AB-CDEF01',
-          budgetId: 'budget-123',
-        },
+        VALID_ATTRIBUTES,
       );
 
       const result = decodeBudgetNotification(event);
@@ -104,10 +106,17 @@ describe('GCP billing kill-switch handler (JEF-758)', () => {
           alertThresholdExceeded: 1.0,
           forecastThresholdExceeded: undefined,
         },
-        attributes: {
-          billingAccountId: '012345-6789AB-CDEF01',
-          budgetId: 'budget-123',
-        },
+        attributes: VALID_ATTRIBUTES,
+      });
+    });
+
+    it('accepts credit-adjusted negative net costAmount as valid', () => {
+      const result = decodeBudgetNotification(
+        makeCloudEvent({ costAmount: -3.25, budgetAmount: 20, currencyCode: 'GBP' }),
+      );
+      expect(result).toMatchObject({
+        ok: true,
+        payload: { costAmount: -3.25, budgetAmount: 20 },
       });
     });
 
@@ -115,9 +124,7 @@ describe('GCP billing kill-switch handler (JEF-758)', () => {
       expect(decodeBudgetNotification({})).toMatchObject({ ok: false });
       expect(
         decodeBudgetNotification({ data: { message: { data: 'not-base64!!!' } } }),
-      ).toMatchObject({
-        ok: false,
-      });
+      ).toMatchObject({ ok: false });
       expect(
         decodeBudgetNotification({
           data: { message: { data: Buffer.from('{bad json', 'utf8').toString('base64') } },
@@ -125,13 +132,13 @@ describe('GCP billing kill-switch handler (JEF-758)', () => {
       ).toMatchObject({ ok: false });
       expect(decodeBudgetNotification(makeCloudEvent([1, 2, 3]))).toMatchObject({ ok: false });
       expect(
-        decodeBudgetNotification(makeCloudEvent({ costAmount: -1, budgetAmount: 20 })),
-      ).toMatchObject({ ok: false });
-      expect(
         decodeBudgetNotification(makeCloudEvent({ costAmount: 10, budgetAmount: 0 })),
       ).toMatchObject({ ok: false });
       expect(
         decodeBudgetNotification(makeCloudEvent({ costAmount: '20', budgetAmount: 20 })),
+      ).toMatchObject({ ok: false });
+      expect(
+        decodeBudgetNotification(makeCloudEvent({ costAmount: null, budgetAmount: 20 })),
       ).toMatchObject({ ok: false });
     });
   });
@@ -142,7 +149,8 @@ describe('GCP billing kill-switch handler (JEF-758)', () => {
       DRY_RUN: 'true',
       WARNING_THRESHOLD_RATIO: '0.8',
       KILL_THRESHOLD_RATIO: '1.0',
-      EXPECTED_BILLING_ACCOUNT_ID: '012345-6789AB-CDEF01',
+      EXPECTED_BILLING_ACCOUNT_ID: VALID_ATTRIBUTES.billingAccountId,
+      EXPECTED_BUDGET_ID: VALID_ATTRIBUTES.budgetId,
     };
 
     it('ignores malformed payloads without throwing (no infinite Eventarc retries)', async () => {
@@ -151,7 +159,11 @@ describe('GCP billing kill-switch handler (JEF-758)', () => {
 
       const res = await handleBillingBudgetEvent(
         { data: { message: { data: '!!!' } } },
-        { env: baseEnv, fetchImpl: fetchImpl as unknown as typeof fetch, log: (e) => logs.push(e) },
+        {
+          env: baseEnv,
+          fetchImpl: fetchImpl as unknown as typeof fetch,
+          log: (e) => logs.push(e),
+        },
       );
 
       expect(res.status).toBe('ignored_invalid_payload');
@@ -160,36 +172,76 @@ describe('GCP billing kill-switch handler (JEF-758)', () => {
       expect(logs[0]?.severity).toBe('ERROR');
     });
 
-    it('ignores notifications from an unexpected billing account when attribute is present', async () => {
-      const logs: HandlerLogEntry[] = [];
+    it('fails closed when billingAccountId attribute is missing or mismatched', async () => {
       const fetchImpl = vi.fn();
 
-      const res = await handleBillingBudgetEvent(
-        makeCloudEvent(
-          { costAmount: 25, budgetAmount: 20, currencyCode: 'GBP' },
-          { billingAccountId: 'FFFFFF-FFFFFF-FFFFFF' },
-        ),
-        { env: baseEnv, fetchImpl: fetchImpl as unknown as typeof fetch, log: (e) => logs.push(e) },
-      );
-
-      expect(res.status).toBe('ignored_billing_account_mismatch');
+      const cases: Array<Record<string, string> | undefined> = [
+        undefined,
+        { budgetId: VALID_ATTRIBUTES.budgetId },
+        { billingAccountId: 'FFFFFF-FFFFFF-FFFFFF', budgetId: VALID_ATTRIBUTES.budgetId },
+      ];
+      for (const attrs of cases) {
+        const logs: HandlerLogEntry[] = [];
+        const res = await handleBillingBudgetEvent(
+          makeCloudEvent({ costAmount: 25, budgetAmount: 20, currencyCode: 'GBP' }, attrs),
+          {
+            env: { ...baseEnv, DRY_RUN: 'false' },
+            fetchImpl: fetchImpl as unknown as typeof fetch,
+            log: (e) => logs.push(e),
+          },
+        );
+        expect(res.status).toBe('ignored_billing_account_mismatch');
+        expect(logs[0]?.severity).toBe('WARNING');
+      }
       expect(fetchImpl).not.toHaveBeenCalled();
-      expect(logs[0]?.severity).toBe('WARNING');
     });
 
-    it('logs INFO and skips billing API calls when spend is below warning threshold', async () => {
-      const logs: HandlerLogEntry[] = [];
+    it('fails closed when budgetId attribute is missing or mismatched', async () => {
       const fetchImpl = vi.fn();
 
-      const res = await handleBillingBudgetEvent(
-        makeCloudEvent({ costAmount: 5, budgetAmount: 20, currencyCode: 'GBP' }),
-        { env: baseEnv, fetchImpl: fetchImpl as unknown as typeof fetch, log: (e) => logs.push(e) },
-      );
-
-      expect(res).toMatchObject({ status: 'below_threshold', spendRatio: 0.25, dryRun: true });
+      const cases: Array<Record<string, string>> = [
+        { billingAccountId: VALID_ATTRIBUTES.billingAccountId },
+        { billingAccountId: VALID_ATTRIBUTES.billingAccountId, budgetId: 'other-budget' },
+      ];
+      for (const attrs of cases) {
+        const logs: HandlerLogEntry[] = [];
+        const res = await handleBillingBudgetEvent(
+          makeCloudEvent({ costAmount: 25, budgetAmount: 20, currencyCode: 'GBP' }, attrs),
+          {
+            env: { ...baseEnv, DRY_RUN: 'false' },
+            fetchImpl: fetchImpl as unknown as typeof fetch,
+            log: (e) => logs.push(e),
+          },
+        );
+        expect(res.status).toBe('ignored_budget_mismatch');
+        expect(logs[0]?.severity).toBe('WARNING');
+      }
       expect(fetchImpl).not.toHaveBeenCalled();
-      expect(logs[0]?.severity).toBe('INFO');
-      expect(logs[0]?.event).toBe('billing_budget_below_threshold');
+    });
+
+    it('logs INFO and skips billing API calls when spend is below warning threshold (including negative credit-adjusted net spend)', async () => {
+      for (const costAmount of [5, -2.5]) {
+        const logs: HandlerLogEntry[] = [];
+        const fetchImpl = vi.fn();
+
+        const res = await handleBillingBudgetEvent(
+          makeCloudEvent({ costAmount, budgetAmount: 20, currencyCode: 'GBP' }, VALID_ATTRIBUTES),
+          {
+            env: baseEnv,
+            fetchImpl: fetchImpl as unknown as typeof fetch,
+            log: (e) => logs.push(e),
+          },
+        );
+
+        expect(res).toMatchObject({
+          status: 'below_threshold',
+          spendRatio: costAmount / 20,
+          dryRun: true,
+        });
+        expect(fetchImpl).not.toHaveBeenCalled();
+        expect(logs[0]?.severity).toBe('INFO');
+        expect(logs[0]?.event).toBe('billing_budget_below_threshold');
+      }
     });
 
     it('logs WARNING and keeps billing enabled between warning and kill thresholds', async () => {
@@ -197,13 +249,20 @@ describe('GCP billing kill-switch handler (JEF-758)', () => {
       const fetchImpl = vi.fn();
 
       const res = await handleBillingBudgetEvent(
-        makeCloudEvent({
-          costAmount: 16,
-          budgetAmount: 20,
-          currencyCode: 'GBP',
-          alertThresholdExceeded: 0.8,
-        }),
-        { env: baseEnv, fetchImpl: fetchImpl as unknown as typeof fetch, log: (e) => logs.push(e) },
+        makeCloudEvent(
+          {
+            costAmount: 16,
+            budgetAmount: 20,
+            currencyCode: 'GBP',
+            alertThresholdExceeded: 0.8,
+          },
+          VALID_ATTRIBUTES,
+        ),
+        {
+          env: baseEnv,
+          fetchImpl: fetchImpl as unknown as typeof fetch,
+          log: (e) => logs.push(e),
+        },
       );
 
       expect(res).toMatchObject({ status: 'warning', spendRatio: 0.8, dryRun: true });
@@ -230,14 +289,21 @@ describe('GCP billing kill-switch handler (JEF-758)', () => {
       });
 
       const res = await handleBillingBudgetEvent(
-        makeCloudEvent({
-          budgetDisplayName: 'trakwyn monthly guardrail',
-          costAmount: 20,
-          budgetAmount: 20,
-          currencyCode: 'GBP',
-          alertThresholdExceeded: 1.0,
-        }),
-        { env: baseEnv, fetchImpl: fetchImpl as unknown as typeof fetch, log: (e) => logs.push(e) },
+        makeCloudEvent(
+          {
+            budgetDisplayName: 'trakwyn monthly guardrail',
+            costAmount: 20,
+            budgetAmount: 20,
+            currencyCode: 'GBP',
+            alertThresholdExceeded: 1.0,
+          },
+          VALID_ATTRIBUTES,
+        ),
+        {
+          env: baseEnv,
+          fetchImpl: fetchImpl as unknown as typeof fetch,
+          log: (e) => logs.push(e),
+        },
       );
 
       expect(res).toEqual({
@@ -275,7 +341,10 @@ describe('GCP billing kill-switch handler (JEF-758)', () => {
       });
 
       const res = await handleBillingBudgetEvent(
-        makeCloudEvent({ costAmount: 24.1, budgetAmount: 20, currencyCode: 'GBP' }),
+        makeCloudEvent(
+          { costAmount: 24.1, budgetAmount: 20, currencyCode: 'GBP' },
+          VALID_ATTRIBUTES,
+        ),
         {
           env: { ...baseEnv, DRY_RUN: 'false' },
           fetchImpl: fetchImpl as unknown as typeof fetch,
@@ -313,7 +382,7 @@ describe('GCP billing kill-switch handler (JEF-758)', () => {
       });
 
       const res = await handleBillingBudgetEvent(
-        makeCloudEvent({ costAmount: 25, budgetAmount: 20, currencyCode: 'GBP' }),
+        makeCloudEvent({ costAmount: 25, budgetAmount: 20, currencyCode: 'GBP' }, VALID_ATTRIBUTES),
         {
           env: { ...baseEnv, DRY_RUN: 'false' },
           fetchImpl: fetchImpl as unknown as typeof fetch,
@@ -345,7 +414,7 @@ describe('GCP billing kill-switch handler (JEF-758)', () => {
       });
 
       const res = await handleBillingBudgetEvent(
-        makeCloudEvent({ costAmount: 22, budgetAmount: 20, currencyCode: 'GBP' }),
+        makeCloudEvent({ costAmount: 22, budgetAmount: 20, currencyCode: 'GBP' }, VALID_ATTRIBUTES),
         {
           env: {
             ...baseEnv,
@@ -380,7 +449,10 @@ describe('GCP billing kill-switch handler (JEF-758)', () => {
 
       await expect(
         handleBillingBudgetEvent(
-          makeCloudEvent({ costAmount: 22, budgetAmount: 20, currencyCode: 'GBP' }),
+          makeCloudEvent(
+            { costAmount: 22, budgetAmount: 20, currencyCode: 'GBP' },
+            VALID_ATTRIBUTES,
+          ),
           {
             env: { ...baseEnv, DRY_RUN: 'false' },
             fetchImpl: fetchImpl as unknown as typeof fetch,
@@ -416,6 +488,9 @@ describe('infra/gcp billing kill-switch Terraform invariants (JEF-758)', () => {
   const versionsTf = read('infra/gcp/versions.tf');
   const apisTf = read('infra/gcp/apis.tf');
   const variablesTf = read('infra/gcp/variables.tf');
+  const pkgJson = JSON.parse(read('infra/gcp/billing-kill-switch/package.json')) as {
+    dependencies: Record<string, string>;
+  };
 
   it('never manages google_project or google_billing_project_info (prevents re-attach drift)', () => {
     expect(allTf).not.toMatch(/resource\s+"google_project"\s+/);
@@ -451,12 +526,31 @@ describe('infra/gcp billing kill-switch Terraform invariants (JEF-758)', () => {
     );
   });
 
-  it('keeps the kill-switch function internal-only and grants least-privilege IAM', () => {
+  it('keeps the kill-switch function internal-only, uses a dedicated build SA, validates budget ID, and grants least-privilege IAM', () => {
     expect(killSwitchTf).toContain('ingress_settings               = "ALLOW_INTERNAL_ONLY"');
+    expect(killSwitchTf).toContain(
+      'service_account   = google_service_account.billing_kill_switch_builder.id',
+    );
+    expect(killSwitchTf).toContain(
+      'docker_repository = google_artifact_registry_repository.billing_kill_switch.id',
+    );
+    expect(killSwitchTf).toContain(
+      'EXPECTED_BUDGET_ID          = basename(google_billing_budget.monthly_guardrail.name)',
+    );
     expect(killSwitchTf).toContain('role    = "roles/billing.projectManager"');
     expect(killSwitchTf).not.toContain('roles/billing.admin');
     expect(killSwitchTf).not.toContain('roles/owner');
     expect(killSwitchTf).not.toContain('roles/editor');
     expect(killSwitchTf).not.toContain('allUsers');
+  });
+
+  it('does not delete active source archives via an age-based bucket lifecycle rule', () => {
+    expect(killSwitchTf).not.toMatch(/lifecycle_rule\s*\{/);
+  });
+
+  it('pins the functions-framework dependency to an exact version and packages package-lock.json', () => {
+    expect(pkgJson.dependencies['@google-cloud/functions-framework']).toMatch(/^\d+\.\d+\.\d+$/);
+    expect(killSwitchTf).toContain('filename = "package-lock.json"');
+    expect(() => read('infra/gcp/billing-kill-switch/package-lock.json')).not.toThrow();
   });
 });

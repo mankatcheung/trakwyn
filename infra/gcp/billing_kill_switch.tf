@@ -121,24 +121,73 @@ resource "google_project_iam_member" "billing_kill_switch_event_receiver" {
   member  = google_service_account.billing_kill_switch_trigger.member
 }
 
+# Dedicated build identity and Docker repository so Cloud Build does not run
+# under the over-privileged default Compute Engine / legacy Cloud Build account
+# in this shared project.
+resource "google_artifact_registry_repository" "billing_kill_switch" {
+  location               = var.region
+  repository_id          = "billing-kill-switch"
+  format                 = "DOCKER"
+  description            = "Container images built by Cloud Build for the billing kill-switch function (JEF-758)."
+  cleanup_policy_dry_run = false
+
+  cleanup_policies {
+    id     = "keep-recent"
+    action = "KEEP"
+    most_recent_versions {
+      keep_count = 3
+    }
+  }
+
+  cleanup_policies {
+    id     = "delete-old"
+    action = "DELETE"
+    condition {
+      tag_state  = "ANY"
+      older_than = "604800s"
+    }
+  }
+
+  depends_on = [google_project_service.enabled]
+}
+
+resource "google_service_account" "billing_kill_switch_builder" {
+  account_id   = "billing-kill-switch-builder"
+  display_name = "Cloud Build identity for the billing kill-switch function"
+
+  depends_on = [google_project_service.enabled]
+}
+
+resource "google_project_iam_member" "billing_kill_switch_builder_logs" {
+  project = var.project_id
+  role    = "roles/logging.logWriter"
+  member  = google_service_account.billing_kill_switch_builder.member
+}
+
+resource "google_artifact_registry_repository_iam_member" "billing_kill_switch_builder_ar" {
+  location   = google_artifact_registry_repository.billing_kill_switch.location
+  repository = google_artifact_registry_repository.billing_kill_switch.name
+  role       = "roles/artifactregistry.writer"
+  member     = google_service_account.billing_kill_switch_builder.member
+}
+
 # Source archive bucket for the Cloud Run function. Objects are content-hashed
-# by MD5 so code changes trigger an automatic redeployment on terraform apply.
+# by MD5 and replaced in place by google_storage_bucket_object when the archive
+# changes, so no age-based deletion lifecycle rule is set (which would delete
+# the currently active archive and cause drift).
 resource "google_storage_bucket" "billing_kill_switch_source" {
   name                        = "${var.project_id}-billing-kill-switch-src"
   location                    = var.region
   uniform_bucket_level_access = true
   public_access_prevention    = "enforced"
 
-  lifecycle_rule {
-    condition {
-      age = 30
-    }
-    action {
-      type = "Delete"
-    }
-  }
-
   depends_on = [google_project_service.enabled]
+}
+
+resource "google_storage_bucket_iam_member" "billing_kill_switch_builder_source" {
+  bucket = google_storage_bucket.billing_kill_switch_source.name
+  role   = "roles/storage.objectViewer"
+  member = google_service_account.billing_kill_switch_builder.member
 }
 
 data "archive_file" "billing_kill_switch" {
@@ -159,6 +208,11 @@ data "archive_file" "billing_kill_switch" {
     content  = file("${path.module}/billing-kill-switch/package.json")
     filename = "package.json"
   }
+
+  source {
+    content  = file("${path.module}/billing-kill-switch/package-lock.json")
+    filename = "package-lock.json"
+  }
 }
 
 resource "google_storage_bucket_object" "billing_kill_switch_source" {
@@ -173,8 +227,10 @@ resource "google_cloudfunctions2_function" "billing_kill_switch" {
   description = "Detaches GCP billing from target project(s) when monthly spend reaches the configured threshold (JEF-758)."
 
   build_config {
-    runtime     = "nodejs22"
-    entry_point = "handleBillingBudgetAlert"
+    runtime           = "nodejs22"
+    entry_point       = "handleBillingBudgetAlert"
+    service_account   = google_service_account.billing_kill_switch_builder.id
+    docker_repository = google_artifact_registry_repository.billing_kill_switch.id
 
     source {
       storage_source {
@@ -199,6 +255,7 @@ resource "google_cloudfunctions2_function" "billing_kill_switch" {
       WARNING_THRESHOLD_RATIO     = tostring(var.billing_budget_warning_threshold)
       KILL_THRESHOLD_RATIO        = tostring(var.billing_budget_kill_threshold)
       EXPECTED_BILLING_ACCOUNT_ID = var.billing_account_id
+      EXPECTED_BUDGET_ID          = basename(google_billing_budget.monthly_guardrail.name)
     }
   }
 
@@ -214,6 +271,9 @@ resource "google_cloudfunctions2_function" "billing_kill_switch" {
     google_project_service.enabled,
     google_project_iam_member.billing_kill_switch_event_receiver,
     google_project_iam_member.billing_kill_switch_project_manager,
+    google_project_iam_member.billing_kill_switch_builder_logs,
+    google_storage_bucket_iam_member.billing_kill_switch_builder_source,
+    google_artifact_registry_repository_iam_member.billing_kill_switch_builder_ar,
   ]
 }
 

@@ -85,7 +85,7 @@ export function decodeBudgetNotification(cloudEvent) {
   }
 
   const { costAmount, budgetAmount } = parsed;
-  if (typeof costAmount !== 'number' || !Number.isFinite(costAmount) || costAmount < 0) {
+  if (typeof costAmount !== 'number' || !Number.isFinite(costAmount)) {
     return { ok: false, reason: 'Budget payload has invalid or missing costAmount.' };
   }
   if (typeof budgetAmount !== 'number' || !Number.isFinite(budgetAmount) || budgetAmount <= 0) {
@@ -258,6 +258,10 @@ export async function handleBillingBudgetEvent(cloudEvent, deps = {}) {
     env.EXPECTED_BILLING_ACCOUNT_ID.trim() !== ''
       ? env.EXPECTED_BILLING_ACCOUNT_ID.trim()
       : undefined;
+  const expectedBudgetId =
+    typeof env.EXPECTED_BUDGET_ID === 'string' && env.EXPECTED_BUDGET_ID.trim() !== ''
+      ? env.EXPECTED_BUDGET_ID.trim()
+      : undefined;
 
   const decoded = decodeBudgetNotification(cloudEvent);
   if (!decoded.ok) {
@@ -271,18 +275,24 @@ export async function handleBillingBudgetEvent(cloudEvent, deps = {}) {
   }
 
   const { payload, attributes } = decoded;
-  if (
-    expectedBillingAccountId &&
-    attributes.billingAccountId &&
-    attributes.billingAccountId !== expectedBillingAccountId
-  ) {
+  if (expectedBillingAccountId && attributes.billingAccountId !== expectedBillingAccountId) {
     log({
       severity: 'WARNING',
       event: 'billing_kill_switch_account_mismatch',
-      message: 'Ignoring budget notification for an unexpected billing account.',
+      message: 'Ignoring budget notification with missing or unexpected billingAccountId.',
       dryRun,
     });
     return { status: 'ignored_billing_account_mismatch', dryRun };
+  }
+
+  if (expectedBudgetId && attributes.budgetId !== expectedBudgetId) {
+    log({
+      severity: 'WARNING',
+      event: 'billing_kill_switch_budget_mismatch',
+      message: 'Ignoring budget notification with missing or unexpected budgetId.',
+      dryRun,
+    });
+    return { status: 'ignored_budget_mismatch', dryRun };
   }
 
   const spendRatio = payload.costAmount / payload.budgetAmount;

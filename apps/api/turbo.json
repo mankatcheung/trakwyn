@@ -1,0 +1,14 @@
+{
+  "$schema": "https://turborepo.org/schema.json",
+  "extends": ["//"],
+  "tasks": {
+    "test": {
+      "inputs": [
+        "$TURBO_DEFAULT$",
+        "$TURBO_ROOT$/infra/gcp/**",
+        "$TURBO_ROOT$/infra/base-images.txt",
+        "$TURBO_ROOT$/infra/cloudflare/ai_gateway.tf"
+      ]
+    }
+  }
+}
